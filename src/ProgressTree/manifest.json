@@ -1,0 +1,11 @@
+{
+  "id": "ProgressTree",
+  "name": "Progress Tree",
+  "author": "edwingg",
+  "version": "1.0.0",
+  "description": "A tree of 59 goals per world: caves, bunkers, weapons, key gear, keycards, treasures and blueprints. English and Spanish.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "url": "https://sotf-mods.com/profile/edwingg"
+}

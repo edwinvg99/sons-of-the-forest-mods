@@ -1,0 +1,52 @@
+# Rideable Horse
+
+**Español** · [English](README.en.md) · [← Todos los mods](../../README.md)
+
+![Rideable Horse](../../docs/img/RideableHorse/1_cover.jpg)
+
+Tu propio caballo en Sons Of The Forest. Silba y llega, móntalo, galopa por la isla y lleva a un amigo atrás. Los animales salvajes del juego no se tocan: es un caballo aparte, con todas sus animaciones.
+
+## Qué puedes hacer
+
+- **Llamarlo.** Pulsa `J` y tu caballo aparece cerca, o viene corriendo desde donde lo dejaste.
+- **Montarlo.** Paso, trote, galope y salto. Cruza agua baja, pero no se mete en agua honda ni en cuevas.
+- **Pelear desde la silla.** Mantén clic derecho y sigue su rumbo mientras apuntas hacia los lados.
+- **Ir con un amigo.** Otro jugador puede sentarse detrás de ti en el mismo caballo.
+- **Hacerlo tuyo.** Nueve pelajes, el nombre que quieras y un collar y bandas que brillan para encontrarlo de noche.
+- **Conservarlo.** Dile que te siga o que espere. Se guarda con tu partida, y cada mundo tiene su propio caballo.
+
+## Controles
+
+| Tecla | Qué hace |
+|---|---|
+| `J` lejos | Silbar |
+| `J` cerca | Montar / bajarse / sentarse detrás de otro jugador |
+| `W A S D` | Cabalgar: va hacia donde miras |
+| `Mayús` | Galopar |
+| `Espacio` | Saltar |
+| `Mayús + J` | Sígueme / quédate aquí |
+| `Alt + J` | Cambiar el pelaje |
+
+La tecla, el nombre, el pelaje, las luces, la velocidad y el volumen se cambian en **Mods > Rideable Horse > Settings**.
+
+## Multijugador
+
+- Todo el que quiera ver o montar caballos necesita el mod, también el anfitrión.
+- Cada jugador tiene su caballo, y todos lo ven con su nombre, pelaje y luces.
+- Los servidores dedicados todavía no son compatibles.
+
+## Idiomas
+
+Español e inglés. Sigue el idioma de tu juego.
+
+## Créditos
+
+- Modelo del caballo: ["Horse", de Henry S](https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9), con licencia [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Cambios: convertido para el juego, texturas más livianas, crin y cola recoloreadas y ocho pelajes más.
+- Relinchos y resoplidos: Joseph SARDIN y DenisChardonnet, [bigsoundbank.com](https://bigsoundbank.com) (CC0).
+- Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego, solo y en cooperativo.
+
+## Licencia
+
+Copyright (c) 2026 edwingg. Todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos. No lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. El modelo del caballo y los sonidos conservan sus propias licencias. Mira `LICENSE.txt`.
+
+Es un mod no oficial hecho por fans, sin relación con Endnight Games.

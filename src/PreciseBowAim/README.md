@@ -1,0 +1,55 @@
+# Precise Bow Aim
+
+**Español** · [English](README.en.md) · [← Todos los mods](../../README.md)
+
+![Precise Bow Aim](../../docs/img/PreciseBowAim/1_cover.jpg)
+
+Mira todo el camino de la flecha antes de soltarla, con un punto donde va a pegar. Y la flecha de verdad cae ahí.
+
+## Qué tan preciso es
+
+La curva no es un dibujo encima de la mira. Usa la simulación de vuelo del propio juego, arranca donde la flecha sale de verdad y conoce la velocidad y la caída de la flecha que tienes puesta. Al soltar, el tiro sigue la curva que estabas viendo. No hay nada que calibrar.
+
+Lo que medí en el juego, del punto al impacto real:
+
+| Arma | Distancia | Error |
+|---|---|---|
+| Arco artesanal | 18 a 180 m | 1 a 4 cm |
+| Arco compuesto, tres tipos de flecha | 22 a 53 m | 1 a 6 cm |
+| Tirachinas | 21 a 24 m | 1 a 9 cm |
+| Arco artesanal, disparando al caminar | 32 m | 10 cm |
+
+## Qué hace
+
+- **Curva de tiro** para el arco artesanal, el arco compuesto y el tirachinas.
+- **Punto de impacto** que se ve del mismo tamaño de cerca y de lejos.
+- **Zoom al tensar del todo.** Opcional.
+- **Vista de costado al tensar.** Corre la vista un poco arriba y a la derecha, para que el arco no tape el blanco. Opcional.
+- **Las piedras del tirachinas vuelan donde se ven.** El juego las dibuja casi medio metro al lado de donde van de verdad.
+
+El grosor de la curva, el tamaño y color del punto, el zoom, la vista de costado y con qué armas sale están en **Mods > Precise Bow Aim > Settings**.
+
+## Bueno saberlo
+
+- La curva no adivina lo que se mueve: si el blanco corre, apunta adelante.
+- No incluye la ballesta, la lanza ni las armas de fuego.
+- Solo trabaja mientras apuntas. En mis pruebas la curva costó cerca de medio milisegundo por cuadro, y nada con el arco guardado.
+- No lo uses junto con otros mods de trayectoria del arco: verías dos curvas.
+
+## Multijugador
+
+Solo lo necesitas tú. Hasta ahora lo he probado en un jugador; si en cooperativo ves algo distinto, cuéntame.
+
+## Idiomas
+
+Español e inglés. Sigue el idioma de tu juego.
+
+## Créditos
+
+Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego. La curva y el punto usan los efectos del propio juego.
+
+## Licencia
+
+Copyright (c) 2026 edwingg. Todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos. No lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+
+Es un mod no oficial hecho por fans, sin relación con Endnight Games.

@@ -1,0 +1,31 @@
+Rideable Horse - Copyright (c) 2026 edwingg. All rights reserved.
+
+You may:
+- download and use this mod for free, alone or with friends;
+- show it in videos, streams and screenshots;
+- link to its page on sotf-mods.com.
+
+Without written permission from the author you may not:
+- re-upload or mirror it, on any site, or include its files in a modpack or another mod
+  (modpacks that only link to the original page on sotf-mods.com are fine);
+- copy, decompile to reuse, modify and redistribute, or sell its code or its own artwork;
+- present it as your own work;
+- use its code, files, texts or images to train, fine-tune or feed AI models or datasets.
+  The author expressly reserves these rights, including text and data mining.
+
+Third-party material is NOT covered by the restrictions above and keeps its own license:
+- Horse model: "Horse" by Henry S, Creative Commons Attribution 4.0 (CC BY 4.0)
+  https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9
+  http://creativecommons.org/licenses/by/4.0/
+  Changes: converted for the game, smaller textures, recolored mane, extra coats.
+- Neigh and snort sounds: public domain (CC0), bigsoundbank.com.
+Full list in RideableHorse/Caballo/CREDITS.txt.
+
+This is an unofficial fan-made mod. Sons Of The Forest belongs to Endnight Games.
+The mod is provided "as is", without warranty of any kind.
+
+------------------------------------------------------------------------------
+Español: todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos.
+Sin permiso escrito del autor no puedes resubirlo, copiar ni redistribuir su código,
+venderlo, presentarlo como tuyo ni usarlo para entrenar inteligencias artificiales.
+El modelo del caballo es de Henry S (CC BY 4.0) y conserva su propia licencia.

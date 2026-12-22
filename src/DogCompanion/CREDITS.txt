@@ -1,0 +1,10 @@
+Dog body: "white shepherd dog" by artwido2
+https://sketchfab.com/3d-models/white-shepherd-dog-6e877b703d4c4a1e903d82e6ccead766
+Movements: "Gray Wolf (Northwestern Wolf) (Rigged, Animated)" by Animal Animator
+https://sketchfab.com/3d-models/gray-wolf-northwestern-wolf-rigged-animated-747ff8f2e4ca4a4c8df2ae315db97c7b
+License of both: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: lighter mesh, new skeleton and fur, seven extra coats, the wolf's movements adapted to the dog's body, converted to a custom format for the game.
+
+Voice (public domain, CC0): recordings by Joseph SARDIN, bigsoundbank.com, trimmed and edited.
+Bark: "German shepherd barking" (ID 0112). Growl: "Spitz" (ID 0682). Panting: "Dogs panting" (ID 1547). Whine and howl: "Sled dog" (ID 2955).
+Footsteps and the shine of the fur use a sound and a shader of the game itself.

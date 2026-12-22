@@ -1,0 +1,11 @@
+{
+  "id": "RideableHorse",
+  "name": "Rideable Horse",
+  "author": "edwingg",
+  "version": "1.0.0",
+  "description": "Your own horse: whistle for it, ride it, and take a friend on the back. English and Spanish. Horse model by Henry S (CC BY 4.0).",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "url": "https://sotf-mods.com/profile/edwingg"
+}

@@ -1,0 +1,9 @@
+<Project>
+
+  <Target Name="InstallInGame" AfterTargets="Build" Condition="'$(Install)' == 'true'">
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GamePath)\Mods" />
+    <Copy SourceFiles="manifest.json;LICENSE.txt" DestinationFolder="$(GamePath)\Mods\$(AssemblyName)" />
+    <Copy SourceFiles="@(GameData)" DestinationFolder="$(GamePath)\Mods\$(AssemblyName)\%(GameData.DataDir)\%(RecursiveDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>

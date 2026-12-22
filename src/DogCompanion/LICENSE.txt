@@ -1,0 +1,34 @@
+Dog Companion - Copyright (c) 2026 edwingg. All rights reserved.
+
+You may:
+- download and use this mod for free, alone or with friends;
+- show it in videos, streams and screenshots;
+- link to its page on sotf-mods.com.
+
+Without written permission from the author you may not:
+- re-upload or mirror it, on any site, or include its files in a modpack or another mod
+  (modpacks that only link to the original page on sotf-mods.com are fine);
+- copy, decompile to reuse, modify and redistribute, or sell its code or its own artwork;
+- present it as your own work;
+- use its code, files, texts or images to train, fine-tune or feed AI models or datasets.
+  The author expressly reserves these rights, including text and data mining.
+
+Third-party material is NOT covered by the restrictions above and keeps its own license:
+- Dog body: "white shepherd dog" by artwido2, Creative Commons Attribution 4.0 (CC BY 4.0)
+  https://sketchfab.com/3d-models/white-shepherd-dog-6e877b703d4c4a1e903d82e6ccead766
+- Movements: "Gray Wolf (Northwestern Wolf) (Rigged, Animated)" by Animal Animator, CC BY 4.0
+  https://sketchfab.com/3d-models/gray-wolf-northwestern-wolf-rigged-animated-747ff8f2e4ca4a4c8df2ae315db97c7b
+  http://creativecommons.org/licenses/by/4.0/
+  Changes: lighter mesh, new skeleton and fur, extra coats, movements adapted, converted for the game.
+- Barks, growls and other dog sounds: public domain (CC0), Joseph SARDIN, bigsoundbank.com.
+Full list in DogCompanion/Dog/CREDITS.txt.
+
+This is an unofficial fan-made mod. Sons Of The Forest belongs to Endnight Games.
+The mod is provided "as is", without warranty of any kind.
+
+------------------------------------------------------------------------------
+Español: todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos.
+Sin permiso escrito del autor no puedes resubirlo, copiar ni redistribuir su código,
+venderlo, presentarlo como tuyo ni usarlo para entrenar inteligencias artificiales.
+El cuerpo de la perra es de artwido2 y los movimientos son de Animal Animator
+(CC BY 4.0): conservan su propia licencia.

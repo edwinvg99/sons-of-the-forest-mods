@@ -1,0 +1,28 @@
+<Project>
+
+  <!--
+    Lo común a todos los mods.
+    Si el juego está en otra carpeta:  dotnet build -p:GamePath="D:\...\Sons Of The Forest"
+    Para copiar el mod al juego:       dotnet build -c Release -p:Install=true
+    Para incluir las pruebas:          dotnet build -p:Prueba=si
+  -->
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Authors>edwingg</Authors>
+    <Copyright>Copyright (c) 2026 edwingg. All rights reserved.</Copyright>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <GamePath Condition="'$(GamePath)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Sons Of The Forest</GamePath>
+    <RL>$(GamePath)\_Redloader</RL>
+    <DefineConstants Condition="'$(Prueba)' == 'si'">$(DefineConstants);PRUEBA</DefineConstants>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+</Project>

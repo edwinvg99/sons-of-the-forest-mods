@@ -1,0 +1,100 @@
+<p align="center"><img src="docs/img/banner.jpg" width="100%" alt="Mods for Sons Of The Forest"></p>
+
+<p align="center">
+  <a href="README.md">Español</a> · <b>English</b>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/C%23-.NET%206-512BD4?style=flat-square&logo=dotnet&logoColor=white" alt="C# and .NET 6">
+  <img src="https://img.shields.io/badge/Unity-HDRP%20·%20IL2CPP-000000?style=flat-square&logo=unity&logoColor=white" alt="Unity HDRP and IL2CPP">
+  <img src="https://img.shields.io/badge/Harmony-runtime%20patching-f5a623?style=flat-square" alt="Harmony">
+  <img src="https://img.shields.io/badge/Python-NumPy%20·%20Blender-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/mods-8-2ea44f?style=flat-square" alt="8 mods">
+</p>
+
+Eight mods for **Sons Of The Forest**, a co-op survival game built with Unity. They add a horse two players can ride, a dog that brings your arrows back, 65 weapon skins, a shot curve that is accurate to within centimeters, and several information panels.
+
+The game has no official modding tools and its source code is not public. Each mod hooks into the running game, brings its own models and textures, and syncs between players.
+
+## The mods
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="src/RideableHorse/README.en.md"><img src="docs/img/RideableHorse/1_cover.jpg" alt="Rideable Horse"></a><br><b><a href="src/RideableHorse/README.en.md">Rideable Horse</a></b><br>Your own horse: whistle, ride, gallop, shoot from the saddle and carry a friend.</td>
+    <td width="50%" valign="top"><a href="src/DogCompanion/README.en.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.en.md">Dog Companion</a></b><br>A dog that follows you, warns you of enemies, tracks your prey and fetches things.</td>
+  </tr>
+  <tr>
+    <td valign="top"><a href="src/WeaponSkins/README.en.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.en.md">Weapon Skins</a></b><br>65 skins, several of them glowing and moving, plus a weapon and attachment panel.</td>
+    <td valign="top"><a href="src/PreciseBowAim/README.en.md"><img src="docs/img/PreciseBowAim/1_cover.jpg" alt="Precise Bow Aim"></a><br><b><a href="src/PreciseBowAim/README.en.md">Precise Bow Aim</a></b><br>Shows the arrow's path before you release it, and the arrow lands there.</td>
+  </tr>
+  <tr>
+    <td valign="top"><a href="src/PhotoMode/README.en.md"><img src="docs/img/PhotoMode/1_cover.jpg" alt="Photo Mode"></a><br><b><a href="src/PhotoMode/README.en.md">Photo Mode</a></b><br>Free camera, no interface, and your whole character in the shot.</td>
+    <td valign="top"><a href="src/EnemyHealthBars/README.en.md"><img src="docs/img/EnemyHealthBars/1_cover.jpg" alt="Enemy Health Bars"></a><br><b><a href="src/EnemyHealthBars/README.en.md">Enemy Health Bars</a></b><br>Small health bars, only on enemies you can actually see.</td>
+  </tr>
+  <tr>
+    <td valign="top"><a href="src/ProgressTree/README.en.md"><img src="docs/img/ProgressTree/1_cover.jpg" alt="Progress Tree"></a><br><b><a href="src/ProgressTree/README.en.md">Progress Tree</a></b><br>59 goals in a tree that fills itself in, one for each world.</td>
+    <td valign="top"><a href="src/WorldStats/README.en.md"><img src="docs/img/WorldStats/1_cover.jpg" alt="World Stats"></a><br><b><a href="src/WorldStats/README.en.md">World Stats</a></b><br>The numbers the game keeps and never shows, in one panel.</td>
+  </tr>
+</table>
+
+## What is interesting inside
+
+| Challenge | How it was solved |
+|---|---|
+| **Adding new animals without the Unity editor** | Python tools convert the model to a custom format, and the mod builds the mesh, bones and animations in memory. |
+| **Making the arrow land on the dot** | The curve runs the game's own simulation from the arrow's real release point. Measured error: 1 to 6 cm with a bow. |
+| **Showing players to each other on little bandwidth** | Each PC sends only the state of what it owns, about 50 bytes per packet, and the others work out the animation and sound. |
+| **Keeping the frame rate** | Every mod was measured. Searching for items on the ground went from 74 ms to 0.4 ms. |
+| **Testing without a second person online** | Test commands inside the game and a simulated player, with delay and lost packets. |
+
+The full explanation, with links to the code, is in **[Technical challenges](docs/technical-challenges.md)**.
+
+## Measurements
+
+Taken inside the game on a desktop PC. At about 60 to 70 FPS, a frame lasts 14 to 17 ms.
+
+| What | Cost or result |
+|---|---|
+| Whole horse, on screen | 0.3 ms per frame |
+| Glowing, moving skin | 0.05 ms per frame |
+| Glowing collar and leg bands | 0.007 ms per frame |
+| Shot curve | about 0.5 ms, only while aiming |
+| Aim, crafted bow from 18 to 180 m | 1 to 4 cm error |
+| Aim, compound bow from 22 to 53 m | 1 to 6 cm error |
+
+## Layout
+
+```
+src/
+  RideableHorse/  DogCompanion/  WeaponSkins/  PreciseBowAim/
+  PhotoMode/  EnemyHealthBars/  ProgressTree/  WorldStats/
+  Common/          language, settings panel and glow rings shared by the mods
+tools/             Python: 3D models, coats, skins and sounds
+docs/              technical challenges and screenshots
+```
+
+Each mod stands alone: it has its own project, page and settings, and does not need the others. In-game text follows the game's language, English or Spanish. Code comments are in Spanish.
+
+## Building
+
+You need the [.NET SDK](https://dotnet.microsoft.com/download), the game, and [RedLoader](https://github.com/ToniMacaroni/RedLoader) 0.8.6 or newer, started at least once so it generates its libraries.
+
+```powershell
+dotnet build SonsMods.slnx -c Release -p:GamePath="C:\path\to\Sons Of The Forest"
+```
+
+The repository contains no game files, 3D models, textures or sounds. It builds, but the horse, the dog and the skins will not show without that data: create it with the [tools](tools/README.md), or use the playable version.
+
+## Status
+
+- All eight mods have been submitted to [sotf-mods.com](https://sotf-mods.com) and are waiting for moderator review.
+- Tested in the game. The network code was rehearsed with simulated players; these versions still need a test between two PCs.
+- Dedicated servers are not supported yet.
+
+## Authorship, credits and license
+
+A project by **Edwin Velásquez** ([@edwinvg99](https://github.com/edwinvg99)), known in the modding community as **edwingg**. Developed with the help of AI (Claude Code); the ideas, decisions and in-game testing are mine.
+
+The horse, the dog and the sounds are based on openly licensed work: see [CREDITS.md](CREDITS.md).
+
+You may read the code, but not copy or redistribute it: **all rights reserved**, see [LICENSE.md](LICENSE.md). This is a fan project, not affiliated with Endnight Games.

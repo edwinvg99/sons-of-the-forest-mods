@@ -1,0 +1,23 @@
+# Créditos / Credits
+
+## Modelos 3D / 3D models — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+| Obra / Work | Autor / Author | Cambios / Changes |
+|---|---|---|
+| [Horse](https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9) | Henry S | Convertido para el juego, texturas más livianas, crin recoloreada y ocho pelajes más / Converted for the game, smaller textures, recolored mane and eight extra coats |
+| [white shepherd dog](https://sketchfab.com/3d-models/white-shepherd-dog-6e877b703d4c4a1e903d82e6ccead766) | artwido2 | Malla más liviana, esqueleto y pelo nuevos, siete pelajes más / Lighter mesh, new skeleton and fur, seven extra coats |
+| [Gray Wolf (Northwestern Wolf) (Rigged, Animated)](https://sketchfab.com/3d-models/gray-wolf-northwestern-wolf-rigged-animated-747ff8f2e4ca4a4c8df2ae315db97c7b) | Animal Animator | Solo sus movimientos, adaptados al cuerpo de la perra / Movements only, adapted to the dog's body |
+
+Los modelos no están en este repositorio; aparecen en las fotos. / The models are not in this repository; they appear in the screenshots.
+
+## Sonidos / Sounds — CC0
+
+Joseph SARDIN y / and DenisChardonnet, [bigsoundbank.com](https://bigsoundbank.com).
+
+## Herramientas / Tools
+
+[RedLoader y SonsSdk](https://github.com/ToniMacaroni/RedLoader) (Toni Macaroni), [Harmony](https://github.com/pardeike/Harmony), [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop), [Blender](https://www.blender.org), NumPy, SciPy, Pillow.
+
+## Juego / Game
+
+Sons Of The Forest es de Endnight Games. Proyecto de fans, sin relación con ellos. / Sons Of The Forest belongs to Endnight Games. Fan project, not affiliated with them.

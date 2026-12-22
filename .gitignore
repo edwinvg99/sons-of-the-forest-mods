@@ -1,0 +1,13 @@
+bin/
+obj/
+.vs/
+*.user
+*.dll
+*.pdb
+# Modelos, texturas y dibujos generados (ver tools/)
+src/RideableHorse/Caballo/
+src/DogCompanion/Dog/
+src/WeaponSkins/skins/
+*.glb
+*.fbx
+__pycache__/

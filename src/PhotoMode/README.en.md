@@ -1,0 +1,54 @@
+# Photo Mode
+
+[Español](README.md) · **English** · [← All mods](../../README.en.md)
+
+![Photo Mode](../../docs/img/PhotoMode/1_cover.jpg)
+
+One key hides the whole interface, shows your character and frees the camera. Frame it, click, and the photo is in your Pictures folder.
+
+## What you can do
+
+- **Free camera.** Move it anywhere up to 40 meters from you.
+- **Clean photos.** No bars, no hotbar, no crosshair, no hands floating in front of the camera.
+- **Your whole character.** With the clothes and the item you are holding, or hidden if you only want the scenery.
+- **Zoom and tilt.** From wide landscapes to close portraits.
+- **Safe.** The game keeps running, so if something hurts you, you go straight back to your character.
+
+## Controls
+
+| Key | What it does |
+|---|---|
+| `F9` | Enter and leave photo mode (`Esc` also leaves) |
+| `Click` | Take the photo |
+| `W A S D` | Move the camera |
+| `Q` / `E` | Down and up |
+| `Shift` | Faster |
+| Mouse wheel | Zoom |
+| Left and right arrows | Tilt |
+| `R` | Reset the camera |
+| `Tab` | Hide the help |
+
+Photos are saved in **Pictures > Sons Of The Forest**. The key, camera speed, mouse sensitivity and the rest are in **Mods > Photo Mode > Settings**.
+
+## Good to know
+
+- The world does not pause: enemies keep moving. Pick a quiet moment, or be brave.
+- With the ScopeWorks mod installed, your character's jacket and hands can look black while you hold the weapons that mod changes. Hold something else for the photo.
+
+## Multiplayer
+
+Only you need it. It works on any server because it only changes what you see.
+
+## Languages
+
+English and Spanish. It follows the language of your game.
+
+## Credits
+
+Mod by edwingg, made with the help of AI (Claude) and tested in game. The horse and the dog in the screenshots are my other mods.
+
+## License
+
+Copyright (c) 2026 edwingg. All rights reserved. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+
+This is an unofficial fan-made mod, not affiliated with Endnight Games.

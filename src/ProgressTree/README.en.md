@@ -1,0 +1,47 @@
+# Progress Tree
+
+[Español](README.md) · **English** · [← All mods](../../README.en.md)
+
+![Progress Tree](../../docs/img/ProgressTree/1_cover.jpg)
+
+What have you already found, and what is still out there? One key shows your whole journey through the island.
+
+## What it does
+
+- **59 goals in 9 branches:** caves, bunkers, ranged weapons, melee weapons, weapon attachments, key gear, keycards, treasures and hidden blueprints.
+- **It fills itself in.** Pick up an item or walk into a cave and the goal turns gold, with a small card at the top right.
+- **Hints when you want them.** Point at a goal to read where to look. You can turn hints off to avoid spoilers.
+- **What comes next.** The first missing goal of each branch has a white border.
+- **One tree per world.** Progress is stored inside each save, so a new world starts from zero.
+
+## Controls
+
+| Key | What it does |
+|---|---|
+| `Y` | Open and close the tree (`Esc` also closes) |
+
+The key, the cards and the hints can be changed in **Mods > ProgressTree > Settings**.
+
+## Good to know
+
+- In a world you already started, it counts what you carry at that moment. Caves and bunkers count from the first time you enter them with the mod installed.
+- Progress is written when you save the game.
+- There is a button to reset the progress of the current world.
+
+## Multiplayer
+
+Only you need it. Each player has their own tree, and it also works when you join a friend.
+
+## Languages
+
+English and Spanish. It follows the language of your game.
+
+## Credits
+
+Mod by edwingg, made with the help of AI (Claude) and tested in game.
+
+## License
+
+Copyright (c) 2026 edwingg. All rights reserved. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+
+This is an unofficial fan-made mod, not affiliated with Endnight Games.

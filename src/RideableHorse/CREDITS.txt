@@ -1,0 +1,8 @@
+Horse model: "Horse" by Henry S
+https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9
+License: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: converted to a custom format for the game, smaller textures, recolored mane and eight extra coats.
+
+Sounds (public domain, CC0) from bigsoundbank.com:
+Relincho1: "Horse Neighing #3" by Joseph SARDIN. Relincho2: "Neighing of a Horse #1" and Resoplido1: "Breath of a horse #2" by DenisChardonnet.
+Hoof steps, breathing and chewing are sounds of the game itself.
