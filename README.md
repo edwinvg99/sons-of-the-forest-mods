@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/mods-8-2ea44f?style=flat-square" alt="8 mods">
 </p>
 
-Ocho mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes animados, una curva de tiro con error de centímetros y varios paneles de información.
+Ocho mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes para las armas, una curva de tiro con error de centímetros y varios paneles de información.
 
 El juego no trae herramientas oficiales para esto ni publica su código. Cada mod se conecta al juego mientras corre, trae sus propios modelos y texturas, y se sincroniza entre jugadores.
 
