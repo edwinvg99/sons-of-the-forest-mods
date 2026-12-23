@@ -60,8 +60,9 @@ sequenceDiagram
 - Players without the mod receive nothing and can play as usual.
 - New data goes at the end of the packet, so old and new versions understand each other.
 - The game never tells guests an enemy's real health. In Enemy Health Bars, the host sends it.
+- In Rescue Alert, the host identifies each player by their connection, not by what the packet says, so nobody can send alerts in someone else's name.
 
-Code: [`RideableHorse/Red.cs`](../src/RideableHorse/Red.cs), [`EnemyHealthBars/Red.cs`](../src/EnemyHealthBars/Red.cs).
+Code: [`RideableHorse/Red.cs`](../src/RideableHorse/Red.cs), [`EnemyHealthBars/Red.cs`](../src/EnemyHealthBars/Red.cs), [`RescueAlert/Red.cs`](../src/RescueAlert/Red.cs).
 
 ## 4. Keeping the frame rate
 
@@ -82,9 +83,9 @@ Code: [`Movimiento.cs`](../src/WeaponSkins/Movimiento.cs), [`Traer.cs`](../src/D
 
 When built with `-p:Prueba=si`, the mods take commands from a text file while the game runs: move the player, spawn an enemy, switch weapons, take a screenshot or measure the cost per frame. None of this is in the public version.
 
-For the network there is a **simulated player**: what goes out comes back in as if another person had sent it, with delay and lost packets. This exposed bugs that a perfect connection hides.
+For the network there is a **simulated player**: what goes out comes back in as if another person had sent it, with delay and lost packets. This exposed bugs that a perfect connection hides. Rescue Alert was rehearsed with seven at once, some with the mod and some without.
 
-Code: [`RideableHorse/Tests.cs`](../src/RideableHorse/Tests.cs), [`DogCompanion/Tests.cs`](../src/DogCompanion/Tests.cs).
+Code: [`RideableHorse/Tests.cs`](../src/RideableHorse/Tests.cs), [`DogCompanion/Tests.cs`](../src/DogCompanion/Tests.cs), [`RescueAlert/Tests.cs`](../src/RescueAlert/Tests.cs).
 
 ## A bug worth telling
 

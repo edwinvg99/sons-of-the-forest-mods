@@ -1,0 +1,11 @@
+{
+  "id": "RescueAlert",
+  "name": "Rescue Alert",
+  "author": "edwingg",
+  "version": "1.1.0",
+  "description": "Know when a teammate goes down, why and where. Short protection when revived, and clear warnings before thirst or hunger kill you. English and Spanish.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "url": "https://sotf-mods.com/profile/edwingg"
+}

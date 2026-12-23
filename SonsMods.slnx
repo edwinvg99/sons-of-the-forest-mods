@@ -5,6 +5,7 @@
     <Project Path="src/PhotoMode/PhotoMode.csproj" />
     <Project Path="src/PreciseBowAim/PreciseBowAim.csproj" />
     <Project Path="src/ProgressTree/ProgressTree.csproj" />
+    <Project Path="src/RescueAlert/RescueAlert.csproj" />
     <Project Path="src/RideableHorse/RideableHorse.csproj" />
     <Project Path="src/WeaponSkins/WeaponSkins.csproj" />
     <Project Path="src/WorldStats/WorldStats.csproj" />

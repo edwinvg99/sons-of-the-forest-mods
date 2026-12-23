@@ -60,8 +60,9 @@ sequenceDiagram
 - Quien no tiene el mod no recibe nada y puede jugar igual.
 - Los datos nuevos van al final del paquete, así una versión vieja y una nueva se entienden.
 - El juego no les dice a los invitados la vida real de los enemigos. En Enemy Health Bars la manda el anfitrión.
+- En Rescue Alert el anfitrión identifica a cada jugador por su conexión, no por lo que dice el paquete. Así nadie puede avisar en nombre de otro.
 
-Código: [`RideableHorse/Red.cs`](../src/RideableHorse/Red.cs), [`EnemyHealthBars/Red.cs`](../src/EnemyHealthBars/Red.cs).
+Código: [`RideableHorse/Red.cs`](../src/RideableHorse/Red.cs), [`EnemyHealthBars/Red.cs`](../src/EnemyHealthBars/Red.cs), [`RescueAlert/Red.cs`](../src/RescueAlert/Red.cs).
 
 ## 4. No bajar los FPS
 
@@ -82,9 +83,9 @@ Código: [`Movimiento.cs`](../src/WeaponSkins/Movimiento.cs), [`Traer.cs`](../sr
 
 Compilando con `-p:Prueba=si`, los mods reciben órdenes desde un archivo de texto mientras el juego corre: mover al jugador, crear un enemigo, cambiar de arma, tomar una foto o medir el costo por cuadro. La versión pública no lleva nada de eso.
 
-Para la red hay un **jugador simulado**: lo que sale vuelve a entrar como si viniera de otra persona, con retraso y paquetes perdidos. Así aparecieron fallos que con una conexión perfecta no se ven.
+Para la red hay un **jugador simulado**: lo que sale vuelve a entrar como si viniera de otra persona, con retraso y paquetes perdidos. Así aparecieron fallos que con una conexión perfecta no se ven. Rescue Alert se ensayó con siete a la vez, unos con el mod y otros sin él.
 
-Código: [`RideableHorse/Tests.cs`](../src/RideableHorse/Tests.cs), [`DogCompanion/Tests.cs`](../src/DogCompanion/Tests.cs).
+Código: [`RideableHorse/Tests.cs`](../src/RideableHorse/Tests.cs), [`DogCompanion/Tests.cs`](../src/DogCompanion/Tests.cs), [`RescueAlert/Tests.cs`](../src/RescueAlert/Tests.cs).
 
 ## Un fallo que vale la pena contar
 

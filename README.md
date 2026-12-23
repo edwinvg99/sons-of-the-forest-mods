@@ -9,10 +9,10 @@
   <img src="https://img.shields.io/badge/Unity-HDRP%20·%20IL2CPP-000000?style=flat-square&logo=unity&logoColor=white" alt="Unity HDRP e IL2CPP">
   <img src="https://img.shields.io/badge/Harmony-parches%20en%20vivo-f5a623?style=flat-square" alt="Harmony">
   <img src="https://img.shields.io/badge/Python-NumPy%20·%20Blender-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/mods-8-2ea44f?style=flat-square" alt="8 mods">
+  <img src="https://img.shields.io/badge/mods-9-2ea44f?style=flat-square" alt="9 mods">
 </p>
 
-Ocho mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes para las armas, una curva de tiro con error de centímetros y varios paneles de información.
+Nueve mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes para las armas, una curva de tiro con error de centímetros, avisos de rescate y varios paneles de información.
 
 El juego no trae herramientas oficiales para esto ni publica su código. Cada mod se conecta al juego mientras corre, trae sus propios modelos y texturas, y se sincroniza entre jugadores.
 
@@ -20,20 +20,19 @@ El juego no trae herramientas oficiales para esto ni publica su código. Cada mo
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="src/RideableHorse/README.md"><img src="docs/img/RideableHorse/1_cover.jpg" alt="Rideable Horse"></a><br><b><a href="src/RideableHorse/README.md">Rideable Horse</a></b><br>Un caballo propio: silbar, montar, galopar, disparar desde la silla y llevar a un amigo atrás.</td>
-    <td width="50%" valign="top"><a href="src/DogCompanion/README.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.md">Dog Companion</a></b><br>Una perra que te sigue, avisa de los enemigos, rastrea la presa y trae cosas.</td>
+    <td width="33%" valign="top"><a href="src/RideableHorse/README.md"><img src="docs/img/RideableHorse/1_cover.jpg" alt="Rideable Horse"></a><br><b><a href="src/RideableHorse/README.md">Rideable Horse</a></b><br>Un caballo propio: silbar, montar, galopar, disparar desde la silla y llevar a un amigo atrás.</td>
+    <td width="33%" valign="top"><a href="src/DogCompanion/README.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.md">Dog Companion</a></b><br>Una perra que te sigue, avisa de los enemigos, rastrea la presa y trae cosas.</td>
+    <td width="33%" valign="top"><a href="src/WeaponSkins/README.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.md">Weapon Skins</a></b><br>65 camuflajes, varios con luz y movimiento, más un panel de armas y accesorios.</td>
   </tr>
   <tr>
-    <td valign="top"><a href="src/WeaponSkins/README.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.md">Weapon Skins</a></b><br>65 camuflajes, varios con luz y movimiento, más un panel de armas y accesorios.</td>
     <td valign="top"><a href="src/PreciseBowAim/README.md"><img src="docs/img/PreciseBowAim/1_cover.jpg" alt="Precise Bow Aim"></a><br><b><a href="src/PreciseBowAim/README.md">Precise Bow Aim</a></b><br>Muestra el camino de la flecha antes de soltarla, y la flecha cae ahí.</td>
-  </tr>
-  <tr>
     <td valign="top"><a href="src/PhotoMode/README.md"><img src="docs/img/PhotoMode/1_cover.jpg" alt="Photo Mode"></a><br><b><a href="src/PhotoMode/README.md">Photo Mode</a></b><br>Cámara libre, sin interfaz y con tu personaje completo en la foto.</td>
     <td valign="top"><a href="src/EnemyHealthBars/README.md"><img src="docs/img/EnemyHealthBars/1_cover.jpg" alt="Enemy Health Bars"></a><br><b><a href="src/EnemyHealthBars/README.md">Enemy Health Bars</a></b><br>Barras de vida pequeñas, solo en los enemigos que de verdad ves.</td>
   </tr>
   <tr>
     <td valign="top"><a href="src/ProgressTree/README.md"><img src="docs/img/ProgressTree/1_cover.jpg" alt="Progress Tree"></a><br><b><a href="src/ProgressTree/README.md">Progress Tree</a></b><br>59 logros en un árbol que se llena solo, uno distinto para cada mundo.</td>
     <td valign="top"><a href="src/WorldStats/README.md"><img src="docs/img/WorldStats/1_cover.jpg" alt="World Stats"></a><br><b><a href="src/WorldStats/README.md">World Stats</a></b><br>Los números que el juego lleva y nunca muestra, en un solo panel.</td>
+    <td valign="top"><a href="src/RescueAlert/README.md"><img src="docs/img/RescueAlert/1_cover.jpg" alt="Rescue Alert"></a><br><b><a href="src/RescueAlert/README.md">Rescue Alert</a></b><br>Avisa quién cayó, por qué y dónde, y protege unos segundos al que revive.</td>
   </tr>
 </table>
 
@@ -58,6 +57,7 @@ Tomadas dentro del juego, en un PC de escritorio. A unos 60-70 FPS, cada cuadro 
 | Caballo completo, a la vista | 0,3 ms por cuadro |
 | Camuflaje con luz y movimiento | 0,05 ms por cuadro |
 | Collar y bandas que brillan | 0,007 ms por cuadro |
+| Avisos de rescate, con siete jugadores caídos a la vez | 0,3 ms por cuadro |
 | Curva de tiro | cerca de 0,5 ms, solo al apuntar |
 | Puntería, arco artesanal de 18 a 180 m | 1 a 4 cm de error |
 | Puntería, arco compuesto de 22 a 53 m | 1 a 6 cm de error |
@@ -68,7 +68,8 @@ Tomadas dentro del juego, en un PC de escritorio. A unos 60-70 FPS, cada cuadro 
 src/
   RideableHorse/  DogCompanion/  WeaponSkins/  PreciseBowAim/
   PhotoMode/  EnemyHealthBars/  ProgressTree/  WorldStats/
-  Common/          idioma, panel de ajustes y aros de luz que comparten los mods
+  RescueAlert/
+  Common/          idioma, panel de ajustes, nombres de jugadores y aros de luz que comparten los mods
 tools/             Python: modelos 3D, pelajes, camuflajes y sonidos
 docs/              retos técnicos y fotos
 ```
@@ -87,7 +88,7 @@ El repositorio no incluye archivos del juego, modelos 3D, texturas ni sonidos. P
 
 ## Estado
 
-- Los ocho mods están enviados a [sotf-mods.com](https://sotf-mods.com) y en revisión por sus moderadores.
+- Los nueve mods están enviados a [sotf-mods.com](https://sotf-mods.com) y en revisión por sus moderadores.
 - Probados en el juego. La parte de red se ensayó con jugadores simulados; falta la prueba de estas versiones entre dos PC.
 - Los servidores dedicados todavía no son compatibles.
 

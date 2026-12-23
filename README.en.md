@@ -9,10 +9,10 @@
   <img src="https://img.shields.io/badge/Unity-HDRP%20·%20IL2CPP-000000?style=flat-square&logo=unity&logoColor=white" alt="Unity HDRP and IL2CPP">
   <img src="https://img.shields.io/badge/Harmony-runtime%20patching-f5a623?style=flat-square" alt="Harmony">
   <img src="https://img.shields.io/badge/Python-NumPy%20·%20Blender-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/mods-8-2ea44f?style=flat-square" alt="8 mods">
+  <img src="https://img.shields.io/badge/mods-9-2ea44f?style=flat-square" alt="9 mods">
 </p>
 
-Eight mods for **Sons Of The Forest**, a co-op survival game built with Unity. They add a horse two players can ride, a dog that brings your arrows back, 65 weapon skins, a shot curve that is accurate to within centimeters, and several information panels.
+Nine mods for **Sons Of The Forest**, a co-op survival game built with Unity. They add a horse two players can ride, a dog that brings your arrows back, 65 weapon skins, a shot curve that is accurate to within centimeters, rescue alerts, and several information panels.
 
 The game has no official modding tools and its source code is not public. Each mod hooks into the running game, brings its own models and textures, and syncs between players.
 
@@ -20,20 +20,19 @@ The game has no official modding tools and its source code is not public. Each m
 
 <table>
   <tr>
-    <td width="50%" valign="top"><a href="src/RideableHorse/README.en.md"><img src="docs/img/RideableHorse/1_cover.jpg" alt="Rideable Horse"></a><br><b><a href="src/RideableHorse/README.en.md">Rideable Horse</a></b><br>Your own horse: whistle, ride, gallop, shoot from the saddle and carry a friend.</td>
-    <td width="50%" valign="top"><a href="src/DogCompanion/README.en.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.en.md">Dog Companion</a></b><br>A dog that follows you, warns you of enemies, tracks your prey and fetches things.</td>
+    <td width="33%" valign="top"><a href="src/RideableHorse/README.en.md"><img src="docs/img/RideableHorse/1_cover.jpg" alt="Rideable Horse"></a><br><b><a href="src/RideableHorse/README.en.md">Rideable Horse</a></b><br>Your own horse: whistle, ride, gallop, shoot from the saddle and carry a friend.</td>
+    <td width="33%" valign="top"><a href="src/DogCompanion/README.en.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.en.md">Dog Companion</a></b><br>A dog that follows you, warns you of enemies, tracks your prey and fetches things.</td>
+    <td width="33%" valign="top"><a href="src/WeaponSkins/README.en.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.en.md">Weapon Skins</a></b><br>65 skins, several of them glowing and moving, plus a weapon and attachment panel.</td>
   </tr>
   <tr>
-    <td valign="top"><a href="src/WeaponSkins/README.en.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.en.md">Weapon Skins</a></b><br>65 skins, several of them glowing and moving, plus a weapon and attachment panel.</td>
     <td valign="top"><a href="src/PreciseBowAim/README.en.md"><img src="docs/img/PreciseBowAim/1_cover.jpg" alt="Precise Bow Aim"></a><br><b><a href="src/PreciseBowAim/README.en.md">Precise Bow Aim</a></b><br>Shows the arrow's path before you release it, and the arrow lands there.</td>
-  </tr>
-  <tr>
     <td valign="top"><a href="src/PhotoMode/README.en.md"><img src="docs/img/PhotoMode/1_cover.jpg" alt="Photo Mode"></a><br><b><a href="src/PhotoMode/README.en.md">Photo Mode</a></b><br>Free camera, no interface, and your whole character in the shot.</td>
     <td valign="top"><a href="src/EnemyHealthBars/README.en.md"><img src="docs/img/EnemyHealthBars/1_cover.jpg" alt="Enemy Health Bars"></a><br><b><a href="src/EnemyHealthBars/README.en.md">Enemy Health Bars</a></b><br>Small health bars, only on enemies you can actually see.</td>
   </tr>
   <tr>
     <td valign="top"><a href="src/ProgressTree/README.en.md"><img src="docs/img/ProgressTree/1_cover.jpg" alt="Progress Tree"></a><br><b><a href="src/ProgressTree/README.en.md">Progress Tree</a></b><br>59 goals in a tree that fills itself in, one for each world.</td>
     <td valign="top"><a href="src/WorldStats/README.en.md"><img src="docs/img/WorldStats/1_cover.jpg" alt="World Stats"></a><br><b><a href="src/WorldStats/README.en.md">World Stats</a></b><br>The numbers the game keeps and never shows, in one panel.</td>
+    <td valign="top"><a href="src/RescueAlert/README.en.md"><img src="docs/img/RescueAlert/1_cover.jpg" alt="Rescue Alert"></a><br><b><a href="src/RescueAlert/README.en.md">Rescue Alert</a></b><br>Tells you who went down, why and where, and briefly protects whoever is revived.</td>
   </tr>
 </table>
 
@@ -58,6 +57,7 @@ Taken inside the game on a desktop PC. At about 60 to 70 FPS, a frame lasts 14 t
 | Whole horse, on screen | 0.3 ms per frame |
 | Glowing, moving skin | 0.05 ms per frame |
 | Glowing collar and leg bands | 0.007 ms per frame |
+| Rescue alerts, seven players down at once | 0.3 ms per frame |
 | Shot curve | about 0.5 ms, only while aiming |
 | Aim, crafted bow from 18 to 180 m | 1 to 4 cm error |
 | Aim, compound bow from 22 to 53 m | 1 to 6 cm error |
@@ -68,7 +68,8 @@ Taken inside the game on a desktop PC. At about 60 to 70 FPS, a frame lasts 14 t
 src/
   RideableHorse/  DogCompanion/  WeaponSkins/  PreciseBowAim/
   PhotoMode/  EnemyHealthBars/  ProgressTree/  WorldStats/
-  Common/          language, settings panel and glow rings shared by the mods
+  RescueAlert/
+  Common/          language, settings panel, player names and glow rings shared by the mods
 tools/             Python: 3D models, coats, skins and sounds
 docs/              technical challenges and screenshots
 ```
@@ -87,7 +88,7 @@ The repository contains no game files, 3D models, textures or sounds. It builds,
 
 ## Status
 
-- All eight mods have been submitted to [sotf-mods.com](https://sotf-mods.com) and are waiting for moderator review.
+- All nine mods have been submitted to [sotf-mods.com](https://sotf-mods.com) and are waiting for moderator review.
 - Tested in the game. The network code was rehearsed with simulated players; these versions still need a test between two PCs.
 - Dedicated servers are not supported yet.
 
