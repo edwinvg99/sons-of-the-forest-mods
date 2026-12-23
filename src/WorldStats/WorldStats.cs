@@ -50,6 +50,7 @@ public class EstadisticasMod : SonsMod
             RLog.Warning("[Stats] network: " + ex.Message);
         }
         SdkEvents.OnWorldExited.Subscribe(Datos.Olvidar);
-        RLog.Msg("World Stats 1.0.0 loaded.");
+        SdkEvents.OnWorldExited.Subscribe(Red.Olvidar);
+        RLog.Msg("World Stats 1.0.1 loaded.");
     }
 }

@@ -2,6 +2,7 @@
 // SOLO PARA PRUEBAS (-p:Prueba=si): un segundo jugador simulado que contesta con los datos propios pasados por el paquete real.
 #if PRUEBA
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using HarmonyLib;
@@ -18,12 +19,13 @@ internal static class Prueba
         Path.Combine(Application.dataPath, "..", "UserData");
     private static string Orden =>
     Path.Combine(Dir, "Estadisticas_Orden.txt");
-    private static bool _pareja;
-    private static Mundo _copia;
+    internal static List<(uint con, byte[] datos)> Captura;
+    internal static bool SoyInvitado;
+    internal static readonly Dictionary<uint, ulong> Conexiones = new();
 
     private static UdpPacket Abrir(byte[] d)
     {
-        var q = new UdpPacket(d);
+        var q = new UdpPacket((Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>)d);
         q.ReadUShort();
         if (q.ReadByte() == 0)
             q.ReadUInt();
@@ -31,51 +33,40 @@ internal static class Prueba
         return q;
     }
 
-    internal static bool Paquete(Packets.EventPacket e)
+    private static Jugador Fingido(ulong id, ushort vida) =>
+        new() { Id = id, Vida = vida, VidaMax = 140, Fuerza = 12, Comidas = 1234, Fabricados = 77, FavoritaVeces = 9, Favorita = 453, Energia = 80, Comida = 35, Agua = 22, Descanso = 64, SubeFuerza = 7, Armadura = 4, Lugar = 3, Frio = true, Enfermo = true };
+
+    private static void Contar(string que)
     {
-        var d = e.Packet.DuplicateData();
-        var q = Abrir(d);
-        q.ReadByte();
-        byte t = q.ReadByte();
-        if (t == 1)
+        foreach (var c in Captura)
         {
-            if (_pareja)
-                Red.ProbarPedido();
-            return true;
+            var q = Abrir(c.datos);
+            q.ReadByte();
+            byte t = q.ReadByte();
+            string x = "";
+            if (t == 2) x = $" de {q.ReadULong()} vida {q.ReadUShort()}";
+            if (t == 3)
+            {
+                var o = new Mundo();
+                Red.Leer(q, o);
+                var m = Datos.M;
+                x = $" mundo igual {m.Arboles == o.Arboles
+                && m.UltimaVezHoras == o.UltimaVezHoras
+                && m.Enojo == o.Enojo
+                && m.Confianza == o.Confianza
+                && m.Muertes.SequenceEqual(o.Muertes)} ({o.Muertes.Count} tipos)";
+            }
+            if (t == 4)
+            {
+                var o = new Mundo();
+                Red.LeerVivos(q, o);
+                var m = Datos.M;
+                x = $" vivos igual {m.Vivos.SequenceEqual(o.Vivos) && m.Sitios.SequenceEqual(o.Sitios) && m.EnAldeas == o.EnAldeas} ({o.Vivos.Count})";
+            }
+            RLog.Msg($"[E]    sale a {(c.con == 0 ? "anfitrión" : c.con.ToString())}: tipo {t}{x}, {c.datos.Length} bytes");
         }
-        RLog.Msg($"[E] sale tipo {t}, {d.Length} bytes");
-        if (t == 2 && _pareja)
-        {
-            ulong id = q.ReadULong();
-            var j = Datos.Jugadores.First(x => x.Yo);
-            var o = new Jugador { Id = 777, Vida = 61, VidaMax = j.VidaMax, Fuerza = 12, Comidas = 1234, Fabricados = j.Fabricados, FavoritaVeces = j.FavoritaVeces, Favorita = j.Favorita, Energia = 80, Comida = 35, Agua = 22, Descanso = 64, SubeFuerza = 7, Armadura = 4, Lugar = 3, Frio = true, Enfermo = true };
-            var p = new UdpPacket(new byte[64]);
-            Red.Escribir(p, o);
-            p.Ptr = 0;
-            Red.ProbarJugador(p);
-        }
-        if (t == 3)
-        {
-            _copia ??= new Mundo();
-            Red.Leer(q, _copia);
-            var m = Datos.M;
-            RLog.Msg($"[E] mundo ida y vuelta igual: {m.Arboles == _copia.Arboles
-            && m.UltimaVezHoras == _copia.UltimaVezHoras
-            && m.Enojo == _copia.Enojo
-            && m.Confianza == _copia.Confianza
-            && m.Muertes.SequenceEqual(_copia.Muertes)} ({_copia.Muertes.Count} tipos)");
-        }
-        if (t == 4)
-        {
-            var o = new Mundo();
-            Red.LeerVivos(q, o);
-            var m = Datos.M;
-            RLog.Msg($"[E] vivos ida y vuelta igual: {m.Vivos.SequenceEqual(o.Vivos)
-            && m.Sitios.SequenceEqual(o.Sitios)
-            && m.EnAldeas == o.EnAldeas
-            && o.Vivos.Count > 0}");
-        }
-        return true;
+        RLog.Msg($"[E] {que}: {Captura.Count} paquetes | {Red.Resumen}");
+        Captura.Clear();
     }
 
     internal static void Paso()
@@ -106,10 +97,43 @@ internal static class Prueba
                 case "foto":
                     ScreenCapture.CaptureScreenshot(Path.Combine(Dir, a[1] + ".png"));
                     break;
-                case "pareja":
-                    _pareja = true;
-                    if (Datos.Jugadores.All(x => x.Id != 777))
-                        Datos.Jugadores.Add(new Jugador { Id = 777, Nombre = "Fantasma", Cuerpo = LocalPlayer.Transform });
+                case "red":
+                    Captura = a[1] == "1" ? new() : null;
+                    if (a[1] == "0")
+                    {
+                        SoyInvitado = false;
+                        Conexiones.Clear();
+                    }
+                    Red.Olvidar();
+                    break;      // red 1: no sale nada de verdad, se anota
+                case "con":
+                    Conexiones[uint.Parse(a[1])] = ulong.Parse(a[2]);
+                    if (Datos.Jugadores.All(x => x.Id != ulong.Parse(a[2])))
+                        Datos.Jugadores.Add(new Jugador { Id = ulong.Parse(a[2]), Nombre = "Fantasma " + a[2], Cuerpo = LocalPlayer.Transform });
+                    break;
+                case "llega":
+                    {
+                        var d = Red.Bytes(byte.Parse(a[2]), a.Length > 3 ? Fingido(ulong.Parse(a[3]), ushort.Parse(a[4])) : null);
+                        Red.Leer(Abrir(d), a[1] == "0" ? null : uint.Parse(a[1]));
+                        Contar(l);
+                        break;
+                    }      // llega conexión tipo [id vida]
+                case "invitado":
+                    SoyInvitado = a[1] == "1";
+                    Red.Olvidar();
+                    break;
+                case "saluda":
+                    Red.Repetir();
+                    Red.Saludar();
+                    Contar(l);
+                    break;
+                case "pide":
+                    Red.Pedir();
+                    Contar(l);
+                    break;
+                case "repite": Red.Repetir(); break;
+                case "tengo":
+                    RLog.Msg("[E] tengo " + string.Join(", ", Datos.Jugadores.Select(x => $"{x.Id}: datos {x.ConDatos} vida {x.Vida}")));
                     break;
                 case "ver":
                     {

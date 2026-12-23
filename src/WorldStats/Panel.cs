@@ -33,6 +33,7 @@ public class Panel : MonoBehaviour
                 Cerrar();
             return;
         }
+        Red.Saludar();
         if (_abierto)
         {
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(Config.Tecla.Value))

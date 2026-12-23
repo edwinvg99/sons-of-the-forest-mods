@@ -70,7 +70,16 @@ internal static class Datos
         M.Sitios.Clear();
     }
 
-    internal static bool Invitado => BoltNetwork.isRunning && BoltNetwork.isClient;
+    internal static bool Invitado
+    {
+        get
+        {
+#if PRUEBA
+            if (Prueba.SoyInvitado) return true;
+#endif
+            return BoltNetwork.isRunning && BoltNetwork.isClient;
+        }
+    }
 
     internal static ulong MiId()
     {
@@ -313,7 +322,7 @@ internal static class Datos
                 catch { }
             }
 #if PRUEBA
-        quedan.Add(777);
+        foreach (var f in Prueba.Conexiones.Values) quedan.Add(f);
 #endif
         Jugadores.RemoveAll(j => !j.Yo && !quedan.Contains(j.Id));
     }
