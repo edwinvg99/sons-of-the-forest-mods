@@ -9,6 +9,8 @@
 //  Montado: W avanza hacia donde miras, S retrocede, A/D giran, Mayús galopa, Espacio salta.
 //           Con clic derecho (apuntar) mantiene el rumbo, para disparar hacia los lados.
 //
+//  H            engancha el trineo de troncos que esté cerca de su cola (hasta 3 en fila). Mayús + H: los suelta (Trineo.cs).
+//
 //  El caballo es un modelo propio (Caballo.cs). Los alces del juego no se tocan: son salvajes.
 //  Si te alejas mucho deja de existir (no gasta nada) y reaparece donde lo dejaste.
 //  Multijugador (Red.cs): cada quien tiene su caballo y ve el del otro.
@@ -34,6 +36,7 @@ public static class Config
     public static ConfigCategory Category { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Activado { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> Tecla { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaTrineo { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<string> Nombre { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<string> Pelaje { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<string> Aros { get; private set; }
@@ -47,6 +50,7 @@ public static class Config
         Category = ConfigSystem.CreateFileCategory("RideableHorse", T("Caballo montable", "Rideable Horse"), "RideableHorse.cfg");
         Activado = Category.CreateEntry("activado", true, T("Montura activada", "Horse enabled"), T("Permite tener y montar tu caballo.", "Lets you own and ride your horse."));
         Tecla = Category.CreateEntry("tecla", KeyCode.J, T("Tecla del caballo", "Horse key"), T("Silbar, montar y bajarse. Con Mayús: sígueme o quédate aquí. Con Alt: cambiar el pelaje.", "Whistle, mount and dismount. With Shift: follow me or stay here. With Alt: change the coat."));
+        TeclaTrineo = Category.CreateEntry("tecla_trineo", KeyCode.H, T("Tecla del trineo", "Sled key"), T("Engancha el trineo de troncos que esté cerca de la cola del caballo (hasta 3). Con Mayús: los suelta.", "Hitches the log sled near your horse's tail (up to 3). With Shift: releases them."));
         Nombre = Category.CreateEntry("nombre", T("Trueno", "Thunder"), T("Nombre", "Name"), T("El nombre de tu caballo.", "Your horse's name."));
         Pelaje = Category.CreateEntry("pelaje", Caballo.NombreDe(0), T("Pelaje", "Coat"), T("Cómo es tu caballo. Los demás lo ven igual. En el juego: Alt y la tecla del caballo.", "What your horse looks like. Everyone sees it. In game: Alt and the horse key."));
         Pelaje.Value = Caballo.NombreDe(Caballo.Cual(Pelaje.Value));
@@ -68,6 +72,7 @@ public class DatosAlce
     public bool Tiene;
     public float X, Y, Z, Yaw;
     public bool Seguir;
+    public string Trineos;      // dónde estaban los trineos enganchados
 }
 
 public class GuardadoAlce : ICustomSaveable<DatosAlce>
@@ -115,7 +120,7 @@ public class AlceMod : SonsMod
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<Montura>();
         SdkEvents.OnWorldExited.Subscribe(() => Montura.Instancia?.AlSalir());
-        RLog.Msg("Rideable Horse 1.0.0 loaded.");
+        RLog.Msg("Rideable Horse 1.1.0 loaded.");
     }
 }
 
@@ -164,6 +169,7 @@ public partial class Montura : MonoBehaviour
     partial void RevisarOrdenes();
     partial void MedirSilla();
     partial void PasoEspejo();
+    partial void Costo(bool empieza);
 
     private bool _entro;      // ya se jugó en este mundo
     private static bool EnMundo =>
@@ -180,7 +186,7 @@ public partial class Montura : MonoBehaviour
     // ------------------------------------------------------------ guardar / cargar
     internal DatosAlce ParaGuardar()
     {
-        return new DatosAlce { Tiene = _tiene, Seguir = _seguir, X = _pos.x, Y = _pos.y, Z = _pos.z, Yaw = _yaw };
+        return new DatosAlce { Tiene = _tiene, Seguir = _seguir, X = _pos.x, Y = _pos.y, Z = _pos.z, Yaw = _yaw, Trineos = TrineosTexto() };
     }
 
     internal void AlSalir()
@@ -198,6 +204,10 @@ public partial class Montura : MonoBehaviour
         _detras = 0;
         _entro = false;
         Cargado = null;
+        _carga.SoltarTodos();
+        _volver.Clear();
+        _trineoCerca = null;
+        Convoy.Ocupados.Clear();
         _cab?.Mostrar(false);
         _fuera = false;
         OlvidarPiernas();
@@ -212,12 +222,18 @@ public partial class Montura : MonoBehaviour
         _seguir = d.Seguir;
         _pos = _hogar = new Vector3(d.X, d.Y, d.Z);
         _yaw = d.Yaw;
+        LeerTrineos(d.Trineos);
         RLog.Msg($"[RideableHorse] Loaded from the save at {_pos}.");
     }
 
     // ------------------------------------------------------------ aparecer / desaparecer
     private void Aparecer(Vector3 donde, float yaw)
     {
+        if (_volver.Count > 0 && Plano(donde - _pos).magnitude > 6f)
+        {
+            _volver.Clear();
+            Avisar(T($"{Config.Nombre.Value} dejó los trineos donde estaban.", $"{Config.Nombre.Value} left the sleds where they were."), 5f);
+        }
         _pos = donde;
         _yaw = yaw;
         _vel = 0f;
@@ -300,6 +316,7 @@ public partial class Montura : MonoBehaviour
     /// <summary>Deja de existir, pero se recuerda dónde está.</summary>
     private void Guardarlo()
     {
+        DejarCarga();
         _t = null;
         _cab?.Mostrar(false);
         _fuera = false;
@@ -317,6 +334,8 @@ public partial class Montura : MonoBehaviour
             if (_entro && LocalPlayer._instance != null && LocalPlayer.Transform != null)
             {
                 _velReal = _giroSuave = 0f;
+                if (_carga.L.Count > 0)
+                    PasoCarga();
                 Compartir();
                 Ajeno.Actualizar(Dt);
                 IrDetras();
@@ -324,11 +343,13 @@ public partial class Montura : MonoBehaviour
             return;
         }
         RevisarOrdenes();
-        Ciclo();
         PasoEspejo();
+        Costo(true);
+        Ciclo();
         Compartir();
         Ajeno.Actualizar(Dt);
         IrDetras();
+        Costo(false);
     }
 
     private void Ciclo()
@@ -356,6 +377,8 @@ public partial class Montura : MonoBehaviour
             else
                 Accion();
         }
+        if (Cursor.lockState == CursorLockMode.Locked && Teclado(Config.TeclaTrineo.Value))
+            AccionTrineo(Input.GetKey(KeyCode.LeftShift));
         if (Time.time < _sinCaidaHasta)
             LocalPlayer.FpCharacter._allowFallDamage = false;
         else if (_sinCaidaHasta > 0f && !_montado && _detras == 0)
@@ -397,6 +420,7 @@ public partial class Montura : MonoBehaviour
             if (_montado)
                 Conducir();
             else Libre();
+            PasoCarga();
         }
         catch (Exception ex)
         {
@@ -407,6 +431,15 @@ public partial class Montura : MonoBehaviour
 
     private void LateUpdate()
     {
+        Costo(true);
+        if (Vivo)
+        {
+            if (BoltNetwork.isClient)
+                foreach (var t in _carga.L)
+                    if (t.Vivo)
+                        t.Poner();
+            _carga.Dibujar(_cab, _pos, Quaternion.Euler(_pitch, _yaw, 0f));
+        }
         if (_montado && Vivo)
             PosturaJinete();
         if (Ajeno.Todos.Count > 0 && _entro)
@@ -416,6 +449,7 @@ public partial class Montura : MonoBehaviour
         if (_detras != 0)
             PosturaDetras();
         MedirSilla();
+        Costo(false);
     }
 
     private static bool Teclado(KeyCode k) => Input.GetKeyDown(k);
@@ -525,6 +559,8 @@ public partial class Montura : MonoBehaviour
                 if (o.SeDibuja && !o.Montado)
                     Letrero(o.Pos + Vector3.up * 2.25f, o.Nombre + T(" · de otro jugador", " · another player's"), new Color(0.6f, 0.85f, 1f));
         if (!Vivo) return;
+        if (_trineoCerca != null)
+            Letrero(_trineoCerca.transform.position + Vector3.up * 1.3f, $"[{Config.TeclaTrineo.Value}] {T("Enganchar a", "Hitch to")} {Config.Nombre.Value}", new Color(1f, 0.85f, 0.5f), 20f);
         if (_montado)
         {
             if (_energia < 99.5f)
@@ -545,9 +581,9 @@ public partial class Montura : MonoBehaviour
             : Config.Nombre.Value, new Color(1f, 0.85f, 0.5f));
     }
 
-    private void Letrero(Vector3 c, string txt, Color color)
+    private void Letrero(Vector3 c, string txt, Color color, float lejos = 14f)
     {
-        if ((_cam.transform.position - c).sqrMagnitude > 14f * 14f) return;
+        if ((_cam.transform.position - c).sqrMagnitude > lejos * lejos) return;
         Vector3 sp = _cam.WorldToScreenPoint(c);
         if (sp.z > 0f) Sombra(new Rect(sp.x - 160f, Screen.height - sp.y - 12f, 320f, 24f), txt, _est, color);
     }

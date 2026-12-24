@@ -93,6 +93,8 @@ internal static class AjustesPropios
 
     private static string Legible(string s)     // SiempreAtardecer → Siempre atardecer
     {
+        if (s is "Warm" or "Neutral" or "Cool")
+            return Idioma.T(s switch { "Warm" => "Cálida", "Cool" => "Fría", _ => "Neutra" }, s);
         var b = new StringBuilder();
         for (int i = 0; i < s.Length; i++)
         {

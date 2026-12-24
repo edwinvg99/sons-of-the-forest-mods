@@ -12,6 +12,7 @@ Your own horse in Sons Of The Forest. Whistle and it comes, jump on, gallop acro
 - **Ride.** Walk, trot, gallop and jump. It crosses shallow water, but refuses to go into deep water or caves.
 - **Fight from the saddle.** Hold right click and it keeps its course while you aim to the side.
 - **Ride with a friend.** Another player can sit behind you on the same horse.
+- **Haul logs.** Hitch up to three of the game's own log sleds behind your horse: 24 logs in one trip. The harness and ropes appear by themselves. A loaded horse gallops slower, tires sooner and cannot jump.
 - **Make it yours.** Nine coats, a custom name, and a glowing collar and leg bands so you can find it at night.
 - **It stays with you.** Tell it to follow you or to wait. It is stored in your save, and each world has its own horse.
 
@@ -26,13 +27,17 @@ Your own horse in Sons Of The Forest. Whistle and it comes, jump on, gallop acro
 | `Space` | Jump |
 | `Shift + J` | Follow me / stay here |
 | `Alt + J` | Change the coat |
+| `H` | Hitch the log sled near the horse's tail (up to 3) |
+| `Shift + H` | Release the sleds |
 
-You can change the key, name, coat, lights, gallop speed and volume in **Mods > Rideable Horse > Settings**.
+You can change the keys, name, coat, lights, gallop speed and volume in **Mods > Rideable Horse > Settings**.
 
 ## Multiplayer
 
 - Everyone who wants to see or ride horses needs the mod, the host included.
 - Each player has their own horse, and everybody sees it with its name, coat and lights.
+- To pull sleds, everyone should have version 1.1.0 or newer, the host above all.
+- **Sleds are new in co-op:** I tested them hosting a game with simulated players, not yet between two real PCs. If something looks wrong, please tell me in the comments.
 - Dedicated servers are not supported yet.
 
 ## Languages
@@ -43,7 +48,7 @@ English and Spanish. It follows the language of your game.
 
 - Horse model: ["Horse" by Henry S](https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Changes: converted for the game, smaller textures, recolored mane and eight extra coats.
 - Neighs and snorts: Joseph SARDIN and DenisChardonnet, [bigsoundbank.com](https://bigsoundbank.com) (CC0).
-- Mod by edwingg, made with the help of AI (Claude) and tested in game, alone and in co-op.
+- Mod by edwingg, made with the help of AI (Claude) and tested in game, alone and hosting with simulated players.
 
 ## License
 

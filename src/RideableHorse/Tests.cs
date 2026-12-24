@@ -70,6 +70,7 @@ public partial class Montura
         if (!_pruebas) return;
         PasoFuera();
         PasoFantasma();
+        PasoRuta();
         if (_pruebaChoque > 0)
         {
             _pruebaChoque--;
@@ -367,6 +368,90 @@ public partial class Montura
                 : "-")} | peor desvío: jinete/yo {_malMia:F3} pasajero {_malPas:F3} | peor salto {_saltoYo:F1} m/s | pasajeros {string.Join(" ; ", System.Linq.Enumerable.Select(Pasajero.Todos.Values, x => x.Resumen(_espina, _pos, _pitch, _yaw)))}");
                 _saltoYo = _malMia = _malPas = 0f;
                 break;
+            case "trineo": Sonda(p); break;
+            case "engancha": AccionTrineo(p.Length > 1); break;
+            case "atras_trineo":      // pone la sonda detrás del último
+                {
+                    Vector3 q = _carga.Punta(_pos, _yaw) - Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * F(p[1]);
+                    q = Suelo(q, 3f);
+                    q += Vector3.up * 0.1f;
+                    var qr = Quaternion.Euler(0f, _yaw + F(p[2]), 0f);
+                    _sonda._rigidbody.position = q;
+                    _sonda._rigidbody.rotation = qr;
+                    _sonda._rigidbody.velocity = Vector3.zero;
+                    _sonda.transform.SetPositionAndRotation(q, qr);
+                    break;
+                }
+            case "falsos":      // tres trineos para el caballo del "otro jugador"
+                for (uint i = 0; i < 3; i++)
+                {
+                    Sonda(new[] { "trineo", "crear", (10 + i * 5).ToString() });
+                    Sonda(new[] { "trineo", "llenar", "8" });
+                    Convoy.Falsos[101 + i] = _sonda;
+                }
+                break;
+            case "seguir":
+                _seguir = p[1] == "1";
+                _hogar = _pos;
+                break;
+            case "alejar":
+                Guardarlo();
+                _proxRevision = Time.time + F(p[1]);
+                break;
+            case "limpia":
+                _carga.SoltarTodos();
+                foreach (var x in UnityEngine.Object.FindObjectsOfType<Sons.Gameplay.LogSledController>())
+                    if ((x.transform.position - _pos).magnitude < 300f)
+                        UnityEngine.Object.Destroy(x.gameObject);
+                Convoy.Falsos.Clear();
+                break;
+            case "rompe": UnityEngine.Object.Destroy(_carga.L[int.Parse(p[1])].T.gameObject); break;
+            case "fantrineo":
+                _fanIds = new ulong[p.Length - 1];
+                {
+                    var l3 = System.Linq.Enumerable.ToList(System.Linq.Enumerable.OrderBy(System.Linq.Enumerable.Where(UnityEngine.Object.FindObjectsOfType<Sons.Gameplay.LogSledController>(), x => !Convoy.Ocupados.Contains(x.Pointer)), x => (x.transform.position - _pos).sqrMagnitude));
+                    for (int i = 0; i < _fanIds.Length; i++)
+                        _fanIds[i] = Convoy.IdDe(l3[int.Parse(p[i + 1])]);
+                    RLog.Msg("[RideableHorse] fantasma jala " + string.Join(" ", _fanIds));
+                }
+                break;
+            case "robar":
+                Ajeno.Recibir(Red.IdaYVuelta(new EstadoCaballo { Dueno = 1, Sec = 1, Existe = true, Pos = _pos + Vector3.right * 6f, Nombre = "X", Trineos = _carga.Datos(_pos) }));
+                break;
+            case "guardarmp":   // SOLO la copia temporal alojada
+                if (!BoltNetwork.isServer
+                    || !System.IO.Directory.Exists(Sons.Save.SaveGameManager.GetSaveFolderForId(Sons.Save.SaveGameType.Multiplayer, 999000111)))
+                {
+                    RLog.Warning("[RideableHorse] no es la copia");
+                    return;
+                }
+                Sons.Save.SaveGameManager.Save(Sons.Save.SaveGameManager.GetSaveFolderForId(Sons.Save.SaveGameType.Multiplayer, 999000111), "PRUEBA RESCATE", false);
+                break;
+            case "multitud":    // N jugadores a caballo, cada uno con tres trineos
+                _multi = int.Parse(p[1]);
+                _sinTri = p.Length > 2;
+                if (!_sinTri && Convoy.Falsos.Count == 0)
+                    for (uint i = 0; i < _multi * 3; i++)
+                    {
+                        Sonda(new[] { "trineo", "crear", (12 + i * 2).ToString() });
+                        Sonda(new[] { "trineo", "llenar", "8" });
+                        Convoy.Falsos[1000 + i] = _sonda;
+                    }
+                break;
+            case "costo":
+                _coHasta = Time.time + F(p[1]);
+                _coN = 0;
+                _coMs = 0;
+                break;
+            case "ruta":
+                _rutaHasta = Time.time + F(p[1]);
+                _rutaG = p.Length > 2 && p[2] == "1";
+                _rm = new float[8];
+                _rn = 0;
+                break;
+            case "carga":
+                RLog.Msg($"[RideableHorse] carga {_carga.L.Count}: " + string.Join(" | ", System.Linq.Enumerable.Select(_carga.L, t => $"pos {t.Pos} real {(t.T.position - t.Pos).magnitude:F3} m inclin {t.Pitch:F0}/{t.Roll:F0} vel {t.Vel:F1} largo {t.Largo:F2} atorado {t.Atorado:F1} id {t.Id}")) + $" troncos {_carga.Troncos} peso {_peso:F2} aguante {Aguante:F2} cerca {_trineoCerca != null} volver {_volver.Count} · ajenos: " + string.Join(" ", System.Linq.Enumerable.Select(Ajeno.Todos.Values, a => $"{a.Nombre}:{a.Carga.L.Count}[{string.Join(" ", System.Linq.Enumerable.Select(a.Carga.L, t => t.Pos + " real " + (t.T.position - t.Pos).magnitude.ToString("F3")))}]")));
+                break;
             case "estado": break;
             default: RLog.Warning("[RideableHorse] orden desconocida " + p[0]); return;
         }
@@ -398,6 +483,19 @@ public partial class Montura
                 Ajeno.Recibir(_colaFan[i].e);
                 _colaFan.RemoveAt(i--);
             }
+        if (_multi > 0 && _fanV > 0f && ya >= _proxFan) for (int k = 0; k < _multi; k++)
+        {
+            float R = 14f + k * 7f, A = _fanA * _fanR / R + k;
+            Func<float, Vector3> P = a => Suelo(_fanC + new Vector3(Mathf.Sin(a) * R, 0f, Mathf.Cos(a) * R), 3f);
+            var q0 = P(A);
+            var tt = new DatoTrineo[3];
+            for (int i = 0; i < 3; i++)
+            {
+                float b = A - (4.1f + i * 4.4f) / R;
+                tt[i] = new DatoTrineo { Id = (ulong)(1000 + k * 3 + i), Rel = P(b) - q0, Yaw = b * Mathf.Rad2Deg + 90f };
+            }
+            _colaFan.Add((ya + Random.Range(0.06f, 0.14f), Red.IdaYVuelta(new EstadoCaballo { Dueno = (ulong)(200 + k), Trineos = _sinTri ? Convoy.Ninguno : tt, Sec = (ushort)(_fanSec + 1), Existe = true, Montado = true, Pos = q0, Yaw = A * Mathf.Rad2Deg + 90f, Vel = _fanV, Energia = 80f, Nombre = "J" + k, Pelaje = (byte)(k % 6) })));
+        }
         if (_fanV <= 0f)
             return;
         _fanA += _fanV / _fanR * Dt;
@@ -409,7 +507,201 @@ public partial class Montura
         Vector3 En(float a) => Suelo(_fanC + new Vector3(Mathf.Sin(a) * _fanR, 0f, Mathf.Cos(a) * _fanR - _fanR), 3f);
         Vector3 a0 = En(_fanA), a1 = En(_fanA + 1.1f / _fanR), a2 = En(_fanA - 1.1f / _fanR);
         Vector3 d = a1 - a2;
-        _colaFan.Add((ya + Random.Range(0.06f, 0.14f), Red.IdaYVuelta(new EstadoCaballo { Dueno = 99, Sec = ++_fanSec, Existe = true, Montado = true, Pos = a0, Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Pitch = Mathf.Clamp(-Mathf.Atan2(d.y, Plano(d).magnitude) * Mathf.Rad2Deg, -32f, 32f), Vel = _fanV, Energia = 80f, Nombre = "Canela", Pelaje = 5 })));
+        _colaFan.Add((ya + Random.Range(0.06f, 0.14f), Red.IdaYVuelta(new EstadoCaballo { Dueno = 99, Trineos = FanTri(a0), Sec = ++_fanSec, Existe = true, Montado = true, Pos = a0, Yaw = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Pitch = Mathf.Clamp(-Mathf.Atan2(d.y, Plano(d).magnitude) * Mathf.Rad2Deg, -32f, 32f), Vel = _fanV, Energia = 80f, Nombre = "Canela", Pelaje = 5 })));
+    }
+
+    // ---------------------------------------------------------------- trineo de troncos
+    private float _rutaHasta, _rutaMs;
+    private bool _rutaG;
+    private float[] _rm = new float[8];
+    private int _rn;
+    private Vector3 _rutaMeta;
+
+    /// <summary>Maneja solo por el bosque y mide: qué tan lejos queda el trineo, si se hunde, si brinca.</summary>
+    private void PasoRuta()
+    {
+        if (_rutaHasta <= 0f) return;
+        if (Time.time > _rutaHasta)
+        {
+            _rutaHasta = 0f;
+            _usarPrueba = true;
+            _ejePrueba = Vector2.zero;
+            RLog.Msg($"[RideableHorse] ruta: cuadros {_rn}, separación máx {_rm[0]:F2} m, hundido/levantado máx {_rm[1]:F2} m, brinco máx {_rm[2]:F2} m, giro máx {_rm[3]:F0} °/s, dentro de algo {_rm[4] * 100f / Mathf.Max(1, _rn):F1} %, código {_rm[5] / Mathf.Max(1, _rn):F3} ms, vel máx {_rm[6]:F1}");
+            return;
+        }
+        _usarPrueba = true;
+        _galopePrueba = _rutaG;
+        if ((_rutaMeta - _pos).magnitude < 8f
+        || Random.value < 0.002f
+        || _rutaMeta == Vector3.zero
+        || (Mathf.Abs(_velReal) < 0.3f && Random.value < 0.02f))
+            _rutaMeta = _pos + new Vector3(Random.Range(-60f, 60f), 0f, Random.Range(-60f, 60f));
+        float obj = Mathf.Atan2(_rutaMeta.x - _pos.x, _rutaMeta.z - _pos.z) * Mathf.Rad2Deg, d = Mathf.DeltaAngle(_yaw, obj);
+        if (Bloqueado(Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward, 3f, out _))
+            d = 90f;
+        _ejePrueba = new Vector2(Mathf.Clamp(d / 20f, -1f, 1f), 1f);
+    }
+
+    private readonly Dictionary<IntPtr, (Vector3, float)> _ra = new();
+
+    private void MedirRuta(float ms)
+    {
+        if (_rutaHasta <= 0f || Time.time > _rutaHasta)
+            return;
+        _rn++;
+        _rm[5] += ms;
+        _rm[6] = Mathf.Max(_rm[6], _velReal);
+        Vector3 h = _pos - Quaternion.Euler(0f, _yaw, 0f) * Vector3.forward * 1.25f;
+        foreach (var t in _carga.L)
+        {
+            _rm[0] = Mathf.Max(_rm[0], Plano(h - t.Pos).magnitude);
+            if (AlturaSuelo(t.Pos, out float y))
+                _rm[1] = Mathf.Max(_rm[1], Mathf.Abs(y - t.Pos.y));
+            if (_ra.TryGetValue(t.C.Pointer, out var a))
+            {
+                _rm[2] = Mathf.Max(_rm[2], (t.Pos - a.Item1).magnitude);
+                _rm[3] = Mathf.Max(_rm[3], Mathf.Abs(Mathf.DeltaAngle(a.Item2, t.Yaw)) / Dt);
+            }
+            _ra[t.C.Pointer] = (t.Pos, t.Yaw);
+            if (Physics.CheckSphere(t.Pos + Vector3.up * 0.9f, 0.35f, _mascara, QueryTriggerInteraction.Ignore))
+                _rm[4]++;
+            h = t.Pos - t.Rot * Vector3.forward * 1.5f;
+        }
+    }
+
+    private Sons.Gameplay.LogSledController _sonda;
+
+    private void Sonda(string[] p)
+    {
+        if (p[1] == "crear")
+        {
+            var recs = Sons.Crafting.Structures.ScrewStructureManager._instance._database.Recipes;
+            for (int i = 0; i < recs.Count; i++)
+            {
+                var r = recs[i];
+                var pre = r.CompletedStructurePrefab;
+                if (pre == null || pre.GetComponentInChildren<Sons.Gameplay.LogSledController>(true) == null)
+                    continue;
+                Vector3 d = Suelo(LocalPlayer.Transform.position + Plano(LocalPlayer.Transform.forward).normalized * (p.Length > 2 ? F(p[2]) : 5f), 3f) + Vector3.up * 0.3f;
+                RLog.Msg($"[RideableHorse] trineo receta {r.Id} '{r.Name}' '{r.DisplayName}' prefab {pre.name} bolt {r.BoltPrefabId}");
+                GameObject g = BoltNetwork.isRunning
+                    ? BoltNetwork.Instantiate(pre, d, LocalPlayer.Transform.rotation).gameObject
+                    : UnityEngine.Object.Instantiate(pre, d, LocalPlayer.Transform.rotation);
+                {
+                    var be = g.GetComponent<BoltEntity>();
+                    RLog.Msg($"[RideableHorse] creado {g.name} entidad {(be != null
+                    ? be.isAttached + " " + be.prefabId.Value + " " + (be.isAttached ? be.networkId.Packed : 0)
+                    : "no")}");
+                }
+                g.SetActive(true);
+                g.GetComponentInChildren<Sons.Crafting.Structures.ScrewStructureWithStorageMobile>(true)?.SetRecipe(r);
+                _sonda = g.GetComponentInChildren<Sons.Gameplay.LogSledController>(true);
+                break;
+            }
+        }
+        if (_sonda == null || p[1] == "cerca")
+        {
+            float m = 1e9f;
+            foreach (var x in UnityEngine.Object.FindObjectsOfType<Sons.Gameplay.LogSledController>())
+            {
+                float q = (x.transform.position - LocalPlayer.Transform.position).magnitude;
+                RLog.Msg($"[RideableHorse] trineo {x.name} a {q:F1} m");
+                if (q < m)
+                {
+                    m = q;
+                    _sonda = x;
+                }
+            }
+        }
+        if (_sonda == null)
+        {
+            RLog.Msg("[RideableHorse] sin trineo");
+            return;
+        }
+        var c = _sonda;
+        var rb = c._rigidbody;
+        if (p[1] == "llenar")
+        {
+            var g = p.Length > 3 && p[3] == "piedra" ? c._stonesLayoutItemGroup
+            : p.Length > 3 && p[3] == "roca" ? c._rocksLayoutItemGroup
+            : c._logsLayoutItemGroup;
+            int n = 0;
+            for (int i = 0; i < int.Parse(p[2]); i++)
+                if (g.TryAddItem(null, g.ItemId, 1))
+                    n++;
+            g.RefreshItems();
+            RLog.Msg($"[RideableHorse] trineo +{n}: {g.GetCurrentCount()}/{g.MaxAmount}");
+        }
+        if (p[1] == "ver")
+        {
+            var sb = new StringBuilder();
+            void Baja(Transform t, int n)
+            {
+                Vector3 l = c.transform.InverseTransformPoint(t.position);
+                sb.Append(' ', n * 2).Append($"{t.name} L{t.gameObject.layer} {(t.gameObject.activeSelf ? "" : "(apagado) ")}pos {l.ToString("F2")} rot {(Quaternion.Inverse(c.transform.rotation) * t.rotation).eulerAngles.ToString("F0")} |");
+                foreach (var k in t.GetComponents<Component>())
+                {
+                    if (k == null)
+                        continue;
+                    string y = k.GetIl2CppType().Name;
+                    if (y == "Transform")
+                        continue;
+                    sb.Append(' ').Append(y);
+                    var col = k.TryCast<Collider>();
+                    if (col != null)
+                        sb.Append($"[{(col.isTrigger ? "gatillo " : "")}{(col.enabled ? "" : "apagado ")}c {c.transform.InverseTransformPoint(col.bounds.center).ToString("F2")} t {col.bounds.size.ToString("F2")}]");
+                    var mf = k.TryCast<MeshFilter>();
+                    if (mf != null && mf.sharedMesh != null)
+                        sb.Append($"[{mf.sharedMesh.name} {mf.sharedMesh.bounds.size.ToString("F2")}]");
+                }
+                sb.AppendLine();
+                if (n < 9) for (int i = 0; i < t.childCount; i++) Baja(t.GetChild(i), n + 1);
+            }
+            Baja(c.transform, 0);
+            File.WriteAllText(Path.Combine(_dir, "RideableHorse_Trineo.txt"), sb.ToString());
+        }
+        if (p[1] == "suave") { rb.isKinematic = p[2] == "1"; }
+        var e = c.GetBoltEntity();
+        var ss = c._screwStructure;
+        RLog.Msg($"[RideableHorse] trineo raíz {c.transform.root.name} obj {c.name} pos {c.transform.position} rot {c.transform.eulerAngles} | masa {rb.mass} kin {rb.isKinematic} grav {rb.useGravity} drag {rb.drag}/{rb.angularDrag} vel {rb.velocity.magnitude:F2} dormido {rb.IsSleeping()} res {rb.constraints} | troncos {c._logsLayoutItemGroup?.GetCurrentCount()}/{c._logsLayoutItemGroup?.MaxAmount} (item {c._logsLayoutItemGroup?.ItemId}) piedras {c._stonesLayoutItemGroup?.GetCurrentCount()}/{c._stonesLayoutItemGroup?.MaxAmount} rocas {c._rocksLayoutItemGroup?.GetCurrentCount()}/{c._rocksLayoutItemGroup?.MaxAmount} lleno {c.GetStorageFullFactor():F2} | conectado yo {c.IsLocalPlayerConnected()} otro {c.IsPlayerConnected()} proxy {c.IsClientProxy} volcado {c.IsFlipped()} | entidad {(e != null && e.isAttached ? e.networkId.Packed.ToString() : "-")} | jugador en {c.transform.InverseTransformPoint(c.PlayerAttachPoint.position).ToString("F2")} pivote {c.transform.InverseTransformPoint(c.PushPivot.position).ToString("F2")} capas suelo {(int)c.GetGroundCollisionMask():x}");
+    }
+
+    private ulong[] _fanIds = Array.Empty<ulong>();
+
+    private DatoTrineo[] FanTri(Vector3 cab)
+    {
+        var t = new DatoTrineo[_fanIds.Length];
+        for (int i = 0; i < t.Length; i++)
+        {
+            float a = _fanA - (4.1f + i * 4.4f) / _fanR;
+            Vector3 q = Suelo(_fanC + new Vector3(Mathf.Sin(a) * _fanR, 0f, Mathf.Cos(a) * _fanR - _fanR), 3f);
+            t[i] = new DatoTrineo { Id = _fanIds[i], Rel = q - cab, Yaw = a * Mathf.Rad2Deg + 90f };
+        }
+        return t;
+    }
+
+    private bool _sinTri;
+    private int _multi, _coN;
+    private float _coHasta;
+    private double _coMs;
+    private readonly System.Diagnostics.Stopwatch _coR = new();
+
+    partial void Costo(bool empieza)
+    {
+        if (_coHasta <= 0f)
+            return;
+        if (empieza)
+        {
+            _coR.Restart();
+            return;
+        }
+        _coMs += _coR.Elapsed.TotalMilliseconds;
+        _coN++;
+        if (Time.time > _coHasta)
+        {
+            RLog.Msg($"[RideableHorse] costo {_coMs / _coN * 2:F3} ms por cuadro, {_coN / 2} cuadros, {Ajeno.Todos.Count} ajenos, FPS {1f / Time.smoothDeltaTime:F0}");
+            _coHasta = 0f;
+        }
     }
 
     private static string ParchesAlce()

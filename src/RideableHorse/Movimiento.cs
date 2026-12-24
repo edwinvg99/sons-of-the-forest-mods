@@ -160,8 +160,22 @@ public partial class Montura
         Animar();
     }
 
-    private void Girar(float haciaYaw, float gradosSeg, float dt) =>
-        _yaw = Mathf.MoveTowardsAngle(_yaw, haciaYaw, gradosSeg * dt);
+    /// <summary>Cuánto corre con lo que jala: 1 sin carga, 0,6 con tres trineos llenos.</summary>
+    private float Aguante => 1f - Mathf.Min(0.4f, _peso * 0.1334f);
+
+    private void Girar(float haciaYaw, float gradosSeg, float dt)
+    {
+        if (_carga.L.Count == 0)
+        {
+            _yaw = Mathf.MoveTowardsAngle(_yaw, haciaYaw, gradosSeg * dt);
+            return;
+        }
+        // con trineos gira más abierto, para no meterse entre su propia carga, y no se dobla sobre el primero
+        gradosSeg = Mathf.Min(gradosSeg, Mathf.Max(28f, Mathf.Abs(_vel) / (2.8f + _carga.L.Count) * Mathf.Rad2Deg));
+        float antes = Mathf.DeltaAngle(_carga.L[0].Yaw, _yaw), paso = Mathf.MoveTowardsAngle(_yaw, haciaYaw, gradosSeg * dt) - _yaw;
+        if (Mathf.Abs(antes) > 65f && antes * paso > 0f) return;
+        _yaw += paso;
+    }
 
     // ------------------------------------------------------------ comportamiento libre
     private void Libre()
@@ -203,13 +217,13 @@ public partial class Montura
             meta = yo;
             _paseando = false;
             _estadoHasta = Time.time + Random.Range(3f, 7f);
-            vel = distYo > 22f ? Config.VelGalope.Value : distYo > 10f ? 6f : 2f;
+            vel = distYo > 22f ? Config.VelGalope.Value * Aguante : distYo > 10f ? 6f * Aguante : 2f;
         }
         else
         {
             Vector3 centro = _seguir ? yo : _hogar;
             float radio = _seguir ? 7f : RadioHogar;
-            if (Plano(centro - _pos).magnitude > radio + 3f)
+            if (Plano(centro - _pos).magnitude > radio + 3f && _carga.L.Count == 0)
             {
                 _paseando = true;
                 _destino = centro;
@@ -217,7 +231,7 @@ public partial class Montura
             }
             if (Time.time > _estadoHasta)
             {
-                _paseando = !_paseando && Random.value < 0.6f;
+                _paseando = !_paseando && Random.value < 0.6f && _carga.L.Count == 0;      // con carga no se va a pasear
                 if (_paseando)
                 {
                     float a = Random.Range(0f, Mathf.PI * 2f), r = Random.Range(3f, radio);
@@ -269,6 +283,7 @@ public partial class Montura
                 _pos = libre;
                 _vel = 0f;
                 _enAire = false;
+                _carga.Alinear(_pos, _yaw);
             }
         }
     }

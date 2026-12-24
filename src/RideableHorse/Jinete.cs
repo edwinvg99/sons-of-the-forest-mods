@@ -12,7 +12,7 @@ public partial class Montura
     private float _alturaSilla = 0.10f, _atrasSilla = -0.03f;         // cadera sobre el hueco de la silla
     private Transform _espina;
     private Vector3 _ultimoSeco;
-    private float _proxAguaAviso;
+    private float _proxAguaAviso, _proxAtras;
 #if PRUEBA
     private Vector2 _ejePrueba;
     private bool _galopePrueba, _usarPrueba, _saltoPrueba;
@@ -100,6 +100,7 @@ public partial class Montura
             _vel = 0f;
             _enAire = false;
             _ultimoSeco = _pos;
+            _carga.Alinear(_pos, _yaw);
         }
         if (LocalPlayer.IsInCaves)
         {
@@ -142,14 +143,30 @@ public partial class Montura
         bool apuntando = activo && Input.GetMouseButton(1);
 
         if (galope && ws > 0f && !_cansado)
-            _energia = Mathf.Max(0f, _energia - 5f * dt);
+            _energia = Mathf.Max(0f, _energia - (5f + _peso * 1.5f) * dt);
         else
             _energia = Mathf.Min(100f, _energia + 9f * dt);
         if (_energia <= 0f)
             _cansado = true;
         else if (_energia > 30f) _cansado = false;
 
-        float meta = ws > 0f ? (galope && !_cansado ? Config.VelGalope.Value : 5f) : ws < 0f ? -1.6f : 0f;
+        float meta = ws > 0f ? (galope && !_cansado
+            ? Config.VelGalope.Value * Aguante
+            : 5f * Mathf.Lerp(1f, Aguante, 0.5f))
+            : ws < 0f ? -1.6f
+            : 0f;
+        if (meta < 0f && _carga.L.Count > 0)
+        {   // con un trineo retrocede despacio y si va derecho; con varios se amontonarían
+            bool puede = _carga.L.Count == 1 && Mathf.Abs(Mathf.DeltaAngle(_carga.L[0].Yaw, _yaw)) < 45f;
+            meta = puede ? -1f : 0f;
+            if (!puede && Time.time > _proxAtras)
+            {
+                _proxAtras = Time.time + 6f;
+                Avisar(_carga.L.Count > 1
+                ? Comun.Idioma.T("Con más de un trineo no puede retroceder.", "It can't back up with more than one sled.")
+                : Comun.Idioma.T("Endereza el trineo para retroceder.", "Straighten the sled to back up."), 3f);
+            }
+        }
         bool agua = LocalPlayer.InWater;
         if (agua) meta = Mathf.Clamp(meta, -1.6f, 2.5f);
 
@@ -164,6 +181,11 @@ public partial class Montura
         else if (ad != 0f) Girar(_yaw + ad * 90f, giroMax * 0.7f, dt);
 
         _vel = Mathf.MoveTowards(_vel, meta, (Mathf.Abs(meta) > Mathf.Abs(_vel) ? 6f : 11f) * dt);
+        if (salto && _carga.L.Count > 0)
+        {
+            salto = false;
+            Avisar(Comun.Idioma.T("Con trineos no puede saltar.", "It can't jump while pulling sleds."), 2f);
+        }
         if (salto && !_enAire && !agua)
         {
             _enAire = true;

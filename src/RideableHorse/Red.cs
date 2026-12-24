@@ -21,7 +21,7 @@ namespace RideableHorse;
 internal class EstadoCaballo
 {
     public const byte Version = 1;
-    public const int Largo = 1 + 4 + 8 + 2 + 1 + 12 + 2 + 1 + 2 + 2 + 1 + 1 + 1 + 1 + 24 + 1 + 8 + 1;
+    public const int Largo = 1 + 4 + 8 + 2 + 1 + 12 + 2 + 1 + 2 + 2 + 1 + 1 + 1 + 1 + 24 + 1 + 8 + 1 + 1 + Convoy.Max * 18;
     public uint Mundo;
     public ulong Dueno;
     public ushort Sec;      // Mundo: qué partida es (lo dice el anfitrión)
@@ -30,6 +30,7 @@ internal class EstadoCaballo
     public float Yaw, Pitch, Vel, Vy, Energia;
     public byte Ocio, Relinchos;
     public string Nombre = "";
+    public DatoTrineo[] Trineos = Convoy.Ninguno;      // desde la 1.1: los trineos que jala
     public byte Pelaje, Aros;
     public ulong Detras;      // desde la 0.6: su pelaje y en el caballo de quién va sentado atrás (0: ninguno)
 
@@ -39,7 +40,7 @@ internal class EstadoCaballo
         p.WriteUInt(Mundo);
         p.WriteULong(Dueno);
         p.WriteUShort(Sec);
-        p.WriteByte((byte)((Existe ? 1 : 0) | (Montado ? 2 : 0) | (EnAire ? 4 : 0) | (Duro ? 8 : 0) | 16 | 32));      // 32: y de último el color de sus aros, desde la 0.7. 16: al final viene lo de la 0.6 (las versiones viejas no lo leen y siguen funcionando)
+        p.WriteByte((byte)((Existe ? 1 : 0) | (Montado ? 2 : 0) | (EnAire ? 4 : 0) | (Duro ? 8 : 0) | 16 | 32 | (Trineos.Length > 0 ? 64 : 0)));      // 32: y de último el color de sus aros, desde la 0.7. 16: al final viene lo de la 0.6 (las versiones viejas no lo leen y siguen funcionando)
         p.WriteFloat(Pos.x);
         p.WriteFloat(Pos.y);
         p.WriteFloat(Pos.z);
@@ -58,7 +59,23 @@ internal class EstadoCaballo
         p.WriteByte(Pelaje);
         p.WriteULong(Detras);
         p.WriteByte(Aros);
+        if (Trineos.Length == 0) return;
+        int nt = System.Math.Min(Trineos.Length, Convoy.Max);
+        p.WriteByte((byte)nt);
+        for (int i = 0; i < nt; i++)
+        {
+            var t = Trineos[i];
+            p.WriteULong(t.Id);
+            p.WriteShort(Cm(t.Rel.x));
+            p.WriteShort(Cm(t.Rel.y));
+            p.WriteShort(Cm(t.Rel.z));
+            p.WriteUShort((ushort)(Mathf.Repeat(t.Yaw, 360f) / 360f * 65535f));
+            p.WriteByte((byte)Mathf.Clamp(t.Pitch + 64f, 0f, 255f));
+            p.WriteByte((byte)Mathf.Clamp(t.Roll + 64f, 0f, 255f));
+        }
     }
+
+    private static short Cm(float m) => (short)Mathf.Clamp(m * 100f, -32000f, 32000f);
 
     public static EstadoCaballo Leer(UdpPacket p)
     {
@@ -88,6 +105,16 @@ internal class EstadoCaballo
             e.Detras = p.ReadULong();
             if ((b & 32) != 0)
                 e.Aros = p.ReadByte();
+        }
+        if ((b & 64) != 0)
+        {
+            e.Trineos = new DatoTrineo[System.Math.Min((int)p.ReadByte(), Convoy.Max)];
+            for (int i = 0; i < e.Trineos.Length; i++)
+            {
+                ulong id = p.ReadULong();
+                float tx = p.ReadShort() / 100f, ty = p.ReadShort() / 100f, tz = p.ReadShort() / 100f, yw = p.ReadUShort() / 65535f * 360f;
+                e.Trineos[i] = new DatoTrineo { Id = id, Rel = new Vector3(tx, ty, tz), Yaw = yw, Pitch = p.ReadByte() - 64f, Roll = p.ReadByte() - 64f };
+            }
         }
         return float.IsFinite(x) && float.IsFinite(y) && float.IsFinite(z) ? e : null;
     }
@@ -241,6 +268,7 @@ internal class Ajeno
             Todos[e.Dueno] = a = new Ajeno();
         }
         a.Nuevo(e);
+        if (e.Trineos.Length > 0) Montura.Instancia?.Ceder(e);
     }
 
     private void Nuevo(EstadoCaballo e)
@@ -297,6 +325,7 @@ internal class Ajeno
         {
             try
             {
+                a.DibujarCarga();
                 a.SentarJinete();
             }
             catch (Exception ex)
@@ -318,8 +347,25 @@ internal class Ajeno
 
     private void Quitar()
     {
+        _carga.SoltarTodos();
         _cab?.Destruir();
         _cab = null;
+    }
+
+    private readonly Convoy _carga = new();
+    internal Convoy Carga => _carga;
+
+    /// <summary>Después de mover los huesos. De invitado, el juego acaba de poner el trineo donde dice el anfitrión (con retraso): manda la nuestra, pegada al caballo.</summary>
+    private void DibujarCarga()
+    {
+        if (_carga.L.Count == 0 && !_carga.Vestido)
+            return;
+        if (BoltNetwork.isClient)
+            foreach (var t in _carga.L)
+                if (t.Vivo)
+                    t.Poner();
+        if (SeDibuja)
+            _carga.Dibujar(_cab, _pos, Quaternion.Euler(_pitch, _yaw, 0f));
     }
 
     private bool Paso(float dt)
@@ -346,6 +392,17 @@ internal class Ajeno
         }
 #endif
         bool cerca = (LocalPlayer.Transform.position - _pos).sqrMagnitude < 150f * 150f;
+        // el anfitrión mueve el trineo de verdad aunque esté lejos; un invitado solo los que ve
+        if (cerca || BoltNetwork.isServer)
+        {
+            if (_e.Trineos.Length > 0 || _carga.L.Count > 0)
+            {
+                _carga.Igualar(_e.Trineos, _pos);
+                _carga.Seguir(_e.Trineos, _pos, dt);
+            }
+        }
+        else if (_carga.L.Count > 0)
+            _carga.SoltarTodos();
         if (!cerca)
         {
             if (SeDibuja) _cab.Mostrar(false);
@@ -505,6 +562,7 @@ public partial class Montura
         byte ocio = existe ? _cab.Ocio : (byte)0;
         byte pelaje = existe ? (byte)_cab.Pelaje : (byte)0;
         bool cambio = existe != _env.Existe
+            || (existe && _carga.L.Count != _env.Trineos.Length)
             || _detras != _env.Detras
             || (existe && (pelaje != _env.Pelaje || _cab.Aros.Puesto != _env.Aros))
             || (existe
@@ -554,7 +612,8 @@ public partial class Montura
             Nombre = Config.Nombre.Value,
             Pelaje = pelaje,
             Detras = _detras,
-            Aros = existe ? _cab.Aros.Puesto : (byte)0
+            Aros = existe ? _cab.Aros.Puesto : (byte)0,
+            Trineos = existe ? _carga.Datos(_pos) : Convoy.Ninguno
         };
 #if PRUEBA
         Enviados++;
@@ -563,6 +622,9 @@ public partial class Montura
             if (UnityEngine.Random.value < 1f / 12f) return;
             var r = Red.IdaYVuelta(e);
             r.Dueno++;
+            if (Convoy.Falsos.Count > 0)
+                for (int i = 0; i < r.Trineos.Length; i++)
+                    r.Trineos[i].Id = 101u + (uint)i;
             r.Pos += Quaternion.Euler(0f, _yaw, 0f) * Vector3.right * 3.2f;
             _cola.Add((ya + UnityEngine.Random.Range(0.06f, 0.14f), r));
             return;

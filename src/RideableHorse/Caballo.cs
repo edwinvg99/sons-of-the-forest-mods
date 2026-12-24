@@ -63,8 +63,10 @@ internal class Caballo
         public int[] Padre, Mov;
         public Vector3[] P0;
         public Quaternion[] Q0;
-        public Mesh Malla, Crin;
-        public Material Silla;
+        public Mesh Malla, Crin, Arnes;
+        public Material Silla, Cuero;
+        public Vector3[] Punta;
+        public int HuesoPunta;
         public Texture2D Normal;
         public Clip[] Clips;
         public readonly Dictionary<string, int> Id = new();
@@ -148,6 +150,7 @@ internal class Caballo
         }
         k.Malla = Armar("Caballo", tris[0], tris[2]);
         k.Crin = Armar("CaballoCrin", tris[1]);
+        CargarArnes(k, bind);
         k.Mov = Leer<int>(r, nm);
         k.Clips = new Clip[nc];
         for (int i = 0; i < nc; i++)
@@ -164,6 +167,65 @@ internal class Caballo
         Array.Clear(_crines, 0, _crines.Length);
         return _modelo = k;
     }
+
+    // la pechera para jalar: se mueve con la piel. Sale de herramientas_modelo/arnes.py
+    private static void CargarArnes(Modelo k, Matrix4x4[] bind)
+    {
+        string f = Path.Combine(Carpeta, "Arnes.bin");
+        if (!File.Exists(f)) return;
+        using var r = new BinaryReader(new MemoryStream(File.ReadAllBytes(f)));
+        if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "ARN1")
+            return;
+        k.HuesoPunta = r.ReadInt32();
+        int nv = r.ReadInt32(), ni = r.ReadInt32();
+        k.Punta = Leer<Vector3>(r, 2);
+        var m = new Mesh { name = "CaballoArnes", hideFlags = HideFlags.DontUnloadUnusedAsset };
+        m.vertices = Leer<Vector3>(r, nv);
+        m.normals = Leer<Vector3>(r, nv);
+        m.uv = Leer<Vector2>(r, nv);
+        var bi = r.ReadBytes(nv * 4);
+        var bw = Leer<Vector4>(r, nv);
+        var w = new BoneWeight[nv];
+        for (int i = 0; i < nv; i++)
+            w[i] = new BoneWeight { boneIndex0 = bi[i * 4], boneIndex1 = bi[i * 4 + 1], boneIndex2 = bi[i * 4 + 2], boneIndex3 = bi[i * 4 + 3], weight0 = bw[i].x, weight1 = bw[i].y, weight2 = bw[i].z, weight3 = bw[i].w };
+        m.boneWeights = w;
+        m.bindposes = bind;
+        m.SetTriangles((Il2CppStructArray<int>)Array.ConvertAll(Leer<ushort>(r, ni), x => (int)x), 0);
+        m.bounds = new Bounds(new Vector3(0f, 1.05f, 0.2f), new Vector3(1.4f, 2.6f, 4f));
+        k.Arnes = m;
+        k.Cuero = new Material(Shader.Find("HDRP/Lit")) { name = "Caballo_Cuero", hideFlags = HideFlags.DontUnloadUnusedAsset };
+        k.Cuero.SetColor("_BaseColor", new Color(0.115f, 0.06f, 0.034f));
+        k.Cuero.SetFloat("_Smoothness", 0.42f);
+        k.Cuero.SetFloat("_Metallic", 0f);
+    }
+
+    private SkinnedMeshRenderer _arnes;
+
+    /// <summary>Pone o quita la pechera. Se crea la primera vez que hace falta.</summary>
+    internal void Aparejo(bool si)
+    {
+        if (_arnes == null)
+        {
+            if (!si || Raiz == null || _modelo.Arnes == null)
+                return;
+            var g = new GameObject("Arnes");
+            g.transform.SetParent(Raiz.transform, false);
+            _arnes = g.AddComponent<SkinnedMeshRenderer>();
+            _arnes.sharedMesh = _modelo.Arnes;
+            _arnes.sharedMaterial = _modelo.Cuero;
+            _arnes.bones = new Il2CppReferenceArray<Transform>(_h);
+            _arnes.rootBone = Raiz.transform;
+            _arnes.localBounds = _modelo.Arnes.bounds;
+            _arnes.updateWhenOffscreen = false;
+        }
+        if (_arnes.enabled != si) _arnes.enabled = si;
+    }
+
+    /// <summary>De dónde sale cada cuerda: 0 izquierda, 1 derecha.</summary>
+    internal Vector3 Punta(int k) =>
+        _modelo.Punta == null
+        ? Raiz.transform.TransformPoint(k == 0 ? -0.27f : 0.27f, 1.08f, -0.26f)
+        : _h[_modelo.HuesoPunta].TransformPoint(_modelo.Punta[k]);
 
     internal Caballo(int capaChoque)
     {
