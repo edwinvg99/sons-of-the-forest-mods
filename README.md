@@ -88,7 +88,7 @@ El repositorio no incluye archivos del juego, modelos 3D, texturas ni sonidos. P
 
 ## Estado
 
-- Los nueve mods están enviados a [sotf-mods.com](https://sotf-mods.com) y en revisión por sus moderadores.
+- Los nueve mods están en [sotf-mods.com](https://sotf-mods.com), aprobados y listos para descargar.
 - Probados en el juego. La parte de red se ensayó con jugadores simulados; falta la prueba de estas versiones entre dos PC.
 - Los servidores dedicados todavía no son compatibles.
 

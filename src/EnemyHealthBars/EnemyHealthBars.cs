@@ -97,7 +97,7 @@ public class BarrasDeVidaMod : SonsMod
         {
             RLog.Warning("[HealthBars] lost packets: " + ex.Message);
         }
-        RLog.Msg("Enemy Health Bars 1.0.0 loaded.");
+        RLog.Msg("Enemy Health Bars 1.0.1 loaded.");
     }
 }
 
@@ -118,6 +118,12 @@ public class DibujanteBarras : MonoBehaviour
         public float MuerteEn = -999f;    // cuándo murió (para mostrar la barra vacía un momento)
         public float Altura = -1f;        // altura de la cabeza sobre sus pies
         public float ProximaAltura;       // cuándo recalcular la altura
+        public Transform[] Cabezas;       // huesos de cabeza, cuello, espalda y hombros: la barra sigue al más alto
+        public bool SinCabeza;            // cuerpos que no terminan en una cabeza (Legsy, Holey, el jefe mutante)
+        public Vector3 Punta;             // lo más alto del cuerpo, contado desde sus pies (suavizado)
+        public bool ConPunta;
+        public Vector3 Meta;              // hacia dónde va Punta
+        public float ProximaMeta;
         public float VistoEn;             // para olvidar enemigos que ya no existen
         public bool Visible;              // ¿lo estás viendo? (sin paredes, rocas ni terreno en medio)
         public float ProximaVista;        // cuándo volver a comprobar la línea de visión
@@ -155,7 +161,7 @@ public class DibujanteBarras : MonoBehaviour
             if (_cam == null) _cam = Camera.main;
             var lista = VailActorManager._instance?._activeActors;
             _activos.Clear();
-            bool enRed = BoltNetwork.isRunning && !BoltNetwork.IsSinglePlayer, invitado = enRed && BoltNetwork.isClient;
+            bool enRed = EnRed(), invitado = enRed && BoltNetwork.isClient;
 #if PRUEBA
             enRed = invitado = true;
             var crono = System.Diagnostics.Stopwatch.StartNew();
@@ -316,7 +322,13 @@ public class DibujanteBarras : MonoBehaviour
                     e.Altura = CalcularAltura(a);
                     e.ProximaAltura = ahora + 2f;
                 }
-                Vector3 sobreCabeza = pies + Vector3.up * (e.Altura + 0.3f);
+#if PRUEBA
+                var cr = System.Diagnostics.Stopwatch.StartNew();
+#endif
+                Vector3 sobreCabeza = pies + SobreCabeza(e, pies) + Vector3.up * 0.3f;
+#if PRUEBA
+                Prueba.Hueso(cr.Elapsed.TotalMilliseconds);
+#endif
                 Vector3 p = _cam.WorldToScreenPoint(sobreCabeza);
                 if (p.z <= 0f) continue; // detrás de la cámara
                 if (p.x < -50f || p.x > Screen.width + 50f || p.y < -50f || p.y > Screen.height + 50f)
@@ -326,10 +338,13 @@ public class DibujanteBarras : MonoBehaviour
                 if (ahora >= e.ProximaVista)
                 {
                     e.ProximaVista = ahora + 0.2f;
-                    e.Visible = LoVeo(posCam, a, e.Altura);
+                    e.Visible = LoVeo(posCam, a, e.ConPunta ? Mathf.Max(0.4f, e.Punta.y) : e.Altura);
                 }
                 if (!e.Visible && !muerto) continue;
 
+#if PRUEBA
+                Prueba.Medir(a, sobreCabeza.y - pies.y, p.y, _cam, dist);
+#endif
                 DibujarBarra(new Vector2(p.x, Screen.height - p.y), dist, vida, e.VidaMostrada, max,
                     alfa * Config.Opacidad.Value);
             }
@@ -337,6 +352,19 @@ public class DibujanteBarras : MonoBehaviour
         catch (Exception ex)
         {
             AvisarError(ex);
+        }
+    }
+
+    /// <summary>Al salir de una partida la red se apaga por partes y preguntar da error: en ese momento ya no hay red.</summary>
+    private static bool EnRed()
+    {
+        try
+        {
+            return BoltNetwork.isRunning && !BoltNetwork.IsSinglePlayer;
+        }
+        catch
+        {
+            return false;
         }
     }
 
@@ -403,6 +431,85 @@ public class DibujanteBarras : MonoBehaviour
         if (t == null) return true;
         if (t.IsChildOf(objetivo.transform)) return true;
         return t.GetComponentInParent<VailActor>() != null;
+    }
+
+    /// <summary>
+    /// Dónde termina el cuerpo de verdad, contado desde los pies. El colisionador de los enemigos altos es más bajo que
+    /// su cuerpo, y además se agachan, gatean y saltan: por eso se miran los huesos. Se suaviza para que la barra no tiemble.
+    /// </summary>
+    private static Vector3 SobreCabeza(Estado e, Vector3 pies)
+    {
+        if (e.Cabezas == null)
+        {
+            e.Cabezas = BuscarCabezas(e.Actor, out bool hay);
+            e.SinCabeza = !hay;
+        }
+        // los que no terminan en una cabeza se miran enteros, así que solo 5 veces por segundo
+        if (!e.SinCabeza || Time.time >= e.ProximaMeta)
+        {
+            e.ProximaMeta = Time.time + 0.2f;
+            bool hay = false;
+            Vector3 p = default;
+            foreach (var t in e.Cabezas)
+            {
+                if (t == null)
+                    continue;
+                Vector3 q = t.position;
+                if (!hay || q.y > p.y)
+                {
+                    hay = true;
+                    p = q;
+                }
+            }
+            if (!hay) return Vector3.up * e.Altura;      // un cuerpo sin huesos reconocibles: como antes
+            e.Meta = p - pies + Vector3.up * Coronilla;
+            if (e.SinCabeza) e.Meta = new Vector3(0f, Mathf.Max(e.Meta.y, e.Altura), 0f);
+        }
+        if (!e.ConPunta || (e.Meta - e.Punta).sqrMagnitude > 9f)
+        {
+            e.Punta = e.Meta;
+            e.ConPunta = true;
+        }
+        else
+            e.Punta = Vector3.Lerp(e.Punta, e.Meta, 1f - Mathf.Exp((e.Meta.y > e.Punta.y ? -28f : -8f) * Time.deltaTime));      // sube rápido, baja con calma
+        return e.Punta;
+    }
+
+    private const float Coronilla = 0.2f;     // del hueso de la cabeza a la coronilla
+
+    private static readonly string[] Altos = { "head", "neck", "spine", "shoulder", "body" };
+
+    private static Transform[] BuscarCabezas(VailActor a, out bool hayCabeza)
+    {
+        var l = new List<Transform>();
+        var todos = new List<Transform>();
+        var vistos = new HashSet<IntPtr>();
+        hayCabeza = false;
+        try
+        {
+            foreach (var r in a.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var h = r.bones;
+                for (int i = 0; i < h.Length; i++)
+                {
+                    if (h[i] == null)
+                        continue;
+                    if (vistos.Add(h[i].Pointer))
+                        todos.Add(h[i]);
+                    else
+                        continue;
+                    if (l.Count >= 40)
+                        continue;
+                    string n = h[i].name.ToLowerInvariant();
+                    if (Array.FindIndex(Altos, x => n.Contains(x)) < 0) continue;
+                    l.Add(h[i]);
+                    if (n.Contains("head") || n.Contains("neck")) hayCabeza = true;
+                }
+            }
+        }
+        catch { /* sin huesos: se usa la altura */ }
+        if (a.TypeId == VailActorTypeId.BossMutant) hayCabeza = false;      // la suya va por el pecho
+        return (hayCabeza ? l : todos).ToArray();
     }
 
     /// <summary>

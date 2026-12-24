@@ -68,9 +68,94 @@ internal static class Prueba
         }
     }
 
+    // ¿la barra queda por encima de la cabeza? Se mide en pantalla, cuadro a cuadro, por tipo de enemigo
+    private static readonly Dictionary<string, string> _peor = new();
+    private static float _vig;
+    private static readonly Dictionary<string, float[]> _med = new();
+    private static readonly Dictionary<int, Transform[]> _hue = new();
+
+    internal static void Medir(VailActor a, float altura, float barraY, Camera cam, float dist)
+    {
+        if (_vig <= 0f)
+            return;
+        if (Time.time > _vig)
+        {
+            _vig = 0f;
+            foreach (var kv in _med)
+            {
+                var v = kv.Value;
+                RLog.Msg($"[Barras] mide {kv.Key}: {v[0]:F0} cuadros, tapa {v[1] * 100f / v[0]:F0} %, peor {v[2]:F0} px dentro del cuerpo, altura barra {v[3]:F2}-{v[4]:F2}, cuerpo real {v[5]:F2}-{v[6]:F2}, dist {v[7]:F0} {(_peor.TryGetValue(kv.Key, out var pp) ? pp : "")}");
+            }
+            return;
+        }
+        if (!_hue.TryGetValue(a.GetInstanceID(), out var h))
+        {
+            var l = new List<Transform>();
+            foreach (var r in a.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var b = r.bones;
+                for (int i = 0; i < b.Length; i++)
+                    if (b[i] != null
+                    && !l.Contains(b[i])
+                    && (a.TypeId is VailActorTypeId.BossMutant or VailActorTypeId.Legsy or VailActorTypeId.Holey
+                    || !System.Text.RegularExpressions.Regex.IsMatch(b[i].name.ToLower(), "finger|hand|arm|elbow|wrist|foot|leg|knee|toe|ball")))
+                        l.Add(b[i]);
+            }
+            _hue[a.GetInstanceID()] = h = l.ToArray();
+        }
+        if (h.Length == 0)
+            return;
+        float top = float.MinValue, arr = float.MinValue;
+        string alto = "";
+        foreach (var t in h)
+        {
+            if (t == null)
+                continue;
+            var p = t.position;
+            if (p.y > top)
+                alto = t.name;
+            top = Mathf.Max(top, p.y);
+            var q = cam.WorldToScreenPoint(p + Vector3.up * 0.12f);
+            if (q.z > 0f)
+                arr = Mathf.Max(arr, q.y);
+        }
+        string k = a.TypeId.ToString();
+        if (!_med.TryGetValue(k, out var m))
+            _med[k] = m = new[] { 0f, 0f, 0f, 99f, -99f, 99f, -99f, 0f };
+        float real = top - a.transform.position.y;
+        m[0]++;
+        if (barraY < arr)
+        {
+            m[1]++;
+            if (arr - barraY > m[2])
+                _peor[k] = alto;
+            m[2] = Mathf.Max(m[2], arr - barraY);
+        }
+        m[3] = Mathf.Min(m[3], altura);
+        m[4] = Mathf.Max(m[4], altura);
+        m[5] = Mathf.Min(m[5], real);
+        m[6] = Mathf.Max(m[6], real);
+        m[7] = dist;
+    }
+
+    private static double _hs, _hm;
+    private static int _hn, _hc;
+
+    internal static void Hueso(double ms)
+    {
+        _hs += ms;
+        _hn++;
+        if (ms > _hm)
+            _hm = ms;
+        if (ms > 0.2)
+            _hc++;
+    }
+
     private static void Paso2(EventoVida red)
     {
         float ya = Time.time;
+        if (LocalPlayer.IsInWorld && LocalPlayer.Vitals != null)
+            LocalPlayer.Vitals.SetHealth(100f);
         for (int i = 0; i < _cola.Count; i++)
             if (ya >= _cola[i].t)
             {
@@ -136,6 +221,31 @@ internal static class Prueba
                     Config.MostrarAnimales.Value = c[2] == "1";
                 else if (c[1] == "siempre")
                     Config.SiempreVisible.Value = c[2] == "1";
+                break;
+            case "huesos":
+                foreach (var a in act.Take(8))
+                {
+                    var nb = new Dictionary<string, float>();
+                    foreach (var r in a.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        var b = r.bones;
+                        for (int i = 0; i < b.Length; i++)
+                            if (b[i] != null)
+                                nb[b[i].name] = b[i].position.y - a.transform.position.y;
+                    }
+                    RLog.Msg($"[Barras] huesos {a.TypeId} {nb.Count}: CAB {string.Join(" ", nb.Where(x => x.Key.ToLower().Contains("head") || x.Key.ToLower().Contains("neck")).Select(x => x.Key + "=" + x.Value.ToString("F2")))} | ALTOS {string.Join(" ", nb.OrderByDescending(x => x.Value).Take(5).Select(x => x.Key + "=" + x.Value.ToString("F2")))}");
+                }
+                break;
+            case "hueso":
+                RLog.Msg($"[Barras] mide huesos: {_hn} veces, media {_hs / Math.Max(1, _hn) * 1000:F1} us, peor {_hm:F2} ms, mas de 0.2 ms {_hc} veces");
+                _hs = _hm = 0;
+                _hn = _hc = 0;
+                break;
+            case "tipos": RLog.Msg("[Barras] tipos " + string.Join(" ", Enum.GetNames<VailActorTypeId>())); break;
+            case "vigila":
+                _vig = ya + N(c[1]);
+                _med.Clear();
+                _peor.Clear();
                 break;
             case "tiempo": Time.timeScale = N(c[1]); break;
             case "pega":

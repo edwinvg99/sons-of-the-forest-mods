@@ -88,7 +88,7 @@ The repository contains no game files, 3D models, textures or sounds. It builds,
 
 ## Status
 
-- All nine mods have been submitted to [sotf-mods.com](https://sotf-mods.com) and are waiting for moderator review.
+- All nine mods are approved and available on [sotf-mods.com](https://sotf-mods.com).
 - Tested in the game. The network code was rehearsed with simulated players; these versions still need a test between two PCs.
 - Dedicated servers are not supported yet.
 
