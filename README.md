@@ -9,10 +9,10 @@
   <img src="https://img.shields.io/badge/Unity-HDRP%20·%20IL2CPP-000000?style=flat-square&logo=unity&logoColor=white" alt="Unity HDRP e IL2CPP">
   <img src="https://img.shields.io/badge/Harmony-parches%20en%20vivo-f5a623?style=flat-square" alt="Harmony">
   <img src="https://img.shields.io/badge/Python-NumPy%20·%20Blender-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/mods-9-2ea44f?style=flat-square" alt="9 mods">
+  <img src="https://img.shields.io/badge/mods-11-2ea44f?style=flat-square" alt="11 mods">
 </p>
 
-Nueve mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes para las armas, una curva de tiro con error de centímetros, avisos de rescate y varios paneles de información.
+Once mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes para las armas, una curva de tiro con error de centímetros, avisos de rescate y varios paneles de información.
 
 El juego no trae herramientas oficiales para esto ni publica su código. Cada mod se conecta al juego mientras corre, trae sus propios modelos y texturas, y se sincroniza entre jugadores.
 
@@ -33,6 +33,10 @@ El juego no trae herramientas oficiales para esto ni publica su código. Cada mo
     <td valign="top"><a href="src/ProgressTree/README.md"><img src="docs/img/ProgressTree/1_cover.jpg" alt="Progress Tree"></a><br><b><a href="src/ProgressTree/README.md">Progress Tree</a></b><br>59 logros en un árbol que se llena solo, uno distinto para cada mundo.</td>
     <td valign="top"><a href="src/WorldStats/README.md"><img src="docs/img/WorldStats/1_cover.jpg" alt="World Stats"></a><br><b><a href="src/WorldStats/README.md">World Stats</a></b><br>Los números que el juego lleva y nunca muestra, en un solo panel.</td>
     <td valign="top"><a href="src/RescueAlert/README.md"><img src="docs/img/RescueAlert/1_cover.jpg" alt="Rescue Alert"></a><br><b><a href="src/RescueAlert/README.md">Rescue Alert</a></b><br>Avisa quién cayó, por qué y dónde, y protege unos segundos al que revive.</td>
+  </tr>
+  <tr>
+    <td valign="top"><a href="src/MinerHelmet/README.md"><img src="docs/img/MinerHelmet/1_cover.jpg" alt="Miner Helmet"></a><br><b><a href="src/MinerHelmet/README.md">Miner Helmet</a></b><br>Un casco con linterna que alumbra hacia donde miras y deja las dos manos libres.</td>
+    <td valign="top"><a href="src/ExtraMat/README.md"><img src="docs/img/ExtraMat/1_cover.jpg" alt="Extra Mat"></a><br><b><a href="src/ExtraMat/README.md">Extra Mat</a></b><br>Mantas extra en la mochila para los objetos de otros mods. Trae guía y ejemplo para creadores.</td>
   </tr>
 </table>
 
@@ -68,7 +72,7 @@ Tomadas dentro del juego, en un PC de escritorio. A unos 60-70 FPS, cada cuadro 
 src/
   RideableHorse/  DogCompanion/  WeaponSkins/  PreciseBowAim/
   PhotoMode/  EnemyHealthBars/  ProgressTree/  WorldStats/
-  RescueAlert/
+  RescueAlert/  MinerHelmet/  ExtraMat/
   Common/          idioma, panel de ajustes, nombres de jugadores y aros de luz que comparten los mods
 tools/             Python: modelos 3D, pelajes, camuflajes y sonidos
 docs/              retos técnicos y fotos
@@ -84,11 +88,11 @@ Hace falta el [SDK de .NET](https://dotnet.microsoft.com/download), el juego y [
 dotnet build SonsMods.slnx -c Release -p:GamePath="C:\ruta\a\Sons Of The Forest"
 ```
 
-El repositorio no incluye archivos del juego, modelos 3D, texturas ni sonidos. Por eso compila, pero el caballo, la perra y los camuflajes no se ven sin esos datos: se crean con las [herramientas](tools/README.md) o vienen en la versión para jugar.
+El repositorio no incluye archivos del juego, modelos 3D, texturas ni sonidos. Por eso compila, pero el caballo, la perra, el casco y los camuflajes no se ven sin esos datos: se crean con las [herramientas](tools/README.md) o vienen en la versión para jugar.
 
 ## Estado
 
-- Los nueve mods están en [sotf-mods.com](https://sotf-mods.com), aprobados y listos para descargar.
+- Diez mods están en [sotf-mods.com](https://sotf-mods.com), aprobados y listos para descargar. Extra Mat está en revisión.
 - Probados en el juego. La parte de red se ensayó con jugadores simulados; falta la prueba de estas versiones entre dos PC.
 - Los servidores dedicados todavía no son compatibles.
 
@@ -96,6 +100,6 @@ El repositorio no incluye archivos del juego, modelos 3D, texturas ni sonidos. P
 
 Proyecto de **Edwin Velásquez** ([@edwinvg99](https://github.com/edwinvg99)), publicado en la comunidad como **edwingg**. Desarrollado con ayuda de IA (Claude Code), con las ideas, las decisiones y las pruebas en el juego a mi cargo.
 
-El caballo, la perra y los sonidos parten de obras con licencia libre: ver [CREDITS.md](CREDITS.md).
+El caballo, la perra, el casco y los sonidos parten de obras con licencia libre: ver [CREDITS.md](CREDITS.md).
 
 El código se puede leer, pero no copiar ni redistribuir: **todos los derechos reservados**, ver [LICENSE.md](LICENSE.md). Es un proyecto de fans, sin relación con Endnight Games.

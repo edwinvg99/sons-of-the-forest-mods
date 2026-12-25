@@ -7,6 +7,7 @@
 | [Horse](https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9) | Henry S | Convertido para el juego, texturas más livianas, crin recoloreada y ocho pelajes más / Converted for the game, smaller textures, recolored mane and eight extra coats |
 | [white shepherd dog](https://sketchfab.com/3d-models/white-shepherd-dog-6e877b703d4c4a1e903d82e6ccead766) | artwido2 | Malla más liviana, esqueleto y pelo nuevos, siete pelajes más / Lighter mesh, new skeleton and fur, seven extra coats |
 | [Gray Wolf (Northwestern Wolf) (Rigged, Animated)](https://sketchfab.com/3d-models/gray-wolf-northwestern-wolf-rigged-animated-747ff8f2e4ca4a4c8df2ae315db97c7b) | Animal Animator | Solo sus movimientos, adaptados al cuerpo de la perra / Movements only, adapted to the dog's body |
+| [Miner's Helmet/Safety Helmet](https://sketchfab.com/3d-models/miners-helmetsafety-helmet-5d3a82aa27af4e9eb61baa90627be346) | Stephen | Malla más redonda, tamaño ajustado a la cabeza y lámpara que enciende / Rounder mesh, resized to fit the head, and a lamp that turns on |
 
 Los modelos no están en este repositorio; aparecen en las fotos. / The models are not in this repository; they appear in the screenshots.
 

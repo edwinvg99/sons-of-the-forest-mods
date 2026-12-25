@@ -2,6 +2,8 @@
   <Folder Name="/src/">
     <Project Path="src/DogCompanion/DogCompanion.csproj" />
     <Project Path="src/EnemyHealthBars/EnemyHealthBars.csproj" />
+    <Project Path="src/ExtraMat/ExtraMat.csproj" />
+    <Project Path="src/MinerHelmet/MinerHelmet.csproj" />
     <Project Path="src/PhotoMode/PhotoMode.csproj" />
     <Project Path="src/PreciseBowAim/PreciseBowAim.csproj" />
     <Project Path="src/ProgressTree/ProgressTree.csproj" />

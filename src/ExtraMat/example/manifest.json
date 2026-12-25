@@ -1,0 +1,11 @@
+{
+  "id": "ExtraMatExample",
+  "name": "Extra Mat Example",
+  "author": "edwingg",
+  "version": "1.0.0",
+  "description": "Example for modders.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "dependencies": [ "ExtraMat" ]
+}

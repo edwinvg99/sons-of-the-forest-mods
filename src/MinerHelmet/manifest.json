@@ -1,0 +1,11 @@
+{
+  "id": "MinerHelmet",
+  "name": "Miner Helmet",
+  "author": "edwingg",
+  "version": "1.0.0",
+  "description": "A miner's helmet with a headlamp: light wherever you look with both hands free. Your friends see it too. English and Spanish.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "url": "https://sotf-mods.com/profile/edwingg"
+}

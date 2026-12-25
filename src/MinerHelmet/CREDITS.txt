@@ -1,0 +1,5 @@
+Helmet model: "Miner's Helmet/Safety Helmet" by Stephen
+https://sketchfab.com/3d-models/miners-helmetsafety-helmet-5d3a82aa27af4e9eb61baa90627be346
+License: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Changes: rounder mesh, resized to fit the player's head, a lamp that turns on, converted to a custom format for the game.
+The switch sounds are played from the game itself.

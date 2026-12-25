@@ -1,0 +1,25 @@
+Extra Mat - Copyright (c) 2026 edwingg. All rights reserved.
+
+You may:
+- download and use this mod for free, alone or with friends;
+- show it in videos, streams and screenshots;
+- reference ExtraMat.dll from your own mod and call its public methods, for free,
+  listing "ExtraMat" as a dependency and linking to its page.
+
+Without written permission from the author you may not:
+- re-upload or mirror it, or include its files inside another mod or modpack
+  (link to the original page instead);
+- copy, modify and redistribute, or sell its code;
+- present it as your own work;
+- use its code, files, texts or images to train, fine-tune or feed AI models or datasets.
+  The author expressly reserves these rights, including text and data mining.
+
+This is an unofficial fan-made mod. Sons Of The Forest belongs to Endnight Games.
+The mod is provided "as is", without warranty of any kind.
+
+------------------------------------------------------------------------------
+Español: todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos.
+Otros creadores pueden usar ExtraMat.dll desde sus mods sin costo, poniéndolo como
+dependencia y enlazando su página. Sin permiso escrito del autor no puedes resubirlo,
+copiar ni redistribuir su código, venderlo, presentarlo como tuyo ni usarlo para
+entrenar inteligencias artificiales.
