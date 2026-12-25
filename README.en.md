@@ -102,7 +102,7 @@ The repository contains no game files, 3D models, textures or sounds. It builds,
 
 ## Status
 
-- Fifteen mods are approved and available on [sotf-mods.com](https://sotf-mods.com). Advanced Farming has not been submitted yet.
+- Fifteen mods are approved and available on [sotf-mods.com](https://sotf-mods.com). Advanced Farming is under review.
 - Tested in the game. The five newest were rehearsed in a session between two copies of the game on one PC; with more players, and for the other mods, the network code was rehearsed with simulated players.
 - Dedicated servers are not supported yet.
 

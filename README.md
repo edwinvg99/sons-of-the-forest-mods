@@ -102,7 +102,7 @@ El repositorio no incluye archivos del juego, modelos 3D, texturas ni sonidos. P
 
 ## Estado
 
-- Quince mods están en [sotf-mods.com](https://sotf-mods.com), aprobados y listos para descargar. Advanced Farming está por enviarse.
+- Quince mods están en [sotf-mods.com](https://sotf-mods.com), aprobados y listos para descargar. Advanced Farming está en revisión.
 - Probados en el juego. Los cinco más nuevos se ensayaron en una partida entre dos copias del juego en un mismo PC; con más jugadores, y en los demás mods, la red se ensayó con jugadores simulados.
 - Los servidores dedicados todavía no son compatibles.
 
