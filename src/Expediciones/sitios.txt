@@ -1,0 +1,214 @@
+0;-919;93;1454;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-1130;224;-1614;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-1762;13;-1096;la costa del suroeste;the coast in the southwest;0;0;0
+0;1057;143;1032;cerca del campo de golf;near the golf course;0;0;0
+0;922;357;516;los cerros del noreste;the hills in the northeast;0;0;0
+0;1479;78;72;el bosque del este;the forest in the east;0;0;0
+0;-849;82;1013;cerca del búnker de comida;near the food bunker;0;0;0
+0;-976;251;-1063;cerca del búnker del suroeste;near the southwest bunker;0;0;0
+0;1694;30;1025;cerca de la cueva de la playa;near the beach cave;0;0;0
+0;-1089;94;1278;cerca del búnker de comida;near the food bunker;0;0;0
+0;705;283;824;los cerros del noreste;the hills in the northeast;0;0;0
+0;-1395;234;-1124;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-704;103;449;el bosque del noroeste;the forest in the northwest;0;0;0
+0;1150;144;703;cerca de la cueva del pico;near the pickaxe cave;0;0;0
+0;1466;162;-640;cerca del búnker residencial;near the residential bunker;0;0;0
+0;-959;150;-1488;el bosque del suroeste;the forest in the southwest;0;0;0
+0;388;444;-655;la nieve del sureste;the snowfields in the southeast;0;0;0
+0;-970;109;-25;cerca de la cueva del oeste;near the west cave;0;0;0
+0;-737;134;21;cerca de la cueva de los tiburones;near the shark cave;0;0;0
+0;1703;23;50;la costa del este;the coast in the east;0;0;0
+0;1852;15;136;la costa del este;the coast in the east;0;0;0
+0;-47;17;1458;la costa del norte;the coast in the north;0;0;0
+0;-1780;15;-1599;la costa del suroeste;the coast in the southwest;0;0;0
+0;261;16;1477;la costa del norte;the coast in the north;0;0;0
+0;-1270;104;-11;cerca del búnker de entretenimiento;near the entertainment bunker;0;0;0
+0;1823;50;-494;el bosque del este;the forest in the east;0;0;0
+0;1801;15;-62;la costa del este;the coast in the east;0;0;0
+0;-514;15;-1876;la costa del sur;the coast in the south;0;0;0
+0;885;161;-1210;el bosque del sureste;the forest in the southeast;0;0;0
+0;-653;69;1493;cerca de la cueva de la costa norte;near the north coast cave;0;0;0
+0;-237;97;947;el bosque del norte;the forest in the north;0;0;0
+0;-1129;279;-1088;cerca del búnker del suroeste;near the southwest bunker;0;0;0
+0;-748;56;1278;el bosque del noroeste;the forest in the northwest;0;0;0
+0;419;16;1171;la costa del norte;the coast in the north;0;0;0
+0;-978;266;-683;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-159;406;-101;cerca de la cueva de hielo;near the ice cave;0;0;0
+0;-1119;37;1628;la costa del noroeste;the coast in the northwest;0;0;0
+0;1084;90;1572;el bosque del noreste;the forest in the northeast;0;0;0
+0;-316;14;1609;cerca de la cueva de la costa norte;near the north coast cave;0;0;0
+0;195;524;-335;la nieve del sureste;the snowfields in the southeast;0;0;0
+0;-1613;14;486;la costa del oeste;the coast in the west;0;0;0
+0;1470;54;-1329;el bosque del sureste;the forest in the southeast;0;0;0
+0;1358;118;-157;el bosque del este;the forest in the east;0;0;0
+0;856;50;-1441;el bosque del sureste;the forest in the southeast;0;0;0
+0;-1667;16;-946;la costa del suroeste;the coast in the southwest;0;0;0
+0;-1142;130;-156;cerca de la cueva del oeste;near the west cave;0;0;0
+0;610;298;-1022;los cerros del sureste;the hills in the southeast;0;0;0
+0;-599;79;880;cerca del búnker de mantenimiento;near the maintenance bunker;0;0;0
+0;-1512;40;822;la costa del noroeste;the coast in the northwest;0;0;0
+0;1491;48;951;cerca de la cueva de la playa;near the beach cave;0;0;0
+0;-484;129;488;cerca del búnker de mantenimiento;near the maintenance bunker;0;0;0
+0;520;67;-1574;el bosque del sur;the forest in the south;0;0;0
+0;298;308;-1234;los cerros del sur;the hills in the south;0;0;0
+0;-258;73;1074;el bosque del norte;the forest in the north;0;0;0
+0;-766;97;762;el bosque del noroeste;the forest in the northwest;0;0;0
+0;347;433;-1034;la nieve del sur;the snowfields in the south;0;0;0
+0;640;295;-793;los cerros del sureste;the hills in the southeast;0;0;0
+0;367;527;-171;la nieve del sureste;the snowfields in the southeast;0;0;0
+0;217;734;167;la nieve del noreste;the snowfields in the northeast;0;0;0
+0;427;565;-334;la nieve del sureste;the snowfields in the southeast;0;0;0
+0;-1651;84;1188;el bosque del noroeste;the forest in the northwest;0;0;0
+0;535;547;263;la nieve del noreste;the snowfields in the northeast;0;0;0
+0;1551;87;1487;el bosque del noreste;the forest in the northeast;0;0;0
+0;-772;92;353;el bosque del noroeste;the forest in the northwest;0;0;0
+0;1512;180;-455;el bosque del este;the forest in the east;0;0;0
+0;634;38;-1658;la costa del sur;the coast in the south;0;0;0
+0;-860;184;-1172;el bosque del suroeste;the forest in the southwest;0;0;0
+0;-1056;193;-455;el bosque del suroeste;the forest in the southwest;0;0;0
+0;1521;15;-1595;la costa del sureste;the coast in the southeast;0;0;0
+0;1051;246;-920;los cerros del sureste;the hills in the southeast;0;0;0
+0;-658;96;-1376;el bosque del suroeste;the forest in the southwest;0;0;0
+0;-1796;14;578;la costa del oeste;the coast in the west;0;0;0
+0;-1230;16;-1863;la costa del suroeste;the coast in the southwest;0;0;0
+0;-1154;260;-1214;cerca del búnker del suroeste;near the southwest bunker;0;0;0
+0;-1564;45;-1660;la costa del suroeste;the coast in the southwest;0;0;0
+0;726;89;1682;el bosque del noreste;the forest in the northeast;0;0;0
+0;1783;25;435;cerca del búnker de lujo;near the luxury bunker;0;0;0
+0;1371;146;295;el bosque del este;the forest in the east;0;0;0
+0;1172;40;-1685;la costa del sureste;the coast in the southeast;0;0;0
+0;1944;15;453;cerca del búnker de lujo;near the luxury bunker;0;0;0
+0;-1060;15;-1871;la costa del suroeste;the coast in the southwest;0;0;0
+0;-1365;23;809;la costa del noroeste;the coast in the northwest;0;0;0
+0;-1058;151;-262;cerca de la cueva del oeste;near the west cave;0;0;0
+0;-949;76;198;cerca del búnker de entretenimiento;near the entertainment bunker;0;0;0
+0;1362;84;1746;el bosque del noreste;the forest in the northeast;0;0;0
+0;580;214;-1290;los cerros del sureste;the hills in the southeast;0;0;0
+0;1263;179;492;cerca de la cueva del pico;near the pickaxe cave;0;0;0
+0;-532;196;120;cerca de la cueva de los tiburones;near the shark cave;0;0;0
+0;-1465;129;-321;el bosque del oeste;the forest in the west;0;0;0
+0;885;245;-804;los cerros del sureste;the hills in the southeast;0;0;0
+0;186;143;-1617;el bosque del sur;the forest in the south;0;0;0
+0;-1066;164;-1292;cerca del búnker del suroeste;near the southwest bunker;0;0;0
+0;-1258;101;1397;el bosque del noroeste;the forest in the northwest;0;0;0
+0;42;83;1378;el bosque del norte;the forest in the north;0;0;0
+0;-1471;81;1114;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-1349;18;-1853;la costa del suroeste;the coast in the southwest;0;0;0
+0;1248;238;-664;cerca del búnker residencial;near the residential bunker;0;0;0
+0;-1147;62;448;el bosque del oeste;the forest in the west;0;0;0
+0;-847;112;151;el bosque del oeste;the forest in the west;0;0;0
+0;976;137;-1291;el bosque del sureste;the forest in the southeast;0;0;0
+0;220;94;1136;el bosque del norte;the forest in the north;0;0;0
+0;98;148;911;el bosque del norte;the forest in the north;0;0;0
+0;1068;276;-106;los cerros del este;the hills in the east;0;0;0
+0;962;247;-1004;los cerros del sureste;the hills in the southeast;0;0;0
+0;1601;47;779;el bosque del noreste;the forest in the northeast;0;0;0
+0;-616;196;-1184;el bosque del suroeste;the forest in the southwest;0;0;0
+0;-1259;213;-599;los cerros del suroeste;the hills in the southwest;0;0;0
+0;380;14;1307;la costa del norte;the coast in the north;0;0;0
+0;-1333;253;-836;los cerros del suroeste;the hills in the southwest;0;0;0
+0;818;264;-995;los cerros del sureste;the hills in the southeast;0;0;0
+0;-484;86;714;cerca del búnker de mantenimiento;near the maintenance bunker;0;0;0
+0;1822;15;287;la costa del este;the coast in the east;0;0;0
+0;1453;88;747;cerca de la cueva del pico;near the pickaxe cave;0;0;0
+0;1749;34;810;cerca de la cueva de la playa;near the beach cave;0;0;0
+0;208;407;-908;la nieve del sur;the snowfields in the south;0;0;0
+0;829;65;-1597;el bosque del sureste;the forest in the southeast;0;0;0
+0;-703;290;-664;cerca de la cueva grande;near the great cave;0;0;0
+0;-1363;92;1665;el bosque del noroeste;the forest in the northwest;0;0;0
+0;14;15;-1851;la costa del sur;the coast in the south;0;0;0
+0;377;158;-1444;el bosque del sur;the forest in the south;0;0;0
+0;-1399;14;604;la costa del noroeste;the coast in the northwest;0;0;0
+0;1881;15;1440;la costa del noreste;the coast in the northeast;0;0;0
+0;-771;113;-1487;el bosque del suroeste;the forest in the southwest;0;0;0
+0;-1887;15;-237;la costa del oeste;the coast in the west;0;0;0
+0;-470;73;-1647;el bosque del sur;the forest in the south;0;0;0
+0;-475;323;-334;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-509;31;1444;cerca de la cueva de la costa norte;near the north coast cave;0;0;0
+0;-1211;50;658;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-927;38;1781;la costa del noroeste;the coast in the northwest;0;0;0
+0;420;16;-1806;la costa del sur;the coast in the south;0;0;0
+0;-605;186;-105;cerca de la cueva de los tiburones;near the shark cave;0;0;0
+0;1026;140;1216;cerca del campo de golf;near the golf course;0;0;0
+0;-1140;93;1128;cerca del búnker de comida;near the food bunker;0;0;0
+0;633;14;-1827;la costa del sur;the coast in the south;0;0;0
+0;-893;252;-946;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-806;162;-220;el bosque del oeste;the forest in the west;0;0;0
+0;-1750;14;-1457;la costa del suroeste;the coast in the southwest;0;0;0
+0;-1574;75;-818;el bosque del suroeste;the forest in the southwest;0;0;0
+0;801;228;976;los cerros del noreste;the hills in the northeast;0;0;0
+0;-617;227;-928;los cerros del suroeste;the hills in the southwest;0;0;0
+0;64;88;1248;el bosque del norte;the forest in the north;0;0;0
+0;-1388;117;-219;el bosque del oeste;the forest in the west;0;0;0
+0;1552;138;-277;el bosque del este;the forest in the east;0;0;0
+0;913;365;361;los cerros del este;the hills in the east;0;0;0
+0;-848;68;1229;cerca del búnker de comida;near the food bunker;0;0;0
+0;-1249;51;217;cerca del búnker de entretenimiento;near the entertainment bunker;0;0;0
+0;-1642;15;699;la costa del noroeste;the coast in the northwest;0;0;0
+0;1755;40;554;cerca del búnker de lujo;near the luxury bunker;0;0;0
+0;-30;251;670;los cerros del norte;the hills in the north;0;0;0
+0;1251;87;1534;el bosque del noreste;the forest in the northeast;0;0;0
+0;761;258;-869;los cerros del sureste;the hills in the southeast;0;0;0
+0;-1741;16;-848;la costa del suroeste;the coast in the southwest;0;0;0
+0;887;94;1532;el bosque del noreste;the forest in the northeast;0;0;0
+0;81;15;1490;la costa del norte;the coast in the north;0;0;0
+0;-1644;106;-184;el bosque del oeste;the forest in the west;0;0;0
+0;-1155;280;-962;cerca del búnker del suroeste;near the southwest bunker;0;0;0
+0;-417;14;1517;cerca de la cueva de la costa norte;near the north coast cave;0;0;0
+0;-224;14;1430;cerca de la cueva de la costa norte;near the north coast cave;0;0;0
+0;-508;109;-1481;el bosque del sur;the forest in the south;0;0;0
+0;-1326;178;-481;el bosque del oeste;the forest in the west;0;0;0
+0;1609;59;238;el bosque del este;the forest in the east;0;0;0
+0;-1694;15;1485;la costa del noroeste;the coast in the northwest;0;0;0
+0;-277;172;-1487;el bosque del sur;the forest in the south;0;0;0
+0;-783;18;1719;la costa del noroeste;the coast in the northwest;0;0;0
+0;-1013;99;1018;cerca del búnker de comida;near the food bunker;0;0;0
+0;-390;44;1142;la costa del norte;the coast in the north;0;0;0
+0;-1424;32;350;la costa del oeste;the coast in the west;0;0;0
+0;-130;409;-1038;la nieve del sur;the snowfields in the south;0;0;0
+0;-633;40;1279;la costa del noroeste;the coast in the northwest;0;0;0
+0;1614;21;1129;cerca de la cueva de la playa;near the beach cave;0;0;0
+0;1589;99;1337;el bosque del noreste;the forest in the northeast;0;0;0
+0;-1095;101;91;cerca del búnker de entretenimiento;near the entertainment bunker;0;0;0
+0;715;367;567;los cerros del noreste;the hills in the northeast;0;0;0
+0;-625;214;-1058;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-1636;14;823;la costa del noroeste;the coast in the northwest;0;0;0
+0;-469;58;1020;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-1235;226;-1567;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-1101;72;343;cerca del búnker de entretenimiento;near the entertainment bunker;0;0;0
+0;-855;104;462;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-1119;87;958;cerca del búnker de comida;near the food bunker;0;0;0
+0;-172;35;1265;la costa del norte;the coast in the north;0;0;0
+0;-951;87;1152;cerca del búnker de comida;near the food bunker;0;0;0
+0;-1747;25;-654;la costa del oeste;the coast in the west;0;0;0
+0;-1327;269;-1033;cerca del búnker del suroeste;near the southwest bunker;0;0;0
+0;-1728;88;-453;el bosque del oeste;the forest in the west;0;0;0
+0;276;31;-1762;la costa del sur;the coast in the south;0;0;0
+0;-910;95;583;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-100;70;1061;el bosque del norte;the forest in the north;0;0;0
+0;-1421;209;-1355;el bosque del suroeste;the forest in the southwest;0;0;0
+0;-621;87;-1485;el bosque del suroeste;the forest in the southwest;0;0;0
+0;-1404;226;-1236;los cerros del suroeste;the hills in the southwest;0;0;0
+0;-647;95;587;cerca del búnker de mantenimiento;near the maintenance bunker;0;0;0
+0;-1735;91;8;el bosque del oeste;the forest in the west;0;0;0
+0;-1041;86;816;cerca del búnker de comida;near the food bunker;0;0;0
+0;-978;83;454;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-1493;90;1234;el bosque del noroeste;the forest in the northwest;0;0;0
+0;-1399;120;-1490;el bosque del suroeste;the forest in the southwest;0;0;0
+1;-427.7;14.2;1499.4;la cueva de la costa norte;the north coast cave;-422.9;15.0;1515.2
+1;-422.7;10.3;1482.1;la cueva de la costa norte;the north coast cave;-422.9;15.0;1515.2
+1;-413.5;10.2;1474.3;la cueva de la costa norte;the north coast cave;-422.9;15.0;1515.2
+1;-439.3;11.7;1475.6;la cueva de la costa norte;the north coast cave;-422.9;15.0;1515.2
+1;-1100.8;126.7;-191.5;la cueva del oeste;the west cave;-1108.6;128.0;-175.9
+1;-1135.4;121.3;-196.1;la cueva del oeste;the west cave;-1108.6;128.0;-175.9
+1;-1145.4;113.9;-201.4;la cueva del oeste;the west cave;-1108.6;128.0;-175.9
+1;-1104.0;89.8;-137.6;la cueva del oeste;the west cave;-1108.6;128.0;-175.9
+1;-524.0;182.4;137.8;la cueva de los tiburones;the shark cave;-531.2;196.7;128.7
+1;-509.5;187.0;128.0;la cueva de los tiburones;the shark cave;-531.2;196.7;128.7
+1;-552.0;184.6;149.3;la cueva de los tiburones;the shark cave;-531.2;196.7;128.7
+1;-560.9;187.3;161.7;la cueva de los tiburones;the shark cave;-531.2;196.7;128.7
+1;951.4;244.2;-396.0;la cueva grande del este;the east great cave;972.3;246.1;-407.1
+1;-511.1;281.4;-614.6;la cueva grande;the great cave;-534.9;291.4;-630.3
+1;938.6;245.0;-395.2;la cueva grande del este;the east great cave;972.3;246.1;-407.1
+1;-465.2;283.0;-605.5;la cueva grande;the great cave;-534.9;291.4;-630.3
+1;1693.7;21.4;1032.7;la cueva de la playa;the beach cave;1691.1;29.8;1049.3

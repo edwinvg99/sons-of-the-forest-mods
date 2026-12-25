@@ -1,0 +1,12 @@
+{
+  "id": "Ingenieria",
+  "name": "Engineering",
+  "author": "edwingg",
+  "version": "1.0.0",
+  "description": "Generators, batteries, sensors, conveyor belts and machines wired into the game's own electricity. English and Spanish.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "dependencies": [],
+  "url": "https://sotf-mods.com/profile/edwingg"
+}

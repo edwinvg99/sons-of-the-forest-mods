@@ -1,0 +1,82 @@
+# Blood Moon
+
+[Español](README.md) · **English** · [← All mods](../../README.en.md)
+
+![Blood Moon](../../docs/img/NocheRoja/1_cover.jpg)
+
+Every few days the moon turns red and the dead rise around you. Hold out until the last wave, take down the boss and use what it leaves behind to enchant your weapons.
+
+## What it does
+
+- **Blood moons.** They start at 8:30 PM, wherever you are gathered, with a warning that morning. Each one you survive makes the next harder, and its chest better.
+- **Cursed graves** all over the island, in three levels. Defile one, survive what comes out and keep the loot.
+- **Five bosses with powers:** Venom leaves poison clouds, Lightning marks where it will strike, The Caller brings reinforcements, Ember sets the ground on fire and The Devourer heals with every bite.
+- **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
+- **A blood altar** to build at your base, from the blueprint book.
+- **A journal (F7)** with the next blood moon, the nearest graves, the bosses and your weapons.
+
+## How to play it
+
+1. Press **F7** to see when the next blood moon is, or track a grave.
+2. **Hold E** to defile a grave, and later to open the chest.
+3. Build the **blood altar** (blueprint book, Blood moon page) and open the journal next to it to enchant.
+
+If dawn comes before you finish, the dead burn away but leave no chest.
+
+## Settings
+
+In **Mods > Blood Moon > Settings**:
+
+| Setting | Default |
+|---|---|
+| Blood moons | On |
+| Days between blood moons | 5 (1 to 20) |
+| Difficulty | 1 (0.5 to 2) |
+| Enemies at once | 10 (4 to 18) |
+| They damage buildings | Off |
+| Protect Kelvin and Virginia | On |
+| Cursed graves | On |
+| How many graves | 12 (3 to 24) |
+| Days until a new grave | 6 (1 to 30) |
+| Red sky strength | 1 (0 to 1) |
+| Show the fight on screen | On |
+| World markers | On |
+| Effects volume | 0.8 |
+| Journal key | F7 |
+| Use key | E |
+
+In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
+
+## Multiplayer
+
+- **Everyone needs the mod** in the same version. If the host doesn't have it, you get a notice.
+- Waves, bosses, souls and chests are shared. Every enemy in these fights gives souls to everyone.
+- It is not limited to a number of players.
+- Dedicated servers are not supported yet.
+
+I tested it in co-op with two real players. I also tested it with larger simulated groups, but not yet with three or more real players. If something looks off, tell me.
+
+## Good to know
+
+- By default the enemies cannot break your buildings during these fights, and Kelvin and Virginia cannot die in them.
+- It needs enemies turned on in your world. In a peaceful world there are no blood moons or graves.
+- If the game runs slowly during a fight, lower "Enemies at once".
+- Make a copy of your save before adding or removing a mod this big. What you build with it needs the mod to exist.
+
+## Languages
+
+English and Spanish. It follows the language of your game.
+
+## Credits
+
+- Mod by edwingg, made with the help of AI (Claude) and tested in game.
+- From [OpenGameArt](https://opengameart.org), public domain (CC0): Broken Stone Slab (Pavel Kutejnikov, Ragnar Random), Bloody altar and Coffin (Paul Wortmann), Stone coffin (yd, Nobiax), Human skull (mold).
+- From [OpenGameArt](https://opengameart.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Medieval props textured" by mirex (crosses, tombstones and fences), scaled and retextured by me.
+- From [Poly Haven](https://polyhaven.com), public domain (CC0): gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock, excavated_soil_wall, medieval_blocks_03.
+- Icons from [Game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), resized and recolored by me: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe, burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor and bleeding-heart by Lorc; death-skull by sbed.
+
+## License
+
+Copyright (c) 2026 edwingg. All rights reserved, except the third-party models and icons, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+
+This is an unofficial fan-made mod, not affiliated with Endnight Games.

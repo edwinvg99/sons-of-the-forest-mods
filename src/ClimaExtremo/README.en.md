@@ -1,0 +1,77 @@
+# Extreme Weather
+
+[Español](README.md) · **English** · [← All mods](../../README.en.md)
+
+![Extreme Weather](../../docs/img/ClimaExtremo/1_cover.jpg)
+
+The island stops being calm. Lightning fells trees, the sea floods the beaches and blizzards reach the coast. Read the signs, get ready and take cover.
+
+## What it does
+
+- **Thunderstorm.** Real lightning: it fells trees, burns brush and hurts anyone within six meters.
+- **Hurricane.** The wind fells trees, puts out open fires and pushes you. Halfway through comes the eye: a short calm before the worst.
+- **Flood.** The sea rises several meters over the beaches and low ground, then recedes.
+- **Drought.** No rain, more thirst, and brush that catches fire on its own.
+- **Blizzard.** Snow down to the coast, bitter cold and almost no visibility.
+- **Dense fog.** You can only see a few meters.
+- **Gale.** Gusts that push you and bring down a tree or two.
+
+Trees fall for real, and you keep the wood.
+
+## Get ready
+
+Build these from the **blueprint book** (Extreme Weather page):
+
+- **Weather station:** warns you three hours ahead and shows the forecast. Look at it and press **E**.
+- **Lightning rod:** takes every strike within 45 meters.
+- **Warning siren:** sounds at your base when something starts.
+
+## Settings
+
+In **Mods > Extreme Weather > Settings**:
+
+| Setting | Default |
+|---|---|
+| How often | Normal: every 2 to 4 game days (Rare, Normal, Often) |
+| Each of the seven events | On |
+| Trees can fall | On |
+| Also next to your base | Off |
+| Highest sea rise | 3.5 meters (0 to 6) |
+| Wind pushes you | On |
+| On-screen notices | On |
+| Volume | 0.8 |
+| Can trigger weather | Off |
+| Use station key | E |
+
+In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
+
+## Multiplayer
+
+- **Everyone needs the mod** in the same version. If the host doesn't have it, you get a notice.
+- Everyone gets the same weather at the same time, and the host's settings decide it.
+- It is not limited to a number of players.
+- Dedicated servers are not supported yet.
+
+I tested it in co-op with two real players. In co-op I tested the thunderstorm, the blizzard and the flood. The other four I have only tested in single player. I have not tested it yet with three or more real players. If something looks off, tell me.
+
+## Good to know
+
+- By default trees do not fall next to your base, so it is safe.
+- If your base is on the beach, lower "Highest sea rise", or set it to 0.
+- With "Can trigger weather" on, the host can start or stop any event from the station. Great for screenshots.
+- Make a copy of your save before adding or removing a mod this big. What you build with it needs the mod to exist.
+
+## Languages
+
+English and Spanish. It follows the language of your game.
+
+## Credits
+
+- Mod by edwingg, made with the help of AI (Claude) and tested in game.
+- 3D models from [Poly Haven](https://polyhaven.com), public domain (CC0), combined with my own parts. The siren sound is my own.
+
+## License
+
+Copyright (c) 2026 edwingg. All rights reserved, except the third-party models, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+
+This is an unofficial fan-made mod, not affiliated with Endnight Games.

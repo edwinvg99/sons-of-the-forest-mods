@@ -1,9 +1,14 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Agricultura/Agricultura.csproj" />
+    <Project Path="src/ClimaExtremo/ClimaExtremo.csproj" />
     <Project Path="src/DogCompanion/DogCompanion.csproj" />
     <Project Path="src/EnemyHealthBars/EnemyHealthBars.csproj" />
+    <Project Path="src/Expediciones/Expediciones.csproj" />
     <Project Path="src/ExtraMat/ExtraMat.csproj" />
+    <Project Path="src/Ingenieria/Ingenieria.csproj" />
     <Project Path="src/MinerHelmet/MinerHelmet.csproj" />
+    <Project Path="src/NocheRoja/NocheRoja.csproj" />
     <Project Path="src/PhotoMode/PhotoMode.csproj" />
     <Project Path="src/PreciseBowAim/PreciseBowAim.csproj" />
     <Project Path="src/ProgressTree/ProgressTree.csproj" />

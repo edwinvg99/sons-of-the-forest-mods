@@ -1,0 +1,71 @@
+# Expeditions
+
+**Español** · [English](README.en.md) · [← Todos los mods](../../README.md)
+
+![Expeditions](../../docs/img/Expediciones/1_cover.jpg)
+
+Siempre hay algo que hacer en la isla. Construye un tablero de misiones, escoge un encargo, sal y vuelve con recompensas para todo el grupo.
+
+## Qué hace
+
+- **Nueve tipos de encargos:** busca un cargamento perdido, caza un objetivo, limpia un campamento, defiende una señal de auxilio, sigue un mapa del tesoro, mide el terreno, abastece tu base, recupera las placas de los caídos y baja a las cuevas.
+- **Una historia de cinco capítulos** sobre el equipo de rescate que llegó antes que tú.
+- **Diez rangos.** Gana fama para desbloquear mejor equipo en la tienda.
+- **Una tienda** donde gastas fichas en munición, medicina, herramientas y materiales.
+- **Talentos de equipo:** más resistencia, velocidad, protección o botín para todos.
+- **Extracción.** Paga unas fichas para volver a tu tablero cuando termines.
+
+## Cómo se juega
+
+1. Construye el **tablero de expediciones** desde el libro de planos (hoja Expediciones).
+2. A su lado, pulsa **O** y acepta un encargo. Puedes tener dos a la vez.
+3. Sigue el recuadro de la pantalla. **Sostén E** para abrir cajas, cavar, prender balizas y clavar banderas.
+4. Vuelve al tablero para cobrar.
+
+Cada día salen encargos nuevos. Las estrellas dicen qué tan lejos y difíciles son.
+
+## Ajustes
+
+En **Mods > Expeditions > Settings**:
+
+| Ajuste | Por defecto |
+|---|---|
+| Tecla de las expediciones | O |
+| Tecla para usar | E |
+| Mostrar el encargo en pantalla | Sí |
+| Altura del cuadro | 0.3 (0 a 0.85) |
+| Marcas en el mundo | Sí |
+| Encargos en el tablero | 5 (3 a 6) |
+| Encargos con enemigos | Sí |
+
+En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
+
+## Multijugador
+
+- **Todos necesitan el mod** en la misma versión. Si quien aloja no lo tiene, te sale un aviso.
+- Los encargos, los rangos, las fichas y los talentos son del grupo. Cualquiera puede hacer cada paso, y a cada jugador le llegan los objetos de la recompensa.
+- No está limitado a una cantidad de jugadores.
+- Los servidores dedicados todavía no son compatibles.
+
+Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos simulados más grandes, pero todavía no con tres o más jugadores reales. Si algo se ve raro, cuéntame.
+
+## Bueno saberlo
+
+- Para jugar tranquilo, apaga «Encargos con enemigos»: solo salen los de buscar, explorar y entregar.
+- Puedes leer el diario en cualquier parte, pero tienes que estar junto al tablero para aceptar, entregar y comprar.
+- Haz una copia de tu partida antes de poner o quitar un mod tan grande. Lo que construyas con él necesita el mod para existir.
+
+## Idiomas
+
+Inglés y español. Sigue el idioma de tu juego.
+
+## Créditos
+
+- Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
+- Modelos 3D de [Poly Haven](https://polyhaven.com), dominio público (CC0), combinados con partes propias. Las misiones usan lugares del propio mapa del juego.
+
+## Licencia
+
+Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+
+Es un mod no oficial hecho por un fan, sin relación con Endnight Games.

@@ -1,0 +1,82 @@
+# Blood Moon
+
+**Español** · [English](README.en.md) · [← Todos los mods](../../README.md)
+
+![Blood Moon](../../docs/img/NocheRoja/1_cover.jpg)
+
+Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor. Aguanta hasta la última oleada, tumba al jefe y usa lo que deja para encantar tus armas.
+
+## Qué hace
+
+- **Noches rojas.** Empiezan a las 8:30 de la noche, donde estén reunidos, y avisan esa mañana. Cada una que sobrevives hace la siguiente más dura, y su cofre mejor.
+- **Tumbas malditas** por toda la isla, de tres niveles. Profana una, sobrevive a lo que sale y quédate con el botín.
+- **Cinco jefes con poderes:** uno deja nubes de veneno, otro marca dónde caerá el rayo, otro llama refuerzos, otro prende el suelo y otro se cura con cada mordida.
+- **Cinco encantos** para tus armas cuerpo a cuerpo: veneno, rayo en cadena, segador, fuego y sangre. Se pagan con almas y reliquias de los jefes.
+- **Un altar de sangre** para construir en tu base, desde el libro de planos.
+- **Un diario (F7)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
+
+## Cómo se juega
+
+1. Pulsa **F7** para ver cuándo es la próxima noche roja, o para seguir una tumba.
+2. **Sostén E** para profanar una tumba, y luego para abrir el cofre.
+3. Construye el **altar de sangre** (libro de planos, hoja Noche roja) y abre el diario a su lado para encantar.
+
+Si amanece antes de que termines, los muertos se queman pero no dejan cofre.
+
+## Ajustes
+
+En **Mods > Blood Moon > Settings**:
+
+| Ajuste | Por defecto |
+|---|---|
+| Noches rojas | Sí |
+| Días entre noches rojas | 5 (1 a 20) |
+| Dificultad | 1 (0.5 a 2) |
+| Enemigos a la vez | 10 (4 a 18) |
+| Dañan las construcciones | No |
+| Cuidar a Kelvin y Virginia | Sí |
+| Tumbas malditas | Sí |
+| Cuántas tumbas | 12 (3 a 24) |
+| Días para que salga otra tumba | 6 (1 a 30) |
+| Fuerza del cielo rojo | 1 (0 a 1) |
+| Mostrar la pelea en pantalla | Sí |
+| Marcas en el mundo | Sí |
+| Volumen de los efectos | 0.8 |
+| Tecla del diario | F7 |
+| Tecla para usar | E |
+
+En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
+
+## Multijugador
+
+- **Todos necesitan el mod** en la misma versión. Si quien aloja no lo tiene, te sale un aviso.
+- Las oleadas, los jefes, las almas y los cofres se comparten. Cada enemigo de estas peleas da almas a todos.
+- No está limitado a una cantidad de jugadores.
+- Los servidores dedicados todavía no son compatibles.
+
+Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos simulados más grandes, pero todavía no con tres o más jugadores reales. Si algo se ve raro, cuéntame.
+
+## Bueno saberlo
+
+- De fábrica los enemigos no pueden romper tus construcciones en estas peleas, y Kelvin y Virginia no pueden morir en ellas.
+- Necesita los enemigos encendidos en tu mundo. En un mundo pacífico no hay noches rojas ni tumbas.
+- Si el juego va lento en una pelea, baja «Enemigos a la vez».
+- Haz una copia de tu partida antes de poner o quitar un mod tan grande. Lo que construyas con él necesita el mod para existir.
+
+## Idiomas
+
+Inglés y español. Sigue el idioma de tu juego.
+
+## Créditos
+
+- Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
+- De [OpenGameArt](https://opengameart.org), dominio público (CC0): Broken Stone Slab (Pavel Kutejnikov, Ragnar Random), Bloody altar y Coffin (Paul Wortmann), Stone coffin (yd, Nobiax), Human skull (mold).
+- De [OpenGameArt](https://opengameart.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Medieval props textured" de mirex (cruces, lápidas y cercas), con otro tamaño y otras texturas.
+- De [Poly Haven](https://polyhaven.com), dominio público (CC0): gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock, excavated_soil_wall, medieval_blocks_03.
+- Iconos de [Game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), con otro tamaño y color: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe, burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor y bleeding-heart de Lorc; death-skull de sbed.
+
+## Licencia
+
+Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos e iconos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+
+Es un mod no oficial hecho por un fan, sin relación con Endnight Games.

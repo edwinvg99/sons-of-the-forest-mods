@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <AssemblyName>Ingenieria</AssemblyName>
+    <RootNamespace>Ingenieria</RootNamespace>
+    <Version>1.0.0</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Common\*.cs" Exclude="..\Common\Aro.cs" />
+  </ItemGroup>
+
+  <!-- Modelo, texturas y sonidos: los crean las herramientas de tools/. No vienen en el repositorio -->
+  <ItemGroup>
+    <GameData Include="modelos\**\*.*" DataDir="modelos" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="$(RL)\net6\0Harmony.dll" Private="false" />
+    <Reference Include="$(RL)\net6\Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(RL)\net6\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(RL)\net6\RedLoader.dll" Private="false" />
+    <Reference Include="$(RL)\net6\SonsSdk.dll" Private="false" />
+    <Reference Include="$(RL)\Game\AdvancedTerrainGrass.dll" Private="false" />
+    <Reference Include="$(RL)\Game\AstarPathfindingProject.dll" Private="false" />
+    <Reference Include="$(RL)\Game\bolt.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Bolt.Unity.dll" Private="false" />
+    <Reference Include="$(RL)\Game\bolt.user.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Crest.dll" Private="false" />
+    <Reference Include="$(RL)\Game\DigitalRuby.ProceduralLightning.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Endnight.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Endnight.Localization.dll" Private="false" />
+    <Reference Include="$(RL)\Game\FMOD.Unity.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Il2Cppmscorlib.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Il2CppSystem.dll" Private="false" />
+    <Reference Include="$(RL)\Game\NatureManufacture.SplineSystem.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Ai.Vail.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Areas.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Atmosphere.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Construction.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Electricity.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.FMOD.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Gameplay.GameSetup.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Gui.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Input.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Interfaces.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Item.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Multiplayer.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Physics.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Save.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Settings.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.StatSystem.dll" Private="false" />
+    <Reference Include="$(RL)\Game\udpkit.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.Localization.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.RenderPipelines.HighDefinition.Runtime.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.AnimationModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.ImageConversionModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.IMGUIModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.InputLegacyModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.ParticleSystemModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.PhysicsModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.ScreenCaptureModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.TerrainModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.WindModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.InputSystem.dll" Private="false" Condition="'$(Prueba)' == 'si'" />
+  </ItemGroup>
+
+</Project>

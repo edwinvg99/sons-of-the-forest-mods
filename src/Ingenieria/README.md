@@ -1,0 +1,66 @@
+# Engineering
+
+**Español** · [English](README.en.md) · [← Todos los mods](../../README.md)
+
+![Engineering](../../docs/img/Ingenieria/1_cover.jpg)
+
+Arma una base que trabaje mientras exploras. Más de 20 máquinas que se conectan a los cables y paneles solares del propio juego, y un controlador que sigue las reglas que le pongas.
+
+## Qué hace
+
+- **Corriente.** Generadores que queman madera, turbinas de viento, bancos de baterías y transformadores. Una caja de fusibles corta primero lo menos importante cuando falta corriente.
+- **Fábrica.** Las cintas transportadoras llevan troncos, piedras y objetos entre almacenes y máquinas: trituradora, aserradero, horno eléctrico, ensambladora y taladro minero.
+- **Defensa.** Reflectores, sensores, sirenas, puertas automáticas que nunca se abren para los enemigos y una bobina Tesla que electrocuta a quien se acerque a menos de 7 metros.
+- **Reglas, sin programar.** El controlador sigue hasta 10 reglas como «SI hay un enemigo cerca, ENTONCES suenan las sirenas» o «SI la batería baja de 25 %, ENTONCES prende los generadores». Se escogen de una lista.
+- **Un computador** que muestra toda tu red y lo que ven tus cámaras.
+
+## Cómo se usa
+
+1. Abre el **libro de planos** en las hojas de Ingeniería y construye lo que necesites.
+2. Une las máquinas con el **cable** del juego, igual que los paneles solares y las lámparas.
+3. Mira una máquina y pulsa **E** para abrirla: combustible, objetos, recetas o reglas.
+
+## Ajustes
+
+En **Mods > Engineering > Settings**:
+
+| Ajuste | Por defecto |
+|---|---|
+| Tecla para usar | E |
+| Reflectores que alumbran a la vez | 4 (0 a 10) |
+| Ver lo que va en las cintas | Sí |
+| Avisos | Sí |
+| Volumen de la sirena | 0.6 |
+
+En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
+
+## Multijugador
+
+- **Todos necesitan el mod** en la misma versión. Si quien aloja no lo tiene, te sale un aviso.
+- Las máquinas, lo que tienen adentro y las reglas se comparten, y se guardan en la partida de quien aloja.
+- No está limitado a una cantidad de jugadores.
+- Los servidores dedicados todavía no son compatibles.
+
+Lo probé en cooperativo con dos jugadores reales. Todavía no lo he probado con tres o más jugadores reales. Si algo se ve raro, cuéntame.
+
+## Bueno saberlo
+
+- Hasta 220 aparatos por mundo.
+- Solo los reflectores más cercanos dan luz real, para cuidar tus FPS. Tú eliges cuántos.
+- Si también tienes mi mod Advanced Farming, el controlador puede manejar sus bombas y aspersores y leer sus depósitos. Es opcional: Engineering funciona solo.
+- Haz una copia de tu partida antes de poner o quitar un mod tan grande. Lo que construyas con él necesita el mod para existir.
+
+## Idiomas
+
+Inglés y español. Sigue el idioma de tu juego.
+
+## Créditos
+
+- Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
+- Modelos 3D de [Poly Haven](https://polyhaven.com), dominio público (CC0), combinados con partes propias. El sonido de la sirena es propio.
+
+## Licencia
+
+Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+
+Es un mod no oficial hecho por un fan, sin relación con Endnight Games.

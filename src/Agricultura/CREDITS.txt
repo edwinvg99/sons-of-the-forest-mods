@@ -1,0 +1,111 @@
+Modelos descargados que usa el mod de agricultura. Estos créditos van también en la ficha del mod.
+
+choclo/choclo.glb
+"Choclo" (https://sketchfab.com/3d-models/choclo-dc1557cbc05541979dff6355d61c11d8) by JhonnMere (https://sketchfab.com/JhonnMere)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados, relieve sacado de la textura y tamaño del juego.
+
+ahuyama/pumpkin.glb
+"Pumpkin" (https://sketchfab.com/3d-models/pumpkin-509e960db3b3443382b0a189f5abfae0) by wojciechmiedziocha (https://sketchfab.com/wojciechmiedziocha)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados y tamaño del juego.
+
+tomate/tomato.glb
+"Tomato" (https://sketchfab.com/3d-models/tomato-4489b8ec5bc14761a2ddc05241e580af) by Claudiu (https://sketchfab.com/claudiupusuc)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, los tres materiales juntos en una sola textura, colores algo más apagados y tamaño del juego.
+
+papa/potato.glb
+"Potato" (https://sketchfab.com/3d-models/potato-1e66110d80f049efa4f76f010417b853) by Meerschaum Digital (https://sketchfab.com/meerschaumdigital)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, proporciones un poco más alargadas, colores algo más apagados y tamaño del juego.
+
+regadera/watering_can.glb
+"Watering Can" (https://sketchfab.com/3d-models/watering-can-c24d4602e52544feaa37f23c7bd695f9) by Melon Polygons (https://sketchfab.com/Melonpolygons)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados y tamaño del juego.
+
+aspersor/irrigation_sprinkler.glb
+"Irrigation sprinkler" (https://sketchfab.com/3d-models/irrigation-sprinkler-7b8df94239d5415b8f37e9d0c47c813c) by Abokhalil (https://sketchfab.com/abokhalil)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: solo la cabeza y el tubo, montados sobre un trípode de palos del juego; el chorro de agua es propio; colores algo más apagados y tamaño del juego.
+
+fogon/old_stove.glb
+"Old Stove" (https://sketchfab.com/3d-models/old-stove-af6ed173a96445088a6c5a6f0fd7220b) by Arkikon (https://sketchfab.com/ragnar)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, partido en piezas para construirlo por pasos, piedra más clara, faldón enterrado para terrenos inclinados y tamaño del juego; los fuegos de encima son los del propio juego.
+
+zanahoria/carrot.glb
+"Carrot" (https://sketchfab.com/3d-models/carrot-4cfcef5d26834657a0e1204d2ff32523) by Meerschaum Digital (https://sketchfab.com/meerschaumdigital)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados y tamaño del juego. También va en la mata.
+
+cebolla/red_onion.glb
+"Red Onion (Game Ready / 2K PBR)" (https://sketchfab.com/3d-models/red-onion-game-ready-2k-pbr-963d2cf536db4128b23e6597bc78dd23) by Meerschaum Digital (https://sketchfab.com/meerschaumdigital)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados y tamaño del juego. También va en la mata.
+
+aji/chili_pepper.glb
+"Chili Pepper" (https://sketchfab.com/3d-models/chili-pepper-9515e14adbe14c5397cbea0b77cbd7bb) by ReddenWang (https://sketchfab.com/areddenwang)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: colores algo más apagados, acostado y tamaño del juego.
+
+vaina/cowpea_pod.glb
+"Potawatomi Rabbit Eye Cowpea Pod" (https://sketchfab.com/3d-models/potawatomi-rabbit-eye-cowpea-pod-4c5f3651e945403d95c56307e0a86ffb) by VT Indigenous Community Garden Scans (https://sketchfab.com/vtIndigenousCommunityGarden)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados y tamaño del juego; junto con los granos forma el puñado de fríjol.
+
+frijol/bean.glb
+"Cherokee Striped Cornhill Pole Bean" (https://sketchfab.com/3d-models/cherokee-striped-cornhill-pole-bean-5e1fe61444ef4634aec428f14af3145f) by VT Indigenous Community Garden Scans (https://sketchfab.com/vtIndigenousCommunityGarden)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: menos triángulos, colores algo más apagados y tamaño del juego.
+
+bidon/blue_rain_barrel.glb
+"Blue Rain Barrel" (https://sketchfab.com/3d-models/blue-rain-barrel-cb1d88b0b3b548f6a1726351c3c43c19) by Walor (https://sketchfab.com/Walor)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: sin tapa, con la pared de adentro y el agua propias, colores algo más apagados y tamaño del juego.
+
+medidor/multimeter.glb
+"Multimeter" (https://sketchfab.com/3d-models/multimeter-46d86e647f974484a84b90fd09a58bcb) by PatrykKamionka (https://sketchfab.com/PatrykKamionka)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: tamaño del juego.
+
+rociador/sprayer_bottle.glb
+"Sprayer bottle" (https://sketchfab.com/3d-models/sprayer-bottle-7441b159f92e469d96401bbe1756f8b9) by Davershanean (https://sketchfab.com/davershanean)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: las dos texturas juntas en una sola, colores algo más apagados y tamaño del juego.
+
+deposito/rusty_water_tank.glb
+"Rusty Water Tank" (https://sketchfab.com/3d-models/rusty-water-tank-a913298954964ee5abcfed9f94964b43) by rickky3d (https://sketchfab.com/rickky3d)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: sin tapa, con la pared de adentro y el agua propias, menos triángulos, colores algo más apagados y tamaño del juego.
+
+bomba/old_water_pressure_booster_pump.glb
+"Old Water Pressure Booster Pump" (https://sketchfab.com/3d-models/old-water-pressure-booster-pump-41c1a132baf544fa9ffd668bb056f52e) by Dasamura (https://sketchfab.com/Dasamura)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: sin el enchufe ni el cordón, menos triángulos, colores algo más apagados y tamaño del juego.
+
+control/industrial_control_box.glb
+"Industrial Control Box - Sci-Fi" (https://sketchfab.com/3d-models/industrial-control-box-sci-fi-3b8ee703978949dfabb33f399126b8eb) by PolyDavid (https://sketchfab.com/PolyDavid)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: los letreros y el símbolo de la placa se cambiaron por dibujos propios; tamaño del juego.
+
+silo/water_tower.glb
+"Water Tower" (https://sketchfab.com/3d-models/water-tower-500cfe0cf4a74350bb49c5736b692339) by CHAMOD (https://sketchfab.com/Chamodp)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: patas más cortas, techo cerrado en vez de tablas sueltas, separado en piezas para construirlo, colores algo más apagados y tamaño del juego.
+
+armario/cabinets.glb
+"Cabinets" (https://sketchfab.com/3d-models/cabinets-0510bb5872b54e53a4204d1728e1db07) by lagesnpiet (https://sketchfab.com/lagesnpiet)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: colores más claros, cortado en piezas para construirlo y tamaño del juego.
+
+morral/leather_pouch.glb
+"Leather Pouch" (https://sketchfab.com/3d-models/leather-pouch-2fc8e30ae72d4d968c44bf953312d62b) by FlukierJupiter (https://sketchfab.com/FlukierJupiter)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: colores más claros, con rodajas de verdura hechas aparte y tamaño del juego.
+
+brazo/scene.gltf
+"Industrial Robot Arm / Animated" (https://sketchfab.com/3d-models/industrial-robot-arm-animated-46a834ac6bdb4fa0adf8aca6df36eb6d) by Myjato (https://sketchfab.com/Myjato)
+Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
+Cambios: una sola posición, sin las cajas de muestra, menos triángulos, textura propia de pintura gastada y tamaño del juego.

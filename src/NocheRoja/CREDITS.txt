@@ -1,0 +1,15 @@
+Modelos y dibujos de otras personas / Models and artwork by others
+------------------------------------------------------------------
+OpenGameArt.org, dominio público CC0 / CC0 public domain:
+  Broken Stone Slab (Pavel Kutejnikov, Ragnar Random) · Bloody altar y Coffin (Paul Wortmann)
+  Stone coffin (yd, Nobiax) · Human skull (mold)
+OpenGameArt.org, Creative Commons Attribution 3.0 (CC BY 3.0, creativecommons.org/licenses/by/3.0):
+  Medieval props textured (mirex): cruces, lápidas y cercas, reducidas y con otras texturas /
+  crosses, tombstones and fences, scaled and retextured
+Poly Haven (polyhaven.com), dominio público CC0 / CC0 public domain:
+  gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock,
+  excavated_soil_wall, medieval_blocks_03
+Game-icons.net, Creative Commons Attribution 3.0 (CC BY 3.0), en otro tamaño y color / resized and recoloured:
+  Lorc: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe,
+  burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor, bleeding-heart
+  sbed: death-skull
