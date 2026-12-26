@@ -959,20 +959,44 @@ internal static class Obras
             if (ini[i] >= en)
                 ini[i] += _fotos.Length;
         var l = libro._tabs;
-        for (int i = en; i < l.Count; i++)
-            if (l[i] != null)
-                l[i].OverrideTabPageIndex(i + _fotos.Length);
-        _hoja = en;     // cada hoja tiene su lengüeta al borde, en orden: las de después se corren
+        for (int i = 0; i < l.Count; i++)
+            if (l[i] != null && l[i].GetTabPageIndex() >= en)
+                l[i].OverrideTabPageIndex(l[i].GetTabPageIndex() + _fotos.Length);
+        _hoja = en;     // cada hoja tiene su lengüeta al borde; las de después se corren, también si otro mod puso hojas antes
         new HarmonyLib.Harmony("agricultura.libro").Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.BlueprintBookController), nameof(Sons.Weapon.BlueprintBookController.Initialize)), prefix: new HarmonyLib.HarmonyMethod(typeof(Obras), nameof(AlSacarLibro)));
     }
 
     private static int _hoja;
+
+    /// <summary>El juego apunta por número de hoja qué dibujos lleva cada hoja de notas. Con hojas nuevas antes, esos números quedan viejos: apagaban los nombres de otras hojas y las notas salían vacías.</summary>
+    private static void Notas(Sons.Weapon.BlueprintBookController libro)
+    {
+        var o = libro._pageObjectsList;
+        var h = libro._pages._pages;
+        if (o == null || o.Count == 0)
+            return;
+        int va = -1, son = 0, esta = int.MaxValue;
+        for (int i = 0; i < h.Count; i++)
+            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_NOTES")
+            {
+                if (va < 0)
+                    va = i;
+                son++;
+            }
+        for (int i = 0; i < o.Count; i++)
+            esta = Math.Min(esta, o[i]._pageIndex);
+        if (va < 0 || son != o.Count || esta == va)
+            return;
+        for (int i = 0; i < o.Count; i++)
+            o[i]._pageIndex += va - esta;
+    }
 
     /// <summary>Las lengüetas de las hojas del huerto se ponen en el libro que se saca: cada una es copia de la anterior y va colgada de ella, como las demás.</summary>
     private static void AlSacarLibro(Sons.Weapon.BlueprintBookController __instance)
     {
         try
         {
+            Notas(__instance);
             var l = __instance._tabs;
             for (int h = _hoja; l != null && h < _hoja + _fotos.Length; h++)
             {

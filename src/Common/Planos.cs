@@ -239,7 +239,7 @@ internal static class Planos
         int n = (Lista.Count + 1) / 2;
         bool alFinal = en == h.Count;
         for (int i = 0; i < n; i++)
-            h.Insert(en + i, new Sons.Crafting.BlueprintBookPageData { _topRecipe = Lista[2 * i], _bottomRecipe = 2 * i + 1 < Lista.Count ? Lista[2 * i + 1] : null, _pageTitleLocalizationId = _titulo, _pageImage = _fotos[2 * i] });
+            h.Insert(en + i, new Sons.Crafting.BlueprintBookPageData { _topRecipe = Lista[2 * i], _bottomRecipe = 2 * i + 1 < Lista.Count ? Lista[2 * i + 1] : null, _pageTitleLocalizationId = _titulo, _pageImage = _fotos[2 * i] ?? Modelos.Tex("hoja" + (i + 1), false) });
         if (!alFinal)
         {
             var ini = libro._categoryStartingPage;
@@ -255,11 +255,35 @@ internal static class Planos
         new HarmonyLib.Harmony(_pre + ".libro").Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.BlueprintBookController), nameof(Sons.Weapon.BlueprintBookController.Initialize)), prefix: m);
     }
 
+    /// <summary>El juego apunta por número de hoja qué dibujos lleva cada hoja de notas. Con hojas nuevas antes, esos números quedan viejos: apagaban los nombres de otras hojas y las notas salían vacías.</summary>
+    private static void Notas(Sons.Weapon.BlueprintBookController libro)
+    {
+        var o = libro._pageObjectsList;
+        var h = libro._pages._pages;
+        if (o == null || o.Count == 0)
+            return;
+        int va = -1, son = 0, esta = int.MaxValue;
+        for (int i = 0; i < h.Count; i++)
+            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_NOTES")
+            {
+                if (va < 0)
+                    va = i;
+                son++;
+            }
+        for (int i = 0; i < o.Count; i++)
+            esta = Math.Min(esta, o[i]._pageIndex);
+        if (va < 0 || son != o.Count || esta == va)
+            return;
+        for (int i = 0; i < o.Count; i++)
+            o[i]._pageIndex += va - esta;
+    }
+
     /// <summary>La lengüeta de cada hoja nueva. Se le hace a toda hoja que no tenga, sea del mod que sea.</summary>
     private static void AlSacarLibro(Sons.Weapon.BlueprintBookController __instance)
     {
         try
         {
+            Notas(__instance);
             var l = __instance._tabs;
             var h = __instance._pages._pages;
             if (l == null)
