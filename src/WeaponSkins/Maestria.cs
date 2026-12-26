@@ -279,7 +279,7 @@ internal static class Maestria
             int meta = s == null ? 0 : s.BajasArma > 0 ? s.BajasArma : s.BajasTotal, van = s != null && s.BajasArma == 0 ? Total : n;
             var r = new Rect(Screen.width - 300f + corre, Screen.height * .62f, 270f, s != null ? 50f : 28f);
             Caja(r, new Color(.05f, .055f, .07f, .82f * alfa));
-            Caja(new Rect(r.x, r.y, 3f, r.height), new Color(1f, .74f, .22f, alfa));
+            Caja(new Rect(r.x, r.y, 3f, r.height), new Color(.56f, .64f, 1f, alfa));
             GUI.Label(new Rect(r.x + 12, r.y + 4, 250, 20), $"<b>{Nombre(v.Arma)}</b>  <color=#ffbd38>{n} {(n == 1 ? T("baja", "kill") : T("bajas", "kills"))}</color>", _peq);
             if (s != null)
             {
@@ -295,7 +295,7 @@ internal static class Maestria
             float w = 420f, h = 96f;
             var r = new Rect((Screen.width - w) / 2f, Screen.height * .16f - corre, w, h);
             Caja(r, new Color(.05f, .055f, .07f, .92f * alfa));
-            Caja(new Rect(r.x, r.y, w, 3f), new Color(1f, .74f, .22f, alfa));
+            Caja(new Rect(r.x, r.y, w, 3f), new Color(.56f, .64f, 1f, alfa));
             var m = Skins.Muestra(v.S);
             var q = new Rect(r.x + 12, r.y + 14, 116, 68);
             if (m != null)

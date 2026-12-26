@@ -57,6 +57,10 @@ I tested it in a hosted game and with 40 simulated players, but not yet with man
 
 English and Spanish. It follows the language of your game.
 
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
+
 ## Credits
 
 - Mod by edwingg, made with the help of AI (Claude) and tested in game.

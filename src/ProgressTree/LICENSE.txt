@@ -20,3 +20,5 @@ The mod is provided "as is", without warranty of any kind.
 Español: todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos.
 Sin permiso escrito del autor no puedes resubirlo, copiar ni redistribuir su código,
 venderlo, presentarlo como tuyo ni usarlo para entrenar inteligencias artificiales.
+
+Panel icons: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT License (https://github.com/phosphor-icons/core/blob/main/LICENSE).

@@ -4,7 +4,7 @@
 
 ![Progress Tree](../../docs/img/ProgressTree/1_cover.jpg)
 
-What have you already found, and what is still out there? One key shows your whole journey through the island.
+What have you already found, and what is still out there? One panel shows your whole journey through the island.
 
 ## What it does
 
@@ -18,7 +18,7 @@ What have you already found, and what is still out there? One key shows your who
 
 | Key | What it does |
 |---|---|
-| `Y` | Open and close the tree (`Esc` also closes) |
+| `F4` + its icon | Open and close the tree (`Esc` also closes) |
 
 The key, the cards and the hints can be changed in **Mods > ProgressTree > Settings**.
 
@@ -35,6 +35,10 @@ Only you need it. Each player has their own tree, and it also works when you joi
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

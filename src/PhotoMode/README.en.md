@@ -4,7 +4,7 @@
 
 ![Photo Mode](../../docs/img/PhotoMode/1_cover.jpg)
 
-One key hides the whole interface, shows your character and frees the camera. Frame it, click, and the photo is in your Pictures folder.
+One click hides the whole interface, shows your character and frees the camera. Frame it, click, and the photo is in your Pictures folder.
 
 ## What you can do
 
@@ -18,7 +18,7 @@ One key hides the whole interface, shows your character and frees the camera. Fr
 
 | Key | What it does |
 |---|---|
-| `F9` | Enter and leave photo mode (`Esc` also leaves) |
+| `F4` + its icon | Enter and leave photo mode (`Esc` also leaves) |
 | `Click` | Take the photo |
 | `W A S D` | Move the camera |
 | `Q` / `E` | Down and up |
@@ -42,6 +42,10 @@ Only you need it. It works on any server because it only changes what you see.
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

@@ -103,6 +103,7 @@ public class AlceMod : SonsMod
     {
         Config.Init();      // aquí y no antes: hasta el menú principal no se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         SonsSaveTools.Register(new GuardadoAlce());
         Montura.Red = new EventoCaballo();
         SonsSdk.Networking.Packets.Register(Montura.Red);
@@ -493,7 +494,7 @@ public partial class Montura : MonoBehaviour
             }
             _hogar = p;
             Aparecer(p, yo.eulerAngles.y + 90f);
-            Avisar(T($"¡{Config.Nombre.Value} es tu caballo! Acércate y pulsa {Config.Tecla.Value} para montar.", $"{Config.Nombre.Value} is your horse! Get close and press {Config.Tecla.Value} to ride."), 6f);
+            Avisar(T($"¡{Config.Nombre.Value} es tu caballo! Acércate y pulsa {Comun.Manual.Tecla(Config.Tecla.Value)} para montar.", $"{Config.Nombre.Value} is your horse! Get close and press {Comun.Manual.Tecla(Config.Tecla.Value)} to ride."), 6f);
             return;
         }
         if (Vivo && Plano(_pos - yo.position).magnitude < 4f && Mathf.Abs(_pos.y - yo.position.y) < 3f)
@@ -553,14 +554,14 @@ public partial class Montura : MonoBehaviour
         if (_cam == null || !EnMundo || Cursor.lockState != CursorLockMode.Locked) return;
         if (_detras != 0) return;
         if (Ajeno.Todos.Count > 0 && !_montado && ParaSubir() is Ajeno su)
-            Letrero(su.Pos + Vector3.up * 2.6f, $"[{Config.Tecla.Value}] {T("Subirte atrás", "Ride behind")}", new Color(1f, 0.85f, 0.5f));
+            Letrero(su.Pos + Vector3.up * 2.6f, $"[{Comun.Manual.Tecla(Config.Tecla.Value)}] {T("Subirte atrás", "Ride behind")}", new Color(1f, 0.85f, 0.5f));
         if (Ajeno.Todos.Count > 0)
             foreach (var o in Ajeno.Todos.Values)
                 if (o.SeDibuja && !o.Montado)
                     Letrero(o.Pos + Vector3.up * 2.25f, o.Nombre + T(" · de otro jugador", " · another player's"), new Color(0.6f, 0.85f, 1f));
         if (!Vivo) return;
         if (_trineoCerca != null)
-            Letrero(_trineoCerca.transform.position + Vector3.up * 1.3f, $"[{Config.TeclaTrineo.Value}] {T("Enganchar a", "Hitch to")} {Config.Nombre.Value}", new Color(1f, 0.85f, 0.5f), 20f);
+            Letrero(_trineoCerca.transform.position + Vector3.up * 1.3f, $"[{Comun.Manual.Tecla(Config.TeclaTrineo.Value)}] {T("Enganchar a", "Hitch to")} {Config.Nombre.Value}", new Color(1f, 0.85f, 0.5f), 20f);
         if (_montado)
         {
             if (_energia < 99.5f)
@@ -577,7 +578,7 @@ public partial class Montura : MonoBehaviour
         Vector3 c = _pos + Vector3.up * 2.25f;
         bool cerca = Plano(_pos - LocalPlayer.Transform.position).magnitude < 4f;
         Letrero(c, cerca
-            ? $"{Config.Nombre.Value}   [{Config.Tecla.Value}] {T("Montar", "Ride")}"
+            ? $"{Config.Nombre.Value}   [{Comun.Manual.Tecla(Config.Tecla.Value)}] {T("Montar", "Ride")}"
             : Config.Nombre.Value, new Color(1f, 0.85f, 0.5f));
     }
 

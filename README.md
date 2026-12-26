@@ -50,6 +50,10 @@ El juego no trae herramientas oficiales para esto ni publica su código. Cada mo
   </tr>
 </table>
 
+## Un solo panel para todos
+
+Con `F4` se abre una ventana compartida con un icono por mod instalado: abrirlo, ponerle tecla, marcarlo como favorito, buscarlo y leer su guía. Cada mod trae su copia del panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) y solo lo dibuja el primero que carga, así que ninguno depende de otro. También lee las teclas actuales del juego y avisa si alguna choca.
+
 ## Lo más interesante por dentro
 
 | Reto | Cómo se resolvió |

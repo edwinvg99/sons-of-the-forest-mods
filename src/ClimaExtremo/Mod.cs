@@ -38,6 +38,7 @@ public class ClimaExtremoMod : SonsMod
         ClassInjector.RegisterTypeInIl2Cpp<Puesta>();
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         Clima.Red.Registrar();
         Musica.Inicia("ClimaExtremo");
         SdkEvents.OnWorldExited.Subscribe(Clima.Olvidar);

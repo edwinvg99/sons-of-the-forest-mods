@@ -817,7 +817,7 @@ public partial class Montura
         return m;
     }
 
-    private void AccionTrineo(bool soltar)
+    internal void AccionTrineo(bool soltar)
     {
         if (!Vivo) return;
         Vector3 yo = LocalPlayer.Transform.position;
@@ -843,7 +843,7 @@ public partial class Montura
         }
         if (_trineoCerca == null && _carga.L.Count > 0)
         {   // un toque sin querer no debe tumbar la fila
-            string q = Config.TeclaTrineo.Value.ToString();
+            string q = Comun.Manual.Tecla(Config.TeclaTrineo.Value);
             bool lleno = _carga.L.Count >= Convoy.Max;
             Avisar((lleno
                 ? T("Ya lleva los tres trineos.", "It already pulls three sleds.")
@@ -862,7 +862,7 @@ public partial class Montura
         }
         Enganchar(_trineoCerca);
         _trineoCerca = null;
-        string k = Config.TeclaTrineo.Value.ToString();
+        string k = Comun.Manual.Tecla(Config.TeclaTrineo.Value);
         int c = _carga.L.Count;
         Avisar(T($"Trineo enganchado ({c}/{Convoy.Max}) · {_carga.Troncos} troncos · Mayús + {k} para soltar", $"Sled hitched ({c}/{Convoy.Max}) · {_carga.Troncos} logs · Shift + {k} to release"), 5f);
     }

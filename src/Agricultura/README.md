@@ -66,6 +66,10 @@ Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos
 
 Inglés y español. Sigue el idioma de tu juego.
 
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
+
 ## Créditos
 
 - Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.

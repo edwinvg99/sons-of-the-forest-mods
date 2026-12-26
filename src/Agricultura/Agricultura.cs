@@ -35,6 +35,7 @@ public class AgriculturaMod : SonsMod, IOnBeforeLoadSaveReceiver, IOnAfterLoadSa
         Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<Bolsa>();
         Config.Init();
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         Red.Registrar();
         Kelvin.Registrar();
         SdkEvents.OnWorldExited.Subscribe(Huerto.Olvidar);

@@ -24,6 +24,8 @@ internal static class Ventana
     internal static Aparato A;
     internal static bool Abierta =>
     A != null;
+    internal static Tipo? Mirando =>
+    _mira != null ? _mira.Tipo : null;
     private static Puesta _mira;
     private static GameObject _pan;
     private static bool _fallo;
@@ -322,10 +324,10 @@ internal static class Ventana
             var a = _mira.A;
             string s = Como(a), q = Toca(a.Tipo) ? T("mantener: elegir qué corta", "hold: choose what it cuts") : "";
             float w = Mathf.Max(230, Mathf.Max(Texto.CalcSize(new GUIContent(s)).x, Menor.CalcSize(new GUIContent(q)).x) + 66), h = q == "" ? 48 : 64, x = an / 2 - w / 2, y = al * .66f;
-            Caja(new Rect(x, y, w, h), new Color(.05f, .045f, .035f, .76f));
+            Caja(new Rect(x, y, w, h), new Color(.035f, .042f, .078f, .76f));
             Caja(new Rect(x, y, 3, h), De(a));
             Caja(new Rect(x + 13, y + 11, 26, 26), new Color(.90f, .88f, .82f));
-            Di(new Rect(x + 13, y + 11, 26, 26), Config.Tecla.Value.ToString(), Centro, new Color(.1f, .1f, .1f));
+            Di(new Rect(x + 13, y + 11, 26, 26), Comun.Manual.Tecla(Config.Tecla.Value), Centro, new Color(.1f, .1f, .1f));
             Di(new Rect(x + 50, y + 5, w - 56, 20), Obra.Nombre(a.Tipo), Texto, Color.white);
             Di(new Rect(x + 50, y + 25, w - 56, 18), s, Menor, De(a));
             if (q != "")
@@ -447,7 +449,7 @@ internal static class Ventana
         var e = Event.current;
         bool enc = puede && r.Contains(e.mousePosition);
         todo = false;
-        Caja(r, enc ? new Color(.30f, .26f, .16f) : Viva);
+        Caja(r, enc ? new Color(.165f, .190f, .310f) : Viva);
         Icono(new Rect(r.x + 6, r.y + 5, r.height - 10, r.height - 10), Icon(id), puede ? Color.white : new Color(1, 1, 1, .4f));
         Di(new Rect(r.x + r.height + 2, r.y + 4, r.width - r.height - 6, r.height / 2 - 2), Modelos.Nombre(id), Menor, puede ? Color.white : Tenue);
         Di(new Rect(r.x + r.height + 2, r.y + r.height / 2, r.width - r.height - 6, r.height / 2 - 4), n, Menor, c);
@@ -632,7 +634,7 @@ internal static class Ventana
                 var r = new Rect(z.x + i % 6 * (w + 8), y + i / 6 * 50, w, 44);
                 var e = Event.current;
                 bool enc = r.Contains(e.mousePosition), es = a.Elige == i + 1;
-                Caja(r, es ? new Color(.45f, .36f, .16f) : enc ? new Color(.30f, .26f, .16f) : Viva);
+                Caja(r, es ? new Color(.27f, .30f, .54f) : enc ? new Color(.165f, .190f, .310f) : Viva);
                 if (es)
                     Caja(new Rect(r.x, r.yMax - 3, r.width, 3), Oro);
                 Icono(new Rect(r.x + 4, r.y + 4, 36, 36), Icon(rs[i].Sale[0].Id), Color.white);
@@ -787,7 +789,7 @@ internal static class Ventana
             y += alto;
             var e = Event.current;
             bool enc = r.Contains(e.mousePosition);
-            Caja(r, _regla == i ? new Color(.30f, .25f, .13f) : enc ? Viva : Tarjeta);
+            Caja(r, _regla == i ? new Color(.180f, .200f, .350f) : enc ? Viva : Tarjeta);
             Caja(new Rect(r.x, r.y, 4, r.height), g.Cumple ? Verde : new Color(1, 1, 1, .12f));
             Di(new Rect(r.x + 14, r.y, r.width - 150, r.height), Frase(g), Texto, g.Cumple ? Color.white : Claro);
             if (!ed)

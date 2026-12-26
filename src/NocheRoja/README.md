@@ -14,11 +14,11 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Cinco encantos** para tus armas cuerpo a cuerpo: veneno, rayo en cadena, segador, fuego y sangre. Se pagan con almas y reliquias de los jefes.
 - **Un altar de sangre** para construir en tu base, desde el libro de planos.
 - **Música y sonidos que van metiendo miedo:** tambores que crecen con la oleada, un silencio antes de cada jefe, un latido cuando estás muy herido y respiraciones cerca de las tumbas.
-- **Un diario (F7)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
+- **Un diario (F4)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
 
 ## Cómo se juega
 
-1. Pulsa **F7** para ver cuándo es la próxima noche roja, o para seguir una tumba.
+1. Pulsa **F4** y abre Noche roja para ver cuándo es la próxima noche roja, o para seguir una tumba.
 2. **Sostén E** para profanar una tumba, y luego para abrir el cofre.
 3. Construye el **altar de sangre** (libro de planos, hoja Noche roja) y abre el diario a su lado para encantar.
 
@@ -44,7 +44,7 @@ En **Mods > Blood Moon > Settings**:
 | Marcas en el mundo | Sí |
 | Volumen de los efectos | 0.8 |
 | Música y ambiente de terror | 0.8 (en 0 se apaga) |
-| Tecla del diario | F7 |
+| Tecla del diario | ninguna (panel F4) |
 | Tecla para usar | E |
 
 En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
@@ -68,6 +68,10 @@ Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos
 ## Idiomas
 
 Inglés y español. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

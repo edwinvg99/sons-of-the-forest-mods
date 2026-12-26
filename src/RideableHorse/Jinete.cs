@@ -30,7 +30,7 @@ public partial class Montura
         _cab.Solido(false);
         PrepararPiernas();
         Sentar(true);
-        Avisar(Comun.Idioma.T($"W/A/S/D manejar · Mayús galopar · Espacio saltar · {Config.Tecla.Value} bajarse", $"W/A/S/D ride · Shift gallop · Space jump · {Config.Tecla.Value} dismount"), 6f);
+        Avisar(Comun.Idioma.T($"W/A/S/D manejar · Mayús galopar · Espacio saltar · {Comun.Manual.Tecla(Config.Tecla.Value)} bajarse", $"W/A/S/D ride · Shift gallop · Space jump · {Comun.Manual.Tecla(Config.Tecla.Value)} dismount"), 6f);
     }
 
     private void SujetarJugador()

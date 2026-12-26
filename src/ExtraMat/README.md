@@ -43,6 +43,10 @@ Las mantas solo son visuales y no se envía nada por la red. Cada jugador que qu
 
 No tiene textos dentro del juego. La guía está en inglés y en español.
 
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
+
 ## Créditos
 
 Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.

@@ -23,3 +23,5 @@ Otros creadores pueden usar ExtraMat.dll desde sus mods sin costo, poniéndolo c
 dependencia y enlazando su página. Sin permiso escrito del autor no puedes resubirlo,
 copiar ni redistribuir su código, venderlo, presentarlo como tuyo ni usarlo para
 entrenar inteligencias artificiales.
+
+Panel icons: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT License (https://github.com/phosphor-icons/core/blob/main/LICENSE).

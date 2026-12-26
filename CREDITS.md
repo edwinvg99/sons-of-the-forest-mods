@@ -21,6 +21,10 @@ Los modelos no están en este repositorio; aparecen en las fotos. / The models a
 
 Joseph SARDIN y / and DenisChardonnet, [bigsoundbank.com](https://bigsoundbank.com).
 
+## Iconos / Icons — MIT
+
+[Phosphor Icons](https://phosphoricons.com), Copyright (c) 2023 Phosphor Icons.
+
 ## Herramientas / Tools
 
 [RedLoader y SonsSdk](https://github.com/ToniMacaroni/RedLoader) (Toni Macaroni), [Harmony](https://github.com/pardeike/Harmony), [Il2CppInterop](https://github.com/BepInEx/Il2CppInterop), [Blender](https://www.blender.org), NumPy, SciPy, Pillow.

@@ -14,11 +14,11 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
 - **A blood altar** to build at your base, from the blueprint book.
 - **Music and sound that build dread:** drums that grow with the wave, a silence before each boss, a heartbeat when you are badly hurt and breathing near the graves.
-- **A journal (F7)** with the next blood moon, the nearest graves, the bosses and your weapons.
+- **A journal (F4)** with the next blood moon, the nearest graves, the bosses and your weapons.
 
 ## How to play it
 
-1. Press **F7** to see when the next blood moon is, or track a grave.
+1. Press **F4** and open Blood Moon to see when the next blood moon is, or track a grave.
 2. **Hold E** to defile a grave, and later to open the chest.
 3. Build the **blood altar** (blueprint book, Blood moon page) and open the journal next to it to enchant.
 
@@ -44,7 +44,7 @@ In **Mods > Blood Moon > Settings**:
 | World markers | On |
 | Effects volume | 0.8 |
 | Horror music and ambience | 0.8 (0 turns it off) |
-| Journal key | F7 |
+| Journal key | none (F4 panel) |
 | Use key | E |
 
 In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
@@ -68,6 +68,10 @@ I tested it in co-op with two real players. I also tested it with larger simulat
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

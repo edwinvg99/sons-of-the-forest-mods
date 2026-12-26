@@ -20,7 +20,7 @@ Todo tu mundo en un panel, con los números que el juego ya lleva pero nunca te 
 
 | Tecla | Qué hace |
 |---|---|
-| `F10` | Abrir y cerrar el panel (`Esc` también cierra) |
+| `F4` + su icono | Abrir y cerrar el panel (`Esc` también cierra) |
 
 La tecla se cambia en **Mods > WorldStats > Settings**.
 
@@ -41,6 +41,10 @@ La parte del cooperativo la probé con un jugador simulado, pero todavía no con
 ## Idiomas
 
 Español e inglés. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

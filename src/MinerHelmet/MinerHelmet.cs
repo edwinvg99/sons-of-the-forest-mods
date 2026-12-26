@@ -61,6 +61,7 @@ public class CascoMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         ClassInjector.RegisterTypeInIl2Cpp<Minero>();
         var go = new GameObject("MinerHelmet");
         UnityEngine.Object.DontDestroyOnLoad(go);
@@ -230,7 +231,7 @@ public class Minero : MonoBehaviour
         Sonar("event:/SotF Events/player sounds/Inv/Pickups/pickup_LightArmorTacticalHelmet_Legacy");
         Refrescar();
         if (!si) return;
-        string t = Config.Tecla.Value.ToString();
+        string t = Comun.Manual.Tecla(Config.Tecla.Value);
         try
         {
             SonsTools.ShowMessage(string.Format(Comun.Idioma.T("Casco puesto. {0}: encender o apagar. Sostén {0}: quitártelo.", "Helmet on. {0}: lamp on or off. Hold {0}: take it off."), t), 4f);

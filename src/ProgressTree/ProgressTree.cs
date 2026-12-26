@@ -45,7 +45,7 @@ public static class Config
     {
         Category = ConfigSystem.CreateFileCategory("ProgressTree", T("Árbol de progreso", "Progress Tree"), "ProgressTree.cfg");
         Activado = Category.CreateEntry("activado", true, T("Árbol de progreso activado", "Progress tree enabled"), T("Registra tus logros y los muestra en un árbol.", "Tracks what you find and shows it in a tree."));
-        Tecla = Category.CreateEntry("tecla", KeyCode.Y, T("Tecla del árbol", "Tree key"), T("Abre y cierra el árbol de progreso.", "Opens and closes the progress tree."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del árbol", "Tree key"), T("Abre y cierra el árbol de progreso.", "Opens and closes the progress tree."));
         Avisos = Category.CreateEntry("avisos", true, T("Aviso al conseguir un logro", "Notification when you complete one"), T("Muestra una tarjeta arriba a la derecha.", "Shows a card at the top right."));
         Pistas = Category.CreateEntry("pistas", true, T("Pistas de dónde está cada cosa", "Hints about where things are"), T("Al pasar el ratón por un logro dice dónde buscarlo. Apágalo si no quieres saberlo.", "Point at a goal to read where to look for it. Turn it off to avoid spoilers."));
     }
@@ -57,6 +57,7 @@ public class ProgresoMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         SonsSaveTools.Register(new GuardadoProgreso());
         SdkEvents.AfterLoadSave.Subscribe(() => Arbol.DeUnaPartidaGuardada = true);
         SdkEvents.OnWorldExited.Subscribe(Arbol.OlvidarMundo);
@@ -430,11 +431,9 @@ public class Arbol : MonoBehaviour
 #if PRUEBA
     // solo en los mundos de prueba 999000001 y 999000002
     private static float _proxOrden;
-    private static Arbol _yo;
     private static string _encima;
     private static Nodo _pb;
     private static Rect _pr;
-    private void Awake() { _yo = this; }
 
     private static void Orden()
     {
@@ -502,6 +501,14 @@ public class Arbol : MonoBehaviour
     private float _seguroHasta;
     private Vector2 _scroll;
 
+    private static Arbol _yo;
+    private void Awake() { _yo = this; }
+
+    internal static void AbrirYa()
+    {
+        if (_yo != null && _yo._listo && !_yo._abierto) _yo.Abrir();
+    }
+
     private void Abrir()
     {
         Preparar();      // por si cambiaron el idioma del juego
@@ -521,7 +528,7 @@ public class Arbol : MonoBehaviour
     }
 
     private static readonly Color Fondo = new(0.05f, 0.055f, 0.07f, 0.96f);
-    private static readonly Color Oro = new(1f, 0.78f, 0.25f, 1f);
+    private static readonly Color Oro = new(.56f, .64f, 1f, 1f);
     private static readonly Color Gris = new(0.28f, 0.3f, 0.35f, 1f);
     private GUIStyle _titulo, _texto, _peq, _letra, _tip, _nombre;
 
@@ -604,7 +611,7 @@ public class Arbol : MonoBehaviour
         Caja(barra, Gris);
         Caja(new Rect(barra.x, barra.y, barra.width * (total > 0 ? hechos / (float)total : 0f), barra.height), Oro);
         GUI.Label(new Rect(barra.xMax + 12, r.y + 45, 300, 22), $"<b>{(total > 0 ? hechos * 100 / total : 0)}%</b>  <color=#9aa0aa>{hechos} {T("de", "of")} {total} {T("logros", "goals")}</color>", _peq);
-        GUI.Label(new Rect(r.xMax - 220, r.y + 16, 200, 20), $"<color=#9aa0aa>{Config.Tecla.Value} {T("o Esc para cerrar", "or Esc to close")}</color>", new GUIStyle(_peq) { alignment = TextAnchor.UpperRight });
+        GUI.Label(new Rect(r.xMax - 220, r.y + 16, 200, 20), $"<color=#9aa0aa>{Comun.Manual.Cierra(Config.Tecla.Value)}</color>", new GUIStyle(_peq) { alignment = TextAnchor.UpperRight });
         bool seguro = Time.unscaledTime < _seguroHasta;
         if (GUI.Button(new Rect(r.xMax - 220, r.y + 40, 200, 24), seguro
             ? T("¿Seguro? Clic otra vez", "Sure? Click again")
@@ -660,7 +667,7 @@ public class Arbol : MonoBehaviour
                     bool siguiente = !hecho && !siguienteMarcado;
                     if (siguiente) siguienteMarcado = true;
 
-                    Caja(nr, hecho ? new Color(0.32f, 0.24f, 0.07f, 1f) : new Color(0.11f, 0.12f, 0.15f, 1f));
+                    Caja(nr, hecho ? new Color(.190f, .210f, .400f, 1f) : new Color(0.11f, 0.12f, 0.15f, 1f));
                     float pulso = siguiente ? 0.55f + Mathf.Abs(Mathf.Sin(Time.unscaledTime * 2.5f)) * 0.45f : 1f;
                     Borde(nr, hecho ? Oro : siguiente ? new Color(1f, 1f, 1f, pulso) : Gris, hecho || siguiente ? 3f : 2f);
 
@@ -748,7 +755,7 @@ public class Arbol : MonoBehaviour
         Caja(r, new Color(0.05f, 0.05f, 0.07f, 0.94f));
         Borde(r, Oro, 2f);
         var ic = new Rect(r.x + 10, r.y + 10, 52, 52);
-        Caja(ic, new Color(0.32f, 0.24f, 0.07f, 1f));
+        Caja(ic, new Color(.190f, .210f, .400f, 1f));
         if (_avisoActual.Icono != null)
             GUI.DrawTexture(new Rect(ic.x + 5, ic.y + 5, 42, 42), _avisoActual.Icono, ScaleMode.ScaleToFit, true);
         else

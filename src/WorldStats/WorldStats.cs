@@ -25,7 +25,7 @@ public static class Config
     {
         Category = ConfigSystem.CreateFileCategory("WorldStats", T("Estadísticas", "World Stats"), "WorldStats.cfg");
         Activado = Category.CreateEntry("activado", true, T("Estadísticas activadas", "World stats enabled"), T("Panel con los datos del mundo, los jugadores y las muertes.", "Panel with the data of the world, the players and the kills."));
-        Tecla = Category.CreateEntry("tecla", KeyCode.F10, T("Tecla del panel", "Panel key"), T("Abre y cierra el panel de estadísticas.", "Opens and closes the stats panel."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del panel", "Panel key"), T("Abre y cierra el panel de estadísticas.", "Opens and closes the stats panel."));
     }
 }
 
@@ -35,6 +35,7 @@ public class EstadisticasMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         ClassInjector.RegisterTypeInIl2Cpp<Panel>();
         var go = new GameObject("WorldStats");
         UnityEngine.Object.DontDestroyOnLoad(go);

@@ -2,7 +2,7 @@
   "id": "ExtraMat",
   "name": "Extra Mat",
   "author": "edwingg",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Adds extra mats to the backpack so items from other mods get their own spot. / Agrega mantas a la mochila para que los objetos de otros mods tengan su propio lugar.",
   "loaderVersion": "0.8.6",
   "type": "Mod",

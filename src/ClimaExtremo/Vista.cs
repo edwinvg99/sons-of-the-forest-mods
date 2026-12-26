@@ -135,9 +135,9 @@ internal static class Vista
             if (_cerca)
             {
                 float x = an / 2, y = al * .66f;
-                Caja(new Rect(x - 130, y, 260, 40), new Color(.05f, .045f, .035f, .72f));
+                Caja(new Rect(x - 130, y, 260, 40), new Color(.035f, .042f, .078f, .72f));
                 Caja(new Rect(x - 120, y + 7, 26, 26), new Color(.90f, .88f, .82f));
-                Di(new Rect(x - 120, y + 7, 26, 26), Config.Tecla.Value.ToString(), Centro, new Color(.1f, .1f, .1f));
+                Di(new Rect(x - 120, y + 7, 26, 26), Comun.Manual.Tecla(Config.Tecla.Value), Centro, new Color(.1f, .1f, .1f));
                 Di(new Rect(x - 86, y + 8, 210, 24), T("Ver la estación", "Check the station"), Texto, Color.white);
             }
             if (_cartel != null)
@@ -145,7 +145,7 @@ internal static class Vista
                 float a = Mathf.Clamp01(Mathf.Min(_cartelHasta - t, (6f - (_cartelHasta - t)) * 3f)), y = al * .17f, w = Mathf.Max(520, Centro.CalcSize(new GUIContent(_cartel2)).x + 60);
                 var c = _malo ? Rojo : Oro;
                 c.a = a;
-                Caja(new Rect(an / 2 - w / 2, y, w, 66), new Color(.05f, .045f, .035f, .78f * a));
+                Caja(new Rect(an / 2 - w / 2, y, w, 66), new Color(.035f, .042f, .078f, .78f * a));
                 Caja(new Rect(an / 2 - w / 2, y + 63, w, 3), c);
                 DiS(new Rect(an / 2 - w / 2, y + 8, w, 30), _cartel, Grande, c);
                 DiS(new Rect(an / 2 - w / 2, y + 37, w, 20), _cartel2, Centro, new Color(1, 1, 1, a));

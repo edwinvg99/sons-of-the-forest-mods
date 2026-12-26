@@ -20,7 +20,7 @@ Your whole world in one panel, using the numbers the game already keeps but neve
 
 | Key | What it does |
 |---|---|
-| `F10` | Open and close the panel (`Esc` also closes) |
+| `F4` + its icon | Open and close the panel (`Esc` also closes) |
 
 You can change the key in **Mods > WorldStats > Settings**.
 
@@ -41,6 +41,10 @@ I tested the co-op part with a simulated player, but not yet with a real one. If
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

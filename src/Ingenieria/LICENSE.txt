@@ -22,3 +22,5 @@ Sin permiso escrito del autor no puedes resubirlo, copiar ni redistribuir su có
 venderlo, presentarlo como tuyo ni usarlo para entrenar inteligencias artificiales.
 
 3D models: Poly Haven (polyhaven.com), public domain (CC0). / Modelos 3D: Poly Haven, dominio público (CC0).
+
+Panel icons: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT License (https://github.com/phosphor-icons/core/blob/main/LICENSE).

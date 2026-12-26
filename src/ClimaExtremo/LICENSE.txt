@@ -30,3 +30,5 @@ Recortados, nivelados y pasados a OGG / trimmed, levelled and converted to OGG.
   4 Atmospheric Ghostly Loops (Independent.nu): tension, niebla, ojo
   Horror Hit Soundpack 1 (psychhead_): golpe1, golpe2, golpe4, susto1, susto4
   Ghost breath (qubodup): aliento
+
+Panel icons: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT License (https://github.com/phosphor-icons/core/blob/main/LICENSE).

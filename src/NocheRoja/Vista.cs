@@ -712,7 +712,7 @@ internal static class Vista
         Caja(new Rect(x, y, w, 58), Capa(.80f));
         Caja(new Rect(x, y, 3, 58), c);
         Caja(new Rect(x + 14, y + 14, 28, 28), Hueso);
-        Di(new Rect(x + 14, y + 14, 28, 28), Config.TeclaUsar.Value.ToString(), Centro, new Color(.1f, .08f, .08f));
+        Di(new Rect(x + 14, y + 14, 28, 28), Comun.Manual.Tecla(Config.TeclaUsar.Value), Centro, new Color(.1f, .08f, .08f));
         Di(new Rect(x + 54, y + 7, w - 130, 20), a, Texto, Color.white);
         Di(new Rect(x + 54, y + 28, w - 60, 18), b, Menor, Claro);
         if (_que == 1)

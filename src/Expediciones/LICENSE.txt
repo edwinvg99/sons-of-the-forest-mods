@@ -30,3 +30,5 @@ Recortados, nivelados y pasados a OGG / trimmed, levelled and converted to OGG.
   Horde War Drums (William Hector): pelea
   Awestruck (isaiah658): cumplido
   Horror Hit Soundpack 1 (psychhead_): golpe1, golpe2, golpe4
+
+Panel icons: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT License (https://github.com/phosphor-icons/core/blob/main/LICENSE).

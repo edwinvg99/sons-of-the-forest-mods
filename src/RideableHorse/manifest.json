@@ -2,7 +2,7 @@
   "id": "RideableHorse",
   "name": "Rideable Horse",
   "author": "edwingg",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Your own horse: whistle for it, ride it, haul logs with up to three sleds, and take a friend on the back. English and Spanish. Horse model by Henry S (CC BY 4.0).",
   "loaderVersion": "0.8.6",
   "type": "Mod",

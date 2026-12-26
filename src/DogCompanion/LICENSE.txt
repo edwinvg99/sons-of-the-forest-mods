@@ -32,3 +32,5 @@ Sin permiso escrito del autor no puedes resubirlo, copiar ni redistribuir su có
 venderlo, presentarlo como tuyo ni usarlo para entrenar inteligencias artificiales.
 El cuerpo de la perra es de artwido2 y los movimientos son de Animal Animator
 (CC BY 4.0): conservan su propia licencia.
+
+Panel icons: Phosphor Icons, Copyright (c) 2023 Phosphor Icons, MIT License (https://github.com/phosphor-icons/core/blob/main/LICENSE).

@@ -34,6 +34,7 @@ public class NocheRojaMod : SonsMod
         ClassInjector.RegisterTypeInIl2Cpp<Mira>();
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         Juego.Red.Registrar();
         Musica.Inicia("NocheRoja");
         SdkEvents.OnWorldExited.Subscribe(Juego.Olvidar);

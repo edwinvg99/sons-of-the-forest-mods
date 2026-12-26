@@ -44,6 +44,10 @@ You can change the keys, name, coat, lights, gallop speed and volume in **Mods >
 
 English and Spanish. It follows the language of your game.
 
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
+
 ## Credits
 
 - Horse model: ["Horse" by Henry S](https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9), licensed under [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Changes: converted for the game, smaller textures, recolored mane and eight extra coats.

@@ -53,7 +53,7 @@ public static class Config
     {
         Category = ConfigSystem.CreateFileCategory("WeaponSkins", T("Camuflajes de armas", "Weapon Skins"), "WeaponSkins.cfg");
         Activado = Category.CreateEntry("activado", true, T("Panel de armas activado", "Weapon panel enabled"), T("Panel con las armas, sus camuflajes y sus accesorios.", "Panel with your weapons, their skins and attachments."));
-        Tecla = Category.CreateEntry("tecla", KeyCode.U, T("Tecla del panel", "Panel key"), T("Abre y cierra el panel de armas.", "Opens and closes the weapon panel."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del panel", "Panel key"), T("Abre y cierra el panel de armas.", "Opens and closes the weapon panel."));
         SoloMias = Category.CreateEntry("solo_mias", false, T("Mostrar solo mis armas", "Show only my weapons"), T("Oculta las armas que aún no has encontrado.", "Hides the weapons you have not found yet."));
         Skins = Category.CreateEntry("skins", true, T("Skins de armas", "Weapon skins"), T("Pinta tus armas con la skin que elijas en el panel (pestaña Skins).", "Paints your weapons with the skin you pick in the panel (Skins tab)."));
         SkinsAjenas = Category.CreateEntry("skins_ajenas", true, T("Ver las skins de los demás", "See other players' skins"), T("Muestra las armas de los otros jugadores con la skin que ellos eligieron.", "Shows other players' weapons with the skin they picked."));
@@ -63,7 +63,7 @@ public static class Config
         SkinsReaccion = Category.CreateEntry("skins_reaccion", true, T("Camuflajes que reaccionan", "Reactive skins"), T("Los que tienen luz brillan más con las bajas seguidas, y en el arco según qué tan tensa esté la cuerda.", "Glowing skins shine brighter with kill streaks and, on bows, as you draw the string."));
         AvisoBajas = Category.CreateEntry("aviso_bajas", true, T("Aviso de bajas", "Kill notice"), T("Muestra un momento cuántas bajas llevas con esa arma y avisa cuando ganas un camuflaje de maestría.", "Briefly shows your kills with that weapon and tells you when you earn a mastery skin."));
         Inspeccionar = Category.CreateEntry("inspeccionar", true, T("Inspeccionar el arma", "Inspect weapon"), T("Con una tecla miras de cerca el arma que tienes en la mano.", "One key to take a close look at the weapon in your hand."));
-        TeclaInspeccion = Category.CreateEntry("tecla_inspeccion", KeyCode.L, T("Tecla para inspeccionar", "Inspect key"), T("Mira de cerca el arma que tienes en la mano. Otra vez, disparar o apuntar lo corta.", "Take a close look at the weapon in your hand. Press again, shoot or aim to stop."));
+        TeclaInspeccion = Category.CreateEntry("tecla_inspeccion", KeyCode.U, T("Tecla para inspeccionar", "Inspect key"), T("Mira de cerca el arma que tienes en la mano. Otra vez, disparar o apuntar lo corta.", "Take a close look at the weapon in your hand. Press again, shoot or aim to stop."));
     }
 }
 
@@ -73,6 +73,7 @@ public class ArmasMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         SonsSaveTools.Register(new GuardadoArmas());
         SdkEvents.AfterLoadSave.Subscribe(() => Panel.DeUnaPartidaGuardada = true);
         SdkEvents.OnWorldExited.Subscribe(Panel.OlvidarMundo);
@@ -106,9 +107,9 @@ public class GuardadoArmas : ICustomSaveable<DatosArmas>
 public class Panel : MonoBehaviour
 {
     public Panel(IntPtr ptr) : base(ptr) { }
-#if PRUEBA
     internal static Panel Instancia;
-
+    private void Awake() { Instancia = this; }
+#if PRUEBA
     internal void PruebaPanel(string[] a)
     {
         if (a[1] == "0")
@@ -625,7 +626,7 @@ public class Panel : MonoBehaviour
         else if (Cursor.lockState == CursorLockMode.Locked && Input.GetKeyDown(Config.Tecla.Value)) Abrir();
     }
 
-    private void Abrir()
+    internal void Abrir()
     {
         if (!_catalogo) ArmarCatalogo();
         if (!_catalogo) return;
@@ -665,7 +666,7 @@ public class Panel : MonoBehaviour
     private static readonly Color Fondo = new(0.055f, 0.06f, 0.075f, 0.96f);
     private static readonly Color Tarjeta = new(0.1f, 0.11f, 0.135f, 1f);
     private static readonly Color Verde = new(0.36f, 0.86f, 0.48f, 1f);
-    private static readonly Color Ambar = new(1f, 0.74f, 0.22f, 1f);
+    private static readonly Color Ambar = new(.56f, .64f, 1f, 1f);
     private static readonly Color Gris = new(0.5f, 0.53f, 0.58f, 1f);
     private static readonly Color Cian = new(0.1f, 0.85f, 1f, 1f);
     private GUIStyle _titulo, _texto, _peq, _chip, _chipMini, _chipDer, _nombreTarjeta, _donde, _invisible;
@@ -789,7 +790,7 @@ public class Panel : MonoBehaviour
         GUI.Label(new Rect(r.x + 22, r.y + 14, 400, 30), T("Armas y camuflajes", "Weapon Skins"), _titulo);
         Chip(new Rect(r.x + 280, r.y + 20, 96, 22), $"{_armas.Count(a => a.Tiene)} / {_armas.Count} {T("armas", "weapons")}", new Color(0.16f, 0.17f, 0.21f, 1f), Color.white, _chip);
         Chip(new Rect(r.x + 382, r.y + 20, 130, 22), $"{puestosTot} / {posiblesTot} {T("accesorios", "attachments")}", puestosTot > 0 ? new Color(0.1f, 0.3f, 0.17f, 1f) : new Color(0.16f, 0.17f, 0.21f, 1f), puestosTot > 0 ? Verde : Color.white, _chip);
-        GUI.Label(new Rect(r.xMax - 100, r.y + 22, 84, 20), $"<color=#6d727b>{Config.Tecla.Value} · Esc</color>", _peq);
+        GUI.Label(new Rect(r.xMax - 100, r.y + 22, 84, 20), $"<color=#6d727b>{(Config.Tecla.Value == KeyCode.None ? "" : Config.Tecla.Value + " · ")}Esc</color>", _peq);
         var mias = new Rect(r.xMax - 230, r.y + 20, 120, 22);
         Chip(mias, Config.SoloMias.Value
             ? T("✓ Solo las mías", "✓ Only mine")
@@ -838,7 +839,7 @@ public class Panel : MonoBehaviour
             {
                 var fr = new Rect(0, y, contenido.width, fila - 4);
                 bool sel = a == _elegida;
-                Caja(fr, sel ? new Color(0.17f, 0.14f, 0.07f, 1f) : Tarjeta);
+                Caja(fr, sel ? new Color(.150f, .165f, .290f, 1f) : Tarjeta);
                 if (sel) Caja(new Rect(fr.x, fr.y, 3f, fr.height), Ambar);
                 Icono(new Rect(fr.x + 10, fr.y + 5, 30, 30), a.Icono, a.Tiene ? 1f : 0.25f);
                 GUI.Label(new Rect(fr.x + 48, fr.y + 10, fr.width - 110, 22), a.Tiene ? a.Nombre : $"<color=#6d727b>{a.Nombre}</color>", _texto);
@@ -1110,7 +1111,7 @@ public class Panel : MonoBehaviour
 
         // necesita el riel antes
         if (!puesto && RielDe.TryGetValue(a.Id, out int riel) && riel != m.Id && !a.Puestos.Contains(riel))
-            Chip(new Rect(c.x + 6, c.y + 6, 36, 16), T("RIEL", "RAIL"), new Color(0.3f, 0.22f, 0.06f, 1f), Ambar, _chipMini);
+            Chip(new Rect(c.x + 6, c.y + 6, 36, 16), T("RIEL", "RAIL"), new Color(.150f, .170f, .340f, 1f), Ambar, _chipMini);
         else if (m.DeScopeWorks && !ScopeWorksInstalado)
             Chip(new Rect(c.x + 6, c.y + 6, 40, 16), "MOD", new Color(0.08f, 0.2f, 0.32f, 1f), new Color(0.45f, 0.75f, 1f, 1f), _chipMini);
 

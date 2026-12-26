@@ -37,7 +37,7 @@ public static class Config
     {
         Category = ConfigSystem.CreateFileCategory("PhotoMode", T("Modo foto", "Photo Mode"), "PhotoMode.cfg");
         Activado = Category.CreateEntry("activado", true, T("Modo foto activado", "Photo mode enabled"), T("Permite usar la cámara libre.", "Lets you use the free camera."));
-        Tecla = Category.CreateEntry("tecla", KeyCode.F9, T("Tecla del modo foto", "Photo mode key"), T("Esconde los menús y suelta la cámara. Otra vez, o Esc, para volver.", "Hides the interface and frees the camera. Press again, or Esc, to go back."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del modo foto", "Photo mode key"), T("Esconde los menús y suelta la cámara. Otra vez, o Esc, para volver.", "Hides the interface and frees the camera. Press again, or Esc, to go back."));
         Velocidad = Category.CreateEntry("velocidad", 3f, T("Velocidad de la cámara (m/s)", "Camera speed (m/s)"), T("Con Mayús va tres veces más rápido.", "Hold Shift to go three times faster."));
         Velocidad.SetRange(0.5f, 12f);
         Sensibilidad = Category.CreateEntry("sensibilidad", 1f, T("Sensibilidad del ratón", "Mouse sensitivity"), T("Qué tan rápido gira la cámara en el modo foto.", "How fast the camera turns in photo mode."));
@@ -53,6 +53,7 @@ public class ModoFotoMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         ClassInjector.RegisterTypeInIl2Cpp<Camarografo>();
         var go = new GameObject("ModoFoto");
         UnityEngine.Object.DontDestroyOnLoad(go);
@@ -513,7 +514,7 @@ public class Camarografo : MonoBehaviour
             _ayudaDe = Espanol;
             _ayudaTecla = Config.Tecla.Value;
             string B(string k, string es, string en) => $"<color=#ffbd38><b>{k}</b></color> {T(es, en)}   ";
-            _ayudaTxt = (B(_ayudaTecla.ToString(), "salir", "exit") + B(T("Clic", "Click"), "tomar foto", "take photo") + B("W A S D", "mover", "move") + B("Q E", "bajar y subir", "down and up") + B(T("Rueda", "Wheel"), "acercar", "zoom") + B("← →", "inclinar", "tilt") + B("R", "enderezar", "reset") + B("Tab", "esconder esta ayuda", "hide this help")).TrimEnd();
+            _ayudaTxt = (B(_ayudaTecla == KeyCode.None ? "Esc" : Comun.Manual.Tecla(_ayudaTecla), "salir", "exit") + B(T("Clic", "Click"), "tomar foto", "take photo") + B("W A S D", "mover", "move") + B("Q E", "bajar y subir", "down and up") + B(T("Rueda", "Wheel"), "acercar", "zoom") + B("← →", "inclinar", "tilt") + B("R", "enderezar", "reset") + B("Tab", "esconder esta ayuda", "hide this help")).TrimEnd();
         }
         Cartel(_ayudaTxt, Screen.height - 54f, 1f);
     }

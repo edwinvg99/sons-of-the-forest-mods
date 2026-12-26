@@ -51,7 +51,7 @@ public static class Config
         Volumen.SetRange(0f, 1f);
         Ambiente = Category.CreateEntry("ambiente", .8f, T("Música y ambiente de terror", "Horror music and ambience"), T("Tambores, música de los jefes, latidos y susurros. En 0 se apaga.", "Drums, boss music, heartbeats and whispers. 0 turns it off."));
         Ambiente.SetRange(0f, 1f);
-        Tecla = Category.CreateEntry("tecla", KeyCode.F7, T("Tecla del diario", "Journal key"), T("Abre el diario en cualquier parte: la próxima noche roja, las tumbas y tus armas. Para encantar hay que estar junto al altar.", "Opens the journal anywhere: next blood moon, graves and your weapons. You need to be at the altar to enchant."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del diario", "Journal key"), T("Abre el diario en cualquier parte: la próxima noche roja, las tumbas y tus armas. Para encantar hay que estar junto al altar.", "Opens the journal anywhere: next blood moon, graves and your weapons. You need to be at the altar to enchant."));
         TeclaUsar = Category.CreateEntry("tecla_usar", KeyCode.E, T("Tecla para usar", "Use key"), T("Se sostiene para profanar una tumba y para abrir el cofre.", "Hold it to defile a grave and to open the chest."));
     }
 }

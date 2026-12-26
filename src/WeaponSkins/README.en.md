@@ -4,7 +4,7 @@
 
 ![Weapon Skins](../../docs/img/WeaponSkins/1_cover.jpg)
 
-Paint your weapons with 65 skins made for this mod: polished metals, camo, patterns, and skins that glow in the dark and move while you hold them. Press `U`, pick a weapon, pick a skin. It costs nothing and you can change it any time.
+Paint your weapons with 65 skins made for this mod: polished metals, camo, patterns, and skins that glow in the dark and move while you hold them. Press `F4` and click its icon, pick a weapon, pick a skin. It costs nothing and you can change it any time.
 
 ## The skins
 
@@ -17,7 +17,7 @@ Paint your weapons with 65 skins made for this mod: polished metals, camo, patte
 ## What else it does
 
 - **Weapon panel.** All your weapons in one place, with their ammo and attachments. It tells you where to find what you are missing, and lets you attach what you already have.
-- **Inspect.** Press `L` to take a close look at the weapon in your hand.
+- **Inspect.** Press `U` to take a close look at the weapon in your hand.
 - **Reactive glow.** Glowing skins shine brighter with kill streaks, and on bows as you draw the string.
 - **Kill counter** for each weapon.
 - **Surprise me** picks a skin for you, and one button puts the same skin on every weapon you have.
@@ -26,8 +26,8 @@ Paint your weapons with 65 skins made for this mod: polished metals, camo, patte
 
 | Key | What it does |
 |---|---|
-| `U` | Open and close the weapon panel |
-| `L` | Inspect the weapon in your hand |
+| `F4` + its icon | Open and close the weapon panel |
+| `U` | Inspect the weapon in your hand |
 
 You can change the keys and the glow, stop the movement, or hide other players' skins and the kill notices in **Mods > Weapon Skins > Settings**.
 
@@ -40,6 +40,10 @@ You can change the keys and the glow, stop the movement, or hide other players' 
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

@@ -19,11 +19,11 @@ Your own dog in Sons Of The Forest. It follows you across the island, growls bef
 
 | Key | What it does |
 |---|---|
-| `P` | Call your dog, or pet it when it is close |
-| `Shift + P` | Follow me / stay here |
-| `Alt + P` | Fetch the item you look at, or your arrows |
-| `Ctrl + P` | Change the coat |
-| Hold `P` | Send it to rest |
+| `K` | Call your dog, or pet it when it is close |
+| `Shift + K` | Follow me / stay here |
+| `Alt + K` | Fetch the item you look at, or your arrows |
+| `Ctrl + K` | Change the coat |
+| Hold `K` | Send it to rest |
 
 You can change the key, name, coat, collar, volume and warning distance, and switch off the warnings or the tracking, in **Mods > Dog Companion > Settings**.
 
@@ -41,6 +41,10 @@ You can change the key, name, coat, collar, volume and warning distance, and swi
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

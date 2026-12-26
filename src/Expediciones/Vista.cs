@@ -461,7 +461,7 @@ internal static class Vista
                 {
                     float w = 330, x = an - w - 22;
                     float h = 58 + (l.Nota != null ? 20 : 0) + (Parrafo.CalcHeight(new GUIContent(l.Texto), w - 26) > 22 ? 18 : 0);
-                    Caja(new Rect(x, y, w, h), new Color(.05f, .045f, .035f, .62f));
+                    Caja(new Rect(x, y, w, h), new Color(.035f, .042f, .078f, .62f));
                     Caja(new Rect(x, y, 3, h), Oro);
                     DiS(new Rect(x + 14, y + 7, w - 80, 20), l.Titulo, Centrado, Oro);
                     if (l.Quedan > 0)
@@ -478,25 +478,25 @@ internal static class Vista
             if (_e != null)
             {
                 float x = an / 2, y = al * .66f;
-                Caja(new Rect(x - 170, y, 340, 44), new Color(.05f, .045f, .035f, .72f));
+                Caja(new Rect(x - 170, y, 340, 44), new Color(.035f, .042f, .078f, .72f));
                 Caja(new Rect(x - 160, y + 9, 26, 26), new Color(.90f, .88f, .82f));
-                Di(new Rect(x - 160, y + 9, 26, 26), Config.TeclaUsar.Value.ToString(), Centro, new Color(.1f, .1f, .1f));
+                Di(new Rect(x - 160, y + 9, 26, 26), Comun.Manual.Tecla(Config.TeclaUsar.Value), Centro, new Color(.1f, .1f, .1f));
                 Di(new Rect(x - 126, y + 6, 290, 24), _que, Texto, Color.white);
                 Barra(new Rect(x - 126, y + 32, 286, 4), _lleva / _dura, Oro);
             }
             else if (Cerca)
             {
                 float x = an / 2, y = al * .66f;
-                Caja(new Rect(x - 130, y, 260, 40), new Color(.05f, .045f, .035f, .72f));
+                Caja(new Rect(x - 130, y, 260, 40), new Color(.035f, .042f, .078f, .72f));
                 Caja(new Rect(x - 120, y + 7, 26, 26), new Color(.90f, .88f, .82f));
-                Di(new Rect(x - 120, y + 7, 26, 26), Config.TeclaUsar.Value.ToString(), Centro, new Color(.1f, .1f, .1f));
+                Di(new Rect(x - 120, y + 7, 26, 26), Comun.Manual.Tecla(Config.TeclaUsar.Value), Centro, new Color(.1f, .1f, .1f));
                 Di(new Rect(x - 86, y + 8, 210, 24), T("Ver el tablero", "Look at the board"), Texto, Color.white);
             }
             if (_cartel != null)
             {
                 float a = Mathf.Clamp01(Mathf.Min(_cartelHasta - t, (5f - (_cartelHasta - t)) * 3f));
                 float y = al * .17f;
-                Caja(new Rect(an / 2 - 260, y, 520, 66), new Color(.05f, .045f, .035f, .78f * a));
+                Caja(new Rect(an / 2 - 260, y, 520, 66), new Color(.035f, .042f, .078f, .78f * a));
                 Caja(new Rect(an / 2 - 260, y + 63, 520, 3), new Color(Oro.r, Oro.g, Oro.b, a));
                 var c = _malo ? Rojo : Oro;
                 c.a = a;
@@ -508,7 +508,7 @@ internal static class Vista
                 float y = al * .17f + 76, w = 250, x = an / 2 - w / 2;
                 foreach (var (i, s) in _premio)
                 {
-                    Caja(new Rect(x, y, w, 32), new Color(.05f, .045f, .035f, .70f));
+                    Caja(new Rect(x, y, w, 32), new Color(.035f, .042f, .078f, .70f));
                     if (i != null)
                         Icono(new Rect(x + 6, y + 2, 28, 28), i, Color.white);
                     Di(new Rect(x + 42, y + 6, w - 48, 20), s, Texto, Color.white);

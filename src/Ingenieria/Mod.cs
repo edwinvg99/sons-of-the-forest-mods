@@ -31,6 +31,7 @@ public class IngenieriaMod : SonsMod
         ClassInjector.RegisterTypeInIl2Cpp<Puesta>();
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         Inge.Canal.Registrar();
         SdkEvents.OnWorldExited.Subscribe(Inge.Olvidar);
         RLog.Msg("[Inge] listo");

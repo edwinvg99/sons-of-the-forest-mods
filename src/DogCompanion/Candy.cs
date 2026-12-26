@@ -46,7 +46,7 @@ public static class Config
     {
         Category = ConfigSystem.CreateFileCategory("DogCompanion", T("Perra compañera", "Dog Companion"), "DogCompanion.cfg");
         Activado = Category.CreateEntry("activado", true, T("Perrita activada", "Dog enabled"), T("Permite tener a tu perrita.", "Lets you have your dog."));
-        Tecla = Category.CreateEntry("tecla", KeyCode.P, T("Tecla de la perrita", "Dog key"), T("Llamarla o acariciarla. Con Mayús: sígueme o quédate. Con Alt: trae lo que miras, o las flechas. Con Ctrl: cambiar el pelaje. Sostenida: se va a descansar.", "Call or pet. With Shift: follow or stay. With Alt: fetch what you look at, or your arrows. With Ctrl: change the coat. Hold: send the dog to rest."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.K, T("Tecla de la perrita", "Dog key"), T("Llamarla o acariciarla. Con Mayús: sígueme o quédate. Con Alt: trae lo que miras, o las flechas. Con Ctrl: cambiar el pelaje. Sostenida: se va a descansar.", "Call or pet. With Shift: follow or stay. With Alt: fetch what you look at, or your arrows. With Ctrl: change the coat. Hold: send the dog to rest."));
         Nombre = Category.CreateEntry("nombre", "Candy", T("Nombre", "Name"), T("El nombre de tu perrita. Los demás lo ven igual.", "Your dog's name. Everyone sees it."));
         Pelaje = Category.CreateEntry("pelaje", Perra.NombreDe(0), T("Pelaje", "Coat"), T("Cómo es tu perrita. Los demás la ven igual. En el juego: Ctrl y la tecla de la perrita.", "What your dog looks like. Everyone sees it. In game: Ctrl and the dog key."));
         Pelaje.Value = Perra.NombreDe(Perra.Cual(Pelaje.Value));
@@ -95,6 +95,7 @@ public class MascotaMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         SonsSaveTools.Register(new GuardadoCandy());
         Compania.Red = new EventoCandy();
         SonsSdk.Networking.Packets.Register(Compania.Red);
@@ -479,7 +480,7 @@ public partial class Compania : MonoBehaviour
         _tiene = false;
         Ocultar();
         OlvidarTodo();
-        Avisar(T($"{Config.Nombre.Value} se va a descansar. Llámala con [{Config.Tecla.Value}].", $"{Config.Nombre.Value} goes to rest. Call with [{Config.Tecla.Value}]."), 3.5f);
+        Avisar(T($"{Config.Nombre.Value} se va a descansar. Llámala con [{Comun.Manual.Tecla(Config.Tecla.Value)}].", $"{Config.Nombre.Value} goes to rest. Call with [{Comun.Manual.Tecla(Config.Tecla.Value)}]."), 3.5f);
     }
 
     private void Avisar(string s, float seg)
@@ -511,7 +512,7 @@ public partial class Compania : MonoBehaviour
         bool alerta = Time.time < _alertaHasta, cerca = Plano(_pos - LocalPlayer.Transform.position).magnitude < 2.6f;
         string n = Config.Nombre.Value;
         Letrero(_pos + Vector3.up * 1.2f, alerta ? $"¡{n}!"
-            : cerca && _velYo < 0.5f ? $"{n}   [{Config.Tecla.Value}] {T("Acariciar", "Pet")}"
+            : cerca && _velYo < 0.5f ? $"{n}   [{Comun.Manual.Tecla(Config.Tecla.Value)}] {T("Acariciar", "Pet")}"
             : n, alerta ? new Color(1f, 0.3f, 0.25f) : new Color(1f, 0.92f, 0.75f));
     }
 

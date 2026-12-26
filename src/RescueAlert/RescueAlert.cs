@@ -67,6 +67,7 @@ public class RescateMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         ClassInjector.RegisterTypeInIl2Cpp<Reloj>();
         ClassInjector.RegisterTypeInIl2Cpp<Dibujo>();
         var go = new GameObject("RescueAlert");

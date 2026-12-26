@@ -8,7 +8,8 @@ namespace Comun;
 
 internal static class Lienzo
 {
-    internal static readonly Color Fondo = new(.075f, .068f, .055f, .97f), Tarjeta = new(.125f, .115f, .092f, 1f), Viva = new(.20f, .19f, .115f, 1f), Oro = new(.93f, .74f, .36f), Tenue = new(.68f, .66f, .60f), Claro = new(.86f, .84f, .78f), Verde = new(.52f, .82f, .42f), Rojo = new(.94f, .45f, .34f), Azul = new(.42f, .70f, .96f), Ambar = new(.96f, .70f, .32f);
+    // Azul metálico y morado. «Oro» es el color que resalta: conserva el nombre porque lo usan todas las ventanas.
+    internal static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Morado = new(.72f, .52f, 1f), Tenue = new(.60f, .65f, .78f), Claro = new(.84f, .87f, .95f), Verde = new(.42f, .86f, .62f), Rojo = new(1f, .45f, .47f), Azul = new(.40f, .76f, 1f), Ambar = new(1f, .74f, .38f);
     internal static GUIStyle Titulo, Nombre, Texto, Centro, Derecha, Numero, Menor, MenorC, Parrafo;
 
     internal static void Estilos()
@@ -52,15 +53,89 @@ internal static class Lienzo
     {
         var e = Event.current;
         bool enc = puede && r.Contains(e.mousePosition);
-        Caja(r, puesto ? Oro
-        : !puede ? new Color(.17f, .16f, .14f)
-        : enc ? new Color(.40f, .34f, .20f)
-        : new Color(.28f, .25f, .17f));
-        Di(r, s, Centro, puesto ? new Color(.12f, .10f, .05f) : puede ? Color.white : new Color(.45f, .44f, .41f));
+        if (puesto)
+            Brillo(r);
+        else
+            Redonda(r, !puede ? new Color(.105f, .115f, .165f)
+            : enc ? new Color(.27f, .30f, .54f)
+            : new Color(.165f, .190f, .310f));
+        Di(r, s, Centro, puesto || puede ? Color.white : new Color(.42f, .45f, .56f));
         if (!enc || e.type != EventType.MouseDown || e.button != 0)
             return false;
         e.Use();
         return true;
+    }
+
+    // ---------- esquinas redondas y el degradado azul a morado ----------
+    private static GUIStyle _red, _redG, _bri;
+    private static Texture2D _ficha;
+
+    private static float Borde(int x, int y, int an, int al, float r)
+    {
+        float dx = Mathf.Max(0, Mathf.Max(r - x - .5f, x + .5f - (an - r))), dy = Mathf.Max(0, Mathf.Max(r - y - .5f, y + .5f - (al - r)));
+        return Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + .5f);
+    }
+
+    private static Texture2D Haz(int an, int al, float r, Func<float, float, Color> c)
+    {
+        var p = new Color32[an * al];
+        for (int y = 0; y < al; y++)
+            for (int x = 0; x < an; x++)
+            {
+                var q = c(x / (an - 1f), al < 2 ? 0 : y / (al - 1f));
+                q.a = r > 0 ? Borde(x, y, an, al, r) : 1;
+                p[y * an + x] = q;
+            }
+        var t = new Texture2D(an, al, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+        t.SetPixels32(p);
+        t.Apply(false, true);
+        return t;
+    }
+
+    private static GUIStyle Nueve(Texture2D t, int b)
+    {
+        var s = new GUIStyle { border = new RectOffset(b, b, b, b) };
+        s.normal.background = t;
+        return s;
+    }
+
+    private static readonly Color Uno = new(.27f, .42f, .95f), Dos = new(.58f, .32f, .93f);
+
+    internal static void Redonda(Rect r, Color c, bool grande = false)
+    {
+        _red ??= Nueve(Haz(20, 20, 6, (_, _) => Color.white), 8);
+        _redG ??= Nueve(Haz(36, 36, 12, (_, _) => Color.white), 15);
+        GUI.color = c;
+        GUI.Label(r, "", grande ? _redG : _red);
+        GUI.color = Color.white;
+    }
+
+    /// <summary>Lo escogido: azul metálico que pasa a morado.</summary>
+    internal static void Brillo(Rect r, float a = 1)
+    {
+        _bri ??= Nueve(Haz(128, 24, 6, (x, y) => Color.Lerp(Uno, Dos, x) * (.90f + .16f * y)), 8);
+        GUI.color = new Color(1, 1, 1, a);
+        GUI.Label(r, "", _bri);
+        GUI.color = Color.white;
+    }
+
+    private static Texture2D _raya;
+
+    internal static void Raya(Rect r)
+    {
+        if (_raya == null)
+            _raya = Haz(128, 1, 0, (x, _) => Color.Lerp(Uno, Dos, x) * 1.15f);
+        GUI.DrawTexture(r, _raya);
+    }
+
+    /// <summary>La ficha de un icono, con el brillo del metal arriba. «v» va del azul (0) al morado (1).</summary>
+    internal static void Ficha(Rect r, float v, float luz = 1)
+    {
+        if (_ficha == null)
+            _ficha = Haz(96, 96, 24, (x, y) => Color.white * (.70f + .32f * Mathf.SmoothStep(0, 1, y)));
+        GUI.color = Color.Lerp(new Color(.22f, .50f, .98f), new Color(.64f, .34f, .96f), v) * luz;
+        GUI.DrawTexture(r, _ficha);
+        GUI.color = Color.white;
     }
 
     internal static bool Barra(Rect r, float v, Color c)

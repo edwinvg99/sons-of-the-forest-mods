@@ -4,7 +4,7 @@
 
 ![Progress Tree](../../docs/img/ProgressTree/1_cover.jpg)
 
-¿Qué has encontrado ya y qué te falta? Una tecla te muestra todo tu recorrido por la isla.
+¿Qué has encontrado ya y qué te falta? Un panel te muestra todo tu recorrido por la isla.
 
 ## Qué hace
 
@@ -18,7 +18,7 @@
 
 | Tecla | Qué hace |
 |---|---|
-| `Y` | Abrir y cerrar el árbol (`Esc` también cierra) |
+| `F4` + su icono | Abrir y cerrar el árbol (`Esc` también cierra) |
 
 La tecla, los avisos y las pistas se cambian en **Mods > ProgressTree > Settings**.
 
@@ -35,6 +35,10 @@ Solo lo necesitas tú. Cada jugador tiene su propio árbol, y también sirve cua
 ## Idiomas
 
 Español e inglés. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

@@ -19,11 +19,11 @@ Tu propia perra en Sons Of The Forest. Te sigue por toda la isla, gruñe antes d
 
 | Tecla | Qué hace |
 |---|---|
-| `P` | Llamarla, o acariciarla si está cerca |
-| `Mayús + P` | Sígueme / quédate aquí |
-| `Alt + P` | Traer el objeto que miras, o tus flechas |
-| `Ctrl + P` | Cambiar el pelaje |
-| Sostener `P` | Mandarla a descansar |
+| `K` | Llamarla, o acariciarla si está cerca |
+| `Mayús + K` | Sígueme / quédate aquí |
+| `Alt + K` | Traer el objeto que miras, o tus flechas |
+| `Ctrl + K` | Cambiar el pelaje |
+| Sostener `K` | Mandarla a descansar |
 
 La tecla, el nombre, el pelaje, el collar, el volumen y la distancia de aviso se cambian en **Mods > Dog Companion > Settings**. Ahí también puedes apagar los avisos o el rastreo.
 
@@ -41,6 +41,10 @@ La tecla, el nombre, el pelaje, el collar, el volumen y la distancia de aviso se
 ## Idiomas
 
 Español e inglés. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

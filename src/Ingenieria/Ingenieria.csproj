@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Ingenieria</AssemblyName>
     <RootNamespace>Ingenieria</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -53,6 +53,7 @@
     <Reference Include="$(RL)\Game\Sons.Settings.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.StatSystem.dll" Private="false" />
     <Reference Include="$(RL)\Game\udpkit.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.InputSystem.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.Localization.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.RenderPipelines.HighDefinition.Runtime.dll" Private="false" />
@@ -70,7 +71,6 @@
     <Reference Include="$(RL)\Game\UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.UIModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.WindModule.dll" Private="false" />
-    <Reference Include="$(RL)\Game\Unity.InputSystem.dll" Private="false" Condition="'$(Prueba)' == 'si'" />
   </ItemGroup>
 
 </Project>

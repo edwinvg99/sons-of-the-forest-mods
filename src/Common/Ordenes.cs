@@ -62,6 +62,22 @@ internal static class Ordenes
         var inv = LocalPlayer.Inventory;
         switch (a[0])
         {
+            case "guia":
+                if (a.Length < 2)
+                    Manual.Cerrar();
+                else if (a[1] == "revisa")
+                    foreach (var x in Manual.Revisar())
+                        Dice(x);
+                else if (a[1] == "teclas")
+                    foreach (var x in Manual.Teclas())
+                        Dice(x);
+                else if (a[1] == "usa")
+                    Manual.Usa(a[2]);
+                else if (a[1] == "pon")
+                    Manual.Pon(a[2], Enum.Parse<KeyCode>(a[3]));
+                else
+                    Dice(Manual.Ver(a[1], a.Length > 2 ? int.Parse(a[2]) : 0));
+                return true;
             case "donde":
                 Dice($"estoy en {LocalPlayer.Transform.position.ToString("F1")} mira {LocalPlayer.Transform.eulerAngles.y:F0}");
                 return true;
@@ -82,6 +98,11 @@ internal static class Ordenes
                     return true;
                 }
             case "consola": TheForest.DebugConsole.Instance.SendCommand(string.Join(" ", a.Skip(1))); return true;
+            case "hud":
+                foreach (var c in Resources.FindObjectsOfTypeAll<Canvas>())
+                    if (c.isRootCanvas && c.gameObject.scene.IsValid())
+                        c.enabled = a[1] == "si";
+                return true;
             case "foto":
                 ScreenCapture.CaptureScreenshot(Path.Combine(Application.dataPath, "..", "UserData", a[1]));
                 return true;

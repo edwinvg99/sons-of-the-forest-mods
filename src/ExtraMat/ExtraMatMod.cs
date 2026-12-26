@@ -12,6 +12,8 @@ public class ExtraMatMod : SonsMod
         Vista.Parche();
     }
 
+    protected override void OnSdkInitialized() => Ayuda.Crear();
+
     protected override void OnGameStart()
     {
         Protector.Limpiar();

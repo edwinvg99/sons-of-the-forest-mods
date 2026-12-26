@@ -4,7 +4,7 @@
 
 ![Weapon Skins](../../docs/img/WeaponSkins/1_cover.jpg)
 
-Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camuflados, dibujos y otros que alumbran en la oscuridad y se mueven mientras los llevas en la mano. Pulsa `U`, elige un arma y elige un camuflaje. No cuesta nada y lo cambias cuando quieras.
+Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camuflados, dibujos y otros que alumbran en la oscuridad y se mueven mientras los llevas en la mano. Pulsa `F4` y haz clic en su icono, elige un arma y elige un camuflaje. No cuesta nada y lo cambias cuando quieras.
 
 ## Los camuflajes
 
@@ -17,7 +17,7 @@ Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camufla
 ## Qué más hace
 
 - **Panel de armas.** Todas tus armas en un solo lugar, con su munición y sus accesorios. Te dice dónde encontrar lo que te falta y te deja poner lo que ya tienes.
-- **Inspeccionar.** Con `L` miras de cerca el arma que llevas en la mano.
+- **Inspeccionar.** Con `U` miras de cerca el arma que llevas en la mano.
 - **Brillo que reacciona.** Los que tienen luz brillan más con las bajas seguidas y, en los arcos, al tensar la cuerda.
 - **Contador de bajas** por arma.
 - **Sorpréndeme** elige uno por ti, y con un botón pones el mismo en todas tus armas.
@@ -26,8 +26,8 @@ Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camufla
 
 | Tecla | Qué hace |
 |---|---|
-| `U` | Abrir y cerrar el panel de armas |
-| `L` | Inspeccionar el arma que tienes en la mano |
+| `F4` + su icono | Abrir y cerrar el panel de armas |
+| `U` | Inspeccionar el arma que tienes en la mano |
 
 Las teclas y el brillo se cambian en **Mods > Weapon Skins > Settings**. Ahí también puedes quitar el movimiento, o esconder los camuflajes de los demás y los avisos de bajas.
 
@@ -40,6 +40,10 @@ Las teclas y el brillo se cambian en **Mods > Weapon Skins > Settings**. Ahí ta
 ## Idiomas
 
 Español e inglés. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

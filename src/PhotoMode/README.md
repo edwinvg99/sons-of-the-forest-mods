@@ -4,7 +4,7 @@
 
 ![Photo Mode](../../docs/img/PhotoMode/1_cover.jpg)
 
-Una tecla esconde toda la interfaz, muestra tu personaje y suelta la cámara. Encuadra, haz clic y la foto queda en tu carpeta Imágenes.
+Un clic esconde toda la interfaz, muestra tu personaje y suelta la cámara. Encuadra, haz clic y la foto queda en tu carpeta Imágenes.
 
 ## Qué puedes hacer
 
@@ -18,7 +18,7 @@ Una tecla esconde toda la interfaz, muestra tu personaje y suelta la cámara. En
 
 | Tecla | Qué hace |
 |---|---|
-| `F9` | Entrar y salir del modo foto (`Esc` también sale) |
+| `F4` + su icono | Entrar y salir del modo foto (`Esc` también sale) |
 | `Clic` | Tomar la foto |
 | `W A S D` | Mover la cámara |
 | `Q` / `E` | Bajar y subir |
@@ -42,6 +42,10 @@ Solo lo necesitas tú. Sirve en cualquier servidor porque solo cambia lo que tú
 ## Idiomas
 
 Español e inglés. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

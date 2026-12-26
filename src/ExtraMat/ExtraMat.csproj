@@ -3,10 +3,18 @@
   <PropertyGroup>
     <AssemblyName>ExtraMat</AssemblyName>
     <RootNamespace>ExtraMat</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes);example\**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Common\Accesos.cs" />
+    <Compile Include="..\Common\Iconos.cs" />
+    <Compile Include="..\Common\Idioma.cs" />
+    <Compile Include="..\Common\Lienzo.cs" />
+    <Compile Include="..\Common\Manual.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="$(RL)\net6\0Harmony.dll" Private="false" />
@@ -18,6 +26,7 @@
     <Reference Include="$(RL)\Game\Bolt.Unity.dll" Private="false" />
     <Reference Include="$(RL)\Game\bolt.user.dll" Private="false" />
     <Reference Include="$(RL)\Game\Endnight.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Endnight.Localization.dll" Private="false" />
     <Reference Include="$(RL)\Game\FMOD.Unity.dll" Private="false" />
     <Reference Include="$(RL)\Game\Il2Cppmscorlib.dll" Private="false" />
     <Reference Include="$(RL)\Game\Il2CppSystem.dll" Private="false" />
@@ -27,12 +36,14 @@
     <Reference Include="$(RL)\Game\Sons.FMOD.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Gameplay.GameSetup.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Gui.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Input.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Item.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Multiplayer.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Save.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Settings.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.StatSystem.dll" Private="false" />
     <Reference Include="$(RL)\Game\udpkit.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.InputSystem.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.Localization.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.RenderPipelines.Core.Runtime.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.RenderPipelines.HighDefinition.Runtime.dll" Private="false" />
@@ -46,7 +57,7 @@
     <Reference Include="$(RL)\Game\UnityEngine.TextRenderingModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.UIModule.dll" Private="false" />
-    <Reference Include="$(RL)\Game\Unity.InputSystem.dll" Private="false" Condition="'$(Prueba)' == 'si'" />
+    <Reference Include="$(RL)\Game\Il2CppSystem.Core.dll" Private="false" Condition="Exists('$(RL)\Game\Il2CppSystem.Core.dll')" />
   </ItemGroup>
 
 </Project>

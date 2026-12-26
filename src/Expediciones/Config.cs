@@ -20,7 +20,7 @@ public static class Config
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("Expediciones", T("Expediciones", "Expeditions"), "Expediciones.cfg");
-        Tecla = Category.CreateEntry("tecla", KeyCode.O, T("Tecla de las expediciones", "Expeditions key"), T("Abre la bitácora en cualquier parte. Para aceptar encargos y comprar hay que estar junto al tablero.", "Opens the journal anywhere. You need to be next to the board to accept contracts and buy things."));
+        Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla de las expediciones", "Expeditions key"), T("Abre la bitácora en cualquier parte. Para aceptar encargos y comprar hay que estar junto al tablero.", "Opens the journal anywhere. You need to be next to the board to accept contracts and buy things."));
         TeclaUsar = Category.CreateEntry("tecla_usar", KeyCode.E, T("Tecla para usar", "Use key"), T("Se sostiene para abrir cajas, cavar, encender la señal y marcar el terreno.", "Hold it to open crates, dig, light the signal and mark the land."));
         Panel = Category.CreateEntry("panel", true, T("Mostrar el encargo en pantalla", "Show the contract on screen"), T("Un cuadro pequeño a la derecha con lo que toca hacer.", "A small box on the right with what to do next."));
         PanelY = Category.CreateEntry("panel_y", .30f, T("Altura del cuadro", "Box height"), T("0 es arriba y 1 es abajo.", "0 is the top and 1 is the bottom."));

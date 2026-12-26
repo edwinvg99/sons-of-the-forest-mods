@@ -296,8 +296,8 @@ public partial class Compania
         _proxPista = Time.time + 0.2f;
         var p = Mirado();
         int f = p == null ? _hay.Count(x => Cosas.EsFlecha(x._itemId)) : 0;
-        _pista = p != null ? $"[{Config.Tecla.Value}] {Config.Nombre.Value}, {T("trae", "fetch")}: {Cosas.Nombre(p)}"
-            : f > 0 ? $"[{Config.Tecla.Value}] {Config.Nombre.Value}, {T("busca las flechas", "find the arrows")} ({f})"
+        _pista = p != null ? $"[{Comun.Manual.Tecla(Config.Tecla.Value)}] {Config.Nombre.Value}, {T("trae", "fetch")}: {Cosas.Nombre(p)}"
+            : f > 0 ? $"[{Comun.Manual.Tecla(Config.Tecla.Value)}] {Config.Nombre.Value}, {T("busca las flechas", "find the arrows")} ({f})"
             : null;
     }
 
@@ -312,7 +312,7 @@ public partial class Compania
         }
         if (!_tiene || !Viva)
         {
-            Avisar(T($"Primero llama a {n} con [{Config.Tecla.Value}].", $"Call {n} first with [{Config.Tecla.Value}]."), 3f);
+            Avisar(T($"Primero llama a {n} con [{Comun.Manual.Tecla(Config.Tecla.Value)}].", $"Call {n} first with [{Comun.Manual.Tecla(Config.Tecla.Value)}]."), 3f);
             return;
         }
         DejarEncargo();

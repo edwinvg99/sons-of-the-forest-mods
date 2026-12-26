@@ -44,6 +44,10 @@ Las teclas, el nombre, el pelaje, las luces, la velocidad y el volumen se cambia
 
 Español e inglés. Sigue el idioma de tu juego.
 
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
+
 ## Créditos
 
 - Modelo del caballo: ["Horse", de Henry S](https://sketchfab.com/3d-models/horse-a6f860e43e364619bccb174a1ac7d0c9), con licencia [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Cambios: convertido para el juego, texturas más livianas, crin y cola recoloreadas y ocho pelajes más.

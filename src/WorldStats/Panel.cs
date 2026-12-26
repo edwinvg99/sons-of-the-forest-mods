@@ -77,7 +77,7 @@ public class Panel : MonoBehaviour
     }
 
     // ------------------------------------------------------------ dibujo
-    private static readonly Color Fondo = new(0.055f, 0.06f, 0.075f, 0.97f), Tarjeta = new(0.1f, 0.11f, 0.135f, 1f), Linea = new(0.2f, 0.215f, 0.255f, 1f), Ambar = new(1f, 0.74f, 0.22f, 1f),
+    private static readonly Color Fondo = new(0.055f, 0.06f, 0.075f, 0.97f), Tarjeta = new(0.1f, 0.11f, 0.135f, 1f), Linea = new(0.2f, 0.215f, 0.255f, 1f), Ambar = new(.56f, .64f, 1f, 1f),
         Rojo = new(0.93f, 0.38f, 0.33f, 1f), Verde = new(0.36f, 0.86f, 0.48f, 1f), Azul = new(0.35f, 0.66f, 1f, 1f), Morado = new(0.7f, 0.56f, 1f, 1f), Naranja = new(0.96f, 0.6f, 0.3f, 1f);
     private const string Tenue = "9aa0aa";
     private static GUIStyle _titulo, _grupo, _izq, _der, _nombre, _nota, _chip, _grande, _izqP, _derP, _cerrar;
@@ -167,7 +167,7 @@ public class Panel : MonoBehaviour
                 Texto(new Rect(cx, r.y + 19, cw, 24), t, _chip, Color.white);
                 cx += cw + 7;
             }
-            Texto(new Rect(r.xMax - 142, r.y + 19, 120, 24), $"{Config.Tecla.Value} {T("o Esc para cerrar", "or Esc to close")}", _cerrar, new Color(0.45f, 0.48f, 0.53f, 1f));
+            Texto(new Rect(r.xMax - 142, r.y + 19, 120, 24), Comun.Manual.Cierra(Config.Tecla.Value), _cerrar, new Color(0.45f, 0.48f, 0.53f, 1f));
             float top = r.y + 58, alto = r.yMax - top - 16, c1 = 316f, sep = 14f, resto = (w - 40 - c1 - sep * 2) / 2f;
             Columna1(new Rect(r.x + 20, top, c1, alto));
             Columna2(new Rect(r.x + 20 + c1 + sep, top, resto, alto));

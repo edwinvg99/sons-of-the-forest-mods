@@ -1,0 +1,64 @@
+// Copyright (c) 2026 edwingg. Todos los derechos reservados / All rights reserved.
+// La guía de Noche roja: la luna, las tumbas, los jefes y los encantos.
+using System;
+using System.Linq;
+using Comun;
+using static Comun.Idioma;
+namespace NocheRoja;
+
+internal static class Ayuda
+{
+    private static readonly Jefe[] _jefes = Enum.GetValues(typeof(Jefe)).Cast<Jefe>().Where(j => j != Jefe.Nadie).ToArray();
+
+    internal static void Crear()
+    {
+        Accesos_();
+        Manual.Crear("NocheRoja", () => T("Noche roja", "Blood Moon"), () => new[] { T("La luna roja", "The blood moon"), T("Tumbas", "Graves"), T("Jefes", "Bosses"), T("Encantar armas", "Enchanting weapons") }, Arma);
+    }
+
+    private static void Accesos_()
+    {
+        Accesos.Crear("NocheRoja", "diario", () => T("Diario de la noche roja", "Blood Moon journal"), () => Ventana.Abrir(), Config.Tecla, UnityEngine.KeyCode.F7, UnityEngine.KeyCode.None);
+        Accesos.Crear("NocheRoja", "usar", () => T("Usar tumbas, cofres y el altar", "Use graves, chests and the altar"), null, Config.TeclaUsar, UnityEngine.KeyCode.E, UnityEngine.KeyCode.E, aqui: true);
+    }
+
+    private static void Arma(int i, Hojas p)
+    {
+        string k = p.E(Config.Tecla.Value);
+        switch (i)
+        {
+            case 0:
+                p.P(T("Diario", "Journal"), T("La próxima luna, las tumbas y tus armas encantadas.", "The next moon, the graves and your enchanted weapons."), 0, k);
+                p.P(T("Qué pasa", "What happens"), T("Cada tantos días sale una luna roja y atacan por oleadas donde estén reunidos. En la última sale un jefe.", "Every few days a blood moon rises and waves attack wherever you are gathered. A boss comes in the last one."));
+                p.P(T("Si ganan", "If you win"), T("Hay un cofre para cada jugador. Cada noche ganada hace la siguiente más dura y su cofre mejor.", "There is a chest for each player. Every night you win makes the next one harder and its chest better."));
+                p.P(T("Si amanece antes", "If the sun rises first"), T("Los enemigos se queman, pero no hay cofre.", "The enemies burn, but there is no chest."));
+                p.P(T("Adelantarla", "Calling it early"), T("En el diario, hoja «La luna», se puede llamar para esta noche.", "In the journal, on the moon page, you can call it for tonight."), 0, k);
+                p.P(T("Necesita enemigos", "It needs enemies"), T("En partidas sin enemigos no hay lunas ni tumbas.", "In games without enemies there are no moons or graves."));
+                break;
+            case 1:
+                for (int c = 1; c <= 3; c++)
+                    p.P(Textos.Tumba(c), new string('☠', c) + "  " + Textos.Botin(c) + ".");
+                p.P(T("Saquearla", "Raiding it"), T("Sostén la tecla junto a la tumba. Salen enemigos y, si los vencen, el cofre.", "Hold the key next to the grave. Enemies come out and, if you beat them, so does the chest."), 0, p.E(Config.TeclaUsar.Value));
+                p.P(T("Si te alejas", "If you leave"), T("La pelea se cancela y la tumba vuelve a dormir.", "The fight is cancelled and the grave goes back to sleep."));
+                p.P(T("Encontrarlas", "Finding them"), T("El diario dice hacia dónde está cada una y la puede marcar.", "The journal tells you where each one is and can mark it."), 0, k);
+                break;
+            case 2:
+                foreach (var j in _jefes)
+                    p.P(Textos.De(j), Textos.Poder(j) + T($" Deja: {Textos.Reliquia(j)}, para el encanto de {Textos.De(Motor.De(j)).ToLower()}.", $" Drops: {Textos.Reliquia(j)}, for the {Textos.De(Motor.De(j)).ToLower()} enchantment."));
+                break;
+            default:
+                p.P(T("Altar de sangre", "Blood altar"), T("Aquí se encantan las armas. Está en el libro de planos, pestaña de utilidad.", "This is where weapons are enchanted. In the blueprint book, utility tab."), 0, null, -1, ManualPlanos.Cuesta(Obra.Id));
+                p.P(T("Qué cuesta", "What it costs"), string.Join("   ", Enumerable.Range(1, 3).Select(n =>
+                {
+                    var c = Motor.Cuesta(n);
+                    return T($"Nivel {n}: {c.Almas} almas y {c.Reliquias} {(c.Reliquias == 1 ? "reliquia" : "reliquias")}.", $"Level {n}: {c.Almas} souls and {c.Reliquias} {(c.Reliquias == 1 ? "relic" : "relics")}.");
+                })) + " " + T("Las almas salen de los enemigos de estas peleas y las reliquias, de los jefes.", "Souls come from the enemies in these fights, and relics from the bosses."));
+                foreach (var j in _jefes)
+                {
+                    var x = Motor.De(j);
+                    p.P(Textos.De(x), string.Join("   ", Enumerable.Range(1, 3).Select(n => $"{n}: {Textos.Hace(x, n)}.")) + T($" Usa la reliquia {Textos.Reliquia(j)}.", $" Uses the {Textos.Reliquia(j)} relic."));
+                }
+                break;
+        }
+    }
+}

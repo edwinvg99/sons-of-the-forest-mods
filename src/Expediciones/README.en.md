@@ -18,7 +18,7 @@ Always something to do on the island. Build a mission board, pick a contract, he
 ## How to play it
 
 1. Build the **expeditions board** from the blueprint book (Expeditions page).
-2. Next to it, press **O** and accept a contract. You can have two at a time.
+2. Next to it, press **F4**, open Expeditions and accept a contract. You can have two at a time.
 3. Follow the on-screen tracker. **Hold E** to open crates, dig, light beacons and plant flags.
 4. Go back to the board to get paid.
 
@@ -30,7 +30,7 @@ In **Mods > Expeditions > Settings**:
 
 | Setting | Default |
 |---|---|
-| Expeditions key | O |
+| Expeditions key | none (F4 panel) |
 | Use key | E |
 | Show the contract on screen | On |
 | Box height | 0.3 (0 to 0.85) |
@@ -59,6 +59,10 @@ I tested it in co-op with two real players. I also tested it with larger simulat
 ## Languages
 
 English and Spanish. It follows the language of your game.
+
+## Mod panel (F4)
+
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
 
 ## Credits
 

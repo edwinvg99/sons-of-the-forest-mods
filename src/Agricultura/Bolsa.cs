@@ -254,7 +254,7 @@ public partial class Bolsa : MonoBehaviour
     }
 
     // ---------- dibujo ----------
-    private static readonly Color Fondo = new(.075f, .068f, .055f, .97f), Tarjeta = new(.125f, .115f, .092f, 1f), Viva = new(.20f, .19f, .115f, 1f), Oro = new(.93f, .74f, .36f), Tenue = new(.68f, .66f, .60f), Verde = new(.52f, .82f, .42f), Rojo = new(.94f, .45f, .34f), Azul = new(.42f, .70f, .96f), Ambar = new(.96f, .70f, .32f);
+    private static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Tenue = new(.60f, .65f, .78f), Verde = new(.52f, .82f, .42f), Rojo = new(.94f, .45f, .34f), Azul = new(.42f, .70f, .96f), Ambar = new(.96f, .70f, .32f);
     private static readonly Color[] Tono = { default, new(1f, .86f, .42f), new(.93f, .76f, .52f), new(1f, .42f, .32f), new(1f, .64f, .26f), new(.70f, .88f, .46f), new(.80f, .50f, .40f), new(1f, .58f, .22f), new(1f, .34f, .24f), new(.90f, .52f, .68f) };
 
     private static Color DeColor(byte c, bool viva)
@@ -300,10 +300,10 @@ public partial class Bolsa : MonoBehaviour
         var e = Event.current;
         bool enc = puede && r.Contains(e.mousePosition);
         Caja(r, puesto ? Oro
-        : !puede ? new Color(.17f, .16f, .14f)
-        : enc ? new Color(.40f, .34f, .20f)
-        : new Color(.28f, .25f, .17f));
-        Di(r, s, _c, puesto ? new Color(.12f, .10f, .05f) : puede ? Color.white : new Color(.45f, .44f, .41f));
+        : !puede ? new Color(.105f, .115f, .165f)
+        : enc ? new Color(.27f, .30f, .54f)
+        : new Color(.165f, .190f, .310f));
+        Di(r, s, _c, puesto ? new Color(.04f, .05f, .14f) : puede ? Color.white : new Color(.42f, .45f, .56f));
         if (!enc || e.type != EventType.MouseDown || e.button != 0)
             return false;
         e.Use();
@@ -817,7 +817,7 @@ public partial class Bolsa : MonoBehaviour
         {
             var q = new Rect(r.x + 20 + (c - 1) * bw + 2, y, bw - 4, 82);
             bool enc = q.Contains(Event.current.mousePosition);
-            Caja(q, c == _cual ? Viva : enc ? new Color(.17f, .155f, .12f) : Tarjeta);
+            Caja(q, c == _cual ? Viva : enc ? new Color(.110f, .125f, .195f) : Tarjeta);
             if (c == _cual)
                 Caja(new Rect(q.x, q.yMax - 3, q.width, 3), Oro);
             int m = Semillas.Hay(c);

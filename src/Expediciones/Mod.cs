@@ -49,6 +49,7 @@ public class ExpedicionesMod : SonsMod
         ClassInjector.RegisterTypeInIl2Cpp<Tablero>();
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
         Expe.Red.Registrar();
         Musica.Inicia("Expediciones");
         SdkEvents.OnWorldExited.Subscribe(Expe.Olvidar);

@@ -286,7 +286,7 @@ internal static class Ventana
         bool p = _sel == e.Num;
         var ev = Event.current;
         bool enc = r.Contains(ev.mousePosition);
-        Caja(r, p ? Viva : enc ? new Color(.16f, .15f, .12f) : Tarjeta);
+        Caja(r, p ? Viva : enc ? new Color(.110f, .125f, .195f) : Tarjeta);
         Caja(new Rect(r.x, r.y, 4, r.height), e.Capitulo > 0 ? Azul : activa ? Verde : Oro);
         Di(new Rect(r.x + 16, r.y + 5, r.width - 110, 22), Textos.Titulo(e), Nombre, Color.white);
         Di(new Rect(r.x + 16, r.y + 28, r.width - 40, 18), activa ? Textos.Paso(e, e.Ahora)

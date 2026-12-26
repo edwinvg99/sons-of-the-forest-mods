@@ -18,7 +18,7 @@ Siempre hay algo que hacer en la isla. Construye un tablero de misiones, escoge 
 ## Cómo se juega
 
 1. Construye el **tablero de expediciones** desde el libro de planos (hoja Expediciones).
-2. A su lado, pulsa **O** y acepta un encargo. Puedes tener dos a la vez.
+2. A su lado, pulsa **F4**, abre Expediciones y acepta un encargo. Puedes tener dos a la vez.
 3. Sigue el recuadro de la pantalla. **Sostén E** para abrir cajas, cavar, prender balizas y clavar banderas.
 4. Vuelve al tablero para cobrar.
 
@@ -30,7 +30,7 @@ En **Mods > Expeditions > Settings**:
 
 | Ajuste | Por defecto |
 |---|---|
-| Tecla de las expediciones | O |
+| Tecla de las expediciones | ninguna (panel F4) |
 | Tecla para usar | E |
 | Mostrar el encargo en pantalla | Sí |
 | Altura del cuadro | 0.3 (0 a 0.85) |
@@ -59,6 +59,10 @@ Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos
 ## Idiomas
 
 Inglés y español. Sigue el idioma de tu juego.
+
+## Panel de los mods (F4)
+
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia.
 
 ## Créditos
 

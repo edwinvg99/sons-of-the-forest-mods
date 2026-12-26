@@ -193,7 +193,7 @@ public partial class Bolsa
             {
                 var b = new Rect(tx + (lado - 34) / 2, c.y + c.height / 2 - 17, 34, 34);
                 Caja(b, new Color(.86f, .84f, .78f));
-                Di(b, q.Tecla, _c, new Color(.12f, .10f, .05f));
+                Di(b, q.Tecla, _c, new Color(.04f, .05f, .14f));
                 tx += lado + 12;
             }
             if (q.Pide is { Length: > 0 })

@@ -80,6 +80,7 @@ public class BarrasDeVidaMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
 
         ClassInjector.RegisterTypeInIl2Cpp<DibujanteBarras>();
         var go = new GameObject("EnemyHealthBars");
