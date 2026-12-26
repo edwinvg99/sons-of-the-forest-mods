@@ -13,36 +13,12 @@ public partial class Bolsa : MonoBehaviour
 {
     public Bolsa(IntPtr p) : base(p) { }
     private static Bolsa _yo;
-    private static bool _pedida, _fallo, _fuego;
-    private static float _hasta, _proxCuenta, _proxFuego, _abrio;
+    private static bool _fallo, _fuego;
+    private static float _proxCuenta, _proxFuego, _abrio;
     private static int _hoja, _total, _secas, _listas, _creciendo, _muertas, _enfermas, _maleza, _cansadas, _estacion;
     private static double _pronto;
     private static Parcela _comp;
     internal static bool Abierta => _yo != null && _yo.enabled;
-
-    /// <summary>Desde la mochila: primero se guarda la mochila y luego se abre la ventana.</summary>
-    internal static void DesdeMochila()
-    {
-        _pedida = true;
-        _hasta = Time.unscaledTime + 4f;
-        LocalPlayer.Inventory.Close(false);
-    }
-
-    internal static void Pendiente()
-    {
-        if (!_pedida)
-            return;
-        if (Time.unscaledTime > _hasta)
-        {
-            _pedida = false;
-            return;
-        }
-        if (LocalPlayer.IsInWorld && Cursor.lockState == CursorLockMode.Locked)
-        {
-            _pedida = false;
-            Abrir();
-        }
-    }
 
     /// <summary>La ventana de algo construido: compostera, silo, secadero o armario de semillas.</summary>
     internal static void AbrirDe(Parcela p)
@@ -117,7 +93,6 @@ public partial class Bolsa : MonoBehaviour
 
     internal static void Cerrar()
     {
-        _pedida = false;
         if (!Abierta)
             return;
         _yo.enabled = false;
@@ -177,13 +152,15 @@ public partial class Bolsa : MonoBehaviour
         }
     }
 
+    /// <summary>Escoger una semilla deja listo para sembrarla: se cierra la ventana y la bolsa queda en la mano.</summary>
     private static void Elegir(byte c)
     {
-        if (Semillas.Hay(c) > 0)
-        {
-            Semillas.Elegida = c;
-            Semillas.Modo = 0;
-        }
+        if (Semillas.Hay(c) <= 0)
+            return;
+        Semillas.Elegida = c;
+        Semillas.Modo = 0;
+        Cerrar();
+        Huerto.Sacar();
     }
 
     private static readonly Dictionary<int, int> _tengo = new();

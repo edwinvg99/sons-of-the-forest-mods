@@ -508,6 +508,22 @@ internal static partial class Prueba
                     Dice($"ratón {m?.name} activo {m?.enabled} posición {m?.position.ReadValue().ToString("F0")} foco {Application.isFocused} fondo {UnityEngine.InputSystem.InputSystem.settings.backgroundBehavior} pantalla {Screen.width}x{Screen.height} bloqueo {Cursor.lockState}; delta {cu._cursorDelta.ToString("F2")} dirección {cu._movementDirection.ToString("F2")} virtual {vm?.name} {vm?.enabled} {vm?.virtualMouse?.position.ReadValue().ToString("F0")} últ {inv._inventoryCutscene._inventoryCameraController._lastScreenMousePosition.ToString("F1")}");
                     break;
                 }
+            case "tcursor":    // tcursor cog | <id> [i]: lleva el cursor de la mochila encima de la tuerca, o de lo recién fabricado (con i, de un material puesto en la manta)
+                {
+                    if (!_vistaPuesta)
+                        Una("vista");
+                    var raz = inv._inventoryCutscene._inventoryLayoutItemGroups[0].transform.parent;
+                    var de = a[1] == "cog"
+                    ? GameState.CraftingSystem._craftingCog._renderer.bounds.center
+                    : (a.Length > 2
+                    ? ItemTools.GetIngredientLayoutItemGroup(int.Parse(a[1])).transform
+                    : ItemTools.GetCraftingResultLayoutItemGroup(int.Parse(a[1])).transform).GetComponentsInChildren<Renderer>().First(x => x.enabled).bounds.center;
+                    var pp = raz.InverseTransformPoint(de);
+                    _ir = new Vector2(pp.x, pp.z);
+                    _irVel = 2f;
+                    Dice($"cursor a {pp.ToString("F2")}");
+                    break;
+                }
             case "cursor":
                 {
                     var cc = inv._inventoryCutscene._inventoryCameraController;

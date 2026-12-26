@@ -20,7 +20,7 @@ Your whole world in one panel, using the numbers the game already keeps but neve
 
 | Key | What it does |
 |---|---|
-| `F4` + its icon | Open and close the panel (`Esc` also closes) |
+| `F4` + its card | Open and close the panel (`Esc` also closes) |
 
 You can change the key in the `F4` panel or in **Mods > WorldStats > Settings**.
 
@@ -44,7 +44,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.2.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+All my mods share one panel. Press `F4` to see them grouped by what they do, each on its own card with a photo. Click a card to use the mod, or its gear for its settings, keys and in-game guide. Settings are switches, sliders and buttons that apply right away and save themselves. You can search, give each mod its own key, and change the panel key, which opens and closes it. Keys that clash with the game show a red border. One switch at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

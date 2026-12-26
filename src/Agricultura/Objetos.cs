@@ -6,6 +6,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RedLoader;
+using Sons.Crafting;
 using Sons.Gameplay;
 using Sons.Gameplay.GrabBag;
 using Sons.Inventory;
@@ -48,7 +49,7 @@ internal static class Objetos
         new() { Id = Rociador, Clave = "rociador", Malla = "rociador", Es = "Rociador", EsP = "Rociadores", En = "Sprayer", EnP = "Sprayers", DeEs = "Para echarles remedio a las matas enfermas. El remedio se prepara en la bolsa de cultivo.", DeEn = "Used to treat sick plants. Prepare the remedy in the seed bag.", Liso = .35f, Tope = 1, Ancho = .14f, Fondo = .28f },
         new() { Id = Seca, Clave = "verdura_seca", Malla = "verdura_seca", Es = "Verdura seca", EsP = "Verduras secas", En = "Dried vegetables", EnP = "Dried vegetables", DeEs = "Del secadero. Llena bastante y pesa poco: buena para salir de viaje. Da algo de sed.", DeEn = "From the drying rack. Filling and light: good for a trip. Makes you a bit thirsty.", Liso = .28f, Tope = 30, Ancho = .17f, Fondo = .18f, Da = new[] { (Tipo.Fullness, 14f), (Tipo.Hydration, -3f) } },
         new() { Id = Panela, Clave = "panela", Malla = "panela", Es = "Panela", EsP = "Panelas", En = "Panela", EnP = "Panelas", DeEs = "Azúcar de caña en bloque. Con agua en la olla da aguapanela.", DeEn = "Unrefined cane sugar. With water in the pot it makes aguapanela.", Liso = .34f, Tope = 20, Ancho = .13f, Fondo = .13f, Da = new[] { (Tipo.Fullness, 6f), (Tipo.Stamina, 30f), (Tipo.Hydration, -4f) }, EnElFuego = true },
-        new() { Id = Bolsa, Clave = "bolsa", Malla = "bolsa", Es = "Bolsa de cultivo", EsP = "Bolsas de cultivo", En = "Seed bag", EnP = "Seed bags", DeEs = "Aquí van las semillas. Ábrela para escoger qué sembrar.", DeEn = "Holds your seeds. Open it to choose what to plant.", Liso = .12f, Tope = 1, Ancho = .16f, Fondo = .16f },
+        new() { Id = Bolsa, Base = 426, Clave = "bolsa", Malla = "bolsa", Es = "Bolsa de cultivo", EsP = "Bolsas de cultivo", En = "Seed bag", EnP = "Seed bags", DeEs = "Aquí van las semillas. Con ella en la mano siembras, y escoges qué sembrar.", DeEn = "Holds your seeds. Take it in hand to plant, and to choose what to plant.", Liso = .12f, Tope = 1, Ancho = .16f, Fondo = .16f, Mano = .5f, ManoP = new(-.02f, -.06f, .02f), ManoR = new(0, 0, 0) },
         new() { Id = Regadera, Base = 426, Clave = "regadera", Malla = "regadera", Es = "Regadera", EsP = "Regaderas", En = "Watering can", EnP = "Watering cans", DeEs = "Llénala en un río y riega con ella en la mano.", DeEn = "Fill it at a stream and water plots with it in hand.", Liso = .35f, Tope = 1, Ancho = .42f, Fondo = .20f, Mano = .8f, ManoP = new(-.02f, -.13f, .02f), ManoR = new(0, 235, 0) } };
 
     internal static Objeto De(int id)
@@ -106,16 +107,11 @@ internal static class Objetos
             Dibujo.Iconos(u, "icono_" + o.Clave);
             if (o.Base == 454)
             {
-                d._type = Sons.Items.Core.Types.Droppable | (o.Da != null ? Sons.Items.Core.Types.Edible : 0) | (o.SeCombina ? Sons.Items.Core.Types.CraftingMaterial : 0) | (o.Id is Panela or Bolsa or Medidor or Rociador ? Sons.Items.Core.Types.Craftable : 0);
+                d._type = Sons.Items.Core.Types.Droppable | (o.Da != null ? Sons.Items.Core.Types.Edible : 0) | (o.SeCombina ? Sons.Items.Core.Types.CraftingMaterial : 0) | (o.Id is Panela or Medidor or Rociador ? Sons.Items.Core.Types.Craftable : 0);
                 d._consumeAnimationType = o.Anima;
                 d._usedStatEffect = (o.Da ?? Array.Empty<(Tipo, float)>()).Select(x => new StatEffect { _type = x.Item1, _amount = x.Item2 }).ToArray();
                 u._leftClick = o.Da != null ? ItemUiData.LeftClickCommands.eat : ItemUiData.LeftClickCommands.none;
                 u._rightClick = o.SeCombina ? ItemUiData.RightClickCommands.Combine : ItemUiData.RightClickCommands.None;
-                if (o.Id == Bolsa)
-                {
-                    d._type = Sons.Items.Core.Types.Edible | Sons.Items.Core.Types.Craftable;
-                    u._leftClick = ItemUiData.LeftClickCommands.use;
-                }     // "comerla" es abrirla: ver Semillas.AlAbrir
             }
             else
             {
@@ -129,6 +125,8 @@ internal static class Objetos
             {
                 r.transform.localPosition = o.ManoP;
                 r.transform.localEulerAngles = o.ManoR;
+                if (o.Id == Regadera && r.GetComponent<RegaderaMano>() == null)
+                    r.gameObject.AddComponent<RegaderaMano>();
             }
             var k = d._pickupPrefab.GetComponent<PickUp>();
             if (k != null)
@@ -206,6 +204,7 @@ internal static class Objetos
         if (Guardado == null)
         {
             Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<ComidaVista>();
+            Il2CppInterop.Runtime.Injection.ClassInjector.RegisterTypeInIl2Cpp<RegaderaMano>();
             Guardado = new GameObject("AgriculturaObjetos");
             Guardado.SetActive(false);
             UnityEngine.Object.DontDestroyOnLoad(Guardado);
@@ -227,9 +226,6 @@ internal static class Objetos
                 m.gameObject.SetActive(true);
                 m.transform.SetParent(g.transform.parent, false);
                 Enderezar(m.transform, m._layoutItems.ToArray().Select(x => x.transform));
-                foreach (var e in m.GetComponentsInChildren<InventoryEdibleItem>(true))
-                    if (o.Id == Bolsa)
-                        e._shouldAnimate = false;
                 for (int i = 0, n = ip._propDefinitions.Count; i < n; i++)
                     if (ip._propDefinitions[i]._itemId == o.Base)
                     {
@@ -314,6 +310,106 @@ internal static class Objetos
         {
             RLog.Error($"[Agro] resultado {o.Clave}: {ex}");
         }
+    }
+
+    /// <summary>Lo que se fabrica en la manta sale al instante y se puede agarrar. El cargador arma el puesto sin zona de clic: se veía, pero no se dejaba tomar hasta cerrar la mochila.</summary>
+    internal static void AlInstante(params int[] ids)
+    {
+        try
+        {
+            var b = GameState.CraftingSystem._recipeDatabase._recipes;
+            string son = null;
+            for (int i = 0; i < b.Count && son == null; i++)
+                if (string.IsNullOrEmpty(b[i]._animationStateName)
+                && !string.IsNullOrEmpty(b[i]._craftCompleteAudioEvent))
+                    son = b[i]._craftCompleteAudioEvent;
+            for (int i = 0; i < b.Count; i++)
+                if (b[i]._resultingItems is { Count: > 0 } q && Array.IndexOf(ids, q[0].Id) >= 0)
+                {
+                    b[i]._animationStateName = "";
+                    if (string.IsNullOrEmpty(b[i]._craftCompleteAudioEvent))
+                        b[i]._craftCompleteAudioEvent = son;
+                }
+            foreach (int id in ids)
+                if (ItemTools.GetCraftingResultLayoutItemGroup(id) is { } g && g != null)
+                    for (int i = 0; i < g._layoutItems.Count; i++)
+                        Tocable(g._layoutItems[i].transform);
+            foreach (int id in new[] { Maiz, Cana })
+                if (ItemTools.GetIngredientLayoutItemGroup(id) is { } g && g != null)
+                    for (int i = 0; i < g._layoutItems.Count; i++)
+                        Tocable(g._layoutItems[i].transform);
+            Guardables(Medidor, Rociador, Panela, global::Agricultura.Arepa.Id);
+        }
+        catch (Exception ex) { RLog.Error("[Agro] al instante: " + ex); }
+    }
+
+    // Lo que no se lleva en la mano, recién fabricado: el clic lo guarda en la mochila (y el letrero dice «agarrar»). Si no, el clic se lo comía o no hacía nada.
+    private static readonly Dictionary<int, ItemUiData.LeftClickCommands> _seGuarda = new();
+    private static bool _parcheClic;
+
+    private static void Guardables(params int[] ids)
+    {
+        foreach (int id in ids)
+            if (ItemDatabaseManager.ItemById(id) is { } d && d != null)
+                _seGuarda.TryAdd(id, d._uiData._leftClick);
+        if (_parcheClic)
+            return;
+        _parcheClic = true;
+        var h = new HarmonyLib.Harmony("agricultura.manta");
+        h.Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Inventory.LayoutItem), "OnMouseEnter"), prefix: new HarmonyLib.HarmonyMethod(typeof(Objetos), nameof(AlMirar)));
+        h.Patch(HarmonyLib.AccessTools.Method(typeof(CraftingResultLayoutItem), "OnInteractWithItem"), prefix: new HarmonyLib.HarmonyMethod(typeof(Objetos), nameof(AlAgarrar)));
+    }
+
+    private static void Clic(int id, bool guarda)
+    {
+        if (_seGuarda.TryGetValue(id, out var suyo) && ItemDatabaseManager.ItemById(id) is { } d)
+            d._uiData._leftClick = guarda ? ItemUiData.LeftClickCommands.take : suyo;
+    }
+
+    public static void AlMirar(Sons.Inventory.LayoutItem __instance)
+    {
+        try
+        {
+            var i = __instance.ItemInstance;
+            if (i != null && _seGuarda.ContainsKey(i._itemID))
+                Clic(i._itemID, __instance.TryCast<CraftingResultLayoutItem>() != null);
+        }
+        catch { }
+    }
+
+    public static bool AlAgarrar(CraftingResultLayoutItem __instance)
+    {
+        try
+        {
+            var i = __instance.ItemInstance;
+            if (i == null || !_seGuarda.ContainsKey(i._itemID))
+                return true;
+            int id = i._itemID;
+            __instance.GetComponentInParent<CraftingResultLayoutItemGroup>().StashToInventory();
+            Clic(id, false);
+            return false;
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning("[Agro] agarrar: " + ex.Message);
+            return true;
+        }
+    }
+
+    private const int CapaMochila = 23;
+
+    private static void Tocable(Transform puesto)
+    {
+        if (puesto.GetComponentInChildren<Collider>(true) != null)
+            return;
+        var f = puesto.GetComponentInChildren<MeshFilter>(true);
+        if (f == null || f.sharedMesh == null)
+            return;
+        var c = f.gameObject.AddComponent<BoxCollider>();
+        var m = f.sharedMesh.bounds;
+        c.center = m.center;
+        c.size = Vector3.Max(m.size, Vector3.one * .04f);
+        f.gameObject.layer = CapaMochila;
     }
 
     // ---------- la bolsa que se abre junto al fuego ----------

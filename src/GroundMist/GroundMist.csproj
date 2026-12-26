@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>GroundMist</AssemblyName>
     <RootNamespace>GroundMist</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes)</DefaultItemExcludes>
   </PropertyGroup>
@@ -20,6 +20,11 @@
     <Compile Include="..\Common\Manual.cs" />
     <Compile Include="..\Common\Ordenes.cs" />
     <Compile Include="..\Common\Reloj.cs" />
+    <Compile Include="..\Common\Tarjetas.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Common\fotos\GroundMist.jpg" LogicalName="tarjeta.jpg" />
   </ItemGroup>
 
   <ItemGroup>
@@ -61,6 +66,7 @@
     <Reference Include="$(RL)\Game\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.AnimationModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\UnityEngine.ImageConversionModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.IMGUIModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.InputLegacyModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.PhysicsModule.dll" Private="false" />

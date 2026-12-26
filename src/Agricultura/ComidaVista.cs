@@ -42,12 +42,16 @@ public class ComidaVista : MonoBehaviour
             var puesto = GetComponentInParent<InventoryLayoutItem>();
             var malla = Dibujo.Malla(o == null ? "arepa" : o.Monton != null && puesto != null ? o.Monton : o.Malla);
             MeshRenderer primero = null;
+            MeshRenderer cuerpo = null;
+            foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name == "Flask")
+                    cuerpo = r;     // la cantimplora trae la tapa primero, y esa gira al abrirse: lo nuestro va en el cuerpo
             foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
             {
                 var f = r.GetComponent<MeshFilter>();
                 if (f == null)
                     continue;
-                if (primero == null)
+                if (primero == null && (cuerpo == null || r == cuerpo))
                 {
                     primero = r;
                     f.sharedMesh = malla;
@@ -59,8 +63,12 @@ public class ComidaVista : MonoBehaviour
                     }
                 }
                 else
+                {
                     r.enabled = false;
-            }
+                    if (cuerpo != null)
+                        f.sharedMesh = null;
+                }
+            }     // la tapa la vuelve a prender la animación: se le quita la forma
             if (primero == null)
                 return;
             var lod = t.GetComponentInChildren<LODGroup>(true);

@@ -35,8 +35,34 @@ internal static partial class Prueba
         _tr = Stopwatch.GetTimestamp();
     }
 
+    private static string _cinta;
+    private static int _cintaN, _cintaI;
+    private static float _cintaCada, _cintaProx, _incHasta, _incMax;
+
+    private static void Cinta()
+    {
+        if (_cinta != null && Time.unscaledTime >= _cintaProx)
+        {
+            _cintaProx = Time.unscaledTime + _cintaCada;
+            ScreenCapture.CaptureScreenshot($"{_cinta}{_cintaI++}.png");
+            if (_cintaI >= _cintaN)
+                _cinta = null;
+        }
+        if (_incHasta <= 0)
+            return;
+        foreach (var r in RegaderaMano.Todas)
+            if (r != null && r.Pieza != null)
+                _incMax = Mathf.Max(_incMax, Vector3.Angle(r.Pieza.up, Vector3.up));
+        if (Time.time > _incHasta)
+        {
+            _incHasta = 0;
+            Dice($"la regadera se inclinó como mucho {_incMax:F0} grados; {RegaderaMano.Todas.Count} en mano");
+        }
+    }
+
     internal static void Pulso()
     {
+        Cinta();
         Comparar();
         long a = Stopwatch.GetTimestamp();
         Huerto.Paso();
@@ -142,6 +168,187 @@ internal static partial class Prueba
                     return true;
                 }
             case "pista": AgriculturaMod.Pista(); return true;
+            case "llenarla":
+                {
+                    var c = y.root.GetComponentInChildren<TheForest.Player.Actions.PlayerRefillContainerAction>(true);
+                    var n = UnityEngine.Object.FindObjectsOfType<InteractableWaterNode>().OrderBy(q => (q.transform.position - y.position).sqrMagnitude).FirstOrDefault();
+                    Dice($"llenar: acción {c != null}, agua {(n == null
+                    ? "ninguna"
+                    : (n.transform.position - y.position).magnitude.ToString("F1") + " m")}");
+                    if (n != null)
+                        c.RefillContainer(n, false);
+                    return true;
+                }
+            case "cinta":
+                _cinta = a[1];
+                _cintaN = int.Parse(a[2]);
+                _cintaCada = F(a[3]);
+                _cintaI = 0;
+                _cintaProx = 0;
+                return true;
+            case "tpon":    // tpon <id>: vacía la manta y pone los materiales de la receta que da ese objeto, sacándolos de la mochila
+                {
+                    int q = int.Parse(a[1]);
+                    var f = SonsSdk.GameState.CraftingSystem;
+                    f.StashAllCraftingResultItems();
+                    f.StashAllIngredients();
+                    while (LocalPlayer.Inventory.AmountOf(q) > 0 && LocalPlayer.Inventory.GetItemInstanceOfType(q) is { } viejo)
+                        if (!LocalPlayer.Inventory.RemoveItem(q, 1, false, false, false, viejo))
+                            break;
+                    Sons.Crafting.CraftingRecipe r = null;
+                    var b = f._recipeDatabase._recipes;
+                    for (int i = 0; i < b.Count; i++)
+                        if (b[i]._resultingItems is { Count: > 0 } z && z[0].Id == q)
+                            r = b[i];
+                    if (r == null)
+                    {
+                        Dice($"MANTA {q}: SIN RECETA");
+                        return true;
+                    }
+                    string m = "";
+                    for (int i = 0; i < r._ingredients.Count; i++)
+                    {
+                        int id = r._ingredients[i].ItemId, n = r._ingredients[i].Count;
+                        var d = ItemDatabaseManager.ItemById(id);
+                        var g = SonsSdk.ItemTools.GetIngredientLayoutItemGroup(id);
+                        if (LocalPlayer.Inventory.AmountOf(id) < n)
+                            LocalPlayer.Inventory.AddItem(id, n - LocalPlayer.Inventory.AmountOf(id));
+                        m += $" {d._name}x{n}[clic derecho {d._uiData._rightClick}, tipo {d._type}, puestos {g?._layoutItems?.Count}, material {(d._type & Sons.Items.Core.Types.CraftingMaterial) != 0}]";
+                        for (int k = 0; k < n; k++)
+                        {
+                            var it = LocalPlayer.Inventory.GetItemInstanceOfType(id);
+                            if (it == null)
+                            {
+                                m += " FALTA";
+                                break;
+                            }
+                            LocalPlayer.Inventory.RemoveItem(id, 1, false, false, false, it);
+                            f.AddIngredient(it);
+                        }
+                    }
+                    Dice($"MANTA {q} {ItemDatabaseManager.ItemById(q)._name}: tipo {ItemDatabaseManager.ItemById(q)._type};{m}");
+                    return true;
+                }
+            case "tcog":
+                {
+                    var f = SonsSdk.GameState.CraftingSystem;
+                    var c = f._craftingCog;
+                    Dice($"  recetas posibles {f._availableRecipes.Count}: {string.Join(",", f._availableRecipes.ToArray().Select(r => r._resultingItems is { Count: > 0 } z ? z[0].Id.ToString() : r.Name))}; tuerca se ve {c.CogIsVisible()} dibujo {c._renderer?.enabled} activa {c.gameObject.activeInHierarchy}; fabrica {(a.Length > 1 ? f.TryCombineIngredients().ToString() : "-")}");
+                    return true;
+                }
+            case "tres":
+                {
+                    int q = int.Parse(a[1]);
+                    var g = SonsSdk.ItemTools.GetCraftingResultLayoutItemGroup(q);
+                    if (g == null)
+                    {
+                        Dice("  SIN PUESTO DE RESULTADO");
+                        return true;
+                    }
+                    int vis = 0;
+                    string m = "";
+                    var cc = LocalPlayer.Inventory._inventoryCutscene._inventoryCameraController;
+                    for (int i = 0; i < g._layoutItems.Count; i++)
+                    {
+                        var x = g._layoutItems[i];
+                        if (!x.gameObject.activeInHierarchy)
+                            continue;
+                        var re = x.GetComponentsInChildren<Renderer>().Where(z => z.enabled).ToArray();
+                        if (re.Length > 0)
+                            vis++;
+                        var caja = re.Length > 0 ? re[0].bounds : default;
+                        var v = cc._camera.WorldToViewportPoint(caja.center);
+                        m += $" [{x.name} dibujos {re.Length} tamaño {caja.size.ToString("F2")} pantalla {v.x:F2},{v.y:F2} zonas {string.Join("+", x.GetComponentsInChildren<Collider>().Select(z => z.GetIl2CppType().Name + ":" + (z.enabled ? "sí" : "no") + ":" + z.gameObject.layer))}]";
+                    }
+                    Dice($"  resultado: se ven {vis};{m}; en mochila {LocalPlayer.Inventory.AmountOf(q)}");
+                    return true;
+                }
+            case "tarbol":
+                Arbol(SonsSdk.ItemTools.GetCraftingResultLayoutItemGroup(int.Parse(a[1])).transform);
+                return true;
+            case "tanima":
+                {
+                    var b = SonsSdk.GameState.CraftingSystem._recipeDatabase._recipes;
+                    Dice("animaciones " + string.Join("; ", b.ToArray().GroupBy(r => r._animationStateName ?? "nada").Select(g => $"'{g.Key}': {string.Join(",", g.Select(r => r._resultingItems is { Count: > 0 } z ? z[0].Id.ToString() : r.Name).Take(9))}")));
+                    return true;
+                }
+            case "tsin":
+                {
+                    var b = SonsSdk.GameState.CraftingSystem._recipeDatabase._recipes;
+                    for (int i = 0; i < b.Count; i++)
+                        if (b[i]._resultingItems is { Count: > 0 } z && z[0].Id == int.Parse(a[1]))
+                        {
+                            b[i]._animationStateName = a.Length > 2 ? a[2] : "";
+                            Dice($"animación de {a[1]}: '{b[i]._animationStateName}' tiene {b[i].HasCraftAnimation}");
+                        }
+                    return true;
+                }
+            case "tagarra":
+                {
+                    int q = int.Parse(a[1]);
+                    SonsSdk.ItemTools.GetCraftingResultLayoutItemGroup(q).StashToInventory();
+                    Dice($"  agarrado: en mochila {LocalPlayer.Inventory.AmountOf(q)}");
+                    return true;
+                }
+            case "recorre":    // recorre: con el libro en la mano, pone cada hoja y dice en cuáles falla el juego
+                {
+                    foreach (var b in UnityEngine.Object.FindObjectsOfType<Sons.Weapon.BlueprintBookController>())
+                    {
+                        int era = b._currentPageIndex, act = b._activatedTab, mal = 0;
+                        Dice($"LIBRO hoja {era} pestaña {act}; hojas {b._pages._pages.Count}, pestañas {b._tabs.Count}, inicios {string.Join(",", b._categoryStartingPage.ToArray())}; bloqueadas {b._blockedPages?.Count}; creativo {b._isInCreativeMode}");
+                        for (int p = -1; p <= b._pages._pages.Count; p++)
+                        {
+                            b._currentPageIndex = p;
+                            try
+                            {
+                                b.Update();
+                            }
+                            catch (Exception ex)
+                            {
+                                mal++;
+                                Dice($"  falla en la hoja {p}: {ex.Message.Split('\n')[0]}");
+                            }
+                        }
+                        b._currentPageIndex = era;
+                        for (int t = -1; t <= b._tabs.Count; t++)
+                        {
+                            b._activatedTab = t;
+                            try
+                            {
+                                b.Update();
+                            }
+                            catch (Exception ex)
+                            {
+                                mal++;
+                                Dice($"  falla con la pestaña {t}: {ex.Message.Split('\n')[0]}");
+                            }
+                        }
+                        b._activatedTab = act;
+                        Dice($"  fallas {mal}");
+                    }
+                    return true;
+                }
+            case "salta":
+                foreach (var b in UnityEngine.Object.FindObjectsOfType<Sons.Weapon.BlueprintBookController>())
+                {
+                    b.JumpToCategory(int.Parse(a[1]));
+                    Dice($"salta {a[1]}: hoja {b._currentPageIndex} pestaña {b._activatedTab}");
+                }
+                return true;
+            case "pasa":
+                foreach (var b in UnityEngine.Object.FindObjectsOfType<Sons.Weapon.BlueprintBookController>())
+                {
+                    if (a.Length > 1)
+                        b.OnCycleBackward(null);
+                    else
+                        b.OnCycleForward(null);
+                    Dice($"pasa: hoja {b._currentPageIndex} pestaña {b._activatedTab}");
+                }
+                return true;
+            case "inclinada":
+                _incHasta = Time.time + F(a[1]);
+                _incMax = 0;
+                return true;
             case "pierde":
                 LocalPlayer.Inventory.RemoveItem(int.Parse(a[1]), a.Length > 2 ? int.Parse(a[2]) : 1);
                 Dice($"tengo {Objetos.Tengo(int.Parse(a[1]))} de {a[1]}");

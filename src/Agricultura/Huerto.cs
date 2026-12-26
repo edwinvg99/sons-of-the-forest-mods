@@ -2,6 +2,7 @@
 // El huerto dentro del juego: labrar con la azada, sembrar, cosechar, y revisar las parcelas por turnos. No calcula nada en cada cuadro.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using RedLoader;
 using Sons.Atmosphere;
 using Sons.Environment;
@@ -201,7 +202,6 @@ internal static class Huerto
         Cr(null);
         Chorro.Paso();
         Kelvin.Lluvia.Paso();
-        Bolsa.Pendiente();
         Cr("chorro");
         if (Anf == null || Anf.Invitados > 0)
             Red.Paso(Time.unscaledTimeAsDouble);
@@ -775,6 +775,58 @@ internal static class Huerto
             Avisar(T("La regadera está vacía. Llénala en un río, un lago o un bidón.", "The watering can is empty. Fill it at a stream, a lake or a barrel."));
         else if (_mira.P.Lista && _mira.P.Agua < .92)
             Regar(_mira.P);
+    }
+
+    /// <summary>El clic con la bolsa en la mano: siembra o abona la parcela que se mira, y si falta algo dice qué.</summary>
+    internal static void SembrarMirada()
+    {
+        if (!Activo || Ocupado())
+            return;
+        if (Semillas.Modo == 0 && Semillas.Hay(Semillas.Elegida) == 0)
+        {
+            Usar(Hacer.SinSemillas);
+            return;
+        }
+        if (_mira == null || _mira.P.Tipo != Clase.Bancal)
+        {
+            Avisar(M.Parcelas.Any(p => p.Tipo == Clase.Bancal)
+            ? T("Apunta a una parcela vacía para sembrar.", "Look at an empty plot to plant.")
+            : T("Primero haz una parcela: golpea la tierra con la azada.", "Make a plot first: hit the soil with the hoe."));
+            return;
+        }
+        var h = Toca(_mira.P);
+        if (h is Hacer.Sembrar or Hacer.Abonar or Hacer.Tratar or Hacer.Limpiar or Hacer.Desyerbar or Hacer.Cosechar)
+            Usar(_mira.P);
+        else if (_mira.P.Cultivo != 0)
+            Avisar(T("Aquí ya hay algo sembrado.", "Something is already growing here."));
+    }
+
+    private static void Usar(Hacer h)
+    {
+        if (h == Hacer.SinSemillas)
+            Avisar(T("No tienes semillas. Salen al recoger plantas silvestres, o de un fruto en la bolsa.", "You have no seeds. Pick wild plants, or take them from a fruit in the bag."));
+    }
+
+    internal static void AbrirEnMano()
+    {
+        if (Activo && !Ocupado()) Bolsa.Abrir();
+    }
+
+    /// <summary>Saca la bolsa a la mano, si no está ya, y dice qué se va a sembrar.</summary>
+    internal static void Sacar()
+    {
+        try
+        {
+            if (Regadera.EnMano(Objetos.Bolsa) == null && Objetos.Tengo(Objetos.Bolsa) > 0)
+                LocalPlayer.Inventory.TryEquip(Objetos.Bolsa, false, true, false);
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning("[Agro] sacar la bolsa: " + ex.Message);
+        }
+        var f = Motor.De(Semillas.Elegida);
+        int n = Semillas.Hay(Semillas.Elegida);
+        Avisar(T($"{f.Es}: {n} {(n == 1 ? "semilla" : "semillas")}. Apunta a una parcela y haz clic.", $"{f.En}: {n} seed{(n == 1 ? "" : "s")}. Look at a plot and click."), 4f);
     }
 
     private static void Regar(Parcela p) =>

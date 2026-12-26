@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Expediciones</AssemblyName>
     <RootNamespace>Expediciones</RootNamespace>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="sitios.txt" LogicalName="sitios" />
+    <EmbeddedResource Include="..\Common\fotos\Expediciones.jpg" LogicalName="tarjeta.jpg" />
   </ItemGroup>
 
   <!-- Modelo, texturas y sonidos: los crean las herramientas de tools/. No vienen en el repositorio -->

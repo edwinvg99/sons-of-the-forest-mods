@@ -26,7 +26,7 @@ internal static class Accesos
         return false;
     }
 
-    /// <summary>La copia hereda del objeto del juego el permiso de colgarse. Lo que no se come crudo no lo lleva; la bolsa sí va en una tecla, para abrirla.</summary>
+    /// <summary>La copia hereda del objeto del juego el permiso de colgarse. Lo que no se come crudo no lo lleva; la bolsa sí va en una tecla, para sacarla.</summary>
     internal static void Permisos(ItemData d)
     {
         d._allowQuickSelect = Va(d._id);
@@ -39,7 +39,6 @@ internal static class Accesos
         _parche = true;
         var h = new HarmonyLib.Harmony("agricultura.accesos");
         h.Patch(HarmonyLib.AccessTools.Method(typeof(InventoryBagController), nameof(InventoryBagController.Initialize)), prefix: new HarmonyLib.HarmonyMethod(typeof(Accesos), nameof(AlSacarla)));
-        h.Patch(HarmonyLib.AccessTools.Method(typeof(ItemHotkeyController), nameof(ItemHotkeyController.DoConsumedItemHotkey)), prefix: new HarmonyLib.HarmonyMethod(typeof(Accesos), nameof(AlUsarTecla)));
     }
 
     /// <summary>La mochila de la mano se arma cada vez: aquí se le agregan nuestras piezas antes de que reparta lo colgado.</summary>
@@ -101,21 +100,5 @@ internal static class Accesos
             }
         }
         catch (Exception ex) { RLog.Error("[Agro] accesos: " + ex); }
-    }
-
-    /// <summary>La bolsa figura como algo que se come. Con su tecla se abre: que el juego no se la trague.</summary>
-    public static bool AlUsarTecla(int itemId)
-    {
-        if (itemId != Objetos.Bolsa)
-            return true;
-        try
-        {
-            Bolsa.Abrir();
-        }
-        catch (Exception ex)
-        {
-            RLog.Warning("[Agro] tecla de la bolsa: " + ex.Message);
-        }
-        return false;
     }
 }

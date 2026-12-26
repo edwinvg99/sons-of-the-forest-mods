@@ -42,7 +42,7 @@ internal static class Ayuda
 
     private static void Accesos_()
     {
-        Comun.Accesos.Crear("Agricultura", "ventana", () => T("Bolsa de cultivo y estado del huerto", "Farming pouch and garden status"), () =>
+        Comun.Accesos.Crear("Agricultura", "ventana", () => T("Bolsa de cultivo y estado del huerto", "Seed bag and garden status"), () =>
         {
             if (Huerto.Activo)
                 Bolsa.Abrir();

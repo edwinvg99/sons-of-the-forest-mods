@@ -26,7 +26,7 @@ internal static class Manual
     private const string Lista = "edwingg.manual", Dueno = "edwingg.manual.dueno", Llave = "edwingg.panel.tecla", Edad_ = "edwingg.manual.edad";
     private const float W = 1240, H = 884, Izq = 236;
     /// <summary>Súbela cada vez que el panel gane algo: con mods de fechas distintas lo dibuja siempre el más nuevo, no el primero que cargó.</summary>
-    private const int Edad = 2;
+    private const int Edad = 3;
 
     private static void Relevar()
     {
@@ -59,6 +59,7 @@ internal static class Manual
             return h.L;
             }), aqui });
             Iconos.Publicar(id);
+            Tarjetas.Publicar(id);
             if (d.GetData(Dueno) != null)
             {
                 if ((d.GetData(Edad_) is int e ? e : 1) >= Edad)
@@ -125,54 +126,32 @@ internal static class Manual
     {
         try
         {
-            File.WriteAllLines(Archivo, new[] { $"{_tecla};{_veces}", "sort=" + (_porUso ? "use" : "az"), "mods=" + (Interruptor.Apagados ? "off" : "on"), "favorites=" + string.Join(",", _fav), "uses=" + string.Join(",", _usos.Select(p => p.Key + ":" + p.Value)) }.Concat(Accesos.Escribir()));
+            File.WriteAllLines(Archivo, new[] { $"{_tecla};{_veces}", "mods=" + (Interruptor.Apagados ? "off" : "on") }.Concat(Accesos.Escribir()));
         }
         catch { }
     }
 
-    // ---------- los favoritos, el orden y el buscador ----------
-    private static readonly HashSet<string> _fav = new();
-    private static readonly Dictionary<string, int> _usos = new();
-    private static bool _porUso = true, _cambio;
+    // ---------- el buscador ----------
     private static string _busca = "";
 
+    /// <summary>Lo que no es de las teclas. El orden, los favoritos y los usos son de paneles anteriores: ahora cada mod tiene su puesto fijo.</summary>
     private static bool Gusto(string x)
     {
         int i = x.IndexOf('=');
         if (i < 0)
             return false;
-        string v = x[(i + 1)..].Trim();
         switch (x[..i])
         {
-            case "sort":
-                _porUso = v != "az";
-                return true;
             case "mods":
-                Interruptor.Recordar(v == "off");
+                Interruptor.Recordar(x[(i + 1)..].Trim() == "off");
                 return true;
+            case "sort":
             case "favorites":
-                _fav.UnionWith(v.Split(',', StringSplitOptions.RemoveEmptyEntries));
-                return true;
             case "uses":
-                foreach (var p in v.Split(','))
-                {
-                    var a = p.Split(':');
-                    if (a.Length == 2 && int.TryParse(a[1], out int n))
-                        _usos[a[0]] = n;
-                }
                 return true;
             default:
                 return false;
         }
-    }
-
-    private static int Usos(string id) =>
-        _usos.TryGetValue(id, out int n) ? n : 0;
-
-    private static void Uso(string id)
-    {
-        _usos[id] = Usos(id) + 1;
-        _cambio = true;
     }
 
     internal static string Llano(string s)
@@ -187,7 +166,7 @@ internal static class Manual
         return new string(c);
     }
 
-    /// <summary>Qué tan bien responde un mod a lo que se escribió: 3 empieza por el nombre, 2 lo tiene, 1 está en sus botones o en su guía, 0 nada.</summary>
+    /// <summary>Qué tan bien responde un mod a lo que se escribió: 3 empieza por el nombre, 2 lo tiene, 1 está en sus botones o en su guía (desde tres letras), 0 nada.</summary>
     private static int Acierta(object[] m, string q)
     {
         string n = Llano(_deMod[(string)m[0]]);
@@ -195,7 +174,10 @@ internal static class Manual
             return 3;
         if (n.Contains(q))
             return 2;
+        if (q.Length < 3)
+            return 0;
         if (Llano((string)m[0]).Contains(q)
+        || Llano(((Func<string>)m[1])()).Contains(q)
         || Accesos.De((string)m[0]).Any(a => Llano(Accesos.Nombre(a)).Contains(q))
         || Ajustes.Tiene((string)m[0], t => Llano(t).Contains(q)))
             return 1;
@@ -209,20 +191,13 @@ internal static class Manual
         }
     }
 
-    /// <summary>Los mods del inicio, en el orden escogido: los favoritos primero.</summary>
+    /// <summary>Los mods que se ven: todos, o los que responden a lo escrito, el mejor primero.</summary>
     private static void Ordenar()
     {
         string q = Llano(_busca.Trim());
-        IEnumerable<object[]> l = _mods;
-        if (q.Length > 0)
-            l = l.Where(m => Acierta(m, q) > 0).OrderByDescending(m => Acierta(m, q));
-        else
-        {
-            var o = l.OrderBy(m => _fav.Contains((string)m[0]) ? 0 : 1);
-            l = _porUso ? o.ThenByDescending(m => Usos((string)m[0])) : o;
-        }
-        _vista = l.ToList();
-        _nFav = q.Length > 0 ? 0 : _vista.Count(m => _fav.Contains((string)m[0]));
+        _vista = q.Length == 0
+        ? _mods
+        : _mods.Where(m => Acierta(m, q) > 0).OrderByDescending(m => Acierta(m, q)).ToList();
     }
 
     /// <summary>Lo que hace el icono de un mod: abrir su ventana, o su acción principal. Sin nada de eso lleva a su guía.</summary>
@@ -245,9 +220,18 @@ internal static class Manual
             Ir(_mods.IndexOf(_vista[i]));
     }
 
+    // La tecla del panel lo abre y lo cierra aunque sea una letra; para buscar algo que empiece por esa letra se hace clic en el buscador.
+    // Lo que se escriba con la tecla de abrir todavía abajo no cuenta.
+    private static bool _enBusca, _sinSoltar;
+
     // Se escribe sin hacer clic en nada: cualquier letra busca, y desde la página de un mod devuelve al inicio.
     private static bool Escribir()
     {
+        if (_sinSoltar)
+        {
+            if (!Input.GetKey(_tecla)) _sinSoltar = false;
+            return false;
+        }
         string t = Input.inputString;
         if (string.IsNullOrEmpty(t))
             return false;
@@ -289,7 +273,7 @@ internal static class Manual
     private static string _aviso;
     private static GameObject _pan;
     private static List<object[]> _mods = new(), _vista = new();
-    private static int _nFav, _mod = -1, _tema, _aquiMod = -1, _aquiTema;
+    private static int _mod = -1, _tema, _aquiMod = -1, _aquiTema;
     private static List<object[]> _filas = new();
     private static float _prox, _baja, _alto, _bajaIzq;
     /// <summary>Lo que espera una tecla: null, un acceso, o «_yo» si es la del propio panel.</summary>
@@ -393,7 +377,7 @@ internal static class Manual
             Ajustes.Guardar(false);
         }
         if (Input.GetKeyDown(_tecla)
-            && !(_abierta && _busca.Length > 0 && _tecla is >= KeyCode.A and <= KeyCode.Z))
+            && !(_abierta && (_enBusca || _busca.Length > 0) && _tecla is >= KeyCode.A and <= KeyCode.Z))
         {
             if (_abierta)
                 Cerrar();
@@ -402,8 +386,9 @@ internal static class Manual
         }
         else if (_abierta && Input.GetKeyDown(KeyCode.Escape))
         {
-            if (_busca.Length > 0)
+            if (_enBusca || _busca.Length > 0)
             {
+                _enBusca = false;
                 _busca = "";
                 _baja = 0;
                 Ordenar();
@@ -422,13 +407,6 @@ internal static class Manual
                 RLog.Error($"[Panel] {Accesos.Id(a)}: {ex}");
             }
         }
-        if (jugando && !_abierta && !Interruptor.Apagados && Input.anyKeyDown)
-            foreach (var a_ in Accesos.Todos)
-                if (!Accesos.Aqui(a_) && Accesos.Tecla(a_) is var k_ && k_ != KeyCode.None && Input.GetKeyDown(k_))
-                {
-                    Uso(Accesos.Mod(a_));
-                    break;
-                }
         if (_abierta)
         {
             float r = Input.mouseScrollDelta.y;
@@ -441,15 +419,7 @@ internal static class Manual
             }
             if (t > _prox)
                 Armar();
-            if (Escribir())
-                return;
-            if (_mod < 0)
-                for (int i = 0; i < Mathf.Min(10, _vista.Count); i++)
-                    if (Input.GetKeyDown(KeyCode.Alpha0 + (i + 1) % 10))
-                    {
-                        Entrar(i);
-                        break;
-                    }
+            if (Escribir()) return;
         }
         else if (_avisa > 0 && t > _avisa)
         {
@@ -495,7 +465,6 @@ internal static class Manual
     {
         if (Accesos.Corre(a) == null || Interruptor.Apagados)
             return;
-        Uso(Accesos.Mod(a));
         _corre = a;
         _cuando = 0;
         _desde = Time.unscaledTime;
@@ -572,25 +541,28 @@ internal static class Manual
         _escoge = null;
     }
 
-    /// <summary>La franja de arriba del inicio: cómo están los mods y el botón para apagarlos o prenderlos todos.</summary>
+    /// <summary>Arriba, el interruptor que apaga o prende todos los mods sin salir de la partida.</summary>
     private static void Llave_(Rect r)
     {
         bool off = Interruptor.Apagados;
-        Redonda(r, off ? new Color(.200f, .095f, .150f) : Tarjeta, true);
-        Redonda(new Rect(r.x + 16, r.y + r.height / 2 - 6, 12, 12), off ? Rojo : Verde);
-        string n = off
-        ? T("Todos los mods están apagados", "All mods are off")
-        : T("Los mods están prendidos", "Mods are on");
-        Di(new Rect(r.x + 40, r.y, 320, r.height), n, Fuerte, Color.white);
-        float x = r.x + 56 + Fuerte.CalcSize(new GUIContent(n)).x;
-        Di(new Rect(x, r.y, r.xMax - 250 - x, r.height), off
-            ? T("Lo que construiste y lo que llevas sigue guardado.", "What you built and carry is still saved.")
-            : T("Apágalos todos sin salir de la partida. No se pierde nada.", "Turn them all off without leaving the game. Nothing is lost."), Corta, Tenue);
-        if (Boton(new Rect(r.xMax - 236, r.y + 7, 228, r.height - 14), _pide != 0 ? T("Un momento…", "One moment…")
-            : off ? T("Prender todos los mods", "Turn all mods on")
-            : T("Apagar todos los mods", "Turn all mods off"), _pide == 0, off))
+        var e = Event.current;
+        bool enc = _pide == 0 && r.Contains(e.mousePosition);
+        Interruptor_(new Rect(r.x, r.y + 4, 44, 24), !off, enc);
+        Di(new Rect(r.x + 54, r.y, r.width - 54, r.height), _pide != 0 ? T("Un momento…", "One moment…")
+        : off ? T("Mods apagados", "Mods off")
+        : T("Mods prendidos", "Mods on"), Fuerte, off ? Rojo : enc ? Color.white : Claro);
+        if (enc)
+            _dice = off
+            ? T("Clic para prender todos los mods.", "Click to turn all mods on.")
+            : T("Clic para apagar todos los mods sin salir de la partida. No se pierde nada.", "Click to turn all mods off without leaving the game. Nothing is lost.");
+        if (enc && e.type == EventType.MouseDown && e.button == 0)
+        {
+            e.Use();
             Cambiar(off);
+        }
     }
+
+    private static string _dice;
 
     private static void Mostrar(bool si)
     {
@@ -610,7 +582,7 @@ internal static class Manual
 
     internal static void Abrir()
     {
-        _mods = ((List<object[]>)AppDomain.CurrentDomain.GetData(Lista)).OrderBy(x => ((Func<string>)x[1])(), StringComparer.CurrentCultureIgnoreCase).ToList();
+        _mods = ((List<object[]>)AppDomain.CurrentDomain.GetData(Lista)).OrderBy(x => Tarjetas.Grupo((string)x[0])).ThenBy(x => Tarjetas.Puesto((string)x[0])).ThenBy(x => ((Func<string>)x[1])(), StringComparer.CurrentCultureIgnoreCase).ToList();
         if (_mods.Count == 0)
             return;
         _mod = -1;
@@ -620,7 +592,7 @@ internal static class Manual
         _aquiMod = -1;
         _deMod.Clear();
         foreach (var m in _mods)
-            _deMod[(string)m[0]] = ((Func<string>)m[1])();
+            _deMod[(string)m[0]] = Tarjetas.Nombre((string)m[0]) ?? ((Func<string>)m[1])();
         for (int i = 0; i < _mods.Count; i++)
             if (_mods[i][4] is Func<int> f)
             {
@@ -642,6 +614,8 @@ internal static class Manual
         Accesos.MirarJuego();
         Accesos.Contar(_tecla);
         _abierta = true;
+        _enBusca = false;
+        _sinSoltar = true;
         _escoge = null;
         _avisa = 0;
         Armar();
@@ -655,11 +629,6 @@ internal static class Manual
         Ajustes.Guardar(true);
         Ajustes.Olvidar();
         AppDomain.CurrentDomain.SetData(Ajustes.Abierto, false);
-        if (_cambio)
-        {
-            _cambio = false;
-            Guardar();
-        }
         _abierta = false;
         _escoge = null;
         Mostrar(false);
@@ -670,10 +639,7 @@ internal static class Manual
     private static void Ir(int mod, int tema = -1)
     {
         if (mod >= 0 && _mod != mod)
-        {
-            Uso((string)_mods[mod][0]);
             _halla = Llano(_busca.Trim());
-        }
         if (mod >= 0)
             _busca = "";
         else
@@ -803,44 +769,37 @@ internal static class Manual
                 Di(new Rect(x + 62, al * .80f, w, 42), _aviso, Texto, Color.white);
                 return;
             }
-            var r = new Rect((an - W) / 2, (al - H) / 2, W, H);
+            float h = _mod < 0 ? Mathf.Min(H, 110 + Filas() * 142) : H;
+            var r = new Rect((an - W) / 2, (al - h) / 2, W, h);
             var e = Event.current;
             Redonda(r, new Color(Fondo.r, Fondo.g, Fondo.b, 1), true);
             Raya(new Rect(r.x + 12, r.y, W - 24, 3));
-            Ficha(new Rect(r.x + 22, r.y + 14, 34, 34), .5f);
-            Icono(new Rect(r.x + 28, r.y + 20, 22, 22), Iconos.De("_mod"), Color.white);
-            Di(new Rect(r.x + 68, r.y + 14, 240, 34), T("Panel de los mods", "Mod panel"), Titulo, Color.white);
-            var bu = new Rect(r.x + 318, r.y + 15, 330, 32);
+            Di(new Rect(r.x + 24, r.y + 14, 160, 34), T("Mis mods", "My mods"), Titulo, Color.white);
+            _dice = null;
+            var bu = new Rect(r.x + 180, r.y + 15, 380, 32);
             Redonda(bu, new Color(.110f, .125f, .205f));
             Icono(new Rect(bu.x + 9, bu.y + 7, 18, 18), Iconos.De("_lupa"), Oro);
-            bool pinta = _busca.Length > 0;
+            bool pinta = _enBusca || _busca.Length > 0;
+            if (e.type == EventType.MouseDown && e.button == 0)
+                _enBusca = bu.Contains(e.mousePosition);
             Di(new Rect(bu.x + 36, bu.y, 288, 32), pinta
             ? _busca + (Time.unscaledTime % 1f < .5f ? "|" : "")
             : T("Escribe para buscar un mod o un ajuste", "Type to search mods and settings"), Texto, pinta ? Color.white : Tenue);
             if (pinta && Boton(new Rect(bu.xMax - 30, bu.y + 4, 24, 24), "×", true))
             {
+                _enBusca = false;
                 _busca = "";
                 _baja = 0;
                 Ordenar();
             }
-            if (Boton(new Rect(r.x + 660, r.y + 15, 104, 32), T("Más usados", "Most used"), true, _porUso)
-                && !_porUso)
-            {
-                _porUso = true;
-                _cambio = true;
-                Ordenar();
-            }
-            if (Boton(new Rect(r.x + 768, r.y + 15, 50, 32), "A-Z", true, !_porUso) && _porUso)
-            {
-                _porUso = false;
-                _cambio = true;
-                Ordenar();
-            }
-            if (Boton(new Rect(r.xMax - 378, r.y + 15, 210, 32), _escoge == _yo
+            Llave_(new Rect(r.xMax - 610, r.y + 15, 176, 32));
+            if (Boton(new Rect(r.xMax - 398, r.y + 15, 210, 32), _escoge == _yo
                 ? T("Pulsa una tecla…", "Press a key…")
                 : T($"Tecla del panel: {Tecla(_tecla)}", $"Panel key: {Tecla(_tecla)}"), true, _escoge == _yo))
                 _escoge = _escoge == _yo ? null : _yo;
-            if (Boton(new Rect(r.xMax - 150, r.y + 15, 130, 32), T("Cerrar  (Esc)", "Close  (Esc)"), true))
+            if (Boton(new Rect(r.xMax - 176, r.y + 15, 156, 32), _tecla == KeyCode.Escape
+            ? T("Cerrar  (Esc)", "Close  (Esc)")
+            : T($"Cerrar  ({Tecla(_tecla)} o Esc)", $"Close  ({Tecla(_tecla)} or Esc)"), true))
             {
                 Cerrar();
                 return;
@@ -848,7 +807,7 @@ internal static class Manual
             if (_mod < 0)
             {
                 _sobreIzq = false;
-                Portada(new Rect(r.x + 20, r.y + 64, W - 40, H - 80));
+                Portada(new Rect(r.x + 20, r.y + 64, W - 40, h - 80));
                 return;
             }
             var z = new Rect(r.x + 16, r.y + 62, Izq - 16, H - 82);
@@ -859,12 +818,13 @@ internal static class Manual
             {
                 var b = new Rect(6, (i + 1) * 30 - _bajaIzq, z.width - 12, 28);
                 bool es = i == _mod, enc = b.Contains(e.mousePosition);
+                string id = i < 0 ? "_casa" : (string)_mods[i][0];
+                var tono = i < 0 ? Oro : Tarjetas.Tono(id);
                 if (es)
-                    Brillo(b);
+                    Redonda(b, new Color(tono.r * .45f, tono.g * .45f, tono.b * .52f));
                 else if (enc)
                     Redonda(b, Viva);
-                string id = i < 0 ? "_casa" : (string)_mods[i][0];
-                Icono(new Rect(b.x + 8, b.y + 5, 18, 18), Iconos.De(id), es ? Color.white : Oro);
+                Icono(new Rect(b.x + 8, b.y + 5, 18, 18), Iconos.De(id), es ? Color.white : tono);
                 Di(new Rect(b.x + 34, b.y, b.width - 38, b.height), i < 0 ? T("Inicio", "Home") : _deMod[id], i < 0 ? Fuerte : Texto, es || i < 0 ? Color.white : Claro);
                 if (enc && e.type == EventType.MouseDown && e.button == 0 && !es)
                 {
@@ -876,13 +836,15 @@ internal static class Manual
             if (_mod < 0) return;      // se hizo clic en «Inicio»: ya no hay mod que dibujar
             float x0 = r.x + Izq + 16, an0 = r.xMax - 20 - x0, px = x0, py = r.y + 62;
             string yo = (string)_mods[_mod][0];
-            Ficha(new Rect(x0, py, 38, 38), Tono(_mod));
-            Icono(new Rect(x0 + 7, py + 7, 24, 24), Iconos.De(yo), Color.white);
-            float tw = Titulo.CalcSize(new GUIContent(_deMod[yo])).x;
-            Di(new Rect(x0 + 50, py, tw + 20, 38), _deMod[yo], Titulo, Color.white);
-            Estrella(yo, new Rect(x0 + 62 + tw, py + 7, 24, 24));
-            Ajustes.Aviso(yo, new Rect(x0 + an0 - 412, py + 1, 400, 36), Interruptor.Apagados, () => Cambiar(true));
-            py += 50;
+            Tarjetas.Foto(new Rect(x0, py, an0, 74), yo, false, Interruptor.Apagados);
+            var suyo = Tarjetas.Tono(yo);
+            Redonda(new Rect(x0 + 18, py + 17, 40, 40), suyo);
+            Icono(new Rect(x0 + 25, py + 24, 26, 26), Iconos.De(yo), Color.white);
+            string fr = Tarjetas.Frase(yo);
+            DiS(new Rect(x0 + 72, py + (fr == "" ? 20 : 11), 420, 32), _deMod[yo], Titulo, Color.white);
+            DiS(new Rect(x0 + 72, py + 42, 420, 20), fr, Texto, Claro);
+            Ajustes.Aviso(yo, new Rect(x0 + an0 - 418, py + 19, 400, 36), Interruptor.Apagados, () => Cambiar(true));
+            py += 86;
             var tm = Temas();
             for (int i = Ajustes.Hay(yo) ? -1 : 0; i < tm.Length; i++)
             {
@@ -995,174 +957,185 @@ internal static class Manual
     private static GUIStyle _bajo;
     private static GUIStyle Bajo =>
     _bajo ??= new GUIStyle(Centro) { wordWrap = true, fontSize = 14 };
-    private static float Tono(int i) => _mods.Count < 2 ? 0 : i / (_mods.Count - 1f);
+    private static GUIStyle _ge, _gn, _gf;
+    private const float Rotulo = 150, Hueco = 10, Ancha = 520;
+    private const int PorFila = 5;
 
-    private static void Estrella(string id, Rect r)
+    /// <summary>Cuántas filas de tarjetas hay. Con pocos mods el panel se encoge.</summary>
+    private static int Filas()
     {
-        bool es = _fav.Contains(id), enc = r.Contains(Event.current.mousePosition);
-        Icono(r, Iconos.De("_estrella"), es ? new Color(1f, .82f, .36f)
-        : enc ? new Color(.80f, .84f, 1f)
-        : new Color(1, 1, 1, .16f));
-        if (!enc || Event.current.type != EventType.MouseDown || Event.current.button != 0)
-            return;
-        Event.current.Use();
-        if (!_fav.Remove(id))
-            _fav.Add(id);
-        _cambio = true;
-        Ordenar();
+        int f = 0;
+        for (int g = 0; g < Tarjetas.Cuantos; g++)
+        {
+            int n = 0;
+            foreach (var m in _mods)
+                if (Tarjetas.Grupo((string)m[0]) == g)
+                    n++;
+            f += (n + PorFila - 1) / PorFila;
+        }
+        return f;
     }
 
-    /// <summary>La primera página: un icono por mod. Clic o número lo abre; la estrella lo pone de primero, abajo va su tecla y la guía.</summary>
+    /// <summary>La primera página: una fila por grupo y una tarjeta con foto por mod, siempre en el mismo puesto. Clic lo usa; el engranaje abre sus ajustes y su guía.</summary>
     private static void Portada(Rect r)
     {
-        float y = r.y;
-        Llave_(new Rect(r.x, y, r.width, 46));
-        y += 56;
-        bool off = Interruptor.Apagados;
-        if (_aquiMod >= 0 && _busca.Length == 0)
-        {
-            if (Boton(new Rect(r.x, y, r.width, 34), T($"Estás mirando algo de «{_deMod[(string)_mods[_aquiMod][0]]}»: ver para qué sirve", $"You are looking at something from “{_deMod[(string)_mods[_aquiMod][0]]}”: see what it is for"), true))
-            {
-                Ir(_aquiMod, _aquiTema);
-                return;
-            }
-            y += 44;
-        }
-        bool pide = _escoge != null;
-        int ch = Accesos.Choques;
-        string dice = pide ? T("Pulsa la tecla nueva. Supr la quita y Esc la deja igual.", "Press the new key. Delete removes it and Esc leaves it as it was.")
-        : ch > 0 ? T("Las teclas con borde rojo chocan con otra cosa: haz clic en ellas para cambiarlas.", "Keys with a red border clash with something else: click them to change them.")
-        : T("Clic en el icono o su número para usarlo. La estrella lo deja de primero y el engranaje abre sus ajustes.", "Click an icon or press its number to use it. The star keeps it first and the gear opens its settings.");
-        Color tono = pide ? Oro : ch > 0 ? Rojo : Tenue;
-        const float hu = 10, alto = 134;
-        const int col = 7;
-        float w = (r.width - 12 - hu * (col - 1)) / col, cabe = r.yMax - 28 - y;
+        _ge ??= new GUIStyle(Nombre) { fontSize = 17, wordWrap = true, alignment = TextAnchor.LowerLeft };
+        _gn ??= new GUIStyle(Nombre) { fontSize = 18, clipping = TextClipping.Clip };
+        _gf ??= new GUIStyle(Menor) { fontSize = 13, clipping = TextClipping.Clip };
+        bool off = Interruptor.Apagados, pide = _escoge != null, busca = _busca.Trim().Length > 0;
         var e = Event.current;
-        bool dentro = new Rect(r.x, y, r.width, cabe).Contains(e.mousePosition);
-        GUI.BeginGroup(new Rect(r.x, y, r.width, cabe));
-        float fy = -_baja;
-        for (int i = 0, c = 0; i < _vista.Count; i++, c++)
+        int filas = Filas();
+        float cabe = r.height - 34, alto = Mathf.Clamp((cabe - (filas - 1) * Hueco) / Mathf.Max(1, filas), 100, 132), fy = -_baja;
+        string dice = null;
+        var tono = Claro;
+        var v = new Rect(r.x, r.y, r.width, cabe);
+        bool dentro = v.Contains(e.mousePosition);
+        GUI.BeginGroup(v);
+        for (int g = 0; g < Tarjetas.Cuantos; g++)
         {
-            if (_nFav > 0 && (i == 0 || i == _nFav))
-            {
-                if (i > 0)
-                {
-                    fy += alto + hu;
-                    c = 0;
-                }
-                if (fy > -24)
-                {
-                    if (i == 0)
-                        Icono(new Rect(0, fy + 3, 16, 16), Iconos.De("_estrella"), new Color(1f, .82f, .36f));
-                    Di(new Rect(i == 0 ? 22 : 0, fy, 300, 22), i == 0 ? T("Favoritos", "Favorites") : T("Todos los demás", "Everything else"), Fuerte, Claro);
-                }
-                fy += 28;
-            }
-            if (c == col)
-            {
-                c = 0;
-                fy += alto + hu;
-            }
-            var b = new Rect(c * (w + hu), fy, w, alto);
-            if (b.yMax < 0 || b.y > cabe)
+            var todos = _mods.Where(m => Tarjetas.Grupo((string)m[0]) == g).ToList();
+            if (todos.Count == 0)
                 continue;
-            string id = (string)_vista[i][0];
-            var a = Principal(id);
-            var es = new Rect(b.xMax - 28, b.y + 8, 20, 20);
-            var gu = new Rect(b.xMax - 36, b.yMax - 34, 28, 26);
-            var te = new Rect(b.x + 8, b.yMax - 34, a != null ? w - 50 : w - 16, 26);
-            bool enc = dentro && b.Contains(e.mousePosition), libre = enc
-                && !es.Contains(e.mousePosition)
-                && !gu.Contains(e.mousePosition)
-                && !(a != null && te.Contains(e.mousePosition));
-            Redonda(b, enc ? Viva : Tarjeta, true);
-            int n = _mods.IndexOf(_vista[i]);
-            Ficha(new Rect(b.x + (w - 50) / 2, b.y + 9, 50, 50), Tono(n), off ? .38f : libre ? 1.15f : 1);
-            Icono(new Rect(b.x + (w - 32) / 2, b.y + 18, 32, 32), Iconos.De(id), off ? Tenue : Color.white);
-            if (i < 10)
-                Di(new Rect(b.x + 8, b.y + 7, 18, 20), ((i + 1) % 10).ToString(), Centro, libre ? Oro : Tenue);
-            Di(new Rect(b.x + 6, b.y + 60, w - 12, 38), _deMod[id], Bajo, Color.white);
-            Estrella(id, es);
-            if (a != null)
-                BotonTecla(a, te);
-            else if (Boton(te, Ajustes.Hay(id) ? Ajustes.Hoja(id) : T("Guía", "Guide"), true))
+            var l = busca ? todos.Where(_vista.Contains).ToList() : todos;
+            if (l.Count == 0)
+                continue;
+            int col = Mathf.Min(PorFila, todos.Count), hay = (l.Count + col - 1) / col;
+            float w = Mathf.Min(Ancha, (r.width - Rotulo - Hueco * (col - 1)) / col), todo = hay * alto + (hay - 1) * Hueco;
+            var c = Tarjetas.Tono(g);
+            if (fy + todo > 0 && fy < cabe)
             {
-                GUI.EndGroup();
-                Ir(n);
-                return;
+                Caja(new Rect(0, fy, 4, todo), off ? c * .5f : c);
+                Di(new Rect(16, fy, Rotulo - 26, alto / 2 + 8), Tarjetas.Titulo(g), _ge, Color.white);
+                Di(new Rect(16, fy + alto / 2 + 10, Rotulo - 26, 18), l.Count == 1 ? "1 mod" : $"{l.Count} mods", _gf, Tenue);
             }
-            if (a != null)
+            for (int i = 0; i < l.Count; i++)
             {
-                bool va = Boton(gu, "", true);
-                Icono(new Rect(gu.x + 5, gu.y + 4, 18, 18), Iconos.De("_ajustes"), Claro);
-                if (va)
+                var b = new Rect(Rotulo + i % col * (w + Hueco), fy + i / col * (alto + Hueco), w, alto);
+                if (b.yMax < 0 || b.y > cabe)
+                    continue;
+                string id = (string)l[i][0];
+                var a = Principal(id);
+                object[] mal = null;
+                foreach (var o in Accesos.De(id))
+                    if (Accesos.Choque(o) != null)
+                    {
+                        mal = o;
+                        break;
+                    }
+                bool enc = dentro && b.Contains(e.mousePosition), espera = a != null && _escoge == a;
+                Tarjetas.Foto(b, id, enc || busca && _vista.Count > 0 && l[i] == _vista[0], off);
+                Redonda(new Rect(b.x + 14, b.y + 10, 28, 28), off ? c * .5f : c);
+                Icono(new Rect(b.x + 18, b.y + 14, 20, 20), Iconos.De(id), Color.white);
+                DiS(new Rect(b.x + 16, b.yMax - 55, w - 24, 26), _deMod[id], _gn, Color.white);
+                DiS(new Rect(b.x + 16, b.yMax - 30, w - 24, 20), Tarjetas.Frase(id), _gf, Claro);
+                var gu = new Rect(b.xMax - 38, b.y + 9, 29, 29);
+                bool enGu = enc && gu.Contains(e.mousePosition);
+                Redonda(gu, enGu ? new Color(.27f, .30f, .54f) : new Color(.04f, .05f, .10f, .78f));
+                Icono(new Rect(gu.x + 5, gu.y + 5, 19, 19), Iconos.De("_ajustes"), Color.white);
+                if (mal != null && mal != a)
+                    Caja(new Rect(gu.x + 4, gu.yMax + 1, gu.width - 8, 2), Rojo);
+                bool enTe = false;
+                if (a != null)
                 {
-                    GUI.EndGroup();
-                    Ir(n);
-                    return;
+                    var k = Accesos.Tecla(a);
+                    string s = espera ? T("Pulsa…", "Press…")
+                    : k != KeyCode.None ? Tecla(k)
+                    : enc ? T("+ tecla", "+ key")
+                    : null;
+                    if (s != null)
+                    {
+                        float tw = Mathf.Max(29, Centro.CalcSize(new GUIContent(s)).x + 16);
+                        var te = new Rect(gu.x - 7 - tw, b.y + 9, tw, 29);
+                        enTe = enc && te.Contains(e.mousePosition);
+                        if (espera)
+                            Brillo(te);
+                        else if (k != KeyCode.None)
+                            Redonda(te, enTe ? Color.white : new Color(.90f, .92f, .98f));
+                        else
+                            Redonda(te, enTe ? new Color(.27f, .30f, .54f) : new Color(.04f, .05f, .10f, .78f));
+                        Di(te, s, Centro, k != KeyCode.None && !espera ? new Color(.06f, .08f, .18f) : Color.white);
+                        if (!espera && Accesos.Choque(a) != null)
+                            Tarjetas.Aro(new Rect(te.x - 2, te.y - 2, te.width + 4, te.height + 4), Rojo);
+                    }
                 }
-            }
-            object[] mal = null;
-            foreach (var o in Accesos.De(id))
-                if (Accesos.Choque(o) != null)
+                if (!enc) continue;
+                if (!pide)
                 {
-                    mal = o;
-                    break;
+                    if (enTe)
+                        dice = T("Clic para cambiar esta tecla.", "Click to change this key.");
+                    else if (enGu)
+                        dice = T($"{_deMod[id]}: ajustes, teclas y guía", $"{_deMod[id]}: settings, keys and guide");
+                    else if (off)
+                        dice = T($"{_deMod[id]} está apagado: clic para leer su guía", $"{_deMod[id]} is off: click to read its guide");
+                    else if (Adentro(l[i]))
+                        dice = T($"Ver «{_busca.Trim()}» en {_deMod[id]}", $"See “{_busca.Trim()}” in {_deMod[id]}");
+                    else if (mal != null)
+                    {
+                        dice = $"{_deMod[id]}, «{Accesos.Nombre(mal)}» ({Tecla(Accesos.Tecla(mal))}): {Accesos.Choque(mal)}";
+                        tono = Rojo;
+                    }
+                    else
+                        dice = a == null
+                        ? T($"{_deMod[id]}: clic para usarlo y ajustarlo", $"{_deMod[id]}: click to use it and change its settings")
+                        : $"{_deMod[id]}: {Accesos.Nombre(a)}" + (Accesos.De(id).Count(Accesos.Inicio) is var nn && nn > 1
+                        ? T($"  ·  {nn - 1} más en el engranaje", $"  ·  {nn - 1} more under the gear")
+                        : "");
                 }
-            if (mal != null && mal != a)
-            {
-                var q = a != null ? gu : te;
-                Caja(new Rect(q.x + 4, q.yMax, q.width - 8, 2), Rojo);
-            }
-            if (enc && !pide && off)
-            {
-                dice = T($"{_deMod[id]} está apagado: clic para leer su guía", $"{_deMod[id]} is off: click to read its guide");
-                tono = Claro;
-            }
-            else if (enc && Adentro(_vista[i]))
-            {
-                dice = T($"Ver «{_busca.Trim()}» en {_deMod[id]}", $"See “{_busca.Trim()}” in {_deMod[id]}");
-                tono = Claro;
-            }
-            else if (enc && !pide)
-            {
-                if (mal != null)
-                {
-                    dice = $"{_deMod[id]}, «{Accesos.Nombre(mal)}» ({Tecla(Accesos.Tecla(mal))}): {Accesos.Choque(mal)}";
-                    tono = Rojo;
-                }
-                else
-                {
-                    dice = a == null
-                    ? Ajustes.Hay(id) ? T($"{_deMod[id]}: clic para usarlo y ajustarlo", $"{_deMod[id]}: click to use it and change its settings") : T($"{_deMod[id]}: clic para leer para qué sirve", $"{_deMod[id]}: click to read what it does")
-                    : (Accesos.Nombre(a) == _deMod[id]
-                    ? T("Abrir ", "Open ") + _deMod[id]
-                    : $"{_deMod[id]}: {Accesos.Nombre(a)}") + (Accesos.De(id).Count(Accesos.Inicio) is var nn && nn > 1
-                    ? T($"  ·  {nn - 1} más en el engranaje", $"  ·  {nn - 1} more under the gear")
-                    : "");
-                    tono = Claro;
-                }
-            }
-            if (libre && e.type == EventType.MouseDown && e.button == 0)
-            {
+                if (e.type != EventType.MouseDown || e.button != 0)
+                    continue;
                 e.Use();
+                if (enTe)
+                {
+                    _escoge = espera ? null : a;
+                    continue;
+                }
                 _escoge = null;
                 GUI.EndGroup();
-                Entrar(i);
+                if (enGu)
+                    Ir(_mods.IndexOf(l[i]));
+                else
+                    Entrar(_vista.IndexOf(l[i]));
                 return;
             }
+            fy += todo + Hueco;
         }
         if (_vista.Count == 0)
             Di(new Rect(0, 60, r.width, 40), T($"Ningún mod tiene «{_busca}»", $"No mod matches “{_busca}”"), Centro, Tenue);
         GUI.EndGroup();
-        _alto = fy + _baja + alto - cabe;
-        if (_alto > 0)
+        _alto = fy + _baja - Hueco - cabe;
+        if (_alto > 1)
         {
+            _baja = Mathf.Min(_baja, _alto);
             float t = cabe + _alto;
-            Caja(new Rect(r.xMax - 4, y, 4, cabe), new Color(1, 1, 1, .06f));
-            Caja(new Rect(r.xMax - 4, y + _baja / t * cabe, 4, cabe / t * cabe), Oro);
+            Caja(new Rect(r.xMax + 6, r.y, 4, cabe), new Color(1, 1, 1, .06f));
+            Caja(new Rect(r.xMax + 6, r.y + _baja / t * cabe, 4, cabe / t * cabe), Oro);
         }
-        Di(new Rect(r.x, r.yMax - 22, r.width, 22), dice, Texto, tono);
+        else
+            _baja = 0;
+        int ch = Accesos.Choques;
+        if (_dice != null)
+            dice = _dice;
+        else if (pide)
+        {
+            dice = T("Pulsa la tecla nueva. Supr la quita y Esc la deja igual.", "Press the new key. Delete removes it and Esc leaves it as it was.");
+            tono = Oro;
+        }
+        else if (dice == null && off)
+        {
+            dice = T("Tus mods están apagados. Lo que construiste y lo que llevas sigue guardado.", "Your mods are off. What you built and carry is still saved.");
+            tono = Rojo;
+        }
+        else if (dice == null && ch > 0)
+        {
+            dice = T("Las teclas con borde rojo chocan con otra cosa: haz clic en ellas para cambiarlas.", "Keys with a red border clash with something else: click them to change them.");
+            tono = Rojo;
+        }
+        bool mira = _aquiMod >= 0 && !busca;
+        float pie = r.yMax - 26;
+        Di(new Rect(r.x, pie, r.width - (mira ? 400 : 0), 26), dice ?? T("Clic en una tarjeta para usar el mod. El engranaje abre sus ajustes y su guía.", "Click a card to use the mod. The gear opens its settings and guide."), Texto, dice == null ? Tenue : tono);
+        if (mira
+            && Boton(new Rect(r.xMax - 390, pie, 390, 26), T($"Estás mirando algo de «{_deMod[(string)_mods[_aquiMod][0]]}»: ver qué es", $"You are looking at something from “{_deMod[(string)_mods[_aquiMod][0]]}”: see what it is"), true))
+            Ir(_aquiMod, _aquiTema);
     }
 
     /// <summary>El acceso dentro de la página de su mod.</summary>
@@ -1364,18 +1337,6 @@ internal static class Manual
                     case "ir":
                         Ir(a[1] == "inicio" ? -1 : _mods.FindIndex(x => (string)x[0] == a[1]));
                         break;
-                    case "fav":
-                        foreach (var q in a.Skip(1))
-                            if (!_fav.Remove(q))
-                                _fav.Add(q);
-                        _cambio = true;
-                        Ordenar();
-                        break;
-                    case "orden":
-                        _porUso = a[1] == "uso";
-                        Ordenar();
-                        Di_("orden: " + string.Join(", ", _vista.Select(m => _deMod[(string)m[0]] + " " + Usos((string)m[0]))));
-                        break;
                     case "estado":
                         Di_($"abierto {_abierta} cursor {Cursor.lockState} inventario {LocalPlayer.IsInInventory} avisa {_avisa > 0}");
                         break;
@@ -1393,7 +1354,7 @@ internal static class Manual
     {
         Abrir();
         if (id == "inicio")
-            return $"inicio: {_vista.Count} mods, {_nFav} favoritos, {Accesos.Choques} choques";
+            return $"inicio: {_vista.Count} mods, {Accesos.Choques} choques";
         int i = _mods.FindIndex(x => (string)x[0] == id);
         if (i < 0)
             return "no está " + id;

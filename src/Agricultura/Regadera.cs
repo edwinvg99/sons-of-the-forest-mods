@@ -17,13 +17,15 @@ internal static class Regadera
 
     internal static void Preparar(ItemData d)
     {
+        bool bolsa = d._id == Objetos.Bolsa;
         var v = UnityEngine.Object.Instantiate(d._volumeContainerData);
-        v.name = "AgroRegaderaAgua";
+        v.name = bolsa ? "AgroBolsaNada" : "AgroRegaderaAgua";
         v.hideFlags = HideFlags.DontUnloadUnusedAsset;
         v.TotalVolume = Litros;
         v.StartingVolume = 0f;
         d._volumeContainerData = v;
         d._isVolumeContainer = true;
+        d._hideVolumeBarUi = bolsa;
         d._uiData._leftClick = ItemUiData.LeftClickCommands.equip;
         d._uiData._rightClick = ItemUiData.RightClickCommands.None;
         d._usedStatEffect = Array.Empty<StatEffect>();
@@ -35,9 +37,12 @@ internal static class Regadera
         h.Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.FlaskController), "Update"), postfix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlTener)));
         h.Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.FlaskController), "OnDisable"), prefix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlSoltar)));
         h.Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.FlaskController), "OnTryDrink"), prefix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlBeber)));
+        h.Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.FlaskController), "OnDumpOut"), prefix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlVaciar)));
     }
 
     private static readonly int _hMano = Animator.StringToHash("RightHandHeldItemId"), _hManoF = Animator.StringToHash("RightHandHeldItemIdFloat");
+    /// <summary>La regadera y la bolsa de cultivo van en la mano como la cantimplora.</summary>
+    private static bool Es(int id) => id == Objetos.Regadera || id == Objetos.Bolsa;
 
     /// <summary>El brazo se levanta según el número del objeto. El juego no conoce el nuestro: se le dice que es la cantimplora. Vale también para los demás jugadores.
     /// Por eso mismo, al pasar de la regadera a la cantimplora el juego no nota el cambio y dejaría las dos a la vista: se esconde aquí.</summary>
@@ -47,20 +52,21 @@ internal static class Regadera
             return;
         try
         {
-            if (__instance.GetItemId() != Objetos.Regadera)
+            int id = __instance.GetItemId();
+            if (!Es(id))
                 return;
             var a = __instance._playerAnimator;
-            if (a != null && a.GetInteger(_hMano) == Objetos.Regadera)
+            if (a != null && Es(a.GetInteger(_hMano)))
             {
                 a.SetInteger(_hMano, 426);
                 a.SetFloat(_hManoF, 426);
             }
             if (!__instance.IsLocalPlayer())
                 return;
-            if (EnMano() != null)
+            if (EnMano(id) != null)
             {
                 _suelta = 0;
-                Letrero(true);
+                Letrero(id);
             }
             else if (_suelta == 0)
                 _suelta = Time.time;
@@ -79,8 +85,9 @@ internal static class Regadera
     private static string _decia;
     private static float _proxBusca;
 
-    private static void Letrero(bool nuestro)
+    private static void Letrero(int id)
     {
+        bool nuestro = id != 0;
         if (_letrero == null)
         {
             if (!nuestro || Time.unscaledTime < _proxBusca)
@@ -93,7 +100,9 @@ internal static class Regadera
         }
         if (nuestro)
         {
-            string q = Comun.Idioma.T("regar", "water");
+            string q = id == Objetos.Bolsa
+            ? Comun.Idioma.T("sembrar", "plant")
+            : Comun.Idioma.T("regar", "water");
             if (_letrero.text != q)
             {
                 _decia ??= _letrero.text;
@@ -111,8 +120,8 @@ internal static class Regadera
     {
         try
         {
-            if (__instance.GetItemId() == Objetos.Regadera)
-                Letrero(false);
+            if (Es(__instance.GetItemId()))
+                Letrero(0);
         }
         catch { }
     }
@@ -165,14 +174,18 @@ internal static class Regadera
 
     private static bool _dibujo;
 
-    /// <summary>De la regadera no se bebe: ese botón riega la parcela que se mira.</summary>
+    /// <summary>De la regadera no se bebe: ese botón riega la parcela que se mira. Con la bolsa, siembra.</summary>
     public static bool AlBeber(Sons.Weapon.FlaskController __instance)
     {
         try
         {
-            if (__instance.GetItemId() != Objetos.Regadera)
+            int id = __instance.GetItemId();
+            if (!Es(id))
                 return true;
-            Huerto.RegarMirada();
+            if (id == Objetos.Bolsa)
+                Huerto.SembrarMirada();
+            else
+                Huerto.RegarMirada();
             return false;
         }
         catch
@@ -181,7 +194,23 @@ internal static class Regadera
         }
     }
 
-    internal static ItemInstance EnMano()
+    /// <summary>El botón de vaciar, con la bolsa en la mano, la abre para escoger semilla.</summary>
+    public static bool AlVaciar(Sons.Weapon.FlaskController __instance)
+    {
+        try
+        {
+            if (__instance.GetItemId() != Objetos.Bolsa)
+                return true;
+            Huerto.AbrirEnMano();
+            return false;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    internal static ItemInstance EnMano(int id = Objetos.Regadera)
     {
         try
         {
@@ -189,10 +218,10 @@ internal static class Regadera
             if (i == null)
                 return null;
             var a = i.LeftHandItem;
-            if (a != null && a._itemID == Objetos.Regadera)
+            if (a != null && a._itemID == id)
                 return a;
             a = i.RightHandItem;
-            return a != null && a._itemID == Objetos.Regadera ? a : null;
+            return a != null && a._itemID == id ? a : null;
         }
         catch
         {
@@ -244,8 +273,7 @@ internal static class Regadera
 /// <summary>La regadera se inclina un momento al regar y suelta unas gotas sobre la parcela.</summary>
 internal static class Chorro
 {
-    private static Transform _t, _g;
-    private static Quaternion _antes;
+    private static Transform _g;
     private static Vector3 _donde;
     private static float _desde = -1;
     internal const float Dura = 1.3f;
@@ -278,17 +306,7 @@ internal static class Chorro
             h.y = 0;
             _donde = donde + h.normalized * .25f;
             _desde = Time.time;
-            foreach (var r in LocalPlayer.Transform.root.GetComponentsInChildren<ItemRenderable>(false))
-                if (r._itemId == Objetos.Regadera && r.GetComponentInParent<Sons.Weapon.FlaskController>() != null)
-                {
-                    var pa = r.transform.parent;
-                    for (int i = 0; i < pa.childCount; i++)
-                        if (pa.GetChild(i) != r.transform && pa.GetChild(i).GetComponentInChildren<MeshRenderer>() != null)
-                            _t = pa.GetChild(i);
-                    if (_t != null)
-                        _antes = _t.localRotation;
-                    break;
-                }     // lo que se ve es una pieza hermana, no la del juego
+            _riega = true;
             _g = Dibujo.Gotas().transform;
             _g.position = _donde + Vector3.up * 1.0f;
             Huerto.Sonar("event:/SotF Events/player sounds/EatDrink/Water Container/waterContainer_FillingUp", donde);
@@ -296,32 +314,100 @@ internal static class Chorro
         catch (Exception ex) { RLog.Warning("[Agro] chorro: " + ex.Message); }
     }
 
+    private static bool _riega;
+
+    /// <summary>Cuánto va inclinada la regadera del jugador por estar regando, de 0 a 1.</summary>
+    internal static float Inclinada =>
+        _riega && _desde >= 0
+        ? Mathf.Sin(Mathf.Clamp01((Time.time - _desde) / Dura * 1.15f) * Mathf.PI)
+        : 0f;
+
     private static void Soltar()
     {
-        if (_desde >= 0 && _t != null)
-            _t.localRotation = _antes;
         if (_g != null)
             UnityEngine.Object.Destroy(_g.gameObject);
-        _t = _g = null;
+        _g = null;
         _desde = -1;
+        _riega = false;
     }
 
     internal static void Paso()
     {
-        if (_desde < 0)
-            return;
+        if (_desde < 0) return;
         float f = (Time.time - _desde) / Dura;
         if (f >= 1)
         {
             Soltar();
             return;
         }
-        if (_t != null)
-            _t.localRotation = _antes * Quaternion.Euler(Eje * Mathf.Sin(Mathf.Clamp01(f * 1.15f) * Mathf.PI));
         if (_g != null)
         {
             float c = Mathf.Repeat(f * Dura / .28f, 1f);
             _g.SetPositionAndRotation(_donde + Vector3.up * (1.02f - c * .28f), Quaternion.Euler(0, Mathf.Floor(f * Dura / .28f) * 73f, 0));
         }
+    }
+}
+/// <summary>La regadera cuelga del asa. Al llenarla, la animación de la cantimplora voltea la muñeca, y al mirar al suelo se inclina todo el brazo: aquí se deja caer derecha, como lo haría una de verdad.
+/// Va solo en la pieza de la mano, así que no cuesta nada mientras esté guardada.</summary>
+public class RegaderaMano : MonoBehaviour
+{
+    public RegaderaMano(IntPtr p) : base(p) { }
+    internal const float Tope = 14f;
+    private Transform _pieza, _mano;
+    private Quaternion _corrige = Quaternion.identity;
+    private bool _mia, _lista;
+
+    public void OnEnable()
+    {
+        _corrige = Quaternion.identity;
+        _lista = false;
+#if PRUEBA
+        Todas.RemoveAll(x => x == null || x == this);
+        Todas.Add(this);
+#endif
+    }
+#if PRUEBA
+    internal static readonly System.Collections.Generic.List<RegaderaMano> Todas = new();
+    internal Transform Pieza =>
+    _pieza;
+#endif
+    public void LateUpdate()
+    {
+        try
+        {
+            if (!_lista)
+            {
+                _lista = true;
+                _mano = transform.parent;
+                _mia = LocalPlayer.Transform != null && transform.root == LocalPlayer.Transform.root;
+            }
+            if (_pieza == null)
+            {
+                _pieza = null;
+                for (int i = 0; i < _mano.childCount; i++)
+                {
+                    var h = _mano.GetChild(i);
+                    if (h != transform && h.GetComponentInChildren<MeshRenderer>() != null)
+                        _pieza = h;
+                }
+                if (_pieza == null)
+                    return;
+            }     // lo que se ve es una pieza hermana, no la del juego
+            var o = Objetos.De(Objetos.Regadera);
+            var giro = _mano.rotation * Quaternion.Euler(o.ManoR);
+            Vector3 arriba = giro * Vector3.up;
+            float van = Vector3.Angle(arriba, Vector3.up);
+            var q = van <= Tope
+                ? Quaternion.identity
+                : Quaternion.FromToRotation(arriba, Vector3.RotateTowards(Vector3.up, arriba, Tope * Mathf.Deg2Rad, 0f));
+            _corrige = Quaternion.Slerp(_corrige, q, 1f - Mathf.Exp(-45f * Time.deltaTime));
+            giro = _corrige * giro;
+            float f = _mia ? Chorro.Inclinada : 0f;
+            if (f > 0f)
+                giro *= Quaternion.Euler(Chorro.Eje * f);
+            var p = _mano.position;
+            _pieza.SetPositionAndRotation(p + _corrige * (_mano.TransformPoint(o.ManoP) - p), giro);
+        }
+        catch { enabled = false; }
     }
 }

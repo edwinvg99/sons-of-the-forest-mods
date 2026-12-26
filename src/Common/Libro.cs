@@ -27,8 +27,8 @@ internal static class Libro
     private static string De(BlueprintBookPageData h)
     {
         var s = h._pageTitleLocalizationId ?? "";
-        return s.StartsWith(Mio) ? s[Mio.Length..] : null;
-    }
+        return s.StartsWith(Mio) ? s[Mio.Length..].Split('~')[0] : null;
+    }     // detrás de «~», otro título dentro de la misma sección
 
     private static int Cuantas(Il2CppSystem.Collections.Generic.List<BlueprintBookPageData> h, string de)
     {
@@ -40,7 +40,7 @@ internal static class Libro
     }
 
     /// <summary>Una vez por sesión. Los grandes van antes que los pequeños, para que los pequeños queden seguidos.</summary>
-    internal static void Poner(string pre, List<(StructureRecipe Arriba, StructureRecipe Abajo, Texture2D Foto)> hojas, Action textos)
+    internal static void Poner(string pre, List<(StructureRecipe Arriba, StructureRecipe Abajo, Texture2D Foto)> hojas, Action textos, Func<int, string> titulo = null)
     {
         _pre = pre;
         _textos = textos;
@@ -55,7 +55,7 @@ internal static class Libro
                     break;
                 }
         for (int i = 0; i < hojas.Count; i++)
-            h.Insert(en + i, new BlueprintBookPageData { _topRecipe = hojas[i].Arriba, _bottomRecipe = hojas[i].Abajo, _pageTitleLocalizationId = Clave(pre), _pageImage = hojas[i].Foto });
+            h.Insert(en + i, new BlueprintBookPageData { _topRecipe = hojas[i].Arriba, _bottomRecipe = hojas[i].Abajo, _pageTitleLocalizationId = Clave(pre) + titulo?.Invoke(i), _pageImage = hojas[i].Foto });
         new HarmonyLib.Harmony(pre + ".libro").Patch(AccessTools.Method(typeof(BlueprintBookController), nameof(BlueprintBookController.Initialize)), prefix: new HarmonyMethod(typeof(Libro), nameof(AlSacar)) { priority = Priority.First });
         new HarmonyLib.Harmony(pre + ".libro").Patch(AccessTools.Method(typeof(BlueprintBookController), nameof(BlueprintBookController.Update)), postfix: new HarmonyMethod(typeof(Libro), nameof(Recoge)));
     }
@@ -186,10 +186,12 @@ internal static class Libro
             for (int p = 0; p < h.Count; p++)
             {
                 var d = De(h[p]);
+                if (d == null && (va == null || Tiene(l, p)))
+                    continue;     // una hoja de otro mod detrás de las nuestras y sin lengüeta: se queda en la sección anterior. Sin lengüeta, el juego falla en cada cuadro al pararse en ella
+                bool chico = d != null && chicos.Contains(d);
+                string sec = d == null ? va : chico ? "Varios" : d;
                 if (d == null)
-                    continue;
-                bool chico = chicos.Contains(d);
-                string sec = chico ? "Varios" : d;
+                    _mias[^1] = (_mias[^1].De, p, suyas);
                 if (sec != va)
                 {
                     va = sec;
@@ -325,12 +327,20 @@ internal static class Libro
 
     private const int Caben = 9;
 
+    private static bool Tiene(Il2CppSystem.Collections.Generic.List<HeldBookInteraction> l, int p)
+    {
+        for (int i = 0; i < l.Count; i++)
+            if (l[i] != null && l[i].GetTabPageIndex() == p)
+                return true;
+        return false;
+    }
+
     /// <summary>La lengüeta de las hojas que otros mods meten en medio sin hacérsela.</summary>
     private static void Ajenas(Il2CppSystem.Collections.Generic.List<HeldBookInteraction> l, Il2CppSystem.Collections.Generic.List<BlueprintBookPageData> h)
     {
         for (int p = 1; p < h.Count; p++)
         {
-            if (De(h[p]) != null || (h[p]._pageTitleLocalizationId ?? "").StartsWith("BLUEPRINT_PAGE"))
+            if (De(h[p]) != null)
                 continue;
             int donde = -1;
             bool ya = false;

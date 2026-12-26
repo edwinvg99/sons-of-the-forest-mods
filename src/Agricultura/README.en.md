@@ -24,7 +24,8 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 1. Craft the **hoe** in your backpack: 2 sticks, 1 stone, 1 rope.
 2. Craft the **seed bag**: 2 cloth, 1 rope. The first one comes with 2 corn seeds.
 3. With the hoe in hand, hit the soil 3 times in the same spot.
-4. Look at the plot and press **E** to plant, water and harvest. **R** switches seeds. Hold **R** to open the bag and the **in-game guide**, which walks you through everything else.
+4. Put the seed bag in your hand, look at the plot and **left click** to plant. **Right click** opens the bag, to pick another seed or read the **in-game guide**. You can also press **E** at the plot to plant, water and harvest, and **R** to switch seeds.
+5. In the blueprint book, the **Made by hand** pages show what every handmade item needs.
 
 Other seeds come from picking wild plants.
 
@@ -68,7 +69,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.2.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+Since version 1.1.0, all my mods share one panel. Press `F4` to see them grouped by what they do, each on its own card with a photo. Click a card to use the mod, or its gear for its settings, keys and in-game guide. Settings are switches, sliders and buttons that apply right away and save themselves. You can search, give each mod its own key, and change the panel key, which opens and closes it. Keys that clash with the game show a red border. One switch at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

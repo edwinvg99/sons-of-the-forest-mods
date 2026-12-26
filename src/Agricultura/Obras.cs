@@ -943,12 +943,110 @@ internal static class Obras
     /// <summary>Nuestras hojas van en su propia pestaña, al final del libro.</summary>
     private static void Pagina()
     {
+        AMano();
         Textos();
         var l = new List<(StructureRecipe, StructureRecipe, Texture2D)>();
+        for (int i = 0; i < _mano.Count; i += 2)
+            l.Add((_mano[i].R, i + 1 < _mano.Count ? _mano[i + 1].R : null, Dibujo.IconoDe("pagina_mano" + (i / 2 + 1))));
+        int mano = l.Count;
         for (int i = 0; i < _fotos.Length; i++)
             l.Add((_planos[2 * i], _planos[2 * i + 1], Dibujo.IconoDe(_fotos[i])));
         Comun.Idioma.Apunta = false;
-        Comun.Libro.Poner("Agricultura", l, Textos);
+        Comun.Libro.Poner("Agricultura", l, Textos, i => i < mano ? "~mano" : "");
+    }
+
+    // Lo que se fabrica en la manta de la mochila también va en el cuaderno: el mismo orden de las imágenes pagina_mano1..4. No son construcciones, así que al tocarlas dicen qué falta en vez de sacar una silueta.
+    private static readonly List<(StructureRecipe R, int Id)> _mano = new();
+    private static readonly int[] _aMano = { Azada.Id, Objetos.Bolsa, Objetos.Regadera, Objetos.Rociador, Objetos.Medidor, Objetos.Panela, Arepa.Id };
+
+    private static void AMano()
+    {
+        var b = ConstructionTools.GetRecipe(Mesa);
+        foreach (int id in _aMano)
+        {
+            var r = UnityEngine.Object.Instantiate(b);
+            r.name = "Agro_mano_" + id;
+            r.hideFlags = HideFlags.DontUnloadUnusedAsset;
+            r._id = 100000 + id;
+            r._boltPrefabId = 0;
+            r._isDiscovered = r._isDiscoveredInCreative = true;
+            r._category = StructureRecipe.CategoryType.Utility;
+            r._recipePageId = 0;
+            r._structureNodePrefab = null;
+            r._builtPrefab = null;
+            r._recipeImage = null;
+            r._ingredients = new();
+            _mano.Add((r, id));
+        }
+        new HarmonyLib.Harmony("agricultura.amano").Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.BlueprintBookController), nameof(Sons.Weapon.BlueprintBookController.OnInteractWithLayout)), prefix: new HarmonyLib.HarmonyMethod(typeof(Obras), nameof(AlTocarHoja)));
+    }
+
+    public static bool AlTocarHoja(Sons.Weapon.BlueprintBookController __instance, Sons.Crafting.HeldBookInteraction heldBookInteraction)
+    {
+        try
+        {
+            if (heldBookInteraction == null)
+                return true;
+            var t = __instance._tabs;
+            for (int i = 0; i < t.Count; i++)
+                if (t[i] != null && t[i].Pointer == heldBookInteraction.Pointer)
+                    return true;     // una pestaña: que pase de hoja
+            var h = __instance._pages._pages[__instance._currentPageIndex];
+            var r = heldBookInteraction.PageSlot == 0 ? h._topRecipe : h._bottomRecipe;
+            foreach (var (mia, id) in _mano) if (r != null && r.Pointer == mia.Pointer)
+            {
+                Huerto.Avisar(Falta(id));
+                return false;
+            }
+        }
+        catch (Exception ex) { RLog.Warning("[Agro] hoja a mano: " + ex.Message); }
+        return true;
+    }
+
+    /// <summary>Lo que lleva y cuánto hay en la mochila, leído de la receta de la manta.</summary>
+    private static string Falta(int id)
+    {
+        var b = GameState.CraftingSystem._recipeDatabase._recipes;
+        string pide = "";
+        bool todo = true;
+        for (int i = 0; i < b.Count; i++)
+        {
+            if (b[i]._resultingItems is not { Count: > 0 } q || q[0].Id != id)
+                continue;
+            for (int k = 0; k < b[i]._ingredients.Count; k++)
+            {
+                var g = b[i]._ingredients[k];
+                int hay = Objetos.Tengo(g.ItemId);
+                todo &= hay >= g.Count;
+                pide += (pide == "" ? "" : ", ") + $"{Nombre(g.ItemId)} {Math.Min(hay, 99)}/{g.Count}";
+            }
+            break;
+        }
+        return todo
+            ? T($"{Nombre(id)}: tienes todo. Abre la mochila, pon los materiales en la manta y pulsa la tuerca.", $"{Nombre(id)}: you have everything. Open your backpack, put the materials on the mat and press the gear.")
+            : T($"{Nombre(id)}. Tienes: {pide}.", $"{Nombre(id)}. You have: {pide}.");
+    }
+
+    private static string Nombre(int id)
+    {
+        if (Objetos.De(id) is { } o)
+            return T(o.Es, o.En);
+        if (id == Azada.Id)
+            return T("Azada de piedra", "Stone hoe");
+        if (id == Arepa.Id)
+            return T("Arepa cruda", "Raw arepa");
+        var d = Sons.Items.Core.ItemDatabaseManager.ItemById(id);
+        if (d == null)
+            return "?";
+        var k = d._uiData._translationKey;
+        try
+        {
+            var x = LocalizationTools.ItemsTable?.GetEntry(k)?.GetLocalizedString();
+            if (!string.IsNullOrEmpty(x))
+                return x;
+        }
+        catch { }
+        return d._uiData._title;
     }
 
     private static TheForest.Player.Actions.PlayerStructurePlaceAction _poner;
@@ -985,6 +1083,13 @@ internal static class Obras
                 r._localizationId = "AGRO_PLANO_" + r._id;
                 t.AddEntry(r._localizationId, Comun.Idioma.Pasa(r._displayName));
             }
+            foreach (var (r, id) in _mano)
+            {
+                r._displayName = Nombre(id);
+                r._localizationId = "AGRO_MANO_" + id;
+                t.AddEntry(r._localizationId, r._displayName);
+            }
+            t.AddEntry(Comun.Libro.Clave("Agricultura") + "~mano", T("Se hace a mano", "Made by hand"));
             t.AddEntry(Comun.Libro.Clave("Agricultura"), T("Huerto", "Garden"));
         }
     }

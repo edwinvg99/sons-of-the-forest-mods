@@ -18,7 +18,7 @@ Un clic esconde toda la interfaz, muestra tu personaje y suelta la cámara. Encu
 
 | Tecla | Qué hace |
 |---|---|
-| `F4` + su icono | Entrar y salir del modo foto (`Esc` también sale) |
+| `F4` + su tarjeta | Entrar y salir del modo foto (`Esc` también sale) |
 | `Clic` | Tomar la foto |
 | `W A S D` | Mover la cámara |
 | `Q` / `E` | Bajar y subir |
@@ -45,7 +45,7 @@ Español e inglés. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.2.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Todos mis mods comparten un solo panel. Pulsa `F4` y salen agrupados según para qué sirven, cada uno en su tarjeta con foto. Haz clic en la tarjeta para usar el mod, o en su engranaje para ver sus ajustes, sus teclas y su guía. Los ajustes son interruptores, barras y botones que se aplican al momento y se guardan solos. Puedes buscar, ponerle a cada mod su propia tecla y cambiar la del panel, que lo abre y lo cierra. Las teclas que chocan con el juego salen con borde rojo. Un interruptor arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 

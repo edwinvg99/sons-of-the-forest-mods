@@ -4,7 +4,7 @@
 
 ![Weapon Skins](../../docs/img/WeaponSkins/1_cover.jpg)
 
-Paint your weapons with 65 skins made for this mod: polished metals, camo, patterns, and skins that glow in the dark and move while you hold them. Press `F4` and click its icon, pick a weapon, pick a skin. It costs nothing and you can change it any time.
+Paint your weapons with 65 skins made for this mod: polished metals, camo, patterns, and skins that glow in the dark and move while you hold them. Press `F4` and click its card, pick a weapon, pick a skin. It costs nothing and you can change it any time.
 
 ## The skins
 
@@ -26,7 +26,7 @@ Paint your weapons with 65 skins made for this mod: polished metals, camo, patte
 
 | Key | What it does |
 |---|---|
-| `F4` + its icon | Open and close the weapon panel |
+| `F4` + its card | Open and close the weapon panel |
 | `U` | Inspect the weapon in your hand |
 
 You can change the keys and the glow, stop the movement, or hide other players' skins and the kill notices in the `F4` panel or in **Mods > Weapon Skins > Settings**.
@@ -43,7 +43,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.2.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+All my mods share one panel. Press `F4` to see them grouped by what they do, each on its own card with a photo. Click a card to use the mod, or its gear for its settings, keys and in-game guide. Settings are switches, sliders and buttons that apply right away and save themselves. You can search, give each mod its own key, and change the panel key, which opens and closes it. Keys that clash with the game show a red border. One switch at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

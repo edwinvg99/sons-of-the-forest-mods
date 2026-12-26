@@ -40,7 +40,7 @@ internal static class Semillas
     /// <summary>Qué se echa en la parcela: 0 semillas, 1 a 3 el abono de ese número.</summary>
     internal static int Modo;
     internal static bool TengoBolsa =>
-        Objetos.Tengo(Objetos.Bolsa) > 0;
+        Objetos.Tengo(Objetos.Bolsa) > 0 || Regadera.EnMano(Objetos.Bolsa) != null;
     internal static List<Lote> Lotes(byte c) =>
     _l[c];
 
@@ -138,7 +138,6 @@ internal static class Semillas
         _parche = true;
         var h = new HarmonyLib.Harmony("agricultura.semillas");
         h.Patch(HarmonyLib.AccessTools.Method(typeof(PickUp), "Collect"), prefix: new HarmonyLib.HarmonyMethod(typeof(Semillas), nameof(AlRecoger)));
-        h.Patch(HarmonyLib.AccessTools.Method(typeof(InventoryEdibleItem), "TryPerformAction"), prefix: new HarmonyLib.HarmonyMethod(typeof(Semillas), nameof(AlAbrir)));
     }
 
     private static void Nada()
@@ -353,22 +352,5 @@ internal static class Semillas
         }
         catch (Exception ex) { RLog.Warning("[Agro] semilla silvestre: " + ex.Message); }
     }
-
     /// <summary>Hacer clic en la bolsa dentro de la mochila la abre, en vez de "comerla".</summary>
-    public static bool AlAbrir(ItemInstance itemInstance, ref bool __result)
-    {
-        try
-        {
-            if (itemInstance == null || itemInstance._itemID != Objetos.Bolsa)
-                return true;
-            __result = false;
-            Bolsa.DesdeMochila();
-            return false;
-        }
-        catch (Exception ex)
-        {
-            RLog.Warning("[Agro] bolsa: " + ex.Message);
-            return true;
-        }
-    }
 }

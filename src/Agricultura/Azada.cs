@@ -172,6 +172,7 @@ internal static class Azada
             Arepa.EnElMundo();
             Recetas.EnElMundo();
             Accesos.EnElMundo();
+            Objetos.AlInstante(Id, Objetos.Bolsa, Objetos.Regadera, Objetos.Panela, Objetos.Medidor, Objetos.Rociador, Arepa.Id);
             RLog.Msg($"[Agro] azada puesta en el mundo ({cuando}); mano {mano?.name}; receta {(ya ? "ya estaba" : "nueva")}; manta extra {(manta ? "sí" : "no")}");
         }
         catch (Exception ex) { RLog.Error("[Agro] en el mundo: " + ex); }

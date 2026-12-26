@@ -4,7 +4,7 @@
 
 ![Weapon Skins](../../docs/img/WeaponSkins/1_cover.jpg)
 
-Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camuflados, dibujos y otros que alumbran en la oscuridad y se mueven mientras los llevas en la mano. Pulsa `F4` y haz clic en su icono, elige un arma y elige un camuflaje. No cuesta nada y lo cambias cuando quieras.
+Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camuflados, dibujos y otros que alumbran en la oscuridad y se mueven mientras los llevas en la mano. Pulsa `F4` y haz clic en su tarjeta, elige un arma y elige un camuflaje. No cuesta nada y lo cambias cuando quieras.
 
 ## Los camuflajes
 
@@ -26,7 +26,7 @@ Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camufla
 
 | Tecla | Qué hace |
 |---|---|
-| `F4` + su icono | Abrir y cerrar el panel de armas |
+| `F4` + su tarjeta | Abrir y cerrar el panel de armas |
 | `U` | Inspeccionar el arma que tienes en la mano |
 
 Las teclas y el brillo se cambian en el panel de `F4` o en **Mods > Weapon Skins > Settings**. Ahí también puedes quitar el movimiento, o esconder los camuflajes de los demás y los avisos de bajas.
@@ -43,7 +43,7 @@ Español e inglés. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.2.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Todos mis mods comparten un solo panel. Pulsa `F4` y salen agrupados según para qué sirven, cada uno en su tarjeta con foto. Haz clic en la tarjeta para usar el mod, o en su engranaje para ver sus ajustes, sus teclas y su guía. Los ajustes son interruptores, barras y botones que se aplican al momento y se guardan solos. Puedes buscar, ponerle a cada mod su propia tecla y cambiar la del panel, que lo abre y lo cierra. Las teclas que chocan con el juego salen con borde rojo. Un interruptor arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 
