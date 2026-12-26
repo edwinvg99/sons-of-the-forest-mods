@@ -47,7 +47,28 @@ public class Aparato : MonoBehaviour
     private void OnDisable()
     {
         Todos.Remove(this);
+        if (P != null) _idos[P] = Time.unscaledTime;
         P = null;
+    }
+
+    /// <summary>Los que perdieron su construcción en esta partida: si alguien los estaba moviendo, el siguiente de su clase que aparezca es el mismo.</summary>
+    private static readonly Dictionary<Parcela, float> _idos = new();
+
+    private static Parcela Mudado(Motor m, Clase c)
+    {
+        Parcela r = null;
+        float d = -1;
+        foreach (var (p, t) in _idos) if (p.Tipo == c && t > d && m.PorNum(p.Num) == p && !Hay(p))
+        {
+            d = t;
+            r = p;
+        }
+        if (r != null)
+        {
+            _idos.Remove(r);
+            _solo.Remove(r);
+        }
+        return r;
     }
 
     private Brazo _brazo;
@@ -106,6 +127,7 @@ public class Aparato : MonoBehaviour
     {
         Todos.Clear();
         _solo.Clear();
+        _idos.Clear();
         _turno = _viejo = _maquina = 0;
         _prox = _proxViejo = _proxMaquina = 0;
     }
@@ -177,6 +199,11 @@ public class Aparato : MonoBehaviour
             _solo.Remove(p);
             return;
         }
+        if (Comun.Mover.EnMano(Obras.Plano(p.Tipo)))
+        {
+            _solo[p] = t;
+            return;
+        }
         if (!_solo.TryGetValue(p, out float d))
         {
             _solo[p] = t;
@@ -185,6 +212,7 @@ public class Aparato : MonoBehaviour
         if (t - d < 60f)
             return;
         _solo.Remove(p);
+        _idos.Remove(p);
         RLog.Msg($"[Agro] {p.Tipo} desarmado: se olvida lo que tenía");
         anf.Hacer(Que.Quitar, p.Num, 0, null);
     }
@@ -196,6 +224,13 @@ public class Aparato : MonoBehaviour
         var c = transform.position;
         if (P == null)
             P = m.AparatoEn(_tipo, c.x, c.y, c.z);
+        if (P == null && anf != null && Mudado(m, _tipo) is { } va)
+        {
+            P = va;
+            m.Mudar(va, c.x, c.y, c.z, transform.eulerAngles.y);
+            anf.Cambio(va);
+            Huerto.Repintar(va);
+        }
         if (P == null && anf != null)
         {
             var r = anf.Hacer(Que.Poner, 0, 0, new Parcela { Tipo = _tipo, X = c.x, Y = c.y, Z = c.z, Giro = transform.eulerAngles.y, Labrado = Motor.Golpes });

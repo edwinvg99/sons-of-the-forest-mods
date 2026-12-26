@@ -35,6 +35,38 @@ internal static partial class Prueba
         _tr = Stopwatch.GetTimestamp();
     }
 
+    private static System.Collections.IEnumerator Mirar(int id, float dura)
+    {
+        var inv = LocalPlayer.Inventory;
+        var an = LocalPlayer.Animator;
+        int hm = Animator.StringToHash("RightHandHeldItemId");
+        var r = new List<string>();
+        string antes = "";
+        float t0 = Time.time;
+        if (id > 0)
+            r.Add("equipar " + inv.TryEquip(id, false, true, false));
+        else if (id == 0)
+            inv.StashRightHandItem(false, false, false);
+        while (Time.time - t0 < dura)
+        {
+            string e = $"mano {inv.RightHandItem?._itemID ?? 0} sigue {inv._equipmentSlotsNext[(int)EquipmentSlot.RightHand]?._itemID ?? 0} estado {inv._currentEquipState} anim {an.GetInteger(hm)}";
+            for (int k = 1; k < an.layerCount && k < 6; k++)
+            {
+                var q = an.GetCurrentAnimatorStateInfo(k);
+                var c = an.GetCurrentAnimatorClipInfo(k);
+                e += $" | {k}:{(c.Length > 0 ? c[0].clip.name : "-")} {an.GetLayerWeight(k):F0}{(an.IsInTransition(k) ? "~" : "")}";
+            }
+            if (e != antes)
+            {
+                r.Add($"{Time.time - t0:F2} {e}");
+                antes = e;
+            }
+            yield return null;
+        }
+        foreach (var x in r) Dice(x);
+        Dice("fin del cambio");
+    }
+
     private static string _cinta;
     private static int _cintaN, _cintaI;
     private static float _cintaCada, _cintaProx, _incHasta, _incMax;
@@ -551,6 +583,9 @@ internal static partial class Prueba
                     Dice($"{ru} = {x.text} activo {x.gameObject.activeInHierarchy}; {string.Join(" ", x.GetComponents<Component>().Select(c => c.GetIl2CppType().Name))}");
                 }
                 return true;
+            case "cambia":
+                Mirar(int.Parse(a[1]), a.Length > 2 ? F(a[2]) : 4f).RunCoro();
+                return true;    // cambia <id|0 guardar|-1 solo mirar> [s]: cronometra el cambio de objeto en la mano
             case "inclina": Chorro.Eje = new Vector3(F(a[1]), F(a[2]), F(a[3])); return true;
             case "agualata":
                 Regadera.Llenar(a.Length > 1 ? F(a[1]) : 8);

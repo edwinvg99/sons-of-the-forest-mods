@@ -76,6 +76,7 @@ internal static class Ayuda
                 break;
             case 3:
                 p.P(T("Altar de sangre", "Blood altar"), T("Aquí se encantan las armas. Está en el libro de planos, pestañas azules y moradas del final.", "This is where weapons are enchanted. In the blueprint book, blue and purple tabs at the end."), 0, null, -1, ManualPlanos.Cuesta(Obra.Id));
+                p.P(Comun.Mover.Titulo, Comun.Mover.Texto);
                 p.P(T("Qué cuesta", "What it costs"), string.Join("   ", Enumerable.Range(1, 3).Select(n =>
                 {
                     var c = Motor.Cuesta(n);

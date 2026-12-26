@@ -19,6 +19,7 @@ Convierte cualquier pedazo de la isla en una finca. Labra la tierra, siembra nue
 - **Riego y cosecha automáticos.** Bomba, aspersores, control de riego y cosechadora, con los paneles solares y el cable del juego.
 - **Kelvin ayuda.** Elige «cuida el huerto» en su cuaderno.
 - **Ventanas claras** (desde 1.4.0). La compostera y el secadero muestran qué entra, qué está pasando y a dónde va, con flechas y sonidos.
+- **Todo se puede mover** (desde 1.5.0). Mantén la tecla de desmontar del juego mirando lo que pusiste y elige otro sitio. Se va con lo que tenga adentro.
 
 ## Cómo empezar
 

@@ -18,6 +18,7 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Música y sonidos que van metiendo miedo:** tambores que crecen con la oleada, un silencio antes de cada jefe, un latido cuando estás muy herido y respiraciones cerca de las tumbas.
 - **Un diario (F4)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
 - **Llámala tú.** Desde la versión 1.4.0, el panel de `F4` tiene botones para que la luna roja salga esta noche, empiece ya o amanezca. Solo quien aloja.
+- **Se puede mover** (desde 1.7.0). Mantén la tecla de desmontar del juego mirando el altar y elige otro sitio.
 
 ## Cómo se juega
 

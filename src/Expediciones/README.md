@@ -14,6 +14,7 @@ Siempre hay algo que hacer en la isla. Construye un tablero de misiones, escoge 
 - **Una tienda** donde gastas fichas en munición, medicina, herramientas y materiales.
 - **Talentos de equipo:** más resistencia, velocidad, protección o botín para todos.
 - **Extracción.** Paga unas fichas para volver a tu tablero cuando termines.
+- **Se puede mover** (desde 1.6.0). Mantén la tecla de desmontar del juego mirando el tablero y elige otro sitio.
 
 ## Cómo se juega
 

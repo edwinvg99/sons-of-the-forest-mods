@@ -275,6 +275,8 @@ internal static class Obras
     internal const int IdAspersor = 21761;
     internal const int IdDeposito = 21769, IdBomba = 21771, IdControl = 21773, IdInvernadero = 21775, IdSilo = 21777, IdSecadero = 21779, IdSemillero = 21781, IdCosechadora = 21783;
     private const int Lampara = 85, AguaLluvia = 56, IdFogon = 21763, IdCompostera = 21765, IdBidon = 21767, Lona = 504, Mesa = 48, Piedra = 640, Tabla = 395, Palo = 392, Cable = 418, Circuito = 416, Cinta = 419, Tela = 415, Cuerda = 403;
+    internal static int Plano(Clase c) =>
+        c switch { Clase.Compostera => IdCompostera, Clase.Bidon => IdBidon, Clase.Deposito => IdDeposito, Clase.Aspersor => IdAspersor, Clase.Bomba => IdBomba, Clase.Control => IdControl, Clase.Invernadero => IdInvernadero, Clase.Silo => IdSilo, Clase.Secadero => IdSecadero, Clase.Semillero => IdSemillero, Clase.Cosechadora => IdCosechadora, _ => 0 };
     private static Transform _molde;
     private static readonly List<StructureRecipe> _planos = new();
     private static bool _pagina;
@@ -315,6 +317,9 @@ internal static class Obras
                 HacerSecadero();
                 HacerSemillero();
                 HacerCosechadora();
+                Comun.Mover.ConFuego = IdFogon;
+                foreach (var r in _planos)
+                    Comun.Mover.Poner(r);
             }
             foreach (var r in _planos)
                 CustomBlueprintManager.AddRecipeToDatabase(r);
@@ -574,7 +579,6 @@ internal static class Obras
         r._alignToSurface = false;
         r._initialPlacementRotationOffset = new Vector3(0, 180, 0);
         r._recipeImage = null;
-        r._relocateMode = chimenea._relocateMode;
         r._craftCompleteAudioEvent = chimenea._craftCompleteAudioEvent;
         GameObject P(Transform a, string n) => Pieza(a, n, Dibujo.Malla(n), mat, Vector3.zero, Quaternion.identity, Vector3.one);
         // la obra a medio hacer: 25 piedras, de abajo hacia arriba, y dos tablas

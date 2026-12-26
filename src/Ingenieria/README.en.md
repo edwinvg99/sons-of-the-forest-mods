@@ -15,6 +15,7 @@ Build a base that works while you explore. Over 20 machines that plug into the g
 - **Real cables and switches** (since 1.2.0). Devices placed within about 3 meters join with a cable you can see. Each one has its own switch with a green or red light.
 - **A computer** that shows your whole network and what your cameras see.
 - **Clear windows** (since 1.5.0). Each machine shows what it needs, what it is making and where it goes, in three steps with arrows and its own sound.
+- **Move it any time** (since 1.6.0). Hold the game's dismantle key while looking at anything you placed, then choose a new spot. What is inside goes with it.
 
 ## How to use it
 

@@ -164,6 +164,19 @@ public sealed class Motor
         return a;
     }
 
+    /// <summary>Lo cambiaron de sitio: sigue siendo el mismo, con todo lo que tenía.</summary>
+    public void Mudar(Aparato a, float x, float y, float z, float giro)
+    {
+        a.X = x;
+        a.Y = y;
+        a.Z = z;
+        a.Giro = giro;
+        a.Red = 0;
+        a.Corriente = false;
+        _enlaza = true;
+        Cambio?.Invoke();
+    }
+
     /// <summary>Se desarmó. Devuelve lo que tenía adentro.</summary>
     public List<(int Id, int N)> Quitar(Aparato a)
     {

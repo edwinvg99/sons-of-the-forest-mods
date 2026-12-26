@@ -60,7 +60,7 @@ internal static class Inge
         Canal.Cerrar();
         _porCargar = null;
         _sucio = false;
-        _solo.Clear();
+        _van.Vaciar();
         _dichos.Clear();
         _chispas.ForEach(c =>
         {
@@ -454,27 +454,18 @@ internal static class Inge
     }
 
     // ---------- qué hay construido ----------
-    private static readonly Dictionary<ushort, float> _solo = new();
+    private static readonly Mudanza<Aparato> _van = new();
 
     private static void Mirar(float t)
     {
+        bool nuevos = false;
         foreach (var p in Puesta.Todas)
         {
-            if (p == null || p.Tipo == Tipo.Nada)
-                continue;
-            if (p.A != null && M.L.Contains(p.A))
+            if (p == null || p.Tipo == Tipo.Nada || p.A != null && M.L.Contains(p.A))
                 continue;
             var q = p.transform.position;
             p.A = M.En(p.Tipo, q.x, q.y, q.z);
-            if (p.A == null && Mando && t - _entro > 1f)
-            {
-                p.A = M.Poner(p.Tipo, q.x, q.y, q.z, p.transform.eulerAngles.y);
-                if (p.A == null && !_lleno)
-                {
-                    _lleno = true;
-                    Avisar(T($"No caben más de {Motor.MaxAparatos} aparatos: los nuevos no funcionarán.", $"No more than {Motor.MaxAparatos} devices: new ones will not work."), 6f);
-                }
-            }
+            nuevos |= p.A == null;
         }
         if (!Mando)
             return;
@@ -485,22 +476,37 @@ internal static class Inge
         for (int i = M.L.Count - 1; i >= 0; i--)
         {
             var a = M.L[i];
+            if (hay.Contains(a.Num))
+            {
+                _van.Olvidar(a);
+                continue;
+            }
             var q = new Vector3(a.X, a.Y, a.Z);
             int cerca = -1;
             for (int k = 0; k < Gente.Count; k++)
                 if ((Gente[k] - q).sqrMagnitude < 400f)
                     cerca = k;
-            if (hay.Contains(a.Num) || cerca < 0)
+            if (_van.Vence(a, Obra.Id(a.Tipo), t, cerca >= 0, cerca == 0 ? 3f : 20f))
+                Repartir(M.Quitar(a), q);
+        }
+        if (!nuevos || t - _entro <= 1f) return;
+        foreach (var p in Puesta.Todas)
+        {
+            if (p == null || p.Tipo == Tipo.Nada || p.A != null)
+                continue;
+            var q = p.transform.position;
+            float g = p.transform.eulerAngles.y;
+            p.A = _van.Llega(a => a.Tipo == p.Tipo);
+            if (p.A != null)
             {
-                _solo.Remove(a.Num);
+                M.Mudar(p.A, q.x, q.y, q.z, g);
                 continue;
             }
-            if (!_solo.TryGetValue(a.Num, out float d))
-                _solo[a.Num] = t;
-            else if (t - d > (cerca == 0 ? 3f : 20f))
+            p.A = M.Poner(p.Tipo, q.x, q.y, q.z, g);
+            if (p.A == null && !_lleno)
             {
-                _solo.Remove(a.Num);
-                Repartir(M.Quitar(a), q);
+                _lleno = true;
+                Avisar(T($"No caben más de {Motor.MaxAparatos} aparatos: los nuevos no funcionarán.", $"No more than {Motor.MaxAparatos} devices: new ones will not work."), 6f);
             }
         }
     }

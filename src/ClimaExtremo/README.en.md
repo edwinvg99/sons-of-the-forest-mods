@@ -17,6 +17,7 @@ The island stops being calm. Lightning fells trees, the sea floods the beaches a
 - **Gale.** Gusts that push you and bring down a tree or two.
 
 Trees fall for real, and you keep the wood. You also hear it coming: deep hits, a drone under the storm and whispers in the fog.
+- **Move it any time** (since 1.6.0). Hold the game's dismantle key while looking at anything you placed, then choose a new spot. What is inside goes with it.
 
 ## Get ready
 

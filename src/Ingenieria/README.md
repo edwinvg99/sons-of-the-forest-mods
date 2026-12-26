@@ -15,6 +15,7 @@ Arma una base que trabaje mientras exploras. Más de 20 máquinas que se conecta
 - **Cables e interruptores de verdad** (desde la 1.2.0). Los aparatos puestos a menos de unos 3 metros se unen con un cable que se ve. Cada uno tiene su propio interruptor con luz verde o roja.
 - **Un computador** que muestra toda tu red y lo que ven tus cámaras.
 - **Ventanas claras** (desde 1.5.0). Cada máquina muestra qué pide, qué está haciendo y a dónde va, en tres pasos con flechas y con su propio sonido.
+- **Todo se puede mover** (desde 1.6.0). Mantén la tecla de desmontar del juego mirando lo que pusiste y elige otro sitio. Se va con lo que tenga adentro.
 
 ## Cómo se usa
 

@@ -117,6 +117,7 @@ public partial class Bolsa
                 break;
             case 5:
                 foreach (var (nombre, clase, de) in Obras.ParaGuia()) P(nombre, Sirve(clase), 0, null, -1, de);
+                P(Comun.Mover.Titulo, Comun.Mover.Texto);
                 _pie = T("Todo está en el libro de planos, en las páginas «Huerto».", "Everything is in the blueprint book, on the “Garden” pages.");
                 break;
             case 6:

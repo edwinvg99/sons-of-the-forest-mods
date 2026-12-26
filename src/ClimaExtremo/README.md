@@ -17,6 +17,7 @@ La isla deja de ser tranquila. Los rayos tumban árboles, el mar inunda las play
 - **Vendaval.** Ráfagas que empujan y tumban uno que otro árbol.
 
 Los árboles caen de verdad, y te queda la madera. Además se oye venir: golpes graves, un zumbido bajo la tormenta y susurros en la niebla.
+- **Todo se puede mover** (desde 1.6.0). Mantén la tecla de desmontar del juego mirando lo que pusiste y elige otro sitio. Se va con lo que tenga adentro.
 
 ## Prepárate
 

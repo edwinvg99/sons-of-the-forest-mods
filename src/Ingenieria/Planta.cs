@@ -46,6 +46,7 @@ internal static class Planta
         _g.Clear();
         _huella = 0;
         _hechos.Clear();
+        _donde.Clear();
         Hilos.Olvidar();
     }
 
@@ -54,18 +55,31 @@ internal static class Planta
     private static int _huella;
     private static float _proxPega;
     private static readonly HashSet<(ushort, ushort)> _hechos = new();
+    private static readonly Dictionary<ushort, (float, float)> _donde = new();
 
     private static void Pegar()
     {
         int h = 17;
         foreach (var p in Puesta.Todas)
             if (p != null && p.A != null)
-                h = h * 31 + p.A.Num;
+                h = ((h * 31 + p.A.Num) * 31 + (int)(p.A.X * 8)) * 31 + (int)(p.A.Z * 8);
         float t = Time.unscaledTime;
         bool nuevo = h != _huella;
         if (nuevo)
             _hechos.RemoveWhere(x => !Puesta.Todas.Any(p => p != null && p.A != null && p.A.Num == x.Item1)
             || !Puesta.Todas.Any(p => p != null && p.A != null && p.A.Num == x.Item2));
+        if (nuevo)
+            foreach (var p in Puesta.Todas)
+                if (p != null && p.A != null)
+                {
+                    var q = (p.A.X, p.A.Z);
+                    if (_donde.TryGetValue(p.A.Num, out var v) && v != q)
+                    {
+                        ushort n = p.A.Num;
+                        _hechos.RemoveWhere(x => x.Item1 == n || x.Item2 == n);
+                    }
+                    _donde[p.A.Num] = q;
+                }
         if (!nuevo && t < _proxPega)
             return;
         _huella = h;

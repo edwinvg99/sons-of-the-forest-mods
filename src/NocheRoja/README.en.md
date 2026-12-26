@@ -18,6 +18,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **Music and sound that build dread:** drums that grow with the wave, a silence before each boss, a heartbeat when you are badly hurt and breathing near the graves.
 - **A journal (F4)** with the next blood moon, the nearest graves, the bosses and your weapons.
 - **Call it yourself.** Since version 1.4.0, the `F4` panel has buttons to bring the blood moon tonight, start it now or bring the dawn. Host only.
+- **Move it any time** (since 1.7.0). Hold the game's dismantle key while looking at the altar, then choose a new spot.
 
 ## How to play it
 

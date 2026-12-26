@@ -65,6 +65,7 @@ internal static class Ayuda
                 p.P(T("Más lejos, con cable", "Farther away, with wire"), T("Con el cable en la mano, haz clic en la cajita gris con cobre de un aparato y luego en la del otro.", "With the wire in hand, click the small grey box with copper on one device, then the one on the other."), 418);
                 p.P(T("Abre cualquier aparato", "Open any device"), T($"Míralo y pulsa [{e}]. Ahí ves si le falta corriente, leña o material.", $"Look at it and press [{e}]. It tells you if it lacks power, wood or materials."), 0, e);
                 p.P(T("Prender y apagar", "Turning on and off"), T($"Cada aparato tiene su interruptor con una luz verde o roja: míralo y mantén [{e}].", $"Each device has its own switch with a green or red light: look at it and hold [{e}]."), 0, e);
+                p.P(Comun.Mover.Titulo, Comun.Mover.Texto);
                 p.P(T("Los materiales", "Materials"), T("Casi todo pide cable y circuitos. Salen de campamentos y búnkeres, de triturar aparatos viejos, o del cobre y el oro si tienes el mod de minerales.", "Almost everything needs wire and circuits. Get them from camps and bunkers, by crushing old devices, or from copper and gold if you have the ores mod."), 416);
                 break;
             case 1:

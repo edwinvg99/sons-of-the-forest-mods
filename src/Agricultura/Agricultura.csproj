@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Agricultura</AssemblyName>
     <RootNamespace>Agricultura</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -18,6 +18,7 @@
     <Compile Include="..\Common\Libro.cs" />
     <Compile Include="..\Common\Lienzo.cs" />
     <Compile Include="..\Common\Manual.cs" />
+    <Compile Include="..\Common\Mover.cs" />
     <Compile Include="..\Common\ParaQue.cs" />
     <Compile Include="..\Common\Tarjetas.cs" />
     <Compile Include="..\Common\Toma.cs" />

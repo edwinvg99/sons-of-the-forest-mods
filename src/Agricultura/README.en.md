@@ -19,6 +19,7 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 - **Automatic irrigation and harvest.** Pumps, sprinklers, an irrigation control and a harvester, powered by the game's solar panels and wire.
 - **Kelvin helps.** Pick "tend the garden" on his notepad.
 - **Clear windows** (since 1.4.0). The compost bin and drying rack show what goes in, what is happening and where it goes, with arrows and sounds.
+- **Move it any time** (since 1.5.0). Hold the game's dismantle key while looking at anything you placed, then choose a new spot. What is inside goes with it.
 
 ## How to start
 

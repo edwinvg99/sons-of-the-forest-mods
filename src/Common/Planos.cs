@@ -73,6 +73,7 @@ internal static class Planos
     internal static void Agregar(StructureRecipe r, Func<string> para, Texture2D foto = null)
     {
         Lista.Add(r);
+        Mover.Poner(r);
         _fotos.Add(foto);
         Libro.Dice(r._id, para);
     }

@@ -14,6 +14,7 @@ Always something to do on the island. Build a mission board, pick a contract, he
 - **A shop** where you spend tokens on ammo, medicine, tools and materials.
 - **Team talents:** more stamina, speed, protection or loot for everyone.
 - **Extraction.** Pay a few tokens to return to your board when you are done.
+- **Move it any time** (since 1.6.0). Hold the game's dismantle key while looking at the board, then choose a new spot.
 
 ## How to play it
 

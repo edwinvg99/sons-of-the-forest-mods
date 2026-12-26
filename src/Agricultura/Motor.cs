@@ -261,6 +261,19 @@ public sealed class Motor
         if (p.Tipo == Clase.Invernadero) Techos();
     }
 
+    /// <summary>Lo cambiaron de sitio: sigue siendo el mismo, con todo lo que tenía.</summary>
+    public void Mudar(Parcela p, float x, float y, float z, float giro)
+    {
+        p.X = x;
+        p.Y = y;
+        p.Z = z;
+        p.Giro = giro;
+        if (p.Tipo == Clase.Invernadero)
+            Techos();
+        else
+            p.Bajo = Techada(x, y, z);
+    }
+
     public Parcela PorNum(ushort n) => _num.TryGetValue(n, out var p) ? p : null;
 
     public void Vaciar()

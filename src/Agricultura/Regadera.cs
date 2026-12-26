@@ -48,8 +48,6 @@ internal static class Regadera
     /// Por eso mismo, al pasar de la regadera a la cantimplora el juego no nota el cambio y dejaría las dos a la vista: se esconde aquí.</summary>
     public static void AlTener(Sons.Weapon.FlaskController __instance)
     {
-        if ((Time.frameCount & 7) != 0)
-            return;
         try
         {
             int id = __instance.GetItemId();
@@ -58,11 +56,12 @@ internal static class Regadera
             var a = __instance._playerAnimator;
             if (a != null && Es(a.GetInteger(_hMano)))
             {
-                a.SetInteger(_hMano, 426);
-                a.SetFloat(_hManoF, 426);
+                a.SetInteger(_hMano, Cantimplora);
+                a.SetFloat(_hManoF, Cantimplora);
             }
-            if (!__instance.IsLocalPlayer())
-                return;
+            if (!__instance.IsLocalPlayer()) return;
+            Bajar(a);
+            if ((Time.frameCount & 7) != 0) return;
             if (EnMano(id) != null)
             {
                 _suelta = 0;
@@ -77,6 +76,24 @@ internal static class Regadera
             }
         }
         catch { }
+    }
+
+    private const int Cantimplora = 426;
+
+    /// <summary>Al cambiar de objeto o guardar, el juego baja el brazo solo si el número que ve es el del objeto que se va; como aquí ve el de la cantimplora, no lo bajaba: esperaba dos segundos al cambiar
+    /// y al guardar dejaba la mano levantada. Se baja aquí.</summary>
+    private static void Bajar(Animator a)
+    {
+        if (a == null || a.GetInteger(_hMano) != Cantimplora)
+            return;
+        var inv = LocalPlayer.Inventory;
+        if (inv == null)
+            return;
+        int hay = inv.RightHandItem?._itemID ?? 0, sigue = inv._equipmentSlotsNext[(int)EquipmentSlot.RightHand]?._itemID ?? 0;
+        if (hay == Cantimplora || Es(hay) && (sigue == 0 || sigue == hay))
+            return;
+        a.SetInteger(_hMano, -1);
+        a.SetFloat(_hManoF, -1);
     }
 
     private static float _suelta;
@@ -120,8 +137,11 @@ internal static class Regadera
     {
         try
         {
-            if (Es(__instance.GetItemId()))
-                Letrero(0);
+            if (!Es(__instance.GetItemId()))
+                return;
+            Letrero(0);
+            if (__instance.IsLocalPlayer())
+                Bajar(__instance._playerAnimator);
         }
         catch { }
     }

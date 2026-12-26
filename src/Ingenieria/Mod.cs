@@ -80,6 +80,20 @@ internal static class Prueba
         return Inge.M.L.Where(a => a.Tipo == t).OrderBy(a => (new Vector3(a.X, a.Y, a.Z) - y).sqrMagnitude).FirstOrDefault();
     }
 
+    private static System.Collections.IEnumerator Tirones(float seg)
+    {
+        var l = new System.Collections.Generic.List<(float D, float T)>();
+        float t0 = Time.realtimeSinceStartup, a = t0;
+        while (a - t0 < seg)
+        {
+            yield return null;
+            float b = Time.realtimeSinceStartup;
+            l.Add(((b - a) * 1000, b - t0));
+            a = b;
+        }
+        Ordenes.Dice($"cuadros {l.Count}, medio {l.Average(x => x.D):F1} ms, peores " + string.Join(" · ", l.OrderByDescending(x => x.D).Take(5).Select(x => $"{x.D:F0} ms a los {x.T:F1} s")));
+    }
+
     internal static bool Orden(string[] a)
     {
         var y = LocalPlayer.Transform;
@@ -670,6 +684,256 @@ internal static class Prueba
                     Inge.Recibir(d);
                     Inge.Empezar();
                     Ordenes.Dice($"guardado {d.Estado.Length} letras; igual {d.Estado == Inge.ParaGuardar().Estado}");
+                    return true;
+                }
+            case "puede":
+                {
+                    foreach (var d in UnityEngine.Object.FindObjectsOfType<Sons.Crafting.Structures.ElectricDeviceScrewStructure>())
+                    {
+                        if ((d.transform.position - y.position).sqrMagnitude > 900)
+                            continue;
+                        var w = d.GetComponent<Sons.Electricity.Wire>();
+                        var dv = d._device;
+                        Ordenes.Dice($"{d.name} puede {d.CanBeDismantled()} prendido {dv?._isOn} cables {(w == null ? -1 : w._connectedWires == null ? -2 : w._connectedWires.Count)} receta {d._recipe?.name} capa {LayerMask.LayerToName(d.gameObject.layer)} hijo {d.transform.parent?.name}");
+                    }
+                    var q = Resources.FindObjectsOfTypeAll<Construction.PlayerRelocateScrewStructureAction>();
+                    foreach (var p in q)
+                    {
+                        var t = p._targetStructure;
+                        Ordenes.Dice($"accion {p.gameObject.activeInHierarchy} {p.enabled} dist {p._maxDistance} apunta {(t == null ? "nada" : t.Recipe?.name)} desarmando {p._isDismantling} lleva {p._heldScrewStructure?.HeldStructureRecipe?.name}");
+                    }
+                    return true;
+                }
+            case "levanta":
+                {
+                    var ac = UnityEngine.Object.FindObjectsOfType<Construction.PlayerRelocateScrewStructureAction>().First();
+                    var h = Physics.OverlapSphere(y.position, a.Length > 2 ? F(2) : 6f).Select(c => c.GetComponentInParent<BoltEntity>()).Where(e => e != null && e.name.Contains(a[1])).OrderBy(e => (e.transform.position - y.position).sqrMagnitude).FirstOrDefault();
+                    if (h == null)
+                    {
+                        Ordenes.Dice("no veo " + a[1]);
+                        return true;
+                    }
+                    var ss = h.GetComponent<Sons.Crafting.Structures.IScrewStructure>();
+                    if (!ac.CanBeDismantled(ss))
+                    {
+                        Ordenes.Dice("el juego no deja levantar " + h.name);
+                        return true;
+                    }
+                    ac.SetTargetStructure(ss);
+                    ac.OnDismantle(new UnityEngine.InputSystem.InputAction.CallbackContext());
+                    Ordenes.Dice("levanto " + h.name);
+                    return true;
+                }
+            case "suelta":
+                {
+                    var pa = UnityEngine.Object.FindObjectsOfType<TheForest.Player.Actions.PlayerStructurePlaceAction>().First();
+                    if (!pa.InPlacementMode)
+                        return true;
+                    bool va = pa._defaultPlaceOperation._HasValidPlacementTarget_k__BackingField;
+                    Ordenes.Dice(va ? "se puede" : "AQUI NO SE PUEDE");
+                    if (a.Length > 1)
+                        pa.OnCancelPlacement();
+                    else if (va)
+                        pa.OnPlaceStructureNode();
+                    return true;
+                }
+            case "pon":
+                {
+                    var q = y.position + y.forward * F(2, 3);
+                    int id = int.Parse(a[1]);
+                    Ordenes.Dice(Ponedor.Poner(id, q, y.eulerAngles.y + 180));
+                    return true;
+                }
+            case "hay":
+            case "borra":
+                {
+                    int n = 0;
+                    foreach (var e in UnityEngine.Object.FindObjectsOfType<BoltEntity>())
+                        if (e.name.Contains(a[1])
+                        && e.transform.parent == null
+                        && (e.transform.position - y.position).sqrMagnitude < 900)
+                        {
+                            n++;
+                            Ordenes.Dice(FormattableString.Invariant($"{(a[0] == "borra" ? "borro" : "queda")} {e.name} a {(e.transform.position - y.position).magnitude:F1} m giro {e.transform.eulerAngles.y - y.eulerAngles.y:F0}"));
+                            if (a[0] == "borra")
+                                UnityEngine.Object.Destroy(e.gameObject);
+                        }
+                    if (n == 0)
+                        Ordenes.Dice("NO QUEDA " + a[1]);
+                    return true;
+                }
+            case "donde3":
+                {
+                    var hs = UnityEngine.Object.FindObjectsOfType<Construction.HeldScrewStructure>().FirstOrDefault(h => h.HeldStructure != null);
+                    if (hs == null)
+                    {
+                        Ordenes.Dice("nada en la mano");
+                        return true;
+                    }
+                    var c = LocalPlayer.MainCamTr;
+                    var b = hs.HeldStructureBone;
+                    var rs = hs.HeldStructure.GetComponentsInChildren<Renderer>();
+                    var bb = rs[0].bounds;
+                    foreach (var r in rs)
+                        bb.Encapsulate(r.bounds);
+                    string ca = "";
+                    for (var t = b; t != null; t = t.parent)
+                        ca = t.name + "/" + ca;
+                    Ordenes.Dice(FormattableString.Invariant($"mira {c.eulerAngles.x:F0} centro {c.InverseTransformPoint(bb.center).ToString("F2")} tam {bb.size.ToString("F2")} hueso {c.InverseTransformPoint(b.position).ToString("F2")} giro {(Quaternion.Inverse(c.rotation) * b.rotation).eulerAngles.ToString("F0")} esc {b.lossyScale.x:F2} activo {hs.HeldStructure.activeInHierarchy} {rs.Length} {ca}"));
+                    return true;
+                }
+            case "reglas":
+                {
+                    var db = Sons.Crafting.Structures.StructureCraftingSystem._instance._recipeDatabase._recipes;
+                    var x = a.Skip(1).Select(i => Enumerable.Range(0, db.Count).Select(k => db[k]).First(r => r != null && r._id == int.Parse(i))).ToArray();
+                    foreach (var pr in typeof(Sons.Crafting.Structures.StructureRecipe).GetProperties().Where(p => p.Name.StartsWith("_")))
+                    {
+                        try
+                        {
+                            var v = x.Select(r =>
+                            {
+                                var o = pr.GetValue(r);
+                                return o is LayerMask m ? m.value.ToString("X") : o?.ToString() ?? "nulo";
+                            }).ToArray();
+                            if (v.Distinct().Count() > 1)
+                                Ordenes.Dice(pr.Name + ": " + string.Join(" | ", v));
+                        }
+                        catch { }
+                    }
+                    return true;
+                }
+            case "llano":    // llano [radio]: el sitio más plano (cuadro de 4,8 m) alrededor, y qué desnivel tiene; se para ahí mirando al norte, 3 m atrás
+                {
+                    float r = F(1, 60), mejor = 99;
+                    Vector3 donde = y.position;
+                    var te = Terrain.activeTerrain;
+                    var medidas = new System.Collections.Generic.List<float>();
+                    float H(float x, float z) => te.SampleHeight(new Vector3(x, 0, z)) + te.transform.position.y;
+                    for (float x = -r; x <= r; x += 3)
+                        for (float z = -r; z <= r; z += 3)
+                        {
+                            float mi = 9e9f, ma = -9e9f;
+                            for (int i = -1; i <= 1; i++)
+                                for (int j = -1; j <= 1; j++)
+                                {
+                                    float h = H(y.position.x + x + i * 2.2f, y.position.z + z + j * 2.4f);
+                                    mi = Mathf.Min(mi, h);
+                                    ma = Mathf.Max(ma, h);
+                                }
+                            medidas.Add(ma - mi);
+                            if (ma - mi < mejor)
+                            {
+                                mejor = ma - mi;
+                                donde = new Vector3(y.position.x + x, ma, y.position.z + z);
+                            }
+                        }
+                    medidas.Sort();
+                    Ordenes.Dice($"más plano {donde.ToString("F1")} desnivel {mejor:F2}; la mitad del terreno tiene menos de {medidas[medidas.Count / 2]:F2}");
+                    LocalPlayer.SetPosition(donde + new Vector3(0, 1.5f, a.Length > 2 ? -F(2) : -3));
+                    return true;
+                }
+            case "desnivel":
+                {
+                    var te = Terrain.activeTerrain;
+                    var c = y.position + Vector3.ProjectOnPlane(y.forward, Vector3.up).normalized * F(1, 3);
+                    float mi = 9e9f, ma = -9e9f;
+                    for (int i = -1; i <= 1; i++)
+                        for (int j = -1; j <= 1; j++)
+                        {
+                            float h = te.SampleHeight(new Vector3(c.x + i * 2.2f, 0, c.z + j * 2.4f));
+                            mi = Mathf.Min(mi, h);
+                            ma = Mathf.Max(ma, h);
+                        }
+                    Ordenes.Dice($"desnivel {ma - mi:F2}");
+                    return true;
+                }
+            case "vale":
+                {
+                    var pa = UnityEngine.Object.FindObjectsOfType<TheForest.Player.Actions.PlayerStructurePlaceAction>().First();
+                    var op = pa._defaultPlaceOperation;
+                    string an = "";
+                    var nd = op._PreviewStructureNode_k__BackingField;
+                    if (nd != null && a.Length > 1)
+                    {
+                        foreach (var t in nd.GetComponentsInChildren<Transform>(true))
+                            if (t.name.Contains("nchor") || t.GetComponent<Collider>() != null)
+                                an += $" {t.name}{t.localPosition.ToString("F2")}{LayerMask.LayerToName(t.gameObject.layer)}{(t.GetComponent<BoxCollider>() is { } bx
+                                ? bx.size.ToString("F2") + bx.center.ToString("F2") + bx.isTrigger
+                                : "")}";
+                        Ordenes.Dice("umbral " + op._placementBoundsThreshold + " max " + op._maxPlacementRange + an);
+                        foreach (var c in op._overlapCastResults)
+                            if (c != null)
+                                Ordenes.Dice("choca " + c.name + " " + LayerMask.LayerToName(c.gameObject.layer));
+                    }
+                    Ordenes.Dice($"{y.eulerAngles.y:F0} {op.Recipe?.name} vale {op._HasValidPlacementTarget_k__BackingField} se ve bien {op.ShowGhostAsValid} en {op._placementTargetRoot?.position}");
+                    return true;
+                }
+            case "giros": return true;
+            case "hilos":
+                {
+                    var w = UnityEngine.Object.FindObjectsOfType<Construction.ElectricWireStructure>();
+                    foreach (var h in w)
+                    {
+                        string C(Sons.Electricity.IPowerGridWireConnector k)
+                        {
+                            try
+                            {
+                                return k == null
+                                ? "nada"
+                                : (k.TryCast<Component>() is { } q && q != null
+                                ? q.transform.root.name + q.transform.position.ToString("F1")
+                                : "roto");
+                            }
+                            catch (Exception e)
+                            {
+                                return "error " + e.GetType().Name;
+                            }
+                        }
+                        Ordenes.Dice($"hilo {h.transform.position.ToString("F1")}: {C(h.Connector1)} <-> {C(h.Connector2)}");
+                    }
+                    Ordenes.Dice($"{w.Length} hilos del juego");
+                    return true;
+                }
+            case "tirones": Tirones(F(1)).RunCoro(); return true;
+            case "mano3":
+                {
+                    var hs = UnityEngine.Object.FindObjectsOfType<Construction.HeldScrewStructure>().FirstOrDefault(h => h.HeldStructure != null);
+                    if (hs == null)
+                    {
+                        Ordenes.Dice("nada en la mano");
+                        return true;
+                    }
+                    var b = hs.HeldStructureBone;
+                    var c = LocalPlayer.MainCamTr;
+                    var o = hs.HeldStructure.transform;
+                    if (a.Length > 1)
+                    {
+                        var w = c.position + c.right * F(1) + c.up * F(2) + c.forward * F(3);
+                        var g = c.rotation * Quaternion.Euler(F(4), F(5), F(6));
+                        Mover.Cabe = F(7);
+                        Mover.Sitio = b.parent.InverseTransformPoint(w);
+                        Mover.Giro = (Quaternion.Inverse(b.parent.rotation) * g).eulerAngles;
+                        Mover.Acomodar();
+                        var r = hs.HeldStructureRecipe;
+                        b.localPosition = r._relocateBonePos;
+                        b.localRotation = r._relocateBoneRot;
+                        b.localScale = r._relocateBoneScale;
+                    }
+                    Ordenes.Dice(FormattableString.Invariant($"hueso {b.name} escala {b.lossyScale.x:F2}; sitio {Mover.Sitio.ToString("F3")} giro {Mover.Giro.ToString("F1")} pieza {o.name} {o.localPosition.ToString("F2")} {o.localScale.x:F2}"));
+                    return true;
+                }
+            case "muda":
+                {
+                    var db = Sons.Crafting.Structures.StructureCraftingSystem._instance._recipeDatabase._recipes;
+                    for (int i = 0; i < db.Count; i++)
+                    {
+                        var r = db[i];
+                        if (r == null)
+                            continue;
+                        var c = r._builtPrefab;
+                        var ss = c == null ? null : c.GetComponent<Sons.Crafting.Structures.IScrewStructure>();
+                        Ordenes.Dice(FormattableString.Invariant($"R {r._id} {r.name} modo {(int)r._relocateMode} item {r._relocateAnimHeldItemId} hueso {r._relocateBonePos.ToString("F2")} giro {r._relocateBoneRot.eulerAngles.ToString("F0")} esc {r._relocateBoneScale.ToString("F2")} otro {r._relocateRecipeOverride?.name} soltar {r._restrictPickupHeightWhenCancelled} ff {r._useFreeFormStructures} tipo {(ss == null ? "-" : ss.Cast<Il2CppSystem.Object>().GetIl2CppType().Name)}"));
+                    }
                     return true;
                 }
             case "ruidos": Ordenes.Dice(Comun.Ruidos.Estado()); return true;
