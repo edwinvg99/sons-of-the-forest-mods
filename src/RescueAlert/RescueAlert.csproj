@@ -3,12 +3,13 @@
   <PropertyGroup>
     <AssemblyName>RescueAlert</AssemblyName>
     <RootNamespace>RescueAlert</RootNamespace>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes)</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\Common\Accesos.cs" />
+    <Compile Include="..\Common\Ajustes.cs" />
     <Compile Include="..\Common\AjustesPropios.cs" />
     <Compile Include="..\Common\Iconos.cs" />
     <Compile Include="..\Common\Idioma.cs" />

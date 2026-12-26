@@ -91,7 +91,7 @@ public partial class Bolsa
                 P(T("Accesos rápidos", "Quick access"), T("La comida, la azada y la regadera se cuelgan en la mochila y se ponen en las teclas 1 a 0, como la carne.", "Food, the hoe and the watering can go on the backpack and on keys 1 to 0, just like meat."), Arepa.Id);
                 P(T("Bolsa en una tecla", "Bag on a key"), T("En la mochila, señala la bolsa y pulsa un número. Esa tecla abrirá esta ventana.", "In your backpack, point at the bag and press a number. That key will open this window."), Objetos.Bolsa);
                 P(T("Kelvin ayuda", "Kelvin helps"), T("Cerca del huerto, elige «cuida el huerto» en su cuaderno. Usa agua, silo y armario a menos de 16 m.", "Near the garden, choose “tend the garden” on his notepad. He uses water, silo and cabinet within 16 m."), 0, e);
-                _pie = T("Las teclas del huerto se cambian en los ajustes del mod.", "The garden keys can be changed in the mod settings.");
+                _pie = T("Las teclas del huerto se cambian en el panel de los mods (F4), en Huerto.", "You can change the garden keys in the mod panel (F4), under Farming.");
                 break;
             case 2:
                 P(T("Regadera", "Watering can"), T($"Da {Regadera.Riegos} riegos. Se llena en ríos y lagos, o con [{e}] en un bidón o depósito.", $"Holds {Regadera.Riegos} waterings. Fill it at rivers and lakes, or with [{e}] at a barrel or tank."), Objetos.Regadera);

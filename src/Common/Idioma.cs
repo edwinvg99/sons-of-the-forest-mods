@@ -76,6 +76,38 @@ internal static class Idioma
     internal static bool Apunta;
     private static readonly System.Collections.Generic.Dictionary<string, (string Es, string En)> _par = new();
     internal static string Pasa(string s) => s != null && _par.TryGetValue(s, out var p) ? Espanol ? p.Es : p.En : s;
+    private static readonly System.Collections.Generic.Dictionary<string, string> Tildes = new() { ["Otono"] = "Otoño", ["Dia"] = "Día", ["dia"] = "día" };
+
+    /// <summary>El nombre de una opción como se le muestra al jugador: SiempreAtardecer es «Siempre atardecer».</summary>
+    internal static string Legible(string s)
+    {
+        switch (s)
+        {
+            case "Warm":
+                return T("Cálida", s);
+            case "Neutral":
+                return T("Neutra", s);
+            case "Cool":
+                return T("Fría", s);
+            case "Rare":
+                return T("Poco", s);
+            case "Often":
+                return T("Seguido", s);
+        }
+        var b = new System.Text.StringBuilder();
+        for (int i = 0; i < s.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(s[i]))
+                b.Append(' ').Append(char.ToLower(s[i]));
+            else
+                b.Append(s[i]);
+        }
+        var p = b.ToString().Split(' ');
+        for (int i = 0; i < p.Length; i++)
+            if (Tildes.TryGetValue(p[i], out var t))
+                p[i] = t;
+        return string.Join(" ", p);
+    }
 
     internal static string Codigo
     {

@@ -452,6 +452,39 @@ internal static class Juego
     }
 
     /// <summary>Pide algo a quien aloja, o lo hace si soy yo. Null es que no se pudo.</summary>
+    /// <summary>Las noches que faltan; 0 es la de hoy.</summary>
+    internal static int Faltan
+    {
+        get
+        {
+            double h = Hora();
+            int d = (int)(h / 24);
+            return M.Proxima - (h - d * 24 < Motor.Acaba ? d - 1 : d);
+        }
+    }
+
+    internal static bool EsEstaNoche =>
+    M.Proxima >= 0 && Faltan <= 0;
+
+    /// <summary>Desde el panel, solo quien aloja: la llama para hoy y, si todavía es de día, pone el reloj donde empieza.</summary>
+    internal static void EmpezarYa()
+    {
+        if (!Activo || !Mando || M.Noche != null)
+            return;
+        M.Hacer(Pide.Llamar, 0);
+        double hoy = Hora() % 24;
+        if (hoy >= Motor.Acaba - 1.5 && hoy < Motor.Empieza)
+            TimeOfDayHolder.SetDirect(-1, 20, 32, 0, 0, true);
+    }
+
+    internal static void Amanecer()
+    {
+        if (!Activo || !Mando || M.Noche == null)
+            return;
+        double a = Motor.Acaba + .1;
+        TimeOfDayHolder.SetDirect(Hora() % 24 > 12 ? TimeOfDayHolder.GetTimeOfDay().Days + 1 : -1, (int)a, (int)(a % 1 * 60), 0, 0, true);
+    }
+
     internal static void Pedir(Pide q, int a, Action<int?> fin)
     {
         if (Mando)

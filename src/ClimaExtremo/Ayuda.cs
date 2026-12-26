@@ -19,6 +19,30 @@ internal static class Ayuda
     private static void Accesos_()
     {
         Accesos.Crear("ClimaExtremo", "usar", () => T("Usar la estación del clima", "Use the weather station"), null, Config.Tecla, UnityEngine.KeyCode.E, UnityEngine.KeyCode.E, aqui: true);
+        Ajustes.Acciones("ClimaExtremo", "lanzar", () => T("Lanzar un clima ahora", "Start weather now"), b =>
+        {
+            bool va = Clima.Activo && Clima.Mando;
+            var hay = Clima.Activo ? Clima.Ahora : null;
+            b.Escoge(T("Fuerza", "Strength"), new[] { T("Leve", "Mild"), T("Fuerte", "Strong"), T("Extrema", "Extreme") }, _fuerza - 1, i => _fuerza = i + 1);
+            foreach (var f in _todos)
+                b.Boton(Textos.Nombre(f), () => Clima.LanzarYa(f, _fuerza), va, hay?.Tipo == f);
+            b.Boton(T("Que vuelva la calma", "Bring back the calm"), () => Clima.M.Cortar(Clima.Hora()), va && hay != null);
+        }, Estado);
+    }
+
+    private static int _fuerza = 2;
+
+    private static string Estado()
+    {
+        if (!Clima.Activo)
+            return null;
+        if (!Clima.Mando)
+            return T("En cooperativo solo quien aloja la partida puede lanzarlos.", "In co-op, only the host can start them.");
+        var e = Clima.Ahora;
+        double h = Clima.Hora();
+        if (e != null)
+            return T($"Ahora: {Textos.Nombre(e.Tipo)}, {Textos.Fuerza(e.Fuerza)}. Le quedan {Textos.Dura(e.Fin - h)}.", $"Now: {Textos.Nombre(e.Tipo)}, {Textos.Fuerza(e.Fuerza)}, {Textos.Dura(e.Fin - h)} left.");
+        return T("Empieza al cerrar el panel y lo ven todos los jugadores.", "It starts when the panel closes, and every player sees it.");
     }
 
     private static void Arma(int i, Hojas p)
@@ -31,7 +55,7 @@ internal static class Ayuda
                 p.P(T("Cómo saber qué viene", "How to know what is coming"), T("Construye la estación meteorológica: dice qué viene, cuándo y qué hacer. Sin ella, fíjate en las señales.", "Build the weather station: it tells you what is coming, when, and what to do. Without it, watch for the signs."));
                 p.P(T("Usar la estación", "Using the station"), T("Mírala y pulsa la tecla.", "Look at it and press the key."), 0, e);
                 p.P(T("Tu base", "Your base"), T("El pararrayos la cuida de los rayos. Si está en la playa, la inundación la puede tapar un rato.", "The lightning rod protects it from lightning. If it is on the beach, a flood may cover it for a while."));
-                p.P(T("Probarlos sin esperar", "Trying them without waiting"), T("Prende «Poder provocar el clima» en los ajustes del mod: en la estación sale una hoja para empezar o cortar cualquiera. Solo quien aloja.", "Turn on “Can trigger weather” in the mod settings: the station gets a page to start or stop any of them. Host only."));
+                p.P(T("Probarlos sin esperar", "Trying them without waiting"), T("En la primera hoja de este mod, aquí mismo, hay un botón para cada clima y otro para cortarlo. Solo quien aloja.", "On the first page of this mod, right here, there is a button for each one and another to stop it. Host only."));
                 p.P(T("Con amigos", "With friends"), T("Es el mismo clima para todos. Cuánto y cada cuánto lo decide quien aloja.", "It is the same weather for everyone. How much and how often is up to the host."));
                 break;
             case 1:

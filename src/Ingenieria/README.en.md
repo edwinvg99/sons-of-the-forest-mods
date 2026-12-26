@@ -24,7 +24,7 @@ Build a base that works while you explore. Over 20 machines that plug into the g
 
 ## Settings
 
-In **Mods > Engineering > Settings**:
+In the `F4` panel or in **Mods > Engineering > Settings**:
 
 | Setting | Default |
 |---|---|
@@ -58,7 +58,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.3.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

@@ -7,7 +7,13 @@ namespace RescueAlert;
 
 internal static class Ayuda
 {
-    internal static void Crear() =>
+    internal static void Crear()
+    {
+        Ajustes.Acciones("RescueAlert", "prueba", () => T("Ver cómo sale", "See what it looks like"), b => b.Boton(T("Mostrar un aviso de prueba", "Show a sample notice"), () => Dibujo.Cartel(T("Así sale el aviso cuando alguien cae", "This is the notice you get when someone goes down"), Dibujo.Rojo, 6f)));
+        Guia();
+    }
+
+    private static void Guia() =>
         Manual.Crear("RescueAlert", () => T("Rescate", "Rescue alert"), () => new[] { T("Cómo funciona", "How it works") }, (i, p) =>
         {
             switch (i)

@@ -24,7 +24,7 @@ Arma una base que trabaje mientras exploras. Más de 20 máquinas que se conecta
 
 ## Ajustes
 
-En **Mods > Engineering > Settings**:
+En el panel de `F4` o en **Mods > Engineering > Settings**:
 
 | Ajuste | Por defecto |
 |---|---|
@@ -58,7 +58,7 @@ Inglés y español. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.3.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 

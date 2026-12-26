@@ -28,7 +28,7 @@ Construye esto desde el **libro de planos** (hoja Clima extremo):
 
 ## Ajustes
 
-En **Mods > Extreme Weather > Settings**:
+En el panel de `F4` o en **Mods > Extreme Weather > Settings**:
 
 | Ajuste | Por defecto |
 |---|---|
@@ -41,7 +41,7 @@ En **Mods > Extreme Weather > Settings**:
 | Avisos en pantalla | Sí |
 | Volumen | 0.8 |
 | Ambiente de tensión | 0.8 (en 0 se apaga) |
-| Poder provocar el clima | No |
+| Provocarlo desde la estación | No |
 | Tecla para usar la estación | E |
 
 En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
@@ -59,7 +59,8 @@ Lo probé en cooperativo con dos jugadores reales. En cooperativo probé la torm
 
 - De fábrica los árboles no caen junto a tu base, así que está a salvo.
 - Si tu base está en la playa, baja «Subida máxima del mar», o déjala en 0.
-- Con «Poder provocar el clima» encendido, quien aloja puede empezar o cortar cualquier evento desde la estación. Sirve mucho para fotos.
+- Desde la versión 1.3.0, el panel de `F4` tiene un botón para cada evento: escoge la fuerza, púlsalo y se nota en unos segundos. Otro botón devuelve la calma. En cooperativo solo los usa quien aloja. Sirve mucho para fotos.
+- Con «Provocarlo desde la estación» encendido, quien aloja también puede hacerlo desde la estación del clima.
 - Haz una copia de tu partida antes de poner o quitar un mod tan grande. Lo que construyas con él necesita el mod para existir.
 
 ## Idiomas
@@ -68,7 +69,7 @@ Inglés y español. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.3.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 

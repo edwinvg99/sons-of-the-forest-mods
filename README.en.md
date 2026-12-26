@@ -52,7 +52,7 @@ The game has no official modding tools and its source code is not public. Each m
 
 ## One panel for everything
 
-`F4` opens a shared window with an icon for each installed mod: open it, give it a key, mark it as a favorite, search for it and read its guide. One button turns every mod off or back on mid-game without losing anything saved ([`Interruptor.cs`](src/Common/Interruptor.cs)). Every mod ships its own copy of the panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) and only the first one loaded draws it, so none depends on another. It also reads the game’s current key bindings and warns about clashes.
+`F4` opens a shared window with an icon for each installed mod: open it, give it a key, mark it as a favorite, search for it, change all its settings and read its guide. Settings are built from what each mod registers in RedLoader, with switches, sliders and buttons, and save right away ([`Ajustes.cs`](src/Common/Ajustes.cs)). Some mods also get buttons to use them on the spot: start a hurricane, bring on the blood moon or change the time of day. One button turns every mod off or back on mid-game without losing anything saved ([`Interruptor.cs`](src/Common/Interruptor.cs)). Every mod ships its own copy of the panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) and only the newest one installed is drawn, so none depends on another. It also reads the game’s current key bindings and warns about clashes.
 
 ## What is interesting inside
 

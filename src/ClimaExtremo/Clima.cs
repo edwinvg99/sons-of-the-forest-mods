@@ -48,6 +48,16 @@ internal static class Clima
         return t.Days * 24.0 + t.Hours + t.Minutes / 60.0 + t.Seconds / 3600.0;
     }
 
+    /// <summary>Desde el panel: arranca ya a medio crecer, para que se note enseguida y no a los varios minutos.</summary>
+    internal static void LanzarYa(Fenomeno f, int fuerza)
+    {
+        if (!Activo || !Mando)
+            return;
+        var e = M.Lanzar(f, fuerza, Hora());
+        if (e != null)
+            e.Inicio -= e.Dura * Motor.Sube(f) * .85;
+    }
+
     internal static Evento Ahora => M.Actual(Hora());
 
     internal static void Entrar()

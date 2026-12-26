@@ -76,7 +76,7 @@ public static class Config
 
 public class PreciseBowAimMod : SonsMod
 {
-    private const string Version = "1.1.0";
+    private const string Version = "1.2.0";
     private static bool _listo;
 
     // RedLoader anota lo que corre en cada cuadro al crear el mod, no después.

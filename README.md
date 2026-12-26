@@ -52,7 +52,7 @@ El juego no trae herramientas oficiales para esto ni publica su código. Cada mo
 
 ## Un solo panel para todos
 
-Con `F4` se abre una ventana compartida con un icono por mod instalado: abrirlo, ponerle tecla, marcarlo como favorito, buscarlo y leer su guía. Un botón apaga o prende todos los mods en plena partida, sin perder nada guardado ([`Interruptor.cs`](src/Common/Interruptor.cs)). Cada mod trae su copia del panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) y solo lo dibuja el primero que carga, así que ninguno depende de otro. También lee las teclas actuales del juego y avisa si alguna choca.
+Con `F4` se abre una ventana compartida con un icono por mod instalado: abrirlo, ponerle tecla, marcarlo como favorito, buscarlo, cambiar todos sus ajustes y leer su guía. Los ajustes salen solos de lo que cada mod registra en RedLoader, con interruptores, deslizadores y botones, y se guardan al momento ([`Ajustes.cs`](src/Common/Ajustes.cs)). Algunos traen además botones de uso directo: lanzar un huracán, adelantar la noche roja o cambiar la hora. Un botón apaga o prende todos los mods en plena partida, sin perder nada guardado ([`Interruptor.cs`](src/Common/Interruptor.cs)). Cada mod trae su copia del panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) y solo se dibuja el más nuevo de los instalados, así que ninguno depende de otro. También lee las teclas actuales del juego y avisa si alguna choca.
 
 ## Lo más interesante por dentro
 

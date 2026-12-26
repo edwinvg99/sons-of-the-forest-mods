@@ -29,7 +29,7 @@ Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camufla
 | `F4` + su icono | Abrir y cerrar el panel de armas |
 | `U` | Inspeccionar el arma que tienes en la mano |
 
-Las teclas y el brillo se cambian en **Mods > Weapon Skins > Settings**. Ahí también puedes quitar el movimiento, o esconder los camuflajes de los demás y los avisos de bajas.
+Las teclas y el brillo se cambian en el panel de `F4` o en **Mods > Weapon Skins > Settings**. Ahí también puedes quitar el movimiento, o esconder los camuflajes de los demás y los avisos de bajas.
 
 ## Multijugador
 
@@ -43,7 +43,7 @@ Español e inglés. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.2.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 

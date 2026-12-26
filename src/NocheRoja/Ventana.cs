@@ -343,7 +343,7 @@ internal static class Ventana
             : T("Las noches rojas están apagadas", "Blood moons are turned off");
             s2 = sin
             ? T("Sin ellos no hay noches rojas ni tumbas. Se prenden en la dificultad de la partida.", "Without them there are no blood moons or graves. Turn them on in the world's difficulty.")
-            : T("Se prenden en los ajustes del mod.", "Turn them on in the mod settings.");
+            : T("Se prenden en el panel de los mods (F4), en Noche roja.", "Turn them on in the mod panel (F4), under Blood Moon.");
         }
         else if (q <= 0)
         {

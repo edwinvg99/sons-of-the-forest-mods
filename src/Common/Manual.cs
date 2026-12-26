@@ -23,8 +23,25 @@ internal sealed class Hojas
 }
 internal static class Manual
 {
-    private const string Lista = "edwingg.manual", Dueno = "edwingg.manual.dueno", Llave = "edwingg.panel.tecla";
+    private const string Lista = "edwingg.manual", Dueno = "edwingg.manual.dueno", Llave = "edwingg.panel.tecla", Edad_ = "edwingg.manual.edad";
     private const float W = 1240, H = 884, Izq = 236;
+    /// <summary>Súbela cada vez que el panel gane algo: con mods de fechas distintas lo dibuja siempre el más nuevo, no el primero que cargó.</summary>
+    private const int Edad = 2;
+
+    private static void Relevar()
+    {
+        foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
+        {
+            if (a == typeof(Manual).Assembly || a.IsDynamic) continue;
+            try
+            {
+                var m = a.GetType("Comun.Manual", false)?.GetMethod("Paso", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+                if (m != null)
+                    GlobalEvents.OnUpdate.Unsubscribe(m);
+            }
+            catch { }
+        }
+    }
 
     /// <summary>Agrega este mod a la guía. «aqui» dice qué tema toca según lo que se está mirando, o -1.</summary>
     internal static void Crear(string id, Func<string> nombre, Func<string[]> temas, Action<int, Hojas> arma, Func<int> aqui = null)
@@ -43,8 +60,13 @@ internal static class Manual
             }), aqui });
             Iconos.Publicar(id);
             if (d.GetData(Dueno) != null)
-                return;
+            {
+                if ((d.GetData(Edad_) is int e ? e : 1) >= Edad)
+                    return;
+                Relevar();
+            }
             d.SetData(Dueno, id);
+            d.SetData(Edad_, Edad);
             Leer();
             d.SetData(Llave, (int)_tecla);
             d.SetData("edwingg.manual.ir", (Action<string, int>)IrA);
@@ -153,7 +175,7 @@ internal static class Manual
         _cambio = true;
     }
 
-    private static string Llano(string s)
+    internal static string Llano(string s)
     {
         var c = s.ToLowerInvariant().ToCharArray();
         for (int i = 0; i < c.Length; i++)
@@ -174,7 +196,8 @@ internal static class Manual
         if (n.Contains(q))
             return 2;
         if (Llano((string)m[0]).Contains(q)
-        || Accesos.De((string)m[0]).Any(a => Llano(Accesos.Nombre(a)).Contains(q)))
+        || Accesos.De((string)m[0]).Any(a => Llano(Accesos.Nombre(a)).Contains(q))
+        || Ajustes.Tiene((string)m[0], t => Llano(t).Contains(q)))
             return 1;
         try
         {
@@ -205,13 +228,18 @@ internal static class Manual
     /// <summary>Lo que hace el icono de un mod: abrir su ventana, o su acción principal. Sin nada de eso lleva a su guía.</summary>
     private static object[] Principal(string id) =>
         Accesos.De(id).Where(Accesos.Inicio).OrderBy(a => Accesos.Ventana(a) ? 0 : 1).FirstOrDefault();
+    /// <summary>Lo que se buscó no es el mod sino algo de adentro, como un ajuste: entonces se abre su hoja.</summary>
+    private static bool Adentro(object[] m) => _busca.Trim().Length > 0 && Acierta(m, Llano(_busca.Trim())) == 1;
 
     private static void Entrar(int i)
     {
         if (i < 0 || i >= _vista.Count)
             return;
         string id = (string)_vista[i][0];
-        if (!Interruptor.Apagados && Principal(id) is { } a)
+        if (!Interruptor.Apagados
+        && Ajustes.Apagado(id) == null
+        && !Adentro(_vista[i])
+        && Principal(id) is { } a)
             Lanzar(a);
         else
             Ir(_mods.IndexOf(_vista[i]));
@@ -355,6 +383,15 @@ internal static class Manual
             Escoger();
             return;
         }
+        if (_abierta)
+        {
+            if (Ajustes.Escribiendo)
+            {
+                Ajustes.Teclear();
+                return;
+            }
+            Ajustes.Guardar(false);
+        }
         if (Input.GetKeyDown(_tecla)
             && !(_abierta && _busca.Length > 0 && _tecla is >= KeyCode.A and <= KeyCode.Z))
         {
@@ -442,7 +479,7 @@ internal static class Manual
             : T($"{n} teclas de tus mods chocan con otras: cámbialas aquí", $"{n} of your mod keys clash with others: change them here");
         else if (_veces < 3)
         {
-            _aviso = T("Panel de los mods: abrirlos, sus teclas y su guía", "Mod panel: open them, set keys and read the guide");
+            _aviso = T("Panel de los mods: úsalos y ajústalos todos aquí", "Mod panel: use and set up all of them here");
             _veces++;
         }
         else
@@ -563,7 +600,7 @@ internal static class Manual
             _pan = new GameObject("ModGuide");
             UnityEngine.Object.DontDestroyOnLoad(_pan);
             _pan.hideFlags = HideFlags.HideAndDontSave;
-            _pan.AddComponent<ManualVista>().useGUILayout = false;
+            _pan.AddComponent<ManualVista>();
         }
         if (_pan != null && _pan.activeSelf != si)
             _pan.SetActive(si);
@@ -578,6 +615,8 @@ internal static class Manual
             return;
         _mod = -1;
         _baja = _bajaIzq = 0;
+        _halla = "";
+        Ajustes.Olvidar();
         _aquiMod = -1;
         _deMod.Clear();
         foreach (var m in _mods)
@@ -608,10 +647,14 @@ internal static class Manual
         Armar();
         Soltar(true);
         Mostrar(true);
+        AppDomain.CurrentDomain.SetData(Ajustes.Abierto, true);
     }
 
     internal static void Cerrar()
     {
+        Ajustes.Guardar(true);
+        Ajustes.Olvidar();
+        AppDomain.CurrentDomain.SetData(Ajustes.Abierto, false);
         if (_cambio)
         {
             _cambio = false;
@@ -623,21 +666,32 @@ internal static class Manual
         Soltar(false);
     }
 
-    private static void Ir(int mod, int tema = 0)
+    /// <summary>El tema -1 es la hoja de usar y ajustar, la primera de cada mod.</summary>
+    private static void Ir(int mod, int tema = -1)
     {
         if (mod >= 0 && _mod != mod)
+        {
             Uso((string)_mods[mod][0]);
+            _halla = Llano(_busca.Trim());
+        }
         if (mod >= 0)
             _busca = "";
         else
+        {
+            _halla = "";
             Ordenar();
+        }
         _mod = mod;
         _tema = tema;
         _baja = 0;
         _escoge = null;
         Armar();
+        if (mod >= 0 && _tema < 0 && _halla.Length > 0)
+            _baja = Ajustes.Donde((string)_mods[mod][0], _halla, AnchoHoja);
     }
 
+    private static string _halla = "";
+    private const float AnchoHoja = W - 36 - Izq - 12;
     private static string[] Temas() => ((Func<string[]>)_mods[_mod][2])();
 
     private static void Armar()
@@ -650,6 +704,18 @@ internal static class Manual
         }
         try
         {
+            string yo = (string)_mods[_mod][0];
+            if (_tema < 0)
+            {
+                if (Ajustes.Hay(yo))
+                {
+                    _tema = -1;
+                    _filas = new();
+                    Ajustes.Armar(yo);
+                    return;
+                }
+                _tema = 0;
+            }
             _tema = Mathf.Clamp(_tema, 0, Temas().Length - 1);
             _filas = ((Func<int, List<object[]>>)_mods[_mod][3])(_tema);
         }
@@ -739,7 +805,7 @@ internal static class Manual
             }
             var r = new Rect((an - W) / 2, (al - H) / 2, W, H);
             var e = Event.current;
-            Redonda(r, Fondo, true);
+            Redonda(r, new Color(Fondo.r, Fondo.g, Fondo.b, 1), true);
             Raya(new Rect(r.x + 12, r.y, W - 24, 3));
             Ficha(new Rect(r.x + 22, r.y + 14, 34, 34), .5f);
             Icono(new Rect(r.x + 28, r.y + 20, 22, 22), Iconos.De("_mod"), Color.white);
@@ -748,9 +814,9 @@ internal static class Manual
             Redonda(bu, new Color(.110f, .125f, .205f));
             Icono(new Rect(bu.x + 9, bu.y + 7, 18, 18), Iconos.De("_lupa"), Oro);
             bool pinta = _busca.Length > 0;
-            Di(new Rect(bu.x + 36, bu.y, 250, 32), pinta
+            Di(new Rect(bu.x + 36, bu.y, 288, 32), pinta
             ? _busca + (Time.unscaledTime % 1f < .5f ? "|" : "")
-            : T("Escribe para buscar un mod", "Type to search for a mod"), Texto, pinta ? Color.white : Tenue);
+            : T("Escribe para buscar un mod o un ajuste", "Type to search mods and settings"), Texto, pinta ? Color.white : Tenue);
             if (pinta && Boton(new Rect(bu.xMax - 30, bu.y + 4, 24, 24), "×", true))
             {
                 _busca = "";
@@ -807,6 +873,7 @@ internal static class Manual
                 }
             }
             GUI.EndGroup();
+            if (_mod < 0) return;      // se hizo clic en «Inicio»: ya no hay mod que dibujar
             float x0 = r.x + Izq + 16, an0 = r.xMax - 20 - x0, px = x0, py = r.y + 62;
             string yo = (string)_mods[_mod][0];
             Ficha(new Rect(x0, py, 38, 38), Tono(_mod));
@@ -814,34 +881,53 @@ internal static class Manual
             float tw = Titulo.CalcSize(new GUIContent(_deMod[yo])).x;
             Di(new Rect(x0 + 50, py, tw + 20, 38), _deMod[yo], Titulo, Color.white);
             Estrella(yo, new Rect(x0 + 62 + tw, py + 7, 24, 24));
+            Ajustes.Aviso(yo, new Rect(x0 + an0 - 412, py + 1, 400, 36), Interruptor.Apagados, () => Cambiar(true));
             py += 50;
-            float py0 = py;
-            foreach (var a in Accesos.De(yo))
-            {
-                Acceso(a, new Rect(x0, py, an0, 40));
-                py += 45;
-            }
-            if (py > py0)
-                py += 5;
             var tm = Temas();
-            for (int i = 0; i < tm.Length; i++)
+            for (int i = Ajustes.Hay(yo) ? -1 : 0; i < tm.Length; i++)
             {
-                float w = Centro.CalcSize(new GUIContent(tm[i])).x + 26;
+                string nt = i < 0 ? Ajustes.Hoja(yo) : tm[i];
+                float w = Centro.CalcSize(new GUIContent(nt)).x + (i < 0 ? 50 : 26);
                 if (px + w > x0 + an0)
                 {
                     px = x0;
                     py += 36;
                 }
-                if (Boton(new Rect(px, py, w, 30), tm[i], true, i == _tema))
+                var rt = new Rect(px, py, w, 30);
+                bool toca = Boton(rt, i < 0 ? "" : nt, true, i == _tema);
+                if (i < 0)
+                {
+                    Icono(new Rect(px + 10, py + 6, 18, 18), Iconos.De("_ajustes"), Color.white);
+                    Di(new Rect(px + 34, py, w, 30), nt, Fuerte, Color.white);
+                }
+                if (toca)
                 {
                     Ir(_mod, i);
+                    return;
                 }
                 px += w + 8;
+                if (i < 0)
+                {
+                    Caja(new Rect(px, py + 5, 1, 20), new Color(1, 1, 1, .14f));
+                    px += 9;
+                }
             }
             py += 42;
             var v = new Rect(x0, py, an0, r.yMax - 20 - py);
+            if (e.type == EventType.MouseDown && !v.Contains(e.mousePosition))
+            {
+                if (Ajustes.Escribiendo)
+                    Ajustes.Soltar_();
+                return;
+            }
             GUI.BeginGroup(v);
             float y = -_baja, wt = 0;
+            if (_tema < 0)
+            {
+                y = Ajustes.Dibujar(yo, y, AnchoHoja, v.height, _halla, Acceso, BotonTecla, (n, f) => Lanzar(new object[] { yo, "accion", (Func<string>)(() => n), f, null, null, 0, 0, false, false }), Interruptor.Apagados);
+                Barra_(v, y);
+                return;
+            }
             foreach (var f in _filas)
                 if (f[3] is string k)
                     wt = Mathf.Max(wt, Centro.CalcSize(new GUIContent(k)).x + 18);
@@ -851,16 +937,8 @@ internal static class Manual
                 wt = Mathf.Max(wt, 46);
             if (_filas.Any(f => (int)f[4] >= 0))
                 wt = Mathf.Max(wt, 30);
-            foreach (var f in _filas)
-                y += Fila(f, y, an0 - 12, wt, v.height) + 6;
-            _alto = y + _baja - v.height;
-            GUI.EndGroup();
-            if (_alto > 0)
-            {
-                float g = v.height / (v.height + _alto);
-                Caja(new Rect(v.xMax - 5, v.y, 5, v.height), new Color(1, 1, 1, .06f));
-                Caja(new Rect(v.xMax - 5, v.y + _baja / (v.height + _alto) * v.height, 5, g * v.height), Oro);
-            }
+            foreach (var f in _filas) y += Fila(f, y, an0 - 12, wt, v.height) + 6;
+            Barra_(v, y);
         }
         catch (Exception ex)
         {
@@ -874,6 +952,22 @@ internal static class Manual
         {
             GUI.matrix = Matrix4x4.identity;
         }
+    }
+
+    /// <summary>Cierra la vista que se desliza y dibuja su barra.</summary>
+    private static void Barra_(Rect v, float y)
+    {
+        _alto = y + _baja - v.height;
+        GUI.EndGroup();
+        if (_alto <= 0)
+        {
+            _baja = 0;
+            return;
+        }
+        _baja = Mathf.Min(_baja, _alto);
+        float g = v.height / (v.height + _alto);
+        Caja(new Rect(v.xMax - 5, v.y, 5, v.height), new Color(1, 1, 1, .06f));
+        Caja(new Rect(v.xMax - 5, v.y + _baja / (v.height + _alto) * v.height, 5, g * v.height), Oro);
     }
 
     private static GUIStyle _f, _corta;
@@ -938,7 +1032,7 @@ internal static class Manual
         int ch = Accesos.Choques;
         string dice = pide ? T("Pulsa la tecla nueva. Supr la quita y Esc la deja igual.", "Press the new key. Delete removes it and Esc leaves it as it was.")
         : ch > 0 ? T("Las teclas con borde rojo chocan con otra cosa: haz clic en ellas para cambiarlas.", "Keys with a red border clash with something else: click them to change them.")
-        : T("Clic en el icono o su número para usarlo. La estrella lo deja de primero.", "Click an icon or press its number to use it. The star keeps it first.");
+        : T("Clic en el icono o su número para usarlo. La estrella lo deja de primero y el engranaje abre sus ajustes.", "Click an icon or press its number to use it. The star keeps it first and the gear opens its settings.");
         Color tono = pide ? Oro : ch > 0 ? Rojo : Tenue;
         const float hu = 10, alto = 134;
         const int col = 7;
@@ -991,17 +1085,22 @@ internal static class Manual
             Estrella(id, es);
             if (a != null)
                 BotonTecla(a, te);
-            else if (Boton(te, T("Guía", "Guide"), true))
+            else if (Boton(te, Ajustes.Hay(id) ? Ajustes.Hoja(id) : T("Guía", "Guide"), true))
             {
                 GUI.EndGroup();
                 Ir(n);
                 return;
             }
-            if (a != null && Boton(gu, "?", true))
+            if (a != null)
             {
-                GUI.EndGroup();
-                Ir(n);
-                return;
+                bool va = Boton(gu, "", true);
+                Icono(new Rect(gu.x + 5, gu.y + 4, 18, 18), Iconos.De("_ajustes"), Claro);
+                if (va)
+                {
+                    GUI.EndGroup();
+                    Ir(n);
+                    return;
+                }
             }
             object[] mal = null;
             foreach (var o in Accesos.De(id))
@@ -1020,6 +1119,11 @@ internal static class Manual
                 dice = T($"{_deMod[id]} está apagado: clic para leer su guía", $"{_deMod[id]} is off: click to read its guide");
                 tono = Claro;
             }
+            else if (enc && Adentro(_vista[i]))
+            {
+                dice = T($"Ver «{_busca.Trim()}» en {_deMod[id]}", $"See “{_busca.Trim()}” in {_deMod[id]}");
+                tono = Claro;
+            }
             else if (enc && !pide)
             {
                 if (mal != null)
@@ -1030,11 +1134,11 @@ internal static class Manual
                 else
                 {
                     dice = a == null
-                    ? T($"{_deMod[id]}: clic para leer para qué sirve", $"{_deMod[id]}: click to read what it does")
+                    ? Ajustes.Hay(id) ? T($"{_deMod[id]}: clic para usarlo y ajustarlo", $"{_deMod[id]}: click to use it and change its settings") : T($"{_deMod[id]}: clic para leer para qué sirve", $"{_deMod[id]}: click to read what it does")
                     : (Accesos.Nombre(a) == _deMod[id]
                     ? T("Abrir ", "Open ") + _deMod[id]
                     : $"{_deMod[id]}: {Accesos.Nombre(a)}") + (Accesos.De(id).Count(Accesos.Inicio) is var nn && nn > 1
-                    ? T($"  ·  {nn - 1} más en «?»", $"  ·  {nn - 1} more under “?”")
+                    ? T($"  ·  {nn - 1} más en el engranaje", $"  ·  {nn - 1} more under the gear")
                     : "");
                     tono = Claro;
                 }
@@ -1246,6 +1350,20 @@ internal static class Manual
                         Ordenar();
                         Di_($"busca «{_busca}»: {string.Join(", ", _vista.Select(m => _deMod[(string)m[0]]))}");
                         break;
+                    case "ajusta":
+                        Di_(Ajustes.Probar(a[1], a[2], string.Join(' ', a.Skip(3))));
+                        break;
+                    case "lista":
+                        foreach (var x in (List<object[]>)AppDomain.CurrentDomain.GetData(Lista))
+                            foreach (var q in Ajustes.Contar((string)x[0]))
+                                Di_(q);
+                        break;
+                    case "boton":
+                        Di_(Ajustes.Oprimir(a[1], int.Parse(a[2]), (n, f) => Lanzar(new object[] { a[1], "accion", (Func<string>)(() => n), f, null, null, 0, 0, false, false })));
+                        break;
+                    case "ir":
+                        Ir(a[1] == "inicio" ? -1 : _mods.FindIndex(x => (string)x[0] == a[1]));
+                        break;
                     case "fav":
                         foreach (var q in a.Skip(1))
                             if (!_fav.Remove(q))
@@ -1283,7 +1401,7 @@ internal static class Manual
         _tema = tema;
         _baja = 0;
         Armar();
-        return $"{id} tema {_tema}/{Temas().Length}: {_filas.Count} renglones";
+        return $"{id} tema {_tema}/{Temas().Length}: {_filas.Count} renglones, {Ajustes.De(id).Count} ajustes";
     }
 
     internal static void Usa(string id)
@@ -1364,4 +1482,4 @@ public class ManualVista : MonoBehaviour
         GUI.depth = -500;
         Manual.Dibujar();
     }
-} // encima de los letreros de otros mods
+} // encima de los letreros de otros mods. Necesita useGUILayout: sin él Unity no mira «depth» y queda arriba lo último que se prendió

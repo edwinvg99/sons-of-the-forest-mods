@@ -6,7 +6,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Text;
 using RedLoader;
 using SonsSdk;
 using SonsSdk.Attributes;
@@ -75,35 +74,18 @@ internal static class AjustesPropios
     {
         var tipo = e.BoxedValue.GetType();
         var valores = Enum.GetValues(tipo).Cast<object>().ToArray();
-        var nombres = valores.Select(v => Legible(v.ToString())).ToArray();
-        var ver = new Observable<string>(Legible(e.BoxedValue.ToString()));
+        var nombres = valores.Select(v => Idioma.Legible(v.ToString())).ToArray();
+        var ver = new Observable<string>(Idioma.Legible(e.BoxedValue.ToString()));
         ver.OnValueChanged += s =>
         {
             int i = Array.IndexOf(nombres, s);
             if (i >= 0 && !Equals(valores[i], e.BoxedValue))
                 e.BoxedValue = valores[i];
         };
-        e.OnValueChangedUntyped.Subscribe((_, n) => ver.Value = Legible(n.ToString()));
+        e.OnValueChangedUntyped.Subscribe((_, n) => ver.Value = Idioma.Legible(n.ToString()));
         var c = SUI.SUI.SOptions.Text(e.DisplayName).Options(nombres).Value(ver.Value).Bind(ver).FlexWidth(1f);
         if (!string.IsNullOrEmpty(e.Description)) c.Tooltip(e.Description);
         return c;
-    }
-
-    private static readonly Dictionary<string, string> Tildes = new() { ["Otono"] = "Otoño", ["Dia"] = "Día", ["dia"] = "día" };
-
-    private static string Legible(string s)     // SiempreAtardecer → Siempre atardecer
-    {
-        if (s is "Warm" or "Neutral" or "Cool")
-            return Idioma.T(s switch { "Warm" => "Cálida", "Cool" => "Fría", _ => "Neutra" }, s);
-        var b = new StringBuilder();
-        for (int i = 0; i < s.Length; i++)
-        {
-            if (i > 0 && char.IsUpper(s[i]))
-                b.Append(' ').Append(char.ToLower(s[i]));
-            else
-                b.Append(s[i]);
-        }
-        return string.Join(" ", b.ToString().Split(' ').Select(p => Tildes.TryGetValue(p, out var t) ? t : p));
     }
 
     // ------------------------------------------------------------ teclas

@@ -19,7 +19,35 @@ internal static class Ayuda
     private static void Accesos_()
     {
         Accesos.Crear("NocheRoja", "diario", () => T("Diario de la noche roja", "Blood Moon journal"), () => Ventana.Abrir(), Config.Tecla, UnityEngine.KeyCode.F7, UnityEngine.KeyCode.None);
+        Ajustes.Acciones("NocheRoja", "luna", () => T("La luna roja", "The blood moon"), b =>
+        {
+            bool va = Juego.Activo && Juego.M.ConNoches || Juego.Activo && !Juego.Mando && Juego.M.Proxima >= 0, pelea = Juego.Noche != null, esta = Juego.Activo && Juego.EsEstaNoche;
+            b.Boton(T("Que salga esta noche", "Bring it tonight"), () => Juego.Pedir(Pide.Llamar, 0, null), va && !pelea && !esta, esta && !pelea);
+            b.Boton(T("Que empiece ya", "Start it now"), Juego.EmpezarYa, va && !pelea && Juego.Mando, pelea, T("¿Seguro? Pasa a ser de noche", "Sure? It becomes night"));
+            b.Boton(T("Que amanezca ya", "Bring the dawn"), Juego.Amanecer, pelea && Juego.Mando, false, T("¿Seguro? Se pierde el cofre", "Sure? You lose the chest"));
+        }, Estado);
         Accesos.Crear("NocheRoja", "usar", () => T("Usar tumbas, cofres y el altar", "Use graves, chests and the altar"), null, Config.TeclaUsar, UnityEngine.KeyCode.E, UnityEngine.KeyCode.E, aqui: true);
+    }
+
+    private static string Estado()
+    {
+        if (!Juego.Activo)
+            return null;
+        if (Juego.Noche != null)
+            return T("La luna está roja ahora mismo.", "The moon is red right now.");
+        if (Juego.M.Proxima < 0)
+            return !Tropas.SeSuelen()
+            ? T("Esta partida no tiene enemigos, y sin ellos no hay noches rojas.", "This world has no enemies, so there are no blood moons.")
+            : T("Están apagadas: préndelas abajo, en «Noches rojas».", "They are off: turn them on below, under “Blood moons”.");
+        if (Juego.EsEstaNoche)
+            return T("Sale esta noche, a las 8:30.", "It rises tonight, at 8:30 PM.");
+        int q = Juego.Faltan;
+        string s = q == 1
+        ? T("Sale mañana en la noche.", "It rises tomorrow night.")
+        : T($"Faltan {q} noches.", $"{q} nights to go.");
+        return Juego.Mando
+        ? s
+        : s + T(" Empezarla ya solo lo puede hacer quien aloja.", " Only the host can start it right away.");
     }
 
     private static void Arma(int i, Hojas p)

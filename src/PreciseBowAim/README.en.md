@@ -27,7 +27,7 @@ What I measured in game, from the dot to the real impact:
 - **Side view at full draw.** It moves the view a little up and to the right, so the bow stops covering your target. Optional.
 - **Slingshot stones fly where they are drawn.** The game draws them almost half a meter away from where they really go.
 
-Curve thickness, dot size and color, zoom, side view and which weapons show the curve are in **Mods > Precise Bow Aim > Settings**.
+Curve thickness, dot size and color, zoom, side view and which weapons show the curve are in the `F4` panel or in **Mods > Precise Bow Aim > Settings**.
 
 ## Good to know
 
@@ -46,7 +46,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.2.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

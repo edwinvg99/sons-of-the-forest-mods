@@ -3,13 +3,14 @@
   <PropertyGroup>
     <AssemblyName>ExtraMat</AssemblyName>
     <RootNamespace>ExtraMat</RootNamespace>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes);example\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\Common\Accesos.cs" />
+    <Compile Include="..\Common\Ajustes.cs" />
     <Compile Include="..\Common\Iconos.cs" />
     <Compile Include="..\Common\Idioma.cs" />
     <Compile Include="..\Common\Interruptor.cs" />

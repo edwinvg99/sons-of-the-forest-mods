@@ -42,6 +42,11 @@ internal static class Ayuda
 
     private static void Accesos_()
     {
+        Comun.Accesos.Crear("Agricultura", "ventana", () => T("Bolsa de cultivo y estado del huerto", "Farming pouch and garden status"), () =>
+        {
+            if (Huerto.Activo)
+                Bolsa.Abrir();
+        });
         Comun.Accesos.Crear("Agricultura", "usar", () => T("Sembrar, regar y cosechar", "Plant, water and harvest"), null, Config.TeclaUsar, UnityEngine.KeyCode.E, UnityEngine.KeyCode.E, aqui: true);
         Comun.Accesos.Crear("Agricultura", "bolsa", () => T("Cambiar de semilla o abrir la bolsa", "Switch seed or open the pouch"), null, Config.TeclaBolsa, UnityEngine.KeyCode.R, UnityEngine.KeyCode.R, aqui: true);
     }

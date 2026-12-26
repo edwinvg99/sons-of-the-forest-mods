@@ -28,7 +28,7 @@ Build these from the **blueprint book** (Extreme Weather page):
 
 ## Settings
 
-In **Mods > Extreme Weather > Settings**:
+In the `F4` panel or in **Mods > Extreme Weather > Settings**:
 
 | Setting | Default |
 |---|---|
@@ -41,7 +41,7 @@ In **Mods > Extreme Weather > Settings**:
 | On-screen notices | On |
 | Volume | 0.8 |
 | Tension ambience | 0.8 (0 turns it off) |
-| Can trigger weather | Off |
+| Trigger it from the station | Off |
 | Use station key | E |
 
 In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
@@ -59,7 +59,8 @@ I tested it in co-op with two real players. In co-op I tested the thunderstorm, 
 
 - By default trees do not fall next to your base, so it is safe.
 - If your base is on the beach, lower "Highest sea rise", or set it to 0.
-- With "Can trigger weather" on, the host can start or stop any event from the station. Great for screenshots.
+- Since version 1.3.0, the `F4` panel has a button for each event: pick how strong you want it, press it, and it builds up in a few seconds. Another button brings back the calm. In co-op, only the host can use them. Great for screenshots.
+- With "Trigger it from the station" on, the host can also do it from the weather station.
 - Make a copy of your save before adding or removing a mod this big. What you build with it needs the mod to exist.
 
 ## Languages
@@ -68,7 +69,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-Since version 1.2.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+Since version 1.2.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.3.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

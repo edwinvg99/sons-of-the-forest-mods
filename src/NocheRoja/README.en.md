@@ -17,6 +17,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **A blood altar** to build at your base, from the blueprint book.
 - **Music and sound that build dread:** drums that grow with the wave, a silence before each boss, a heartbeat when you are badly hurt and breathing near the graves.
 - **A journal (F4)** with the next blood moon, the nearest graves, the bosses and your weapons.
+- **Call it yourself.** Since version 1.4.0, the `F4` panel has buttons to bring the blood moon tonight, start it now or bring the dawn. Host only.
 
 ## How to play it
 
@@ -28,7 +29,7 @@ If dawn comes before you finish, the dead burn away but leave no chest.
 
 ## Settings
 
-In **Mods > Blood Moon > Settings**:
+In the `F4` panel or in **Mods > Blood Moon > Settings**:
 
 | Setting | Default |
 |---|---|
@@ -73,7 +74,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-Since version 1.2.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side. In version 1.0.0 the journal opened with `F7`.
+Since version 1.2.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.4.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side. In version 1.0.0 the journal opened with `F7`.
 
 ## Credits
 

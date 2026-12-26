@@ -2,7 +2,7 @@
   "id": "DogCompanion",
   "name": "Dog Companion",
   "author": "edwingg",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A dog that follows you, warns you about enemies, leads you to your prey and fetches items. English and Spanish. Body by artwido2, movements by Animal Animator (CC BY 4.0).",
   "loaderVersion": "0.8.6",
   "type": "Mod",

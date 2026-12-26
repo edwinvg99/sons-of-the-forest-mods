@@ -13,6 +13,6 @@ internal static class Ayuda
             p.P(T("Zoom y vista de costado", "Zoom and side view"), T("Salen al tensar el arco del todo, para que el arco no tape la caída.", "They start at full draw, so the bow does not cover the drop."));
             p.P(T("Si el blanco se mueve", "Moving targets"), T("La curva no adivina: apunta un poco por delante.", "The curve cannot guess: aim a little ahead."));
             p.P(T("Qué armas", "Which weapons"), T("Arcos y tirachinas. La ballesta, la lanza y las armas de fuego no.", "Bows and slingshot. Not the crossbow, the spear or firearms."));
-            p.P(T("Cambiar grosor, color o zoom", "Change thickness, color or zoom"), T("En Mods > Puntería precisa del arco > Settings.", "In Mods > Precise Bow Aim > Settings."));
+            p.P(T("Cambiar grosor, color o zoom", "Change thickness, color or zoom"), T("En la primera hoja de este mod, aquí mismo.", "On the first page of this mod, right here."));
         });
 }

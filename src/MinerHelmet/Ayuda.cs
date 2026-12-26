@@ -19,7 +19,7 @@ internal static class Ayuda
                     p.P(T("Ponértelo, y prender o apagar la luz", "Put it on, and switch the light"), "", 0, k);
                     p.P(T("Quitártelo", "Take it off"), "", 0, T($"Sostener {k}", $"Hold {k}"));
                     p.P(T("No pide nada", "No requirements"), T("No hay que buscarlo ni fabricarlo, y no gasta pilas. Deja las dos manos libres.", "No need to find or craft it, and it uses no batteries. Both hands stay free."));
-                    p.P(T("Automática en las cuevas", "Automatic in caves"), T("Se activa en los ajustes: con el casco puesto, prende al entrar y apaga al salir.", "Turn it on in the settings: with the helmet on, it lights up as you enter and goes off as you leave."));
+                    p.P(T("Automática en las cuevas", "Automatic in caves"), T("Se activa en la primera hoja de este mod: con el casco puesto, prende al entrar y apaga al salir.", "Turn it on on the first page of this mod: with the helmet on, it lights up as you enter and goes off as you leave."));
                     break;
             }
         });

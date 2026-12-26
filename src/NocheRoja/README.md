@@ -17,6 +17,7 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Un altar de sangre** para construir en tu base, desde el libro de planos.
 - **Música y sonidos que van metiendo miedo:** tambores que crecen con la oleada, un silencio antes de cada jefe, un latido cuando estás muy herido y respiraciones cerca de las tumbas.
 - **Un diario (F4)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
+- **Llámala tú.** Desde la versión 1.4.0, el panel de `F4` tiene botones para que la luna roja salga esta noche, empiece ya o amanezca. Solo quien aloja.
 
 ## Cómo se juega
 
@@ -28,7 +29,7 @@ Si amanece antes de que termines, los muertos se queman pero no dejan cofre.
 
 ## Ajustes
 
-En **Mods > Blood Moon > Settings**:
+En el panel de `F4` o en **Mods > Blood Moon > Settings**:
 
 | Ajuste | Por defecto |
 |---|---|
@@ -73,7 +74,7 @@ Inglés y español. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado. En la versión 1.0.0 el diario se abría con `F7`.
+Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.4.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado. En la versión 1.0.0 el diario se abría con `F7`.
 
 ## Créditos
 

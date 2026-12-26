@@ -138,6 +138,44 @@ internal static class Lienzo
         GUI.color = Color.white;
     }
 
+    private static GUIStyle _past, _fina;
+    private static Texture2D _bola;
+
+    private static void Bola(Rect r, Color c)
+    {
+        if (_bola == null)
+            _bola = Haz(48, 48, 24, (_, _) => Color.white);
+        GUI.color = c;
+        GUI.DrawTexture(r, _bola);
+        GUI.color = Color.white;
+    }
+
+    /// <summary>Prendido a la derecha en azul; apagado a la izquierda en gris. Mide 44 por 24.</summary>
+    internal static void Interruptor_(Rect r, bool va, bool enc)
+    {
+        _past ??= Nueve(Haz(26, 24, 12, (_, _) => Color.white), 12);
+        GUI.color = va
+        ? Color.Lerp(Uno, Dos, .35f) * (enc ? 1.15f : 1)
+        : new Color(.25f, .28f, .40f) * (enc ? 1.2f : 1);
+        GUI.Label(r, "", _past);
+        GUI.color = Color.white;
+        Bola(new Rect(va ? r.xMax - 21 : r.x + 3, r.y + 3, 18, 18), va ? Color.white : new Color(.72f, .76f, .88f));
+    }
+
+    internal static void Deslizador(Rect r, float v, bool enc)
+    {
+        _fina ??= Nueve(Haz(10, 8, 4, (_, _) => Color.white), 4);
+        float y = r.y + r.height / 2 - 4;
+        GUI.color = new Color(1, 1, 1, .12f);
+        GUI.Label(new Rect(r.x, y, r.width, 8), "", _fina);
+        GUI.color = Color.Lerp(Uno, Dos, v) * 1.1f;
+        if (v > .015f)
+            GUI.Label(new Rect(r.x, y, Mathf.Max(9, r.width * v), 8), "", _fina);
+        GUI.color = Color.white;
+        float d = enc ? 20 : 16;
+        Bola(new Rect(r.x + r.width * v - d / 2, y + 4 - d / 2, d, d), Color.white);
+    }
+
     internal static bool Barra(Rect r, float v, Color c)
     {
         Caja(r, new Color(1, 1, 1, .10f));

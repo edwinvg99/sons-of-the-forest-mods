@@ -32,7 +32,7 @@ public static class Config
         string manda = T(" En cooperativo manda el del anfitrión.", " In co-op the host's value is used.");
         Category = ConfigSystem.CreateFileCategory("ClimaExtremo", T("Clima extremo", "Extreme Weather"), "ClimaExtremo.cfg");
         ConfigEntry<bool> B(string id, string es, string en, string des, string den, bool v = true) => Category.CreateEntry(id, v, T(es, en), T(des, den));
-        Cada = Category.CreateEntry("cada", Frecuencia.Normal, T("Cada cuánto", "How often"), T("Rare: cada 4 a 8 días del juego. Normal: cada 2 a 4. Often: cada día, más o menos.", "Rare: every 4 to 8 game days. Normal: every 2 to 4. Often: about every day.") + manda);
+        Cada = Category.CreateEntry("cada", Frecuencia.Normal, T("Cada cuánto", "How often"), T("Poco: cada 4 a 8 días del juego. Normal: cada 2 a 4. Seguido: cada día, más o menos.", "Rare: every 4 to 8 game days. Normal: every 2 to 4. Often: about every day.") + manda);
         Tormentas = B("tormentas", "Tormentas eléctricas", "Thunderstorms", "Rayos que caen en árboles y en quien esté cerca." + manda, "Lightning that hits trees and whoever is close." + manda);
         Huracanes = B("huracanes", "Huracanes", "Hurricanes", "Viento que tumba árboles y empuja, con un ojo de calma en el medio." + manda, "Wind that fells trees and pushes you, with a calm eye in the middle." + manda);
         Inundaciones = B("inundaciones", "Inundaciones", "Floods", "Sube el mar y se mete en las playas y las partes bajas." + manda, "The sea rises over the beaches and low ground." + manda);
@@ -50,7 +50,7 @@ public static class Config
         Volumen.SetRange(0f, 1f);
         Ambiente = Category.CreateEntry("ambiente", .8f, T("Ambiente de tensión", "Tension ambience"), T("Golpes graves, tensión en las tormentas y susurros en la niebla. En 0 se apaga.", "Deep hits, storm tension and whispers in the fog. 0 turns it off."));
         Ambiente.SetRange(0f, 1f);
-        Provocar = B("provocar", "Poder provocar el clima", "Can trigger weather", "Agrega una hoja a la ventana de la estación para empezar o cortar cualquiera. Solo quien aloja.", "Adds a page to the station window to start or stop any of them. Host only.", false);
+        Provocar = B("provocar", "Provocarlo desde la estación", "Trigger it from the station", "Agrega una hoja a la ventana de la estación para empezar o cortar cualquiera. Solo quien aloja.", "Adds a page to the station window to start or stop any of them. Host only.", false);
         Tecla = Category.CreateEntry("tecla", KeyCode.E, T("Tecla para usar la estación", "Use station key"), T("Mirando la estación.", "While looking at the station."));
     }
 }

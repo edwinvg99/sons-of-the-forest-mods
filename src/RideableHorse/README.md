@@ -30,7 +30,7 @@ Tu propio caballo en Sons Of The Forest. Silba y llega, móntalo, galopa por la 
 | `H` | Enganchar el trineo que esté cerca de la cola (hasta 3) |
 | `Mayús + H` | Soltar los trineos |
 
-Las teclas, el nombre, el pelaje, las luces, la velocidad y el volumen se cambian en **Mods > Rideable Horse > Settings**.
+Las teclas, el nombre, el pelaje, las luces, la velocidad y el volumen se cambian en el panel de `F4` o en **Mods > Rideable Horse > Settings**.
 
 ## Multijugador
 
@@ -46,7 +46,7 @@ Español e inglés. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.3.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 

@@ -25,7 +25,7 @@ Your own dog in Sons Of The Forest. It follows you across the island, growls bef
 | `Ctrl + K` | Change the coat |
 | Hold `K` | Send it to rest |
 
-You can change the key, name, coat, collar, volume and warning distance, and switch off the warnings or the tracking, in **Mods > Dog Companion > Settings**.
+You can change the key, name, coat, collar, volume and warning distance, and switch off the warnings or the tracking, in the `F4` panel or in **Mods > Dog Companion > Settings**.
 
 ## Good to know
 
@@ -44,7 +44,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side. In version 1.0.0 the dog's key was `P`.
+Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Since version 1.2.0, each mod's settings are there too, as switches, sliders and buttons that apply right away and save themselves. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side. In version 1.0.0 the dog's key was `P`.
 
 ## Credits
 

@@ -27,7 +27,7 @@ Lo que medí en el juego, del punto al impacto real:
 - **Vista de costado al tensar.** Corre la vista un poco arriba y a la derecha, para que el arco no tape el blanco. Opcional.
 - **Las piedras del tirachinas vuelan donde se ven.** El juego las dibuja casi medio metro al lado de donde van de verdad.
 
-El grosor de la curva, el tamaño y color del punto, el zoom, la vista de costado y con qué armas sale están en **Mods > Precise Bow Aim > Settings**.
+El grosor de la curva, el tamaño y color del punto, el zoom, la vista de costado y con qué armas sale están en el panel de `F4` o en **Mods > Precise Bow Aim > Settings**.
 
 ## Bueno saberlo
 
@@ -46,7 +46,7 @@ Español e inglés. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Desde la versión 1.2.0 ahí mismo están los ajustes de cada mod, con interruptores, barras y botones que se aplican al momento y se guardan solos. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 
