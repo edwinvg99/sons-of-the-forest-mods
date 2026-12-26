@@ -40,11 +40,14 @@ internal static class Textos
 
     internal static Color Color_(byte k) =>
         k switch { 1 => new(.50f, .86f, .30f), 2 => new(.45f, .72f, 1f), 3 => new(.80f, .62f, .95f), 4 => new(1f, .52f, .18f), 5 => new(.95f, .24f, .24f), _ => new(.7f, .68f, .62f) };
+    /// <summary>Las miras que agrega otro mod vienen sin traducir.</summary>
+    internal static string Cosa(int id) =>
+        id switch { 350 => T("Mira de punto rojo", "Red dot sight"), 384 => T("Mira holográfica", "Holographic sight"), 470 => T("Mira de precisión", "Precision scope"), _ => Comun.Modelos.Nombre(id) };
     internal static string Romano(int n) => n switch { 1 => "I", 2 => "II", 3 => "III", _ => "" };
     internal static string Tumba(int c) =>
         c switch { 1 => T("Tumba inquieta", "Restless grave"), 2 => T("Tumba maldita", "Cursed grave"), _ => T("Cripta del condenado", "Crypt of the damned") };
     internal static string Botin(int c) =>
-        c switch { 1 => T("Munición y medicinas", "Ammo and medicine"), 2 => T("Mucha munición, explosivos y quizá un arma", "Lots of ammo, explosives and maybe a weapon"), _ => T("Un arma segura, explosivos y una reliquia", "A guaranteed weapon, explosives and a relic") };
+        c switch { 1 => T("Munición y medicinas", "Ammo and medicine"), 2 => T("Mucha munición, explosivos y quizá un accesorio", "Lots of ammo, explosives and maybe an attachment"), _ => T("Un accesorio de arma seguro, explosivos y una reliquia", "A guaranteed weapon attachment, explosives and a relic") };
 
     /// <summary>Hacia dónde queda. En el juego el norte es +Z.</summary>
     internal static string Rumbo(float dx, float dz)

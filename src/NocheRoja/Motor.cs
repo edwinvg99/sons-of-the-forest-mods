@@ -98,7 +98,8 @@ public sealed class Cofre
     public float X, Z; /// <summary>0 es el de la noche roja; 1 a 3, las calaveras de la tumba.</summary>
     public byte Clase, Nivel;
     public Jefe Jefe;
-    public double Vence;
+    public double Vence; /// <summary>La altura exacta donde quedó, casi siempre un piso construido. Sin número, se busca el suelo libre más cercano.</summary>
+    public float Y = float.NaN;
 
     internal void Escribir(BinaryWriter w)
     {
@@ -135,7 +136,8 @@ public interface IMundo
     int Cuantos();
     (float X, float Z)? Altar(float x, float z, float radio); /// <summary>¿Hay suelo firme, sin agua ni construcciones?</summary>
     bool Sirve(float x, float z, float libre);
-    bool Item(int id);
+    bool Item(int id); /// <summary>Un hueco para el cofre al lado de quien esté parado ahí, aunque sea sobre una plataforma. Null si no hay.</summary>
+    (float X, float Y, float Z)? Junto(float x, float z) => null;
 }
 
 public sealed class Motor
@@ -412,7 +414,7 @@ public sealed class Motor
         if (b.EsNoche)
         {
             Nivel++;
-            Cofres.Add(new Cofre { Num = Num(), X = b.X, Z = b.Z, Clase = 0, Nivel = (byte)Math.Min(200, Nivel), Jefe = b.Jefe, Vence = h + 48 });
+            Cofres.Add(Cerca(new Cofre { Num = Num(), X = b.X, Z = b.Z, Clase = 0, Nivel = (byte)Math.Min(200, Nivel), Jefe = b.Jefe, Vence = h + 48 }));
             Cerrar(b, true);
             Avisa?.Invoke(Suceso.Ganada, b, Nivel);
             return;
@@ -427,6 +429,33 @@ public sealed class Motor
         Cofres.Add(new Cofre { Num = Num(), X = b.X, Z = b.Z, Clase = m?.Calaveras ?? 1, Nivel = (byte)Math.Min(200, Nivel), Jefe = b.Jefe, Vence = h + 48 });
         Cerrar(b, true);
         Avisa?.Invoke(Suceso.TumbaGanada, b, m?.Calaveras ?? 1);
+    }
+
+    /// <summary>El cofre de la noche sale al lado de quien terminó más cerca de la pelea: así no queda en la orilla si la base está sobre el agua.</summary>
+    private Cofre Cerca(Cofre c)
+    {
+        double m = 160;
+        (float X, float Z)? q = null;
+        foreach (var p in _m.Jugadores())
+        {
+            double d = Lejos(p.X, p.Z, c.X, c.Z);
+            if (d < m)
+            {
+                m = d;
+                q = p;
+            }
+        }
+        if (q == null)
+            return c;
+        c.X = q.Value.X;
+        c.Z = q.Value.Z;
+        if (_m.Junto(c.X, c.Z) is { } j)
+        {
+            c.X = j.X;
+            c.Y = j.Y;
+            c.Z = j.Z;
+        }
+        return c;
     }
 
     public static int Fuerza(Batalla b) =>
@@ -570,9 +599,10 @@ public sealed class Motor
     /// <summary>De qué arma es cada munición. Lo primero que se busca es lo que sirve para las armas que ya tiene.</summary>
     public static readonly (ushort Arma, ushort Balas, byte N)[] Balas = { (355, 362, 14), (386, 362, 12), (358, 364, 8), (358, 363, 6), (361, 387, 9), (353, 369, 5), (365, 368, 6), (360, 373, 8), (443, 618, 8), (459, 476, 12) };
     private static readonly (ushort Id, byte N, byte Desde)[] Tira = { (381, 2, 1), (388, 2, 1), (417, 1, 2), (440, 3, 1), (382, 2, 3), (420, 1, 3) }, Cura = { (437, 2, 1), (455, 1, 1), (456, 1, 2), (461, 1, 1), (462, 1, 3), (439, 2, 1), (441, 2, 1) }, Cuero = { (494, 2, 1), (519, 3, 1), (593, 2, 2), (554, 2, 3), (727, 1, 3) };
-    public static readonly (ushort Id, byte Desde)[] Armas = { (355, 1), (380, 1), (359, 1), (353, 1), (386, 2), (431, 2), (379, 2), (365, 2), (360, 2), (358, 3), (361, 3), (367, 3), (394, 3) }, Mejoras = { (378, 1), (375, 1), (376, 1), (346, 2), (350, 2), (374, 2), (377, 2), (383, 3), (384, 3), (470, 3) };
+    /// <summary>Accesorios. «De» es el arma sin la que no sirve; las armas nunca salen de un cofre: esas se encuentran jugando.</summary>
+    public static readonly (ushort Id, byte Desde, ushort De)[] Mejoras = { (378, 1, 0), (375, 1, 0), (376, 1, 355), (346, 1, 358), (350, 2, 0), (374, 2, 0), (377, 2, 0), (383, 3, 0), (384, 3, 0), (470, 3, 0) };
 
-    /// <summary>Lo que saca un jugador de un cofre. «tiene» dice si ya lleva esa arma o mejora.</summary>
+    /// <summary>Lo que saca un jugador de un cofre. «tiene» dice si ya lleva esa arma o ese accesorio.</summary>
     public static List<Cosita> Botin(int clase, int nivel, Func<int, bool> tiene, Func<int, bool> existe, Random az)
     {
         int g = clase == 0 ? Math.Min(3, 1 + (nivel + 1) / 2) : clase;
@@ -610,17 +640,16 @@ public sealed class Motor
         De(Tira, g == 1 ? 1 : 2);
         De(Cura, g);
         De(Cuero, g - 1 + (clase == 0 ? 1 : 0));
-        void Pieza((ushort Id, byte Desde)[] l, double p, bool cambio)
+        // un accesorio que no tenga, primero los que sirven para sus armas; si ya no falta ninguno, más munición
+        if (az.NextDouble() < g switch { 1 => .3, 2 => .6, _ => 1 })
         {
-            if (az.NextDouble() > p)
-                return;
-            var q = l.Where(x => x.Desde <= g && x.Desde >= g - 1 && existe(x.Id) && !tiene(x.Id) && !r.ContainsKey(x.Id)).ToList();
+            var q = Mejoras.Where(x => x.Desde <= g && existe(x.Id) && !tiene(x.Id)).ToList();
+            var util = q.Where(x => x.De == 0 || tiene(x.De)).ToList();
+            if (util.Count > 0)
+                q = util;
             if (q.Count > 0)
-            {
                 Mete(q[az.Next(q.Count)].Id, 1);
-                return;
-            }
-            if (cambio)
+            else
             {
                 var b = Balas.Where(y => existe(y.Balas) && tiene(y.Arma)).ToList();
                 if (b.Count > 0)
@@ -632,9 +661,6 @@ public sealed class Motor
                     De(Tira, 1);
             }
         }
-        double pa = g switch { 1 => .20, 2 => .45, _ => 1 };
-        Pieza(Armas, pa, true);
-        Pieza(Mejoras, pa * .6, false);
         return r.Select(x => new Cosita(x.Key, x.Value)).ToList();
     }
 
@@ -685,6 +711,8 @@ public sealed class Motor
         w.Write((byte)Cofres.Count);
         foreach (var c in Cofres)
             c.Escribir(w);
+        foreach (var c in Cofres)
+            w.Write(c.Y);
         return m.ToArray();
     }
 
@@ -709,6 +737,9 @@ public sealed class Motor
             Tumbas.Add(Tumba.Leer(r));
         for (int n = r.ReadByte(); n > 0; n--)
             Cofres.Add(Cofre.Leer(r));
+        if (r.BaseStream.Length - r.BaseStream.Position >= 4 * Cofres.Count)
+            foreach (var c in Cofres)
+                c.Y = r.ReadSingle();
         return true;
     }
 

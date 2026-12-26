@@ -9,7 +9,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 ## What it does
 
 - **Blood moons.** They start at 8:30 PM, wherever you are gathered, with a warning that morning. Each one you survive makes the next harder, and its chest better.
-- **Cursed graves** all over the island, in three levels. Defile one, survive what comes out and keep the loot.
+- **Cursed graves** all over the island, in three levels. Defile one, survive what comes out and keep the loot: ammo, attachments, medicine and explosives, never the weapons themselves (since 1.8.0).
 - **Five bosses with powers:** Venom leaves poison clouds, Lightning marks where it will strike, The Caller brings reinforcements, Ember sets the ground on fire and The Devourer heals with every bite.
 - **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
 - **Reinforced weapons** (since 1.3.0): spend only souls for up to +30% damage, on top of the enchantment.
@@ -18,6 +18,8 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **Music and sound that build dread:** drums that grow with the wave, a silence before each boss, a heartbeat when you are badly hurt and breathing near the graves.
 - **A journal (F4)** with the next blood moon, the nearest graves, the bosses and your weapons.
 - **Call it yourself.** Since version 1.4.0, the `F4` panel has buttons to bring the blood moon tonight, start it now or bring the dawn. Host only.
+- **Danger you can read** (since 1.8.0). A striped red ring and a skull mark every circle on the ground. If it hurts you, the screen edges turn red and you hear it.
+- **A result when you win** (since 1.8.0): souls earned, the boss you beat and how far your chest is. The blood moon chest appears next to you, with a beam of light.
 - **Move it any time** (since 1.7.0). Hold the game's dismantle key while looking at the altar, then choose a new spot.
 
 ## How to play it

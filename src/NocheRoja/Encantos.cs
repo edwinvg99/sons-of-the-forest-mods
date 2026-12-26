@@ -89,6 +89,46 @@ internal static class Encantos
         Vista.Suma(n);
     }
 
+    /// <summary>¿Lo lleva guardado o puesto en alguna de sus armas?</summary>
+    private static bool Lleva(int id)
+    {
+        var v = LocalPlayer.Inventory;
+        try
+        {
+            if (v.AmountOf(id) > 0)
+                return true;
+        }
+        catch { }
+        foreach (int a in new[] { 355, 386, 358, 361, 365, 360 })
+            try
+            {
+                var l = v.GetItemInstancesOfType(a);
+                if (l != null)
+                    for (int i = 0; i < l.Count; i++)
+                        if (Puesto(l[i], id))
+                            return true;
+                if (v.RightHandItem?._itemID == a && Puesto(v.RightHandItem, id))
+                    return true;
+            }
+            catch { }
+        return false;
+    }
+
+    private static bool Puesto(Sons.Inventory.ItemInstance x, int id)
+    {
+        var m = x?._modules;
+        if (m != null)
+            for (int i = 0; i < m.Count; i++)
+            {
+                var w = m[i]?.TryCast<Sons.Inventory.RangedWeaponItemInstanceModule>()?._weaponMods;
+                if (w != null)
+                    for (int k = 0; k < w.Count; k++)
+                        if (w[k] != null && w[k].ModItemId == id)
+                            return true;
+            }
+        return false;
+    }
+
     // ---------- el cofre ----------
     private static string Clave(Cofre c) =>
         $"{c.Num}/{c.Vence:F2}";
@@ -102,18 +142,7 @@ internal static class Encantos
         Abiertos.Add(Clave(c));
         if (Abiertos.Count > 40)
             Abiertos.RemoveAt(0);
-        var inv = LocalPlayer.Inventory;
-        var l = Motor.Botin(c.Clase, c.Nivel, id =>
-        {
-            try
-            {
-                return inv.AmountOf(id) > 0;
-            }
-            catch
-            {
-                return false;
-            }
-        }, Juego.Existe, Juego.Az);
+        var l = Motor.Botin(c.Clase, c.Nivel, Lleva, Juego.Existe, Juego.Az);
         foreach (var x in l)
             Juego.Dar(x.Id, x.N);
         int al = Motor.AlmasCofre(c.Clase, c.Nivel);
@@ -122,6 +151,7 @@ internal static class Encantos
             Reliquias[(byte)c.Jefe]++;
         Vista.Premio(l, al, c.Jefe);
         Juego.Sonar(Sonidos.Cofre, LocalPlayer.Transform.position, 1f);
+        Juego.Sonar(Sonidos.Logro, LocalPlayer.Transform.position, .9f);
     }
 
     // ---------- encantar ----------

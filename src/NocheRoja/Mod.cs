@@ -186,10 +186,10 @@ internal static class Prueba
                     return true;
                 }
             case "veneno":
-                Zonas.Verde = new Color(Ordenes.F(a[1]), Ordenes.F(a[2]), Ordenes.F(a[3]));
-                Zonas.VerdeAro = Ordenes.F(a[4]);
-                Zonas.VerdeTapa = Ordenes.F(a[5]);
-                Zonas.VerdeHumo = Ordenes.F(a[6]);
+                Zonas.Toxico = new Color(Ordenes.F(a[1]), Ordenes.F(a[2]), Ordenes.F(a[3]));
+                Zonas.ToxicoAro = Ordenes.F(a[4]);
+                Zonas.ToxicoTapa = Ordenes.F(a[5]);
+                Zonas.ToxicoHumo = Ordenes.F(a[6]);
                 return true;
             case "cura": Encantos.Cura(Motor.Hace(Encanto.Sangre, int.Parse(a[1])).Vida); return true;
             case "suave":
@@ -393,7 +393,17 @@ internal static class Prueba
             case "golpe":
                 Musica.Golpe(a[1], 1f);
                 return true;
-            case "sonido": Juego.Sonar(string.Join(" ", a[1..]), y.position + y.forward * 3f, 1f); return true;
+            case "sonido":
+                {
+                    var i = FMOD_StudioSystem._instance.PlayOneShot(string.Join(" ", a[1..]), y.position, 1f, null);
+                    i.getPlaybackState(out var es);
+                    i.getDescription(out var de);
+                    int ms = 0;
+                    if (i.isValid())
+                        de.getLength(out ms);
+                    Ordenes.Dice($"sonido {a[^1]}: válido {i.isValid()} estado {es} dura {ms} ms");
+                    return true;
+                }
             case "enemigos":
                 Sons.Gameplay.GameSetup.GameSetupManager.SetSetting(Sons.Gameplay.GameSetup.GameSetupManager.VailEnemySpawnKey, a[1] == "si");
                 Sons.Ai.Vail.VailWorldSimulation.Instance()._shouldSpawnEnemies = a[1] == "si";

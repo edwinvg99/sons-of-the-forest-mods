@@ -58,7 +58,7 @@ internal static class Ayuda
             case 0:
                 p.P(T("Diario", "Journal"), T("La próxima luna, las tumbas y tus armas encantadas.", "The next moon, the graves and your enchanted weapons."), 0, k);
                 p.P(T("Qué pasa", "What happens"), T("Cada tantos días sale una luna roja y atacan por oleadas donde estén reunidos. En la última sale un jefe.", "Every few days a blood moon rises and waves attack wherever you are gathered. A boss comes in the last one."));
-                p.P(T("Si ganan", "If you win"), T("Hay un cofre para cada jugador. Cada noche ganada hace la siguiente más dura y su cofre mejor.", "There is a chest for each player. Every night you win makes the next one harder and its chest better."));
+                p.P(T("Si ganan", "If you win"), T("Sale un cofre al lado de ustedes, con una parte para cada jugador. Cada noche ganada hace la siguiente más dura y su cofre mejor.", "A chest appears next to you, with a share for each player. Every night you win makes the next one harder and its chest better."));
                 p.P(T("Si amanece antes", "If the sun rises first"), T("Los enemigos se queman, pero no hay cofre.", "The enemies burn, but there is no chest."));
                 p.P(T("Adelantarla", "Calling it early"), T("En el diario, hoja «La luna», se puede llamar para esta noche.", "In the journal, on the moon page, you can call it for tonight."), 0, k);
                 p.P(T("Necesita enemigos", "It needs enemies"), T("En partidas sin enemigos no hay lunas ni tumbas.", "In games without enemies there are no moons or graves."));
@@ -71,6 +71,7 @@ internal static class Ayuda
                 p.P(T("Encontrarlas", "Finding them"), T("El diario dice hacia dónde está cada una y la puede marcar.", "The journal tells you where each one is and can mark it."), 0, k);
                 break;
             case 2:
+                p.P(T("Círculos en el suelo", "Circles on the ground"), T("El aro rojo a rayas avisa: sal antes de que se llene. Si te quemas o te envenenas, se ponen rojos los bordes de la pantalla.", "The striped red ring is a warning: get out before it fills. When you are burned or poisoned, the edges of the screen turn red."));
                 foreach (var j in _jefes)
                     p.P(Textos.De(j), Textos.Poder(j) + T($" Deja: {Textos.Reliquia(j)}, para el encanto de {Textos.De(Motor.De(j)).ToLower()}.", $" Drops: {Textos.Reliquia(j)}, for the {Textos.De(Motor.De(j)).ToLower()} enchantment."));
                 break;

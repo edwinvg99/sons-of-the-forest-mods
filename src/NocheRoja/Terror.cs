@@ -67,7 +67,7 @@ internal static class Terror
                 break;
             case Suceso.Ganada:
             case Suceso.Amanecio:
-                Musica.Golpe("amanece", .75f);
+                Musica.Golpe("amanece", 1f);
                 break;
             case Suceso.TumbaGanada:
                 Musica.Golpe("amanece", .5f);

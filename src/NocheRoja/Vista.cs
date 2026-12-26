@@ -53,7 +53,10 @@ internal static class Vista
         _que = 0;
         _cartel = null;
         _premio = null;
-        _suma = 0;
+        _suma = _pelea = 0;
+        _triunfoHasta = 0;
+        SigueAltar = false;
+        _mio = null;
         Rastro = 0;
         _marcas.Clear();
         _jefe = 0;
@@ -78,7 +81,7 @@ internal static class Vista
 
     private static float D2(Vector3 y, float x, float z) => (y.x - x) * (y.x - x) + (y.z - z) * (y.z - z);
 
-    private static void Poner_(char c, int a, int b, float x, float z, float ancho, float sube, Func<Vector3, GameObject> hacer)
+    private static void Poner_(char c, int a, int b, float x, float z, float ancho, float sube, Func<Vector3, GameObject> hacer, Vector3? fijo = null)
     {
         var y = LocalPlayer.Transform.position;
         float d = D2(y, x, z);
@@ -88,7 +91,7 @@ internal static class Vista
             if (d > (ancho < 1 ? 100f * 100f : 105f * 105f))
                 return;
             Modelos_();
-            p = new Puesto { P = Juego.Donde(x, z, ancho, c == 'c'), Nacio = Time.unscaledTime, Sube = sube };
+            p = new Puesto { P = fijo ?? Juego.Donde(x, z, ancho, c == 'c'), Nacio = Time.unscaledTime, Sube = sube };
             try
             {
                 p.G = hacer(p.P);
@@ -125,6 +128,17 @@ internal static class Vista
         foreach (var p in _p.Values)
             p.Sigue = false;
         _marcas.Clear();
+        _mio = null;
+        float lejos = 1e9f;
+        void Mio(Vector3 q, Jefe j)
+        {
+            float d = (q - y).sqrMagnitude;
+            if (d < lejos)
+            {
+                lejos = d;
+                _mio = (q, j);
+            }
+        }
         int que = 0;
         ushort num = 0;
         float mejor = 3.4f;
@@ -174,18 +188,30 @@ internal static class Vista
         {
             if (Encantos.Abierto(c))
                 continue;
-            Poner_('c', c.Num, 0, c.X + 2.3f, c.Z + 1.2f, .9f, .9f, q => Cofre_(c, q));
+            bool fijo = !float.IsNaN(c.Y);
+            float cx = c.X + (fijo ? 0 : 2.3f), cz = c.Z + (fijo ? 0 : 1.2f), cy = fijo ? c.Y : Juego.Alto(c.X, c.Z);
+            Poner_('c', c.Num, 0, cx, cz, .9f, .9f, q => Cofre_(c, q), fijo ? new Vector3(cx, cy, cz) : null);
             if (!_p.TryGetValue(('c', c.Num, 0), out var p))
             {
-                Marca(new Vector3(c.X, Juego.Alto(c.X, c.Z) + 1.5f, c.Z), T("Cofre", "Chest"), 0);
+                Marca(new Vector3(cx, cy + 1.5f, cz), T("Cofre", "Chest"), 0);
+                Mio(new Vector3(cx, cy, cz), c.Jefe);
                 continue;
             }
+            Mio(p.P, c.Jefe);
             Marca(p.P + Vector3.up * 1.3f, T("Cofre", "Chest"), 0);
             if (Apunta(p.P + Vector3.up * .4f, ref mejor))
             {
                 que = 2;
                 num = c.Num;
             }
+        }
+        if (SigueAltar)
+        {
+            Vector3? q = Altar_(y, out float da);
+            if (q == null || da < 4f)
+                SigueAltar = false;
+            else
+                Marca(q.Value + Vector3.up * 1.6f, T("Altar de sangre", "Blood altar"), 1);
         }
         List<(char, int, int)> fuera = null;
         foreach (var k in _p)
@@ -216,7 +242,29 @@ internal static class Vista
             || _premio != null
             || t < _sumaHasta
             || Zonas.Destello > 0
+            || Zonas.Hay
+            || t < _triunfoHasta
             || _jefe != 0);
+    }
+
+    /// <summary>El cofre sin abrir más cercano, para decir a cuánto está.</summary>
+    private static (Vector3 P, Jefe J)? _mio;
+    internal static bool SigueAltar;
+
+    internal static Vector3? Altar_(Vector3 y, out float d)
+    {
+        Vector3? m = null;
+        d = 1e9f;
+        foreach (var a in Juego.Altares.L)
+        {
+            float q = Vector3.Distance(new Vector3(a.x, a.y, a.z), y);
+            if (q < d)
+            {
+                d = q;
+                m = new Vector3(a.x, a.y, a.z);
+            }
+        }
+        return m;
     }
 
     private static void Solido(GameObject g, string cual)
@@ -327,8 +375,12 @@ internal static class Vista
         : c.Clase == 3 ? new Color(1f, .62f, .15f)
         : new Color(.95f, .80f, .45f);
         Pieza(t, "Halo", Cuadro, Zonas.Suma(col, .30f, 2), new Vector3(0, .5f, 0), Quaternion.identity, Vector3.one * 2.6f).AddComponent<Mira>();
+        for (int i = 0; i < 2; i++)
+            Pieza(t, "Haz", Cuadro, Zonas.Suma(col, HazLuz, 2), new Vector3(0, .4f, 0), Quaternion.Euler(0, i * 90, 0), new Vector3(1.5f, 26f, 1f)).GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         return g;
     }
+
+    internal static float HazLuz = .5f;
 
     // ---------- cada cuadro ----------
     private static int _que;
@@ -407,6 +459,11 @@ internal static class Vista
         if (!noche && !cerca)
             return;
         Terror.Suceso_(s, p);
+        if (s is Suceso.Empieza or Suceso.TumbaAbre)
+        {
+            _pelea = 0;
+            _triunfoHasta = 0;
+        }
         var lado = y.position + new Vector3(30, 8, 20);
         switch (s)
         {
@@ -434,10 +491,10 @@ internal static class Vista
                 Cartel(Textos.De(j), Textos.Poder(j), true, 7f);
                 break;
             case Suceso.CaeJefe:
-                Cartel(T($"{Textos.De((Jefe)d)} cayó", $"{Textos.De((Jefe)d)} is down"), T("Acaben con los que quedan.", "Finish off the rest."));
+                Cartel(T($"{Textos.De((Jefe)d)} cayó", $"{Textos.De((Jefe)d)} is down"), T($"{Textos.Reliquia((Jefe)d)}: estará en el cofre. Acaben con los que quedan.", $"{Textos.Reliquia((Jefe)d)}: it will be in the chest. Finish off the rest."), false, 6f);
                 break;
             case Suceso.Ganada:
-                Cartel(T("Aguantaron la noche roja", "You survived the blood moon"), T("Hay un cofre para cada jugador.", "There is a chest for every player."));
+                Triunfo(T($"¡Noche roja {d} superada!", $"Blood moon {d} survived!"), j, true);
                 break;
             case Suceso.Amanecio:
                 Cartel(T("Amaneció", "Dawn has come"), T("La luz los consume, pero no hay cofre.", "The light burns them away, but there is no chest."), true);
@@ -447,11 +504,133 @@ internal static class Vista
                 Juego.SonarLejos(Sonidos.Grito, p + Vector3.right * 20, 1f);
                 break;
             case Suceso.TumbaGanada:
-                Cartel(T("La tumba es suya", "The grave is yours"), T("Hay un cofre para cada jugador.", "There is a chest for every player."));
+                Triunfo(T("¡La tumba es suya!", "The grave is yours!"), j, false);
                 break;
             case Suceso.TumbaPierde:
                 Cartel(T("La tumba se cerró", "The grave has closed"), T("Pueden volver a intentarlo.", "You can try again."), true);
                 break;
+        }
+    }
+
+    // ---------- el resultado ----------
+    private static string _triunfo;
+    private static Jefe _triunfoJefe;
+    private static bool _triunfoNoche;
+    private static float _triunfoHasta, _triunfoNace;
+    private static int _pelea;
+
+    private static void Triunfo(string s, Jefe j, bool noche)
+    {
+        _triunfo = s;
+        _triunfoJefe = j;
+        _triunfoNoche = noche;
+        _triunfoNace = Time.unscaledTime;
+        _triunfoHasta = _triunfoNace + 16f;
+        _cartel = null;
+        var y = LocalPlayer.Transform.position;
+        Juego.Sonar(Sonidos.Logro, y, 1f);
+        if (noche)
+            Musica.Golpe("golpe4", .8f);
+    }
+
+    private static void Resultado(float an, float al, float t)
+    {
+        float a = Mathf.Clamp01(Mathf.Min((t - _triunfoNace) * 3f, _triunfoHasta - t)), w = 620, x = an / 2 - w / 2, y = al * .16f;
+        Color K(Color c)
+        {
+            c.a *= a;
+            return c;
+        }
+        bool jefe = _triunfoJefe != 0;
+        int n = 1 + (jefe ? 1 : 0) + (_triunfoNoche && Juego.M.Proxima >= 0 ? 1 : 0);
+        Caja(new Rect(x, y, w, 196), Capa(.88f * a));
+        Caja(new Rect(x, y, w, 3), K(Oro));
+        DiS(new Rect(x, y + 14, w, 40), _triunfo, Grande, K(Oro));
+        float c0 = x + 20, cw = (w - 40 - (n - 1) * 10) / n;
+        void Dato(string ic, Color col, string s, string s2)
+        {
+            Caja(new Rect(c0, y + 64, cw, 56), new Color(1, 1, 1, .06f * a));
+            Icono(new Rect(c0 + 10, y + 74, 36, 36), Tex(ic, false), K(col));
+            Di(new Rect(c0 + 56, y + 70, cw - 60, 24), s, Lienzo.Nombre, K(Color.white));
+            Di(new Rect(c0 + 56, y + 94, cw - 60, 18), s2, Menor, K(Claro));
+            c0 += cw + 10;
+        }
+        Dato("ic_alma", new Color(1f, .45f, .38f), T($"+{_pelea} almas", $"+{_pelea} souls"), T("ganadas en esta pelea", "earned in this fight"));
+        if (jefe)
+            Dato("ic_jefe", Textos.Color_((byte)_triunfoJefe), Textos.De(_triunfoJefe), T("jefe vencido", "boss defeated"));
+        if (_triunfoNoche && Juego.M.Proxima >= 0)
+            Dato("ic_luna", Sangre, T($"En {Math.Max(1, Juego.Faltan)} noches", $"In {Math.Max(1, Juego.Faltan)} nights"), T("vuelve la luna roja", "the red moon returns"));
+        if (_mio is not { } m)
+        {
+            Di(new Rect(x, y + 134, w, 44), T("Ya abriste tu cofre.", "You already opened your chest."), Centro, K(Claro));
+            return;
+        }
+        string que = m.J != 0
+        ? T($"Trae la reliquia {Textos.Reliquia(m.J)}, almas, munición y más.", $"It holds the {Textos.Reliquia(m.J)} relic, souls, ammo and more.")
+        : T("Trae almas, munición y más.", "It holds souls, ammo and more.");
+        Icono(new Rect(x + 28, y + 136, 42, 42), Tex("ic_cofre", false), K(Oro));
+        Di(new Rect(x + 86, y + 132, w - 100, 26), T($"Tu cofre está a {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))}: ábrelo con la {Comun.Manual.Tecla(Config.TeclaUsar.Value)}", $"Your chest is {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))} away: open it with {Comun.Manual.Tecla(Config.TeclaUsar.Value)}"), Lienzo.Nombre, K(Color.white));
+        Di(new Rect(x + 86, y + 158, w - 100, 20), que, Texto, K(Claro));
+    }
+
+    // ---------- el daño del suelo ----------
+    private static Texture2D _borde;
+    private static readonly List<(Vector3 P, Clase C, float R)> _peligros = new();
+    private static string Zona_(Clase c) =>
+    c switch { Clase.Veneno => T("Veneno", "Poison"), Clase.Fuego => T("Fuego", "Fire"), Clase.Rayo => T("Rayo", "Lightning"), _ => T("Golpe", "Slam") };
+
+    private static void Peligro(float an, float al, float k)
+    {
+        if (Zonas.Golpe > 0)
+        {
+            if (_borde == null)
+            {
+                const int L = 64;
+                var d = new Color32[L * L];
+                for (int j = 0; j < L; j++)
+                    for (int i = 0; i < L; i++)
+                    {
+                        float u = (i + .5f) / L * 2 - 1, v = (j + .5f) / L * 2 - 1;
+                        d[j * L + i] = new Color32(255, 255, 255, (byte)(255 * Mathf.SmoothStep(0, 1, Mathf.Clamp01((Mathf.Sqrt(u * u * u * u + v * v * v * v) - .45f) / .75f))));
+                    }
+                _borde = new Texture2D(L, L, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+                _borde.SetPixels32(d);
+                _borde.Apply(false, true);
+            }
+            GUI.color = new Color(.95f, .03f, .02f, Zonas.Golpe * .95f);
+            GUI.DrawTexture(new Rect(0, 0, an, al), _borde);
+            GUI.color = Color.white;
+        }
+        if (!Zonas.Hay)
+            return;
+        float pulso = .75f + .25f * Mathf.Sin(Time.unscaledTime * 11f);
+        if (Zonas.Dentro != 0)
+        {
+            string s = Zonas.Ya
+            ? T($"¡{Zona_(Zonas.Dentro)}! Sal de ahí", $"{Zona_(Zonas.Dentro)}! Get out of there")
+            : T($"¡Sal del círculo! Viene: {Zona_(Zonas.Dentro).ToLower()}", $"Get out of the circle! Incoming: {Zona_(Zonas.Dentro).ToLower()}");
+            float w = Lienzo.Nombre.CalcSize(new GUIContent(s)).x + 74, x = an / 2 - w / 2, y = al * .70f;
+            Caja(new Rect(x, y, w, 44), new Color(.30f, .01f, .01f, .86f));
+            Caja(new Rect(x, y, w, 3), new Color(1f, .12f, .08f, pulso));
+            Caja(new Rect(x, y + 41, w, 3), new Color(1f, .12f, .08f, pulso));
+            Icono(new Rect(x + 12, y + 7, 30, 30), Tex("ic_calavera", false), new Color(1f, .25f, .2f, pulso));
+            Di(new Rect(x + 54, y + 6, w - 58, 32), s, Lienzo.Nombre, Color.white);
+        }
+        Zonas.Peligros(_peligros);
+        var cam = LocalPlayer.MainCam;
+        var yo = LocalPlayer.Transform.position;
+        foreach (var (p, c, r) in _peligros)
+        {
+            float d = Vector3.Distance(p, yo);
+            if (d < r || d > 45f)
+                continue;
+            var v = cam.WorldToScreenPoint(p + Vector3.up * 1.1f);
+            if (v.z < .5f)
+                continue;
+            float e = Mathf.Clamp(300f / v.z, 20f, 44f), x = v.x / k, z = (Screen.height - v.y) / k;
+            Redonda(new Rect(x - 40, z - e / 2 - 6, 80, e + 28), new Color(.20f, .01f, .01f, .78f));
+            Icono(new Rect(x - e / 2, z - e / 2, e, e), Tex("ic_calavera", false), new Color(1f, .30f, .24f, pulso));
+            DiS(new Rect(x - 80, z + e / 2, 160, 18), Zona_(c), MenorC, Color.white);
         }
     }
 
@@ -538,6 +717,7 @@ internal static class Vista
     internal static void Suma(int n)
     {
         float t = Time.unscaledTime;
+        _pelea += n;
         _suma = t < _sumaHasta ? _suma + n : n;
         _sumaHasta = t + 3f;
     }
@@ -546,13 +726,18 @@ internal static class Vista
     {
         _premio = new();
         foreach (var c in l)
-            _premio.Add((Ventana.Icon(c.Id), $"{Nombre(c.Id)} x{c.N}", Color.white));
+            _premio.Add((Ventana.Icon(c.Id) ?? Tex("ic_cofre", false), $"{Textos.Cosa(c.Id)} x{c.N}", Color.white));
         _premio.Add((Tex("ic_alma", false), T($"{almas} almas", $"{almas} souls"), new Color(1f, .45f, .38f)));
         if (j != 0)
             _premio.Add((Tex("ic_r" + (byte)j, false), T($"Reliquia: {Textos.Reliquia(j)}", $"Relic: {Textos.Reliquia(j)}"), Textos.Color_((byte)j)));
-        _premioHasta = Time.unscaledTime + 10f;
+        _premioPie = j == 0 ? null
+        : Juego.Altares.L.Count == 0 ? T($"{Textos.Reliquia(j)}: construye un altar de sangre para encantar un arma con {Textos.De(Motor.De(j)).ToLower()}.", $"{Textos.Reliquia(j)}: build a blood altar to enchant a weapon with {Textos.De(Motor.De(j)).ToLower()}.")
+        : T($"{Textos.Reliquia(j)}: llévala a tu altar de sangre para encantar un arma con {Textos.De(Motor.De(j)).ToLower()}.", $"{Textos.Reliquia(j)}: take it to your blood altar to enchant a weapon with {Textos.De(Motor.De(j)).ToLower()}.");
+        _premioHasta = Time.unscaledTime + 14f;
+        _triunfoHasta = 0;
     }
 
+    private static string _premioPie;
     internal static readonly Color Sangre = new(.93f, .24f, .20f), Hueso = new(.90f, .86f, .78f);
     private static Color Capa(float a) =>
     new(.055f, .025f, .022f, a);
@@ -600,8 +785,13 @@ internal static class Vista
                     DiS(new Rect(x - 110, z + 29, 220, 18), Textos.Metros(d), MenorC, col);
                 }
             }
-            if (Config.Panel.Value) Pelea(an, al, t);
-            if (_que != 0) Letrero(an, al);
+            Peligro(an, al, k);
+            if (Config.Panel.Value)
+                Pelea(an, al, t);
+            if (_que != 0)
+                Letrero(an, al);
+            if (t < _triunfoHasta && _cartel == null)
+                Resultado(an, al, t);
             if (_cartel != null)
             {
                 float a = Mathf.Clamp01(Mathf.Min(_cartelHasta - t, (_cartelDura - (_cartelHasta - t)) * 3f)), y = al * .17f, w = Mathf.Max(480, Centro.CalcSize(new GUIContent(_cartel2)).x + 60);
@@ -621,6 +811,13 @@ internal static class Vista
                     Icono(new Rect(x + 6, y + 2, 28, 28), i, i != null && i.name.StartsWith("ic_") ? c : Color.white);
                     Di(new Rect(x + 42, y + 6, w - 48, 20), s, Texto, c);
                     y += 35;
+                }
+                if (_premioPie != null)
+                {
+                    float pw = Centro.CalcSize(new GUIContent(_premioPie)).x + 40;
+                    Caja(new Rect(an / 2 - pw / 2, y + 4, pw, 34), Capa(.84f));
+                    Caja(new Rect(an / 2 - pw / 2, y + 36, pw, 2), Oro);
+                    Di(new Rect(an / 2 - pw / 2, y + 4, pw, 32), _premioPie, Centro, Color.white);
                 }
             }
             else if (t < _sumaHasta)

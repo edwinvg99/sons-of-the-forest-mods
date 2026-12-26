@@ -9,7 +9,7 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 ## Qué hace
 
 - **Noches rojas.** Empiezan a las 8:30 de la noche, donde estén reunidos, y avisan esa mañana. Cada una que sobrevives hace la siguiente más dura, y su cofre mejor.
-- **Tumbas malditas** por toda la isla, de tres niveles. Profana una, sobrevive a lo que sale y quédate con el botín.
+- **Tumbas malditas** por toda la isla, de tres niveles. Profana una, sobrevive a lo que sale y quédate con el botín: munición, accesorios, medicinas y explosivos, nunca las armas (desde 1.8.0).
 - **Cinco jefes con poderes:** uno deja nubes de veneno, otro marca dónde caerá el rayo, otro llama refuerzos, otro prende el suelo y otro se cura con cada mordida.
 - **Cinco encantos** para tus armas cuerpo a cuerpo: veneno, rayo en cadena, segador, fuego y sangre. Se pagan con almas y reliquias de los jefes.
 - **Armas reforzadas** (desde la 1.3.0): gastando solo almas, hasta +30 % de daño, además del encanto.
@@ -18,6 +18,8 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Música y sonidos que van metiendo miedo:** tambores que crecen con la oleada, un silencio antes de cada jefe, un latido cuando estás muy herido y respiraciones cerca de las tumbas.
 - **Un diario (F4)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
 - **Llámala tú.** Desde la versión 1.4.0, el panel de `F4` tiene botones para que la luna roja salga esta noche, empiece ya o amanezca. Solo quien aloja.
+- **El peligro se entiende** (desde 1.8.0). Un aro rojo a rayas y una calavera marcan cada círculo en el suelo. Si te hace daño, los bordes de la pantalla se ponen rojos y se oye.
+- **Un resultado al ganar** (desde 1.8.0): almas ganadas, el jefe vencido y a cuánto está tu cofre. El de la noche roja sale a tu lado, con un haz de luz.
 - **Se puede mover** (desde 1.7.0). Mantén la tecla de desmontar del juego mirando el altar y elige otro sitio.
 
 ## Cómo se juega

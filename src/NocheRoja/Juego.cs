@@ -66,6 +66,8 @@ internal sealed class MundoJuego : IMundo
         Juego.Firme(x, z, libre) && !Juego.Construido(new Vector3(x, Juego.Alto(x, z), z), libre);
     public bool Item(int id) =>
     Juego.Existe(id);
+    public (float X, float Y, float Z)? Junto(float x, float z) =>
+    Juego.Junto(x, z);
 }
 internal static class Juego
 {
@@ -214,6 +216,61 @@ internal static class Juego
             break;
         }
         return _donde[(x, z, ancho, cielo)] = q;
+    }
+
+    /// <summary>Un hueco a un par de pasos de quien esté parado en ese punto y en su mismo piso: sirve igual en el suelo que sobre una plataforma en el agua.</summary>
+    internal static (float X, float Y, float Z)? Junto(float x, float z)
+    {
+        Vector3? de = null;
+        foreach (var p in Gente)
+            if ((p.x - x) * (p.x - x) + (p.z - z) * (p.z - z) < 1f)
+                de = p;
+        if (de == null)
+            return null;
+        var yo = de.Value;
+        try
+        {
+            if (_agua == 0)
+                _agua = LocalPlayer.WaterLevelSensor._waterLayerMask.value;
+        }
+        catch { }
+        int k = ~(LayerMask.GetMask("Player", "LocalPlayer", "Ignore Raycast", "Water", "Character", "Pusher", "PickUp") | _agua);
+        bool Moja(Vector3 q) => Physics.Raycast(new Vector3(q.x, q.y + 12f, q.z), Vector3.down, 11.95f, _agua, QueryTriggerInteraction.Collide);
+        float nivel = yo.y;
+        if (Physics.Raycast(yo + Vector3.up, Vector3.down, out var h0, 3.5f, k, QueryTriggerInteraction.Ignore)
+        && !Moja(h0.point))
+            nivel = h0.point.y;
+        bool Piso(float a, float b, out Vector3 q)
+        {
+            q = default;
+            if (!Physics.Raycast(new Vector3(a, nivel + 1.7f, b), Vector3.down, out var h, 3f, k, QueryTriggerInteraction.Ignore)
+            || h.normal.y < .92f
+            || Mathf.Abs(h.point.y - nivel) > 1.2f)
+                return false;
+            q = h.point;
+            return true;
+        }
+        for (int i = 14; i < 150; i++)
+        {
+            float a = i * 2.4f, r = .55f * Mathf.Sqrt(i);
+            if (!Piso(x + Mathf.Cos(a) * r, z + Mathf.Sin(a) * r, out var c) || Moja(c))
+                continue;
+            bool bien = true;
+            for (int e = 0; e < 4 && bien; e++)
+                bien = Piso(c.x + (e < 2 ? .6f : -.6f), c.z + (e % 2 == 0 ? .6f : -.6f), out var q)
+                && Mathf.Abs(q.y - c.y) < .22f;
+            if (!bien)
+                continue;
+            if (Physics.CheckSphere(c + Vector3.up * .95f, .65f, k, QueryTriggerInteraction.Ignore)
+                || Physics.Linecast(new Vector3(yo.x, nivel + 1.1f, yo.z), c + Vector3.up * .8f, k, QueryTriggerInteraction.Ignore))
+                continue;
+            foreach (var p in Gente)
+                if ((p - c).sqrMagnitude < 1.5f)
+                    bien = false;
+            if (bien)
+                return (c.x, c.y, c.z);
+        }
+        return null;
     }
 
     // ---------- entrar, salir, guardar ----------

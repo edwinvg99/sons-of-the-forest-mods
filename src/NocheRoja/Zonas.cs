@@ -18,8 +18,10 @@ internal static class Zonas
         internal float Radio, Desde, Aviso, Dura, Dano, ProxDano, ProxHumo;
         internal bool Dio;
         internal GameObject G;
-        internal Mesh Aro, Disco;
+        internal Mesh Aro, Aro2, Disco;
+        internal MeshRenderer Uno, Dos;
         internal int Banda;
+        internal bool Cambio;
     }
 
     private sealed class Humo
@@ -56,17 +58,37 @@ internal static class Zonas
             if (r.G != null)
                 UnityEngine.Object.Destroy(r.G);
         _rayos.Clear();
-        Destello = 0;
+        Destello = Golpe = 0;
+        Dentro = 0;
     }
 
     /// <summary>De 0 a 1: el blanco que deja un rayo cercano.</summary>
     internal static float Destello;
+    /// <summary>De 0 a 1: el rojo en los bordes cuando algo del suelo hace daño. Dentro: en qué círculo se está parado; Ya: si está quemando o apenas avisa.</summary>
+    internal static float Golpe;
+    internal static Clase Dentro;
+    internal static bool Ya;
+    internal static bool Hay =>
+    _z.Count > 0 || Golpe > 0;
+    private static float _proxQueja;
+
+    /// <summary>Dónde poner la calavera de cada círculo que hace daño.</summary>
+    internal static void Peligros(List<(Vector3 P, Clase C, float R)> l)
+    {
+        l.Clear();
+        foreach (var z in _z)
+            if (z.C != Clase.Grito)
+                l.Add((z.P, z.C, z.Radio));
+    }
+
+    // Rojo siempre quiere decir «sal de ahí». El segundo color dice qué es: morado el veneno, azul el rayo, naranja el fuego.
+    private static readonly Color Alerta = new(1f, .06f, .03f);
     private static float N() =>
-        (float)_az.NextDouble();
-    internal static Color Verde = new(0, .90f, .06f);
-    internal static float VerdeAro = 1f, VerdeTapa = .95f, VerdeHumo = .30f;
+    (float)_az.NextDouble();
+    internal static Color Toxico = new(.62f, .08f, .95f);
+    internal static float ToxicoAro = 1.6f, ToxicoTapa = .85f, ToxicoHumo = 1.3f;
     private static Color De(Clase c) =>
-    c switch { Clase.Veneno => Verde, Clase.Rayo => new(.35f, .60f, 1f), Clase.Fuego => new(1f, .38f, .06f), _ => new(1f, .10f, .06f) };
+    c switch { Clase.Veneno => Toxico, Clase.Rayo => new(.35f, .60f, 1f), Clase.Fuego => new(1f, .38f, .06f), _ => new(1f, .10f, .06f) };
 
     // ---------- los materiales que suman luz: no son luces y casi no cuestan ----------
     private static Texture2D _nube, _punto;
@@ -247,7 +269,7 @@ internal static class Zonas
         if (c == Clase.Grito)
             Juego.SonarLejos(Sonidos.Grito, p, 1f);
         else if (aviso > 0)
-            Juego.Sonar(Sonidos.Marca, p, .5f);
+            Juego.Sonar(Sonidos.Marca, p, (y.position - p).sqrMagnitude < radio * radio ? 1f : .5f);
     }
 
     // El aviso se tiende sobre el terreno, así no se corta en las laderas. El disco se llena por bandas, del centro al borde.
@@ -268,24 +290,33 @@ internal static class Zonas
             z.Aro = Malla(z, l => (V(l, z.Radio * .94f), V(l, z.Radio)), Suma(c, 3f, 0));
             return;
         }
-        z.Aro = Malla(z, l => (V(l, z.Radio - .16f), V(l, z.Radio)), z.C == Clase.Veneno ? Suma(c, VerdeAro, 0, VerdeTapa) : Suma(c, 3f, 0, .8f));
+        z.Aro = Malla(z, l => (V(l, z.Radio - .34f), V(l, z.Radio)), Suma(Alerta, 3f, 0, .9f), 0);
+        z.Uno = _puesto;
+        z.Aro2 = Malla(z, l => (V(l, z.Radio - .34f), V(l, z.Radio)), z.C == Clase.Veneno ? Suma(c, ToxicoAro, 0, ToxicoTapa)
+        : z.C == Clase.Golpe ? Suma(new Color(.16f, .01f, .01f), 1f, 0, .9f)
+        : Suma(c, 2f, 0, .8f), 1);
+        z.Dos = _puesto;
         var v = new Vector3[Lados * (Bandas + 1)];
         for (int n = 0; n <= Bandas; n++)
             for (int l = 0; l < Lados; l++)
                 v[n * Lados + l] = V(l, z.Radio * n / Bandas);
         z.Disco = new Mesh { hideFlags = HideFlags.HideAndDontSave, name = "NocheDisco", vertices = v };
         z.Banda = 0;
-        Poner_(z, z.Disco, Suma(c, .22f, 0, .45f));
+        Poner_(z, z.Disco, Suma(c, z.C == Clase.Veneno ? .34f : .22f, 0, .5f));
         Llenar(z, z.Aviso <= 0 ? 1 : 0);
     }
 
-    private static Mesh Malla(Zona z, Func<int, (Vector3, Vector3)> f, Material m)
+    private static MeshRenderer _puesto; /// <summary>«par»: solo los tramos de un color, para que el aro quede a rayas como una cinta de peligro.</summary>
+
+    private static Mesh Malla(Zona z, Func<int, (Vector3, Vector3)> f, Material m, int par = -1)
     {
         var v = new Vector3[Lados * 2];
         var t = new int[Lados * 6];
         for (int l = 0; l < Lados; l++)
         {
             (v[l], v[Lados + l]) = f(l);
+            if (par >= 0 && l / 2 % 2 != par)
+                continue;
             int s = (l + 1) % Lados, k = l * 6;
             t[k] = l;
             t[k + 1] = Lados + l;
@@ -303,7 +334,8 @@ internal static class Zonas
     private static void Poner_(Zona z, Mesh x, Material m)
     {
         var g = Pieza(z.G.transform, "n", x, m, Vector3.zero, Quaternion.identity, Vector3.one);
-        g.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        _puesto = g.GetComponent<MeshRenderer>();
+        _puesto.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
     private static void Llenar(Zona z, float k)
@@ -335,6 +367,8 @@ internal static class Zonas
             UnityEngine.Object.Destroy(z.G);
         if (z.Aro != null)
             UnityEngine.Object.Destroy(z.Aro);
+        if (z.Aro2 != null)
+            UnityEngine.Object.Destroy(z.Aro2);
         if (z.Disco != null)
             UnityEngine.Object.Destroy(z.Disco);
     }
@@ -350,6 +384,10 @@ internal static class Zonas
     {
         if (Destello > 0)
             Destello = Mathf.Max(0, Destello - Time.deltaTime * 3f);
+        if (Golpe > 0)
+            Golpe = Mathf.Max(0, Golpe - Time.deltaTime * 1.7f);
+        Dentro = 0;
+        Ya = false;
         if (_z.Count == 0 && _h.Count == 0 && _rayos.Count == 0)
             return;
         float t = Time.time;
@@ -381,10 +419,21 @@ internal static class Zonas
                 continue;
             }
             Llenar(z, ya ? 1 : e / z.Aviso);
-            if (!ya)
-                continue;
+            bool cam2 = (int)(e / (ya ? .45f : .16f)) % 2 == 1;
+            if (cam2 != z.Cambio && z.Uno != null && z.Dos != null)
+            {
+                z.Cambio = cam2;
+                (z.Uno.sharedMaterial, z.Dos.sharedMaterial) = (z.Dos.sharedMaterial, z.Uno.sharedMaterial);
+            }
             float dx = yo.x - z.P.x, dz = yo.z - z.P.z;
             bool dentro = dx * dx + dz * dz < z.Radio * z.Radio && Mathf.Abs(yo.y - z.P.y) < 3.2f;
+            if (dentro && (ya || !Ya))
+            {
+                Dentro = z.C;
+                Ya = ya;
+            }
+            if (!ya)
+                continue;
             if (!z.Dio)
             {
                 z.Dio = true;
@@ -407,7 +456,7 @@ internal static class Zonas
                 if (z.C == Clase.Fuego)
                     Soltar(p, Vector3.up * (1.2f + N()), .55f + N() * .4f, .9f, .15f, Suma(new Color(1f, .33f + _az.Next(3) * .04f, .05f), 1.6f, 1));
                 else
-                    Soltar(p, Vector3.up * .35f, 1.7f, .9f, 2.3f, Suma(De(Clase.Veneno), VerdeHumo, 1));
+                    Soltar(p, Vector3.up * .35f, 1.7f, .9f, 2.3f, Suma(De(Clase.Veneno), ToxicoHumo, 1));
             }
         }
         for (int i = _h.Count - 1; i >= 0; i--)
@@ -470,11 +519,18 @@ internal static class Zonas
             Dolio += n;
         }
         catch { }
+        Golpe = Mathf.Min(1f, Mathf.Max(Golpe, .62f) + n * .02f);
+        if (Time.time < _proxQueja)
+            return;
+        _proxQueja = Time.time + 1.25f;
+        Juego.Sonar(Sonidos.Dolor, LocalPlayer.MainCamTr.position, 1f);
+        if (Dentro is Clase.Veneno or Clase.Fuego)
+            Juego.Sonar(Dentro == Clase.Fuego ? Sonidos.Fuego : Sonidos.Gas, LocalPlayer.Transform.position, .9f);
     }
 }
 /// <summary>Los del propio juego.</summary>
 internal static class Sonidos
 {
     internal const string Trueno = "event:/SotF Events/Ambient/Thunder/thunder_close", Lejos = "event:/SotF Events/Ambient/Thunder/thunder_distant";
-    internal static string Grito = "event:/mutants/mutant_jack/old_female_01/old_female_01_scream_at_player_threaten", Tierra = "event:/combat/weapons/rock/rock_smash", Marca = "event:/mutants/creepies/armsy/armsy_whoosh", Chispa = "event:/SotF Events/player sounds/Weapons/stun Gun/StunGun Fire", Golpe = "event:/combat/CannibalWeapons/heavy_club_hits_tree", Fuego = "event:/fire/fire_built_start", Gas = "event:/fire/dynamite/dynamite_light", Cofre = "event:/SotF Events/player sounds/Interactable Props/Crates Plastic/Crate_b_Open", Encanta = "event:/combat/weapons/artifact/artifact_turn_off";
+    internal static string Grito = "event:/mutants/mutant_jack/old_female_01/old_female_01_scream_at_player_threaten", Tierra = "event:/combat/weapons/rock/rock_smash", Marca = "event:/mutants/creepies/armsy/armsy_whoosh", Chispa = "event:/SotF Events/player sounds/Weapons/stun Gun/StunGun Fire", Golpe = "event:/combat/CannibalWeapons/heavy_club_hits_tree", Fuego = "event:/fire/fire_built_start", Gas = "event:/fire/dynamite/dynamite_light", Cofre = "event:/SotF Events/player sounds/Interactable Props/Crates Plastic/Crate_b_Open", Dolor = "event:/player/player_vox/player_hurt", Logro = "event:/ui/ingame/ui_upgrade_success", Encanta = "event:/combat/weapons/artifact/artifact_turn_off";
 }

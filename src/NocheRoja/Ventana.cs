@@ -97,6 +97,11 @@ internal static class Ventana
                 }
                 if (!_armas.Contains(_sel))
                     _sel = _armas.Count > 0 ? _armas[0] : 0;
+                if (!_junto)
+                {
+                    _pide = ManualPlanos.Cuesta(Obra.Id).Select(x => (x.Item1, x.Item2, Encantos.Cuantos(x.Item1).Tiene)).ToArray();
+                    _altar = Vista.Altar_(LocalPlayer.Transform.position, out _altarA);
+                }
                 if (Hoja == 4)
                     foreach (var a in Motor.Tienda)
                         _bolsa[a.Id] = Encantos.Cuantos(a.Id);
@@ -119,10 +124,81 @@ internal static class Ventana
     }
 
     private static readonly Color Rojo_ = Vista.Sangre, Carta = new(.115f, .075f, .070f, 1f), Papel = new(.065f, .040f, .038f, .975f), Fila_ = new(.19f, .10f, .09f, 1f);
-    private const float W = 1040, H = 660;
+    private const float W = 1040, H = 660, Falta_ = 84;
+    private static (int Id, int N, int Hay)[] _pide = Array.Empty<(int, int, int)>();
+    private static Vector3? _altar;
+    private static float _altarA;
+
+    /// <summary>Lejos del altar no se puede encantar ni comprar: se dice arriba, en grande, con lo que cuesta o hacia dónde queda.</summary>
+    private static void Falta(Rect c)
+    {
+        Caja(c, new Color(.34f, .06f, .06f));
+        Caja(new Rect(c.x, c.y, 5, c.height), Rojo_);
+        Icono(new Rect(c.x + 20, c.y + 16, 44, 44), Modelos.Tex("ic_tumba", false), Color.white);
+        if (_altar == null)
+        {
+            Di(new Rect(c.x + 82, c.y + 10, 500, 28), T("Te falta un altar de sangre", "You need a blood altar"), Nombre, Color.white);
+            Di(new Rect(c.x + 82, c.y + 36, 520, 34), T("Sin él no se puede encantar ni comprar. Constrúyelo desde el libro de planos, hoja «Noche roja», y ábrelo con la ", "Without it you cannot enchant or buy. Build it from the blueprint book, “Blood moon” page, and open it with ") + Manual.Tecla(Config.TeclaUsar.Value) + ".", Pie_, Claro);
+            float x = c.xMax - 14 - _pide.Length * 124;
+            foreach (var (id, n, hay) in _pide)
+            {
+                Caja(new Rect(x, c.y + 11, 116, 54), new Color(0, 0, 0, .28f));
+                Icono(new Rect(x + 6, c.y + 18, 38, 38), Icon(id), Color.white);
+                Di(new Rect(x + 50, c.y + 16, 64, 22), $"{hay} / {n}", Nombre, hay >= n ? Verde : Rojo);
+                Di(new Rect(x + 50, c.y + 38, 64, 18), Modelos.Nombre(id), Menor, Claro);
+                x += 124;
+            }
+            return;
+        }
+        var yo = LocalPlayer.Transform.position;
+        Di(new Rect(c.x + 82, c.y + 10, 640, 28), T($"Tu altar está a {Textos.Metros(_altarA)} al {Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}", $"Your altar is {Textos.Metros(_altarA)} {Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}"), Nombre, Color.white);
+        Di(new Rect(c.x + 82, c.y + 38, 640, 22), T("Aquí puedes mirar, pero se encanta y se compra junto a él.", "You can look from here, but you enchant and buy next to it."), Texto, Claro);
+        if (Boton(new Rect(c.xMax - 190, c.y + 21, 174, 34), Vista.SigueAltar ? T("Siguiendo", "Tracking") : T("Marcar el altar", "Mark the altar"), true, Vista.SigueAltar))
+            Vista.SigueAltar = !Vista.SigueAltar;
+    }
+
+    private static GUIStyle _pie;
+    private static GUIStyle Pie_ =>
+    _pie ??= new GUIStyle(Menor) { wordWrap = true, alignment = TextAnchor.UpperLeft };
+
+    /// <summary>Por qué no se puede; null si sí. Un botón gris siempre lo explica al pulsarlo.</summary>
+    private static string Por(int almas, byte rel = 0, int cuantas = 0)
+    {
+        if (!_junto)
+            return _altar == null
+            ? T("Primero construye un altar de sangre: está en el libro de planos, hoja «Noche roja».", "Build a blood altar first: it is in the blueprint book, “Blood moon” page.")
+            : T("Acércate a tu altar de sangre para hacerlo.", "Get next to your blood altar to do this.");
+        int f = almas - Encantos.Almas, r = rel == 0 ? 0 : cuantas - Encantos.Reliquias[rel];
+        if (r > 0)
+            return T($"Te falta: {Textos.Reliquia((Jefe)rel)} ×{r}. La deja {Textos.De((Jefe)rel)} en su cofre, o la cambias por {Motor.PrecioReliquia} almas en la Tienda.", $"Missing: {Textos.Reliquia((Jefe)rel)} ×{r}. {Textos.De((Jefe)rel)} leaves it in the chest, or trade {Motor.PrecioReliquia} souls for it in the Shop.");
+        return f > 0
+        ? T($"Te faltan {f} almas. Salen de los enemigos de la noche roja y de las tumbas.", $"You are {f} souls short. Enemies from blood moons and graves give them.")
+        : null;
+    }
+
+    private static bool Si(Rect r, string s, string no)
+    {
+        if (no == null)
+            return Boton(r, s, true);
+        Boton(r, s, false);
+        var e = Event.current;
+        if (e.type == EventType.MouseDown && e.button == 0 && r.Contains(e.mousePosition))
+        {
+            e.Use();
+            Dice(no, Rojo);
+        }
+        return false;
+    }
+
+    private static string Precio(int n) =>
+        _junto && Encantos.Almas < n
+        ? T($"{n} almas · faltan {n - Encantos.Almas}", $"{n} souls · {n - Encantos.Almas} short")
+        : T($"{n} almas", $"{n} souls");
 
     internal static void Dibujar(float an, float al)
     {
+        bool falta = !_junto && Hoja is (0 or 4);
+        float mas = falta ? Falta_ : 0, H = Ventana.H + mas;
         var r = new Rect((an - W) / 2, (al - H) / 2, W, H);
         Caja(r, Papel);
         Caja(new Rect(r.x, r.y, W, 3), Rojo_);
@@ -147,6 +223,11 @@ internal static class Ventana
             Icono(new Rect(x, y + 9, 26, 26), Modelos.Tex("ic_r" + i, false), n > 0 ? Textos.Color_(i) : new Color(1, 1, 1, .22f));
             Di(new Rect(x + 32, y + 8, 116, 28), $"{Textos.Reliquia((Jefe)i)}: {n}", Texto, n > 0 ? Color.white : Tenue);
         }
+        if (falta)
+        {
+            Falta(new Rect(r.x + 20, y + 52, W - 40, 76));
+            y += mas;
+        }
         var z = new Rect(r.x + 20, y + 56, W - 40, r.yMax - y - 56 - 44);
         switch (Hoja)
         {
@@ -166,12 +247,8 @@ internal static class Ventana
                 Tienda(z);
                 break;
         }
-        string pie = _dice != null && Time.unscaledTime < _diceHasta ? _dice
-            : Hoja is not (0 or 4) ? ""
-            : Juego.Altares.L.Count == 0 && !_junto ? T("Construye un altar de sangre para encantar y comprar (libro de planos, hoja Noche roja).", "Build a blood altar to enchant and buy (blueprint book, Blood moon page).")
-            : !_junto ? T("Para encantar y comprar hay que estar junto al altar.", "You need to be next to the altar to enchant and buy.")
-            : "";
-        Di(new Rect(r.x + 24, r.yMax - 36, W - 48, 24), pie, Texto, pie == _dice ? _diceColor : Ambar);
+        string pie = _dice != null && Time.unscaledTime < _diceHasta ? _dice : "";
+        Di(new Rect(r.x + 24, r.yMax - 36, W - 48, 24), pie, Centro, _diceColor);
     }
 
     private static void Armas(Rect z)
@@ -226,9 +303,9 @@ internal static class Ventana
             Di(new Rect(x + an - 236, y + 62, 220, 30), T("Al máximo", "Maxed out"), Derecha, Metal);
         else
         {
-            Icono(new Rect(x + an - 262, y + 66, 20, 20), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
-            Di(new Rect(x + an - 238, y + 65, 60, 22), cu.ToString(), Texto, Encantos.Almas >= cu ? Color.white : Rojo);
-            if (Boton(new Rect(x + an - 170, y + 60, 154, 32), T($"Reforzar: +{Mas(re + 1)} %", $"Reinforce: +{Mas(re + 1)}%"), _junto && Encantos.Almas >= cu)
+            Icono(new Rect(x + an - 276, y + 66, 20, 20), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
+            Di(new Rect(x + an - 252, y + 65, 78, 22), $"{Encantos.Almas} / {cu}", Texto, Encantos.Almas >= cu ? Color.white : Rojo);
+            if (Si(new Rect(x + an - 170, y + 60, 154, 32), T($"Reforzar: +{Mas(re + 1)} %", $"Reinforce: +{Mas(re + 1)}%"), Por(cu))
             && Encantos.Reforzar(_sel))
                 Dice(T($"{Modelos.Nombre(_sel)}: +{Mas(re + 1)} % de daño", $"{Modelos.Nombre(_sel)}: +{Mas(re + 1)}% damage"), Metal);
         }
@@ -251,15 +328,15 @@ internal static class Ventana
                 Di(new Rect(c.xMax - 236, c.y + 20, 220, 30), T("Al máximo", "Maxed out"), Derecha, col);
             else
             {
-                Icono(new Rect(c.xMax - 262, c.y + 14, 20, 20), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
-                Di(new Rect(c.xMax - 238, c.y + 13, 60, 22), p.Almas.ToString(), Texto, Encantos.Almas >= p.Almas ? Color.white : Rojo);
-                Icono(new Rect(c.xMax - 262, c.y + 38, 20, 20), Modelos.Tex("ic_r" + i, false), col);
-                Di(new Rect(c.xMax - 238, c.y + 37, 60, 22), p.Reliquias.ToString(), Texto, Encantos.Reliquias[i] >= p.Reliquias ? Color.white : Rojo);
+                Icono(new Rect(c.xMax - 276, c.y + 14, 20, 20), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
+                Di(new Rect(c.xMax - 252, c.y + 13, 78, 22), $"{Encantos.Almas} / {p.Almas}", Texto, Encantos.Almas >= p.Almas ? Color.white : Rojo);
+                Icono(new Rect(c.xMax - 276, c.y + 38, 20, 20), Modelos.Tex("ic_r" + i, false), col);
+                Di(new Rect(c.xMax - 252, c.y + 37, 78, 22), $"{Encantos.Reliquias[i]} / {p.Reliquias}", Texto, Encantos.Reliquias[i] >= p.Reliquias ? Color.white : Rojo);
                 bool cambia = p.Nivel == 1 && ya.E != 0, seguro = cambia && _seguro == (_sel, i) && Time.unscaledTime < _seguroHasta;
-                if (Boton(new Rect(c.xMax - 170, c.y + 20, 154, 32), p.Nivel > 1 ? T("Mejorar", "Upgrade")
+                if (Si(new Rect(c.xMax - 170, c.y + 20, 154, 32), p.Nivel > 1 ? T("Mejorar", "Upgrade")
                 : seguro ? T("¿Seguro?", "Sure?")
                 : cambia ? T("Reemplazar", "Replace")
-                : T("Encantar", "Enchant"), _junto && Encantos.Puede(_sel, e)))
+                : T("Encantar", "Enchant"), Por(p.Almas, i, p.Reliquias)))
                     if (cambia && !seguro)
                     {
                         _seguro = (_sel, i);
@@ -289,7 +366,7 @@ internal static class Ventana
             Icono(new Rect(c.x + 14, c.y + 10, 34, 34), Modelos.Tex("ic_r" + i, false), col);
             Di(new Rect(c.x + 58, c.y + 8, w - 62, 20), Textos.Reliquia((Jefe)i), Texto, Color.white);
             Di(new Rect(c.x + 58, c.y + 28, w - 62, 18), T("Para: ", "For: ") + Textos.De((Encanto)i), Menor, Tenue);
-            if (Boton(new Rect(c.x + 14, c.y + 54, w - 26, 28), T($"1 por {Motor.PrecioReliquia} almas", $"1 for {Motor.PrecioReliquia} souls"), _junto && Encantos.Almas >= Motor.PrecioReliquia)
+            if (Si(new Rect(c.x + 14, c.y + 54, w - 26, 28), Precio(Motor.PrecioReliquia), Por(Motor.PrecioReliquia))
                 && Encantos.Canjear((Jefe)i))
                 Dice(T($"Reliquia: {Textos.Reliquia((Jefe)i)}", $"Relic: {Textos.Reliquia((Jefe)i)}"), col);
         }
@@ -311,7 +388,7 @@ internal static class Ventana
             : n.Length > 18 ? Menor
             : Texto, Color.white);
             Di(new Rect(c.x + 62, c.y + 23, a4 - 66, 17), T($"Llevas {t} de {cabe}", $"You have {t} of {cabe}"), Menor, Tenue);
-            if (Boton(new Rect(c.x + 62, c.y + 42, a4 - 72, 24), si ? T($"{a.Precio} almas", $"{a.Precio} souls") : T("No te cabe", "No room"), _junto && si && Encantos.Almas >= a.Precio)
+            if (Si(new Rect(c.x + 62, c.y + 42, a4 - 72, 24), si ? Precio(a.Precio) : T("No te cabe", "No room"), si ? Por(a.Precio) : T($"No te cabe más: {n}.", $"You cannot carry more: {n}."))
                 && Encantos.Comprar(i))
             {
                 _proxCuenta = 0;
