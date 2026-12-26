@@ -390,6 +390,7 @@ internal static class Juego
         P(typeof(Construction.AllowStructureDamageValidator), "Validate", typeof(Tropas), nameof(Tropas.PuedeRomper), false);
         P(typeof(Sons.Crafting.Structures.ScrewStructureDestruction), "IImpactReceiver_OnImpact", typeof(Tropas), nameof(Tropas.AntesDeRomper), true);
         P(typeof(Sons.Ai.Vail.VailActor), "OnAttackDamageSuccess", typeof(Tropas), nameof(Tropas.AlMorder), false);
+        P(typeof(Sons.Ai.Vail.Group), "Run", typeof(Tropas), nameof(Tropas.AntesDeElegir), true);
         P(typeof(Sons.Player.InventoryProps), "InitializeCallback", typeof(Encantos), nameof(Encantos.AlEmpunar), false);
     }
 

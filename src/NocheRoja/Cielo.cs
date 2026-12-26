@@ -1,6 +1,7 @@
 // Copyright (c) 2026 edwingg. Todos los derechos reservados / All rights reserved.
 // El cielo de la noche roja: el color, la niebla y la luna. Al terminar todo queda como el juego lo tenía.
 using System;
+using Comun;
 using Il2CppInterop.Runtime;
 using RedLoader;
 using Sons.Atmosphere;
@@ -24,8 +25,9 @@ internal static class Cielo
     internal static float Prueba_ = -1;
     private static ColorAdjustments _c;
     internal static Color Filtro, Bruma;
-    internal static float Expo = 1.2f, Ve = 230f, Luz = 2f, Ambiente = .75f;
-    private static float _dim = 1;
+    internal static float Expo = 1.2f, Ve = 230f, Luz = 2f, Ambiente = .75f, Lejos = 9000f, Grande = 46f, Alta = 22f, Brillo = .95f, HaloLuz = .3f;
+    private static float _dim = 1, _diam = .5f;
+    private static Color _brilla;
     private static IndirectLightingController _i;
 
     /// <summary>El rojo depende del filtro de color que tenga puesto cada quien: con el verde hace falta mucho más para que se note.</summary>
@@ -51,6 +53,7 @@ internal static class Cielo
     internal static void Olvidar()
     {
         _k = 0;
+        Disco();
         _puso = -1;
         Luna(0);
         if (_v != null)
@@ -84,14 +87,19 @@ internal static class Cielo
 
     internal static void Paso()
     {
+        Cambia();
+        Disco();
+    }
+
+    private static void Cambia()
+    {
         float q = Quiere() * Config.Cielo.Value;
         if (_k == q && q == 0)
         {
-            if (_puso > 0)
+            if (_puso >= 0)
             {
-                _puso = 0;
-                Zonas.Tono(1);
-                if (_v != null)
+                _puso = -1;
+                Zonas.Tono(1); /* con > 0 nunca entraba: el último paso ya deja 0, y la luna del juego se quedaba cambiada */ if (_v != null)
                     _v.enabled = false;
                 Luna(0);
             }
@@ -174,6 +182,8 @@ internal static class Cielo
         catch { }
     }
 
+    private static bool Gigante => Config.Luna.Value;
+
     private static void Luna(float k)
     {
         try
@@ -191,13 +201,17 @@ internal static class Cielo
                 {
                     _faz = h.surfaceTint;
                     _dim = h.lightDimmer;
+                    _diam = h.angularDiameter;
+                    _brilla = h.flareTint;
                 }
                 _tomada = true;
             }
             l.color = Color.Lerp(_luna, new Color(1f, .40f, .32f), k);
             if (h != null)
             {
-                h.surfaceTint = Color.Lerp(_faz, new Color(1f, .10f, .05f), k);
+                bool ida = k > 0 && Gigante;
+                h.surfaceTint = ida ? Color.black : Color.Lerp(_faz, new Color(1f, .10f, .05f), k);
+                h.flareTint = ida ? Color.black : _brilla;
                 h.lightDimmer = Mathf.Lerp(_dim, _dim * Luz, k);
             }
             if (k <= 0)
@@ -212,6 +226,103 @@ internal static class Cielo
             }
         }
     }
+
+    // ---------- la luna gigante ----------
+    // Capa 2: el juego no dibuja la capa normal a más de 150 m; la 2 no tiene límite.
+    // La del juego se esconde y en su lugar va un disco con el mapa lunar de la NASA: sale de donde está la luna, crece y baja hasta asomarse detrás de los árboles. Son dos cuadros sin luz propia: no cuesta.
+    private static GameObject _disco, _halo;
+    private static Material _md, _mh;
+    private static bool _sinLuna;
+
+    private static void Disco()
+    {
+        bool hay = _k > .01f && Gigante && _luces != null && _luces._moonLightHdData != null && !_sinLuna;
+        if (!hay)
+        {
+            if (_disco != null && _disco.activeSelf)
+            {
+                _disco.SetActive(false);
+                _halo.SetActive(false);
+            }
+            return;
+        }
+        if (_disco == null && !Crear())
+        {
+            _sinLuna = true;
+            return;
+        }
+        if (!_disco.activeSelf)
+        {
+            _disco.SetActive(true);
+            _halo.SetActive(true);
+        }
+        var cam = LocalPlayer.MainCam;
+        if (cam == null)
+            return;
+        float k = Mathf.SmoothStep(0, 1, _k);
+        var d = -_luces._moonLightHdData.transform.forward;
+        float alto = Mathf.Asin(Mathf.Clamp(d.y, -1, 1)) * Mathf.Rad2Deg, giro = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+        float baja = Mathf.Clamp(Alta + (alto - 40) * .25f, Alta - 6, Alta + 8);
+        var q = Quaternion.Euler(-Mathf.Lerp(alto, baja, k), giro, 0);
+        float lejos = Mathf.Min(cam.farClipPlane * .9f, Lejos), t = 2 * lejos * Mathf.Tan(Mathf.Lerp(_diam, Grande, k) * .5f * Mathf.Deg2Rad);
+        var y = cam.transform.position;
+        var a = _disco.transform;
+        a.rotation = q;
+        a.position = y + q * Vector3.forward * lejos;
+        a.localScale = new Vector3(t, t, 1);
+        a = _halo.transform;
+        a.rotation = q;
+        a.position = y + q * Vector3.forward * (lejos * 1.02f);
+        a.localScale = new Vector3(t * 2.7f, t * 2.7f, 1);
+        float luz = Mathf.Lerp(.35f, 1f, k);
+        float b = Brillo * luz, o = HaloLuz * k;
+        _md.SetColor("_UnlitColor", new Color(b, b, b, 1));
+        _mh.SetColor("_UnlitColor", new Color(o, o * .05f, o * .03f, 1));
+    }
+
+    private static bool Crear()
+    {
+        try
+        {
+            using var s = typeof(Cielo).Assembly.GetManifestResourceStream("luna.jpg");
+            if (s == null)
+                return false;
+            var b = new byte[s.Length];
+            for (int n = 0, r; n < b.Length && (r = s.Read(b, n, b.Length - n)) > 0; n += r) { }
+            var t = new Texture2D(2, 2, TextureFormat.RGB24, true) { name = "NocheRojaLuna", hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp, anisoLevel = 1 };
+            if (!ImageConversion.LoadImage(t, b, true))
+                return false;
+            _md = new Material(Zonas.Suma(Color.white, 1f, 0)) { name = "NocheRojaLuna", hideFlags = HideFlags.HideAndDontSave, renderQueue = 2999 };
+            _mh = new Material(Zonas.Suma(Color.white, 1f, 2)) { name = "NocheRojaHalo", hideFlags = HideFlags.HideAndDontSave, renderQueue = 2998 };
+            foreach (var m in new[] { _md, _mh })
+            {
+                m.DisableKeyword("_ENABLE_FOG_ON_TRANSPARENT");
+                m.DisableKeyword("_EMISSIVE_COLOR_MAP");
+                m.SetColor("_EmissiveColor", Color.black);
+                m.SetFloat("_AlphaRemapMin", 0);
+                m.SetFloat("_AlphaRemapMax", 1);
+            }
+            _mh.SetTexture("_UnlitColorMap", _mh.GetTexture("_EmissiveColorMap"));
+            _md.SetTexture("_UnlitColorMap", t); // sin neblina no existe la versión del material con brillo propio: la imagen va en el color
+            _halo = Modelos.Pieza(null, "NocheRojaHalo", Modelos.Cuadro, _mh, Vector3.zero, Quaternion.identity, Vector3.one);
+            _disco = Modelos.Pieza(null, "NocheRojaLuna", Modelos.Cuadro, _md, Vector3.zero, Quaternion.identity, Vector3.one);
+            foreach (var g in new[] { _halo, _disco })
+            {
+                g.layer = 2;
+                g.hideFlags = HideFlags.HideAndDontSave;
+                UnityEngine.Object.DontDestroyOnLoad(g);
+                var r = g.GetComponent<MeshRenderer>();
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            return true;
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning("[Noche] luna gigante: " + ex.Message);
+            return false;
+        }
+    }
 #if PRUEBA
     internal static void Retono()
     {
@@ -224,6 +335,37 @@ internal static class Cielo
         _i.indirectDiffuseLightingMultiplier.Override(Ambiente);
         _i.reflectionLightingMultiplier.Override(Mathf.Sqrt(Ambiente));
         Zonas.Tono(Mathf.Pow(2, -Expo * .8f));
+    }
+
+    internal static string QueLuna() =>
+        $"tam {Grande} alta {Alta} brillo {Brillo} halo {HaloLuz} k {_k} hay {_disco != null} lejos {LocalPlayer.MainCam?.farClipPlane} sin {_sinLuna} capas {string.Join(",", System.Linq.Enumerable.Select(System.Linq.Enumerable.Range(0, 32), i =>
+        {
+            try
+            {
+                return LocalPlayer.MainCam.layerCullDistances[i].ToString("F0");
+            }
+            catch
+            {
+                return "?";
+            }
+        }))} mascara {LocalPlayer.MainCam.cullingMask:X} activa {_disco?.activeInHierarchy} vis {_disco?.GetComponent<MeshRenderer>().isVisible} pos {_disco?.transform.position} esc {_disco?.transform.localScale} tex {_md?.GetTexture("_UnlitColorMap")?.width} col {_md?.GetColor("_EmissiveColor")} pases {_md?.GetShaderPassEnabled("ForwardOnly")}";
+
+    internal static void MiraLuna(float baja)
+    {
+        RLog.Msg("[NocheRoja] " + Que());
+        if (_luces == null)
+            Buscar();
+        var l = _luces;
+        if (_disco == null || !_disco.activeSelf)
+        {
+            if (l == null)
+                return;
+            var g = Quaternion.LookRotation(-l._moonLightHdData.transform.forward).eulerAngles;
+            LocalPlayer.SetLookRotation(Quaternion.Euler(g.x, g.y, 0));
+            return;
+        }
+        var q = _disco.transform.rotation.eulerAngles;
+        LocalPlayer.SetLookRotation(Quaternion.Euler(q.x + baja, q.y, 0));
     }
 
     internal static string Que() =>

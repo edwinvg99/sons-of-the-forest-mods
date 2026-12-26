@@ -22,7 +22,7 @@ internal static class Tropas
         internal WorldSimActor A;
         internal VailActor R;
         internal byte Quien;
-        internal float Nacio, Perdido, Empuja, Lejos, ProxCuerpo, Vida = 1;
+        internal float Nacio, Perdido, Empuja, Lejos, ProxCuerpo, Vida = 1, Salud = 1, Fuera;
         internal bool Jefe, Vestido;
     }
 
@@ -30,7 +30,8 @@ internal static class Tropas
     {
         internal Batalla B;
         internal readonly List<Vivo> V = new();
-        internal float Ultimo, Poder, ProxVuelta;
+        internal float Ultimo, Poder, ProxVuelta, Empezo, Accion;
+        internal bool Marcan;
         internal int Turno;
         internal byte Oleada;
     }
@@ -43,6 +44,9 @@ internal static class Tropas
     internal static void Olvidar()
     {
         _g.Clear();
+        _bravos.Clear();
+        _tipo.Clear();
+        _planes.Clear();
         _prox = 0;
         _calma = 0;
     }
@@ -71,7 +75,8 @@ internal static class Tropas
 
     internal static void Abre(Batalla b)
     {
-        if (De(b) == null) _g.Add(new Grupo { B = b, Ultimo = Time.unscaledTime });
+        if (De(b) == null)
+            _g.Add(new Grupo { B = b, Ultimo = Time.unscaledTime, Empezo = Time.unscaledTime, Accion = Time.unscaledTime });
     }
 
     internal static float Cerca(Vector3 p, out Vector3 quien)
@@ -270,6 +275,7 @@ internal static class Tropas
             return;
         _prox = t + .5f;
         Venenos(t);
+        _bravos.Clear();
         if (Juego.M.Batallas.Count == 0)
             return;
         Cuidar();
@@ -284,6 +290,7 @@ internal static class Tropas
             Una(b, g, t);
         }
         JefeAviso();
+        UltimosAviso();
     }
 
     private static void Una(Batalla b, Grupo g, float t)
@@ -291,7 +298,8 @@ internal static class Tropas
         if (b.Oleada != g.Oleada)
         {
             g.Oleada = b.Oleada;
-            g.Ultimo = t;
+            g.Ultimo = g.Empezo = g.Accion = t;
+            g.Marcan = false;
         }
         int total = _g.Sum(x => x.V.Count);
         if (b.Paso == global::NocheRoja.Paso.Pelea && total < Config.Tope.Value)
@@ -321,13 +329,16 @@ internal static class Tropas
                     b.Faltan.Dequeue();
             }
         }
+        // ya no falta nadie por salir: cuando quedan pocos, o nadie cae ni recibe daño en un rato, se señalan a todos y vienen más rápido
+        bool fin = Final(b);
+        if (fin && t - g.Empezo > 10f && (g.V.Count <= 3 || t - g.Accion > 20f)) g.Marcan = true;
         for (int i = g.V.Count - 1; i >= 0; i--)
         {
             var v = g.V[i];
             if (Muerto(v))
             {
                 g.V.RemoveAt(i);
-                g.Ultimo = t;
+                g.Ultimo = g.Accion = t;
                 if (v.Jefe)
                 {
                     Juego.DaAlmas(10);
@@ -370,36 +381,183 @@ internal static class Tropas
                 if (h != null)
                 {
                     h.SetCurrentValue(h.GetMax() * Mathf.Max(.05f, v.Vida));
+                    v.Salud = v.Vida;
                     v.Vida = 1;
                 }
             }
-            if (d < 20f || v.Jefe)
+            if (r != null && (!v.Jefe || v.Vestido))
+            {
+                float s = Mathf.Clamp01(r.GetHealth() / Mathf.Max(1, r.GetMaxHealth()));
+                if (s < v.Salud - .004f)
+                    g.Accion = t;
+                v.Salud = s;
+            }
+            if (d < (v.Jefe ? 30f : 20f))
                 v.Lejos = 0;
             else if (v.Lejos == 0)
                 v.Lejos = t;
-            else if (t - v.Lejos > 7f && t > g.ProxVuelta)
+            else if (t - v.Lejos > (v.Jefe ? 12f : g.Marcan ? 3f : 7f) && t > g.ProxVuelta)
             {
                 g.ProxVuelta = t + 1.5f;
                 if (Acercar(b, g, v, r, q, t))
                     continue;
             }
+            // el que no logra llegar se va, para que la oleada no se trabe. Quien los tiene encima, aunque esté encerrado, no se libra de ellos
+            if ((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z) < 144f)
+                v.Fuera = 0;
+            else if (v.Fuera == 0)
+                v.Fuera = t;
+            else if (fin && !v.Jefe && t - v.Nacio > 6f)
+            {
+                float tope = g.V.Count <= 3 ? 30f : 60f;
+                if (t - v.Fuera > tope && t - g.Accion > tope)
+                {
+                    Marca(Clase.Sale, p, 1.2f, 0, 1, 0);
+                    Quitar(v);
+                    g.V.RemoveAt(i);
+                    Idos++;
+                    continue;
+                }
+            }
+            if (r != null && t - v.Nacio > 1.5f && (g.Marcan || v.Jefe && v.Vestido)) Bravo(r, d);
             if (t > v.Empuja && t - v.Nacio > 1.2f && d > 5f)
             {
-                v.Empuja = t + 2.5f;
+                v.Empuja = t + (g.Marcan ? 1.2f : 2.5f);
                 Azuzar(v, r, q);
             }
         }
         // los últimos a veces se esconden: pasado un rato sin que caiga nadie, la oleada termina
         if (b.Paso == global::NocheRoja.Paso.Pelea
             && b.Faltan.Count == 0
-            && g.V.Count is > 0 and <= 2
+            && g.V.Count is > 0 and <= 3
             && !g.V.Any(v => v.Jefe)
-            && t - g.Ultimo > 70f)
+            && t - g.Accion > 70f)
         {
             foreach (var v in g.V)
                 Quitar(v);
             g.V.Clear();
             g.Ultimo = t;
+        }
+    }
+
+    // ---------- los últimos y el jefe no se escapan ----------
+    private static readonly Dictionary<IntPtr, bool> _bravos = new();
+    private static readonly string[] _maniobra = { "Taunt", "Stalk", "Curious", "Cautious", "Watch Enemy", "Alert Others", "Back Away", "Circle", "Idle Face" };
+    private static readonly Dictionary<IntPtr, byte> _tipo = new();
+    private static readonly string[] _huye = { "Eat ", "Tree", "Flee", "Leave Combat", "Disengage", "Hide", "Increase Distance", "Back Away", "Step Back", "Lost Enemy", "Lost Sight", "Onto Rock", "Watch Enemy", "Circle", "Retreat", "Run Away", "Drag", "Cautious", "Taunt", "Mourn", "Dance", "Head Home", "Effigy", "Rescue", "Stalk", "Run Behind", "Steal", "Curious", "Alert Others", "Command Others", "Distant Yell", "Idle", "Explore", "the Muddy", "Knock On", "Noise", "React to Body" }, _vaya = { "Run To Attack", "Heavy Run To Attack", "Run To Enemy", "Run To Belly Attack", "Run Attack Frank", "Move Closer", "Move To Enemy", "Flank or Approach Enemy", "Flank Enemy Run", "Run To Fight", "Flank Enemy" }, _pegue = { "Attack", "Attack Lunge", "Jump Attack" };
+
+    /// <summary>1 si es escaparse o perder tiempo (comerse a un caído, treparse, esconderse), 2 si es pelear, 3 si es rodear: solo se le deja a quien no tiene otra forma de acercarse.</summary>
+    private static byte Tipo(Group g)
+    {
+        if (g == null)
+            return 1;
+        if (_tipo.TryGetValue(g.Pointer, out byte v))
+            return v;
+        string n = g.Name() ?? "";
+        return _tipo[g.Pointer] = (byte)(!n.StartsWith("Cross ")
+        && !n.StartsWith("Scary ")
+        && _huye.Any(x => n.Contains(x, StringComparison.OrdinalIgnoreCase))
+        ? _maniobra.Any(x => n.Contains(x, StringComparison.OrdinalIgnoreCase)) ? 3 : 1
+        : 2);
+    }
+
+    /// <summary>El juego elige qué hace cada enemigo; a estos se les niega lo que los aleja, y elige otra cosa.</summary>
+    public static bool AntesDeElegir(Group __instance, VailActor actor, ref bool __result)
+    {
+        try
+        {
+            if (_bravos.Count == 0 || actor == null || !_bravos.TryGetValue(actor.Pointer, out bool va))
+                return true;
+            byte q = Tipo(__instance);
+            if (q == 2 || q == 3 && !va)
+                return true;
+            __result = false;
+            Negados++;
+            return false;
+        }
+        catch
+        {
+            return true;
+        }
+    }
+
+    internal static int Negados;
+    private static readonly Dictionary<IntPtr, (Group[] Pega, Group[] Va)> _planes = new();
+
+    /// <summary>Si está distraído, se le manda acercarse o pegar.</summary>
+    private static void Bravo(VailActor r, float d)
+    {
+        try
+        {
+            var c = r._controller;
+            if (c == null)
+                return;
+            if (!_planes.TryGetValue(c.Pointer, out var s))
+            {
+                var l = c.GetStateSet(State.Combat)?.GetGroups();
+                var todos = new Dictionary<string, Group>();
+                for (int i = 0; l != null && i < l.Count; i++)
+                {
+                    var q = l[i]?.GetGroup();
+                    if (q != null)
+                        todos[q.Name() ?? ""] = q;
+                }
+                Group[] De(string[] n) => n.Where(todos.ContainsKey).Select(x => todos[x]).ToArray();
+                _planes[c.Pointer] = s = (De(_pegue), De(_vaya));
+            }
+            _bravos[r.Pointer] = s.Va.Length > 0;
+            var g = r.GetActiveGroup();
+            if (g != null && Tipo(g) == 2) return;
+            foreach (var q in d < 6f ? s.Pega.Concat(s.Va) : s.Va.Concat(s.Pega)) if (r.TryRunGroup(q)) return;
+        }
+        catch (Exception ex)
+        {
+            if (!_dicho)
+            {
+                _dicho = true;
+                RLog.Warning("[Noche] bravo: " + ex);
+            }
+        }
+    }
+
+    private static bool Final(Batalla b) =>
+        b.Paso == global::NocheRoja.Paso.Pelea
+        && b.Faltan.Count == 0
+        && !(b.Ultima && b.Jefe != 0 && !b.JefeFuera);
+
+    internal static int Idos;
+    internal static bool SinVuelta;
+
+    /// <summary>Dónde están los últimos, dos veces por segundo. Empieza como un aviso del jefe de ninguna pelea: una versión anterior lo deja pasar.</summary>
+    private static void UltimosAviso()
+    {
+        foreach (var g in _g)
+        {
+            if (!g.Marcan || g.V.Count == 0 || !Final(g.B))
+                continue;
+            var m = new MemoryStream();
+            var w = new BinaryWriter(m);
+            w.Write((byte)200);
+            w.Write((ushort)0);
+            w.Write(0UL);
+            w.Write((ushort)0);
+            w.Write(g.B.Num);
+            w.Write(g.B.Oleada);
+            int n = Math.Min(8, g.V.Count);
+            w.Write((byte)n);
+            for (int i = 0; i < n; i++)
+            {
+                var v = g.V[i];
+                var p = Pos(v);
+                w.Write(v.R == null ? 0UL : IdRed(v.R));
+                w.Write(p.x);
+                w.Write(p.y);
+                w.Write(p.z);
+                w.Write(v.Jefe);
+            }
+            var b = m.ToArray();
+            Juego.Red.Mando?.Rapido(b);
+            Vista.JefeRapido(b);
         }
     }
 
@@ -455,10 +613,14 @@ internal static class Tropas
     /// <summary>El que se queda rondando lejos se hunde y sale de la tierra más cerca, con la vida que llevaba.</summary>
     private static bool Acercar(Batalla b, Grupo g, Vivo v, VailActor r, Vector3 q, float t)
     {
-        float vida = r == null ? 1 : Mathf.Clamp01(r.GetHealth() / Mathf.Max(1, r.GetMaxHealth()));
-        for (int i = 0; i < 24; i++)
+        if (SinVuelta)
+            return false;
+        float vida = v.Salud, hay = Vector3.Distance(Pos(v), q);
+        for (int i = 0; i < 48; i++)
         {
-            double a = _az.NextDouble() * 6.283, d = 10 + _az.NextDouble() * 7;
+            double a = _az.NextDouble() * 6.283, d = i < 24 ? 10 + _az.NextDouble() * 7 : 17 + _az.NextDouble() * 12;
+            if (i >= 24 && d > hay - 6)
+                continue;
             float x = q.x + (float)(Math.Cos(a) * d), z = q.z + (float)(Math.Sin(a) * d), y = Juego.Alto(x, z);
             if (!Juego.Firme(x, z)
             || Mathf.Abs(y - q.y) > 7f
@@ -473,6 +635,7 @@ internal static class Tropas
             Quitar(v);
             v.A = n.A;
             v.R = null;
+            v.Vestido = false;
             v.Nacio = t;
             v.Lejos = 0;
             v.Vida = vida;
@@ -807,6 +970,214 @@ internal static class Tropas
         return n;
     }
 
+    internal static int Deja(int n)
+    {
+        int hay = _g.Sum(g => g.V.Count(v => !v.Jefe));
+        foreach (var g in _g)
+        {
+            g.B.Faltan.Clear();
+            foreach (var v in g.V)
+            {
+                if (hay <= n || v.Jefe)
+                    continue;
+                var a = Real(v);
+                if (a != null)
+                    a.DamageActor(99999f, false);
+                else
+                    VailWorldSimulation.Instance().OnActorDied(v.A, false);
+                hay--;
+            }
+        }
+        return hay;
+    }
+
+    /// <summary>Como si se hubieran quedado trabados: a esa distancia, a la espalda.</summary>
+    /// <summary>Prueba: mira al enemigo que está a esa distancia o más (el jefe primero), con el punto de mira un poco abajo.</summary>
+    internal static void Encara(float min, float baja)
+    {
+        var y = LocalPlayer.MainCamTr.position;
+        Vector3? q = null;
+        float m = 1e9f;
+        foreach (var g in _g)
+            foreach (var v in g.V)
+            {
+                var a = Real(v);
+                if (a == null)
+                    continue;
+                float d = Vector3.Distance(a.transform.position, y);
+                if (d < min)
+                    continue;
+                if (v.Jefe)
+                    d -= 1000;
+                if (d < m)
+                {
+                    m = d;
+                    q = a.transform.position;
+                }
+            }
+        if (q != null)
+            LocalPlayer.SetLookRotation(Quaternion.LookRotation(q.Value + Vector3.up * baja - y));
+    }
+
+    /// <summary>Prueba: pone a los enemigos en abanico delante de la cámara, mirando al jugador.</summary>
+    internal static void Coloca(float d, float abre, float giro)
+    {
+        var y = LocalPlayer.Transform.position;
+        var f = LocalPlayer.MainCamTr.forward;
+        float base_ = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg + giro;
+        int n = 0, i = 0;
+        foreach (var g in _g)
+            foreach (var v in g.V)
+                if (Real(v) != null)
+                    n++;
+        foreach (var g in _g)
+            foreach (var v in g.V)
+            {
+                var a = Real(v);
+                if (a == null)
+                    continue;
+                float t = n < 2 ? 0 : i / (n - 1f) - .5f, r = d * (v.Jefe ? .8f : 1 + (i % 2) * .28f);
+                if (v.Jefe)
+                    t = 0;
+                i++;
+                var p = y + Quaternion.Euler(0, base_ + t * abre, 0) * Vector3.forward * r;
+                p.y = Juego.Alto(p.x, p.z);
+                a.SnapToNavMesh(p, 0);
+                a.SetPositionAndRotation(p, Quaternion.LookRotation(new Vector3(y.x - p.x, 0, y.z - p.z)), true);
+            }
+    }
+
+    /// <summary>Prueba: el primero a Planta_ metros y el resto en el coro (giro, distancia), quietos en su sitio y mirando al jugador; los cuerpos de jefe, con la talla del jefe.</summary>
+    internal static float Planta_, PlantaGiro;
+    internal static readonly List<(byte Quien, float Giro, float D)> Coro = new();
+
+    internal static void Planta()
+    {
+        var y = LocalPlayer.Transform.position;
+        var libres = new List<(byte Quien, float Giro, float D)>(Coro);
+        foreach (var g in _g)
+            foreach (var v in g.V)
+            {
+                var a = Real(v);
+                if (a == null || a._isDead)
+                    continue;
+                int n = libres.FindIndex(x => x.Quien == v.Quien);
+                if (n < 0)
+                    continue;
+                var (_, giro, d) = libres[n];
+                libres.RemoveAt(n);
+                if (!v.Vestido)
+                {
+                    v.Vestido = true;
+                    foreach (Jefe j in Enum.GetValues(typeof(Jefe)))
+                        if ((int)j > 0 && Motor.Cuerpo(j) == v.Quien)
+                            a.SetScaleMult(Talla(j));
+                }
+                var p = y + Quaternion.Euler(0, PlantaGiro + giro, 0) * Vector3.forward * d;
+                p.y = Juego.Alto(p.x, p.z);
+                a.SetPositionAndRotation(p, Quaternion.LookRotation(new Vector3(y.x - p.x, 0, y.z - p.z)), true);
+            }
+    }
+
+    internal static void Clavar(float d)
+    {
+        var y = LocalPlayer.Transform;
+        int i = 0;
+        foreach (var g in _g)
+            foreach (var v in g.V)
+            {
+                var a = Real(v);
+                if (a == null)
+                    continue;
+                var p = y.position + Quaternion.Euler(0, 150 + 25 * i++, 0) * Vector3.forward * d;
+                p.y = Juego.Alto(p.x, p.z);
+                a.transform.position = p;
+            }
+    }
+
+    internal static string QueHace(VailActor a)
+    {
+        try
+        {
+            return a?.GetActiveGroup()?.Name() ?? "-";
+        }
+        catch (Exception ex)
+        {
+            return ex.Message;
+        }
+    }
+
+    internal static void Grupos()
+    {
+        foreach (var g in _g)
+            foreach (var v in g.V)
+            {
+                var a = Real(v);
+                if (a == null)
+                    continue;
+                var s = new List<string>();
+                var set = a._controller.GetStateSet(State.Combat);
+                var l = set.GetGroups();
+                for (int i = 0; i < l.Count; i++)
+                {
+                    var q = l[i].GetGroup();
+                    if (q == null)
+                        continue;
+                    float n = -1;
+                    try
+                    {
+                        n = StateSet.CalculateGroupScore(a, q);
+                    }
+                    catch { }
+                    s.Add($"{q.Name()}:{q.GetPriority()}:{n:F0}{(a.GroupInCooldown(q) ? "*" : "")}{(q.IsSequenceOnly ? "s" : "")}");
+                }
+                RLog.Msg($"[Grupos] {(VailActorTypeId)v.Quien} hace {QueHace(a)} | {string.Join(" ", s)}");
+            }
+    }
+
+    internal static void Nombres()
+    {
+        var s = VailWorldSimulation.Instance();
+        foreach (byte q in Motor.Gente.SelectMany(x => x).Distinct())
+        {
+            var a = s.GetPrefabForActorType((VailActorTypeId)q);
+            if (a == null)
+                continue;
+            var l = a._controller.GetStateSet(State.Combat)?.GetGroups();
+            var n = new List<string>();
+            for (int i = 0; l != null && i < l.Count; i++)
+            {
+                var g = l[i].GetGroup();
+                if (g != null)
+                    n.Add(g.Name() + (Tipo(g) == 1 ? "(-)" : ""));
+            }
+            RLog.Msg($"[Nombres] {q} {(VailActorTypeId)q}: {string.Join(" / ", n)}");
+        }
+    }
+
+    internal static void Corre(string que)
+    {
+        foreach (var g in _g)
+            foreach (var v in g.V)
+            {
+                var a = Real(v);
+                if (a == null)
+                    continue;
+                var l = a._controller.GetStateSet(State.Combat).GetGroups();
+                for (int i = 0; i < l.Count; i++)
+                {
+                    var q = l[i].GetGroup();
+                    if (q != null && q.Name() == que)
+                    {
+                        Ordenes.Dice($"{(VailActorTypeId)v.Quien} {q.Name()}: {a.TryRunGroup(q)}");
+                        break;
+                    }
+                }
+            }
+    }
+
+    internal static string Tiempos() =>
+        string.Join(" ", _g.Select(g => $"[{g.B.Num} oleada {g.B.Oleada} {g.B.Paso} vivos {g.V.Count} marcan {g.Marcan} sin daño {Time.unscaledTime - g.Accion:F0} s, idos {Idos}, vueltas {Vueltas}, negados {Negados}: {string.Join(", ", g.V.Select(v => $"{(v.Jefe ? "JEFE " : "")}{v.Quien} a {Cerca(Pos(v), out _):F0} m salud {v.Salud:F2} {QueHace(v.R)}"))}]"));
     internal static List<Vivo> Todos() =>
         _g.SelectMany(g => g.V).ToList();
     internal static VailActor R(Vivo v) =>

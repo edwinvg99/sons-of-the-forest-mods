@@ -18,8 +18,10 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<int> CuantasTumbas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<int> DiasTumba { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Cielo { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Luna { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Panel { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Marcas { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Ultimos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Ambiente { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> Tecla { get; private set; }
@@ -45,8 +47,10 @@ public static class Config
         DiasTumba.SetRange(1, 30);
         Cielo = Category.CreateEntry("cielo", 1f, T("Fuerza del cielo rojo", "Red sky strength"), T("0 lo deja como siempre.", "0 leaves it as usual."));
         Cielo.SetRange(0f, 1f);
+        Luna = Category.CreateEntry("luna_gigante", true, T("Luna gigante", "Giant moon"), T("La luna sale enorme y roja detrás de los árboles.", "The moon rises huge and red behind the trees."));
         Panel = Category.CreateEntry("panel", true, T("Mostrar la pelea en pantalla", "Show the fight on screen"), T("Oleada, cuántos quedan y la vida del jefe.", "Wave, enemies left and boss health."));
         Marcas = Category.CreateEntry("marcas", true, T("Marcas en el mundo", "World markers"), T("Señala el cofre y la tumba que estés rastreando.", "Points to the chest and the grave you are tracking."));
+        Ultimos = Category.CreateEntry("ultimos", true, T("Señalar a los últimos enemigos", "Point to the last enemies"), T("Cuando quedan pocos, una calavera roja muestra dónde está cada uno.", "When few are left, a red skull shows where each one is."));
         Volumen = Category.CreateEntry("volumen", .8f, T("Volumen de los efectos", "Effects volume"), T("Gritos, rayos y golpes de este mod.", "Screams, lightning and impacts from this mod."));
         Volumen.SetRange(0f, 1f);
         Ambiente = Category.CreateEntry("ambiente", .8f, T("Música y ambiente de terror", "Horror music and ambience"), T("Tambores, música de los jefes, latidos y susurros. En 0 se apaga.", "Drums, boss music, heartbeats and whispers. 0 turns it off."));

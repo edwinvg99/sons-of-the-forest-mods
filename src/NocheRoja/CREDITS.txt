@@ -13,6 +13,8 @@ Game-icons.net, Creative Commons Attribution 3.0 (CC BY 3.0), en otro tamaño y 
   Lorc: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe,
   burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor, bleeding-heart
   sbed: death-skull
+CGI Moon Kit, NASA's Scientific Visualization Studio (svs.gsfc.nasa.gov/4720), datos de la sonda LRO, teñida de rojo /
+  LRO data, tinted red: la luna de la noche roja / the blood moon in the sky
 
 Sonidos de otras personas / Sounds by others
 --------------------------------------------

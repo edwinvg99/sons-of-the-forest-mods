@@ -9,6 +9,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 ## What it does
 
 - **Blood moons.** They start at 8:30 PM, wherever you are gathered, with a warning that morning. Each one you survive makes the next harder, and its chest better.
+- **A giant red moon** (since 1.8.1) rises over the trees and hangs over the whole fight.
 - **Cursed graves** all over the island, in three levels. Defile one, survive what comes out and keep the loot: ammo, attachments, medicine and explosives, never the weapons themselves (since 1.8.0).
 - **Five bosses with powers:** Venom leaves poison clouds, Lightning marks where it will strike, The Caller brings reinforcements, Ember sets the ground on fire and The Devourer heals with every bite.
 - **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
@@ -19,6 +20,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **A journal (F4)** with the next blood moon, the nearest graves, the bosses and your weapons.
 - **Call it yourself.** Since version 1.4.0, the `F4` panel has buttons to bring the blood moon tonight, start it now or bring the dawn. Host only.
 - **Danger you can read** (since 1.8.0). A striped red ring and a skull mark every circle on the ground. If it hurts you, the screen edges turn red and you hear it.
+- **No more lost enemies** (since 1.8.1). The last ones in a wave are marked with a skull and their distance, and they come for you. The boss follows you too.
 - **A result when you win** (since 1.8.0): souls earned, the boss you beat and how far your chest is. The blood moon chest appears next to you, with a beam of light.
 - **Move it any time** (since 1.7.0). Hold the game's dismantle key while looking at the altar, then choose a new spot.
 
@@ -46,7 +48,9 @@ In the `F4` panel or in **Mods > Blood Moon > Settings**:
 | How many graves | 12 (3 to 24) |
 | Days until a new grave | 6 (1 to 30) |
 | Red sky strength | 1 (0 to 1) |
+| Giant moon | On |
 | Show the fight on screen | On |
+| Point to the last enemies | On |
 | World markers | On |
 | Effects volume | 0.8 |
 | Horror music and ambience | 0.8 (0 turns it off) |
@@ -86,6 +90,7 @@ Since version 1.2.0, all my mods share one panel. Press `F4` to see them grouped
 - From [OpenGameArt](https://opengameart.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Medieval props textured" by mirex (crosses, tombstones and fences), scaled and retextured by me.
 - Sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and levelled by me: Ambient Horror Track 01 (Cleyton Kauffman), When the Shadows Gather (Tsorthan Grove), Horde War Drums (William Hector), Boss Battle Music (Juhani Junkala), War Horns (Eldritch Grim), Heartbeat Sounds (bart), Ghost Breath (qubodup), Awestruck (isaiah658), Horror Hit Soundpack 1 (psychhead_).
 - From [Poly Haven](https://polyhaven.com), public domain (CC0): gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock, excavated_soil_wall, medieval_blocks_03.
+- Moon texture made from the [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) by NASA's Scientific Visualization Studio, recolored by me. NASA does not endorse this mod.
 - Icons from [Game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), resized and recolored by me: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe, burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor and bleeding-heart by Lorc; death-skull by sbed.
 
 ## License

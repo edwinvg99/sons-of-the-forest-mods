@@ -81,7 +81,7 @@ internal static class Prueba
 {
     private static bool _dios;
     private static float _prox, _mata;
-    private static float _cadaMata;
+    private static float _cadaMata, _clava;
 
     internal static bool Orden(string[] a)
     {
@@ -236,6 +236,104 @@ internal static class Prueba
             case "abre":
                 Ordenes.Dice("profanar " + M.Hacer(Pide.Profanar, a.Length > 1 ? int.Parse(a[1]) : M.Tumbas[0].Num));
                 return true;
+            case "sinvuelta":
+                Tropas.SinVuelta = a[1] == "si";
+                return true;
+            case "encara":
+                Tropas.Encara(Ordenes.F(a[1]), a.Length > 2 ? Ordenes.F(a[2]) : 1.2f);
+                return true;
+            case "luna":
+                if (a.Length > 1)
+                {
+                    Cielo.Grande = Ordenes.F(a[1]);
+                    Cielo.Alta = Ordenes.F(a[2]);
+                    Cielo.Brillo = Ordenes.F(a[3]);
+                    Cielo.HaloLuz = Ordenes.F(a[4]);
+                }
+                Ordenes.Dice(Cielo.QueLuna());
+                return true;
+            case "lejos":
+                Cielo.Lejos = Ordenes.F(a[1]);
+                return true;
+            case "miraluna":
+                Cielo.MiraLuna(Ordenes.F(a[1]));
+                return true;
+            case "coloca":
+                Tropas.Coloca(Ordenes.F(a[1]), Ordenes.F(a[2]), a.Length > 3 ? Ordenes.F(a[3]) : 0);
+                return true;
+            case "letreros":
+                Pantalla.Sin = a[1] == "no";
+                return true;
+            case "cae":
+                {
+                    int n = int.Parse(a[1]);
+                    if (n >= 0)
+                        LocalPlayer.Stats.PlayHitReact(n);
+                    LocalPlayer.AnimControl.StartKnockdown(PlayerAnimatorControl.KnockdownType.HitKnockdown);
+                    Ordenes.Dice($"cae {n} en caida {LocalPlayer.AnimControl.IsMidKnockdown()} golpe {LocalPlayer.AnimControl.IsMidHitReact()}");
+                    return true;
+                }
+            case "caido":
+                Ordenes.Dice($"en caida {LocalPlayer.AnimControl.IsMidKnockdown()} golpe {LocalPlayer.AnimControl.IsMidHitReact()}");
+                return true;
+            case "planta":
+                Tropas.Planta_ = Ordenes.F(a[1]);
+                if (a.Length > 2)
+                {
+                    Tropas.PlantaGiro = Ordenes.F(a[2]);
+                    Tropas.Coro.Clear();
+                    for (int i = 3; i + 2 < a.Length; i += 3)
+                        Tropas.Coro.Add((byte.Parse(a[i]), Ordenes.F(a[i + 1]), Ordenes.F(a[i + 2])));
+                }
+                return true;
+            case "miracofre":
+                {
+                    if (M.Cofres.Count == 0)
+                    {
+                        Ordenes.Dice("sin cofre");
+                        return true;
+                    }
+                    var c = M.Cofres[^1];
+                    var p = new Vector3(c.X, Juego.Alto(c.X, c.Z), c.Z);
+                    foreach (var o in UnityEngine.Object.FindObjectsOfType<Transform>())
+                        if (o.name.Contains("cofre", StringComparison.OrdinalIgnoreCase)
+                        && o.parent == null
+                        && (o.position - p).sqrMagnitude < 900f)
+                            p = o.position;
+                    var q = p - Quaternion.Euler(0, Ordenes.F(a[2]), 0) * Vector3.forward * Ordenes.F(a[1]);
+                    q.y = Juego.Alto(q.x, q.z) + 1.1f;
+                    LocalPlayer.SetPosition(q);
+                    LocalPlayer.SetLookRotation(Quaternion.Euler(Ordenes.F(a[3]), Ordenes.F(a[2]) + Ordenes.F(a[4]), 0));
+                    Ordenes.Dice("cofre en " + p);
+                    return true;
+                }
+            case "nombres":
+                Tropas.Nombres();
+                return true;
+            case "grupos":
+                Tropas.Grupos();
+                return true;
+            case "corre":
+                Tropas.Corre(string.Join(" ", a[1..]));
+                return true;
+            case "saca":
+                {
+                    var b = M.Batallas[0];
+                    b.Faltan.Clear();
+                    Tropas.Deja(0);
+                    for (int i = 1; i < a.Length; i++)
+                        b.Faltan.Enqueue(byte.Parse(a[i]));
+                    return true;
+                }
+            case "tiempos":
+                Ordenes.Dice(Tropas.Tiempos());
+                return true;
+            case "clava":
+                _clava = Ordenes.F(a[1]);
+                return true;
+            case "deja":
+                Ordenes.Dice($"quedan {Tropas.Deja(int.Parse(a[1]))}");
+                return true;
             case "sosten":
                 Vista.Forzar = a[1] == "si";
                 return true;
@@ -378,15 +476,8 @@ internal static class Prueba
                     }
                     return true;
                 }
-            case "cielo":
-                Cielo.Prueba_ = Ordenes.F(a[1]);
-                return true;
-            case "luna":
-                Ordenes.Dice(Cielo.Que());
-                return true;
-            case "dios":
-                _dios = a[1] == "si";
-                return true;
+            case "cielo": Cielo.Prueba_ = Ordenes.F(a[1]); return true;
+            case "dios": _dios = a[1] == "si"; return true;
             case "oye":
                 Ordenes.Dice(Musica.Estado() + " || " + Terror.Que);
                 return true;
@@ -572,6 +663,10 @@ internal static class Prueba
     internal static void Paso()
     {
         float t = Time.unscaledTime;
+        if (_clava > 0)
+            Tropas.Clavar(_clava);
+        if (Tropas.Planta_ > 0)
+            Tropas.Planta();
         if (LocalPlayer.Vitals != null)
         {
             float hv = LocalPlayer.Vitals.GetHealth();

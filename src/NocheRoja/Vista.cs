@@ -17,11 +17,15 @@ namespace NocheRoja;
 public class Pantalla : MonoBehaviour
 {
     public Pantalla(IntPtr p) : base(p) { }
-
+#if PRUEBA
+    internal static bool Sin;
+#endif
     private void OnGUI()
     {
-        if (Event.current.type == EventType.Repaint
-        || Ventana.Abierta && Event.current.type == EventType.MouseDown)
+#if PRUEBA
+        if (Sin) return;
+#endif
+        if (Event.current.type == EventType.Repaint || Ventana.Abierta && Event.current.type == EventType.MouseDown)
 #if PRUEBA
             Comun.Reloj.Mide("panel", Vista.Dibujar);
 #else
@@ -46,6 +50,9 @@ internal static class Vista
 
     internal static void Olvidar()
     {
+        _ult.Clear();
+        _ultHasta = 0;
+        _ultDe = 0;
         foreach (var p in _p.Values)
             if (p.G != null)
                 UnityEngine.Object.Destroy(p.G);
@@ -243,6 +250,7 @@ internal static class Vista
             || t < _sumaHasta
             || Zonas.Destello > 0
             || Zonas.Hay
+            || t < _ultHasta && Config.Ultimos.Value
             || t < _triunfoHasta
             || _jefe != 0);
     }
@@ -603,13 +611,14 @@ internal static class Vista
         }
         if (!Zonas.Hay)
             return;
-        float pulso = .75f + .25f * Mathf.Sin(Time.unscaledTime * 11f);
+        float pulso = .75f + .25f * Mathf.Sin(Time.unscaledTime * 11f), ocupa = 0;
         if (Zonas.Dentro != 0)
         {
             string s = Zonas.Ya
             ? T($"¡{Zona_(Zonas.Dentro)}! Sal de ahí", $"{Zona_(Zonas.Dentro)}! Get out of there")
             : T($"¡Sal del círculo! Viene: {Zona_(Zonas.Dentro).ToLower()}", $"Get out of the circle! Incoming: {Zona_(Zonas.Dentro).ToLower()}");
             float w = Lienzo.Nombre.CalcSize(new GUIContent(s)).x + 74, x = an / 2 - w / 2, y = al * .70f;
+            ocupa = w / 2 + 46;
             Caja(new Rect(x, y, w, 44), new Color(.30f, .01f, .01f, .86f));
             Caja(new Rect(x, y, w, 3), new Color(1f, .12f, .08f, pulso));
             Caja(new Rect(x, y + 41, w, 3), new Color(1f, .12f, .08f, pulso));
@@ -628,6 +637,8 @@ internal static class Vista
             if (v.z < .5f)
                 continue;
             float e = Mathf.Clamp(300f / v.z, 20f, 44f), x = v.x / k, z = (Screen.height - v.y) / k;
+            if (Mathf.Abs(x - an / 2) < ocupa && Mathf.Abs(z - al * .70f - 22) < 62)
+                continue;
             Redonda(new Rect(x - 40, z - e / 2 - 6, 80, e + 28), new Color(.20f, .01f, .01f, .78f));
             Icono(new Rect(x - e / 2, z - e / 2, e, e), Tex("ic_calavera", false), new Color(1f, .30f, .24f, pulso));
             DiS(new Rect(x - 80, z + e / 2, 160, 18), Zona_(c), MenorC, Color.white);
@@ -673,6 +684,11 @@ internal static class Vista
     {
         var r = new BinaryReader(new MemoryStream(b));
         byte j = r.ReadByte();
+        if (j == 200)
+        {
+            Ultimos(b);
+            return;
+        }
         ushort n = r.ReadUInt16();
         ulong id = r.ReadUInt64();
         float v = r.ReadUInt16() / 60000f;
@@ -785,6 +801,8 @@ internal static class Vista
                     DiS(new Rect(x - 110, z + 29, 220, 18), Textos.Metros(d), MenorC, col);
                 }
             }
+            if (t < _ultHasta && Config.Ultimos.Value)
+                Calaveras(an, al, k);
             Peligro(an, al, k);
             if (Config.Panel.Value)
                 Pelea(an, al, t);
@@ -841,6 +859,131 @@ internal static class Vista
         }
     }
 
+    // ---------- los últimos de la oleada ----------
+    private sealed class Ult
+    {
+        internal ulong Id;
+        internal Vector3 P;
+        internal VailActor A;
+        internal bool Jefe, Sigue;
+    }
+
+    private static readonly List<Ult> _ult = new();
+    private static float _ultHasta;
+    private static int _ultDe;
+    private static Texture2D _punta;
+
+    private static void Ultimos(byte[] b)
+    {
+        var r = new BinaryReader(new MemoryStream(b));
+        r.ReadBytes(13);
+        ushort num = r.ReadUInt16();
+        byte ol = r.ReadByte();
+        int n = r.ReadByte();
+        if (!Juego.Activo || LocalPlayer.Transform == null)
+            return;
+        var a = Juego.M.Batallas.Find(x => x.Num == num);
+        var yo = LocalPlayer.Transform.position;
+        if (a == null || D2(yo, a.X, a.Z) > 170f * 170f)
+            return;
+        foreach (var u in _ult)
+            u.Sigue = false;
+        for (int i = 0; i < n; i++)
+        {
+            ulong id = r.ReadUInt64();
+            var p = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            bool j = r.ReadBoolean();
+            if (p.y < -900f)
+                continue;
+            var u = _ult.Find(x => !x.Sigue && x.Id == id);
+            if (u == null)
+                _ult.Add(u = new Ult { Id = id });
+            u.P = p;
+            u.Jefe = j;
+            u.Sigue = true;
+            if (u.A == null && id != 0)
+                u.A = Tropas.PorRed(id);
+        }
+        _ult.RemoveAll(x => !x.Sigue);
+        _ultHasta = Time.unscaledTime + 1.3f;
+        int de = num * 256 + ol;
+        if (_ult.Count == 0 || de == _ultDe)
+            return;
+        _ultDe = de;
+        if (Config.Ultimos.Value)
+            Juego.SonarLejos(Sonidos.Grito, _ult[0].P, .6f);
+    }
+
+    /// <summary>Encima de cada uno si se ve; si no, alrededor de la mira con una punta: arriba es al frente, abajo es a la espalda.</summary>
+    private static void Calaveras(float an, float al, float k)
+    {
+        var cam = LocalPlayer.MainCam;
+        var yo = LocalPlayer.Transform.position;
+        float pulso = .80f + .20f * Mathf.Sin(Time.unscaledTime * 5f);
+        foreach (var u in _ult)
+        {
+            var p = u.P;
+            try
+            {
+                if (u.A != null)
+                {
+                    if (u.A._isDead)
+                        continue;
+                    p = u.A.transform.position;
+                }
+            }
+            catch
+            {
+                u.A = null;
+            }
+            float d = Vector3.Distance(p, yo);
+            p += Vector3.up * (u.Jefe ? 2.9f : 2.35f);
+            var v = cam.WorldToScreenPoint(p);
+            float x = v.x / k, y = (Screen.height - v.y) / k, e = u.Jefe ? 44 : 36;
+            var c = new Color(1f, .27f, .22f, pulso);
+            var ic = Tex(u.Jefe ? "ic_jefe" : "ic_calavera", false);
+            if (v.z < .1f || x < 40 || x > an - 40)
+            {
+                var l = cam.transform.InverseTransformPoint(p);
+                float g = Mathf.Atan2(l.x, l.z), rx = al * .36f;
+                x = an / 2 + Mathf.Sin(g) * rx;
+                y = al / 2 - Mathf.Cos(g) * al * .27f;
+                float px = an / 2 + Mathf.Sin(g) * (rx + 38), py = al / 2 - Mathf.Cos(g) * (al * .27f + 38);
+                var antes = GUI.matrix;
+                GUI.matrix = Matrix4x4.TRS(new Vector3(px * k, py * k, 0), Quaternion.Euler(0, 0, g * Mathf.Rad2Deg), new Vector3(k, k, 1));
+                if (_punta == null)
+                    _punta = Punta();
+                Icono(new Rect(-13, -9, 26, 18), _punta, c);
+                GUI.matrix = antes;
+            }
+            else if (d < 5f)
+                continue;
+            else
+                y = Mathf.Clamp(y - e / 2 - 24, 150, al - 170); // el recuadro va encima de la cabeza, no sobre la cara
+            string s = Textos.Metros(d);
+            Redonda(new Rect(x - 31, y - e / 2 - 7, 62, e + 30), new Color(.93f, .24f, .20f, .55f * pulso));
+            Redonda(new Rect(x - 29, y - e / 2 - 5, 58, e + 26), new Color(.10f, .01f, .01f, .92f));
+            Icono(new Rect(x - e / 2, y - e / 2, e, e), ic, c);
+            DiS(new Rect(x - 60, y + e / 2 + 1, 120, 18), s, MenorC, Color.white);
+        }
+    }
+
+    private static Texture2D Punta()
+    {
+        const int n = 52, m = 36;
+        var p = new Color32[n * m];
+        for (int y = 0; y < m; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float medio = n * .5f * (1 - (y + .5f) / m), dx = Mathf.Abs(x + .5f - n * .5f);
+                p[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(medio - dx + .5f));
+            }
+        var t = new Texture2D(n, m, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
+        t.SetPixels32(p);
+        t.Apply();
+        return t;
+    }
+
     private static void Pelea(float an, float al, float t)
     {
         var q = LocalPlayer.Transform.position;
@@ -866,10 +1009,11 @@ internal static class Vista
             ? T($"Noche roja {b.Nivel + 1}", $"Blood moon {b.Nivel + 1}")
             : Textos.Tumba(b.Nivel), Izq, Hueso);
         int va = Mathf.Clamp(b.Oleada, 0, b.Oleadas);
+        bool guia = t < _ultHasta && Config.Ultimos.Value && b.Quedan > 0;
         string s = b.Paso == global::NocheRoja.Paso.Espera
         ? T($"Oleada {va + 1} de {b.Oleadas} en {Mathf.Max(0, b.Reloj):F0} s", $"Wave {va + 1} of {b.Oleadas} in {Mathf.Max(0, b.Reloj):F0} s")
-        : T($"Oleada {va} de {b.Oleadas} · {(b.Quedan == 1 ? "queda 1" : $"quedan {b.Quedan}")}", $"Wave {va} of {b.Oleadas} · {b.Quedan} left");
-        DiS(new Rect(x0 + 52, y + 26, 260, 18), s, Menor, Claro);
+        : T($"Oleada {va} de {b.Oleadas} · {(b.Quedan == 1 ? "queda 1" : $"quedan {b.Quedan}")}{(guia ? ": sigue la calavera" : "")}", $"Wave {va} of {b.Oleadas} · {b.Quedan} left{(guia ? ": follow the skull" : "")}");
+        DiS(new Rect(x0 + 52, y + 26, 316, 18), s, Menor, Claro);
         for (int i = 0; i < b.Oleadas; i++)
             Caja(new Rect(x0 + w - 14 - (b.Oleadas - i) * 15, y + 13, 11, 11), i < va - (b.Paso == global::NocheRoja.Paso.Pelea ? 1 : 0) ? Sangre
             : i == va - 1 ? new Color(1f, .62f, .35f)

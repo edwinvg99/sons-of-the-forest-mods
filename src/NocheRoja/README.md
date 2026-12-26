@@ -9,6 +9,7 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 ## Qué hace
 
 - **Noches rojas.** Empiezan a las 8:30 de la noche, donde estén reunidos, y avisan esa mañana. Cada una que sobrevives hace la siguiente más dura, y su cofre mejor.
+- **Una luna roja gigante** (desde 1.8.1) sale sobre los árboles y cuelga sobre toda la pelea.
 - **Tumbas malditas** por toda la isla, de tres niveles. Profana una, sobrevive a lo que sale y quédate con el botín: munición, accesorios, medicinas y explosivos, nunca las armas (desde 1.8.0).
 - **Cinco jefes con poderes:** uno deja nubes de veneno, otro marca dónde caerá el rayo, otro llama refuerzos, otro prende el suelo y otro se cura con cada mordida.
 - **Cinco encantos** para tus armas cuerpo a cuerpo: veneno, rayo en cadena, segador, fuego y sangre. Se pagan con almas y reliquias de los jefes.
@@ -19,6 +20,7 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Un diario (F4)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
 - **Llámala tú.** Desde la versión 1.4.0, el panel de `F4` tiene botones para que la luna roja salga esta noche, empiece ya o amanezca. Solo quien aloja.
 - **El peligro se entiende** (desde 1.8.0). Un aro rojo a rayas y una calavera marcan cada círculo en el suelo. Si te hace daño, los bordes de la pantalla se ponen rojos y se oye.
+- **No más enemigos perdidos** (desde 1.8.1). Los últimos de cada oleada salen marcados con una calavera y su distancia, y vienen por ti. El jefe también te sigue.
 - **Un resultado al ganar** (desde 1.8.0): almas ganadas, el jefe vencido y a cuánto está tu cofre. El de la noche roja sale a tu lado, con un haz de luz.
 - **Se puede mover** (desde 1.7.0). Mantén la tecla de desmontar del juego mirando el altar y elige otro sitio.
 
@@ -46,7 +48,9 @@ En el panel de `F4` o en **Mods > Blood Moon > Settings**:
 | Cuántas tumbas | 12 (3 a 24) |
 | Días para que salga otra tumba | 6 (1 a 30) |
 | Fuerza del cielo rojo | 1 (0 a 1) |
+| Luna gigante | Sí |
 | Mostrar la pelea en pantalla | Sí |
+| Señalar a los últimos enemigos | Sí |
 | Marcas en el mundo | Sí |
 | Volumen de los efectos | 0.8 |
 | Música y ambiente de terror | 0.8 (en 0 se apaga) |
@@ -86,6 +90,7 @@ Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sa
 - De [OpenGameArt](https://opengameart.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Medieval props textured" de mirex (cruces, lápidas y cercas), con otro tamaño y otras texturas.
 - Sonidos de [OpenGameArt](https://opengameart.org), dominio público (CC0), recortados y nivelados: Ambient Horror Track 01 (Cleyton Kauffman), When the Shadows Gather (Tsorthan Grove), Horde War Drums (William Hector), Boss Battle Music (Juhani Junkala), War Horns (Eldritch Grim), Heartbeat Sounds (bart), Ghost Breath (qubodup), Awestruck (isaiah658), Horror Hit Soundpack 1 (psychhead_).
 - De [Poly Haven](https://polyhaven.com), dominio público (CC0): gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock, excavated_soil_wall, medieval_blocks_03.
+- Textura de la luna hecha con el [CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) del Scientific Visualization Studio de la NASA, con otro color. La NASA no respalda este mod.
 - Iconos de [Game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), con otro tamaño y color: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe, burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor y bleeding-heart de Lorc; death-skull de sbed.
 
 ## Licencia
