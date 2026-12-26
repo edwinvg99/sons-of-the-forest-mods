@@ -32,9 +32,11 @@ public class IngenieriaMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Ruidos.Inicia("Ingenieria");
         Comun.Interruptor.Crear("Ingenieria", () =>
         {
             Bocina.Calla();
+            Ruidos.Calla();
             Ventana.Olvidar();
             Puesta.Olvidar();
             Camaras.Olvidar();
@@ -344,6 +346,8 @@ internal static class Prueba
             case "guardame":
                 {
                     var x = A(a[1]);
+                    if (Ventana.Abierta)
+                        Ventana.Cerrar();
                     Ventana.Abrir(x);
                     return true;
                 }
@@ -668,6 +672,7 @@ internal static class Prueba
                     Ordenes.Dice($"guardado {d.Estado.Length} letras; igual {d.Estado == Inge.ParaGuardar().Estado}");
                     return true;
                 }
+            case "ruidos": Ordenes.Dice(Comun.Ruidos.Estado()); return true;
             case "bobina":
                 Inge.Descarga(y.position + y.forward * 4 + Vector3.up * 2.3f);
                 return true;

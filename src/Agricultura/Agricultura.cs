@@ -36,6 +36,7 @@ public class AgriculturaMod : SonsMod, IOnBeforeLoadSaveReceiver, IOnAfterLoadSa
         Config.Init();
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Ruidos.Inicia("Agricultura");
         Comun.Interruptor.Crear("Agricultura", () =>
         {
             Cartel.Quitar();

@@ -178,7 +178,7 @@ internal static class Obra
             Veleta(Nudo(ver, "Veleta", new Vector3(0, 3.10f, 0)));
             Sombras(ver);
             hecho.gameObject.AddComponent<Puesta>();
-            Agregar(r);
+            Agregar(r, () => T("Dice qué mal tiempo viene, cuándo y qué hacer.", "Tells what bad weather comes, when, what to do."));
         }
         {   // pararrayos: un poste alto con punta de cobre y el cable que baja a tierra
             var r = Copiar(Rayos, Mesa, "pararrayos", T("Pararrayos", "Lightning rod"), out var nodo, out var hecho);
@@ -219,7 +219,7 @@ internal static class Obra
             Baja_(ver);
             Sombras(ver);
             hecho.gameObject.AddComponent<Puesta>();
-            Agregar(r);
+            Agregar(r, () => T("Atrae los rayos y protege lo que hay alrededor.", "Draws lightning and protects what is around it."));
         }
         {   // sirena: dos bocinas en un poste, con su caja
             var r = Copiar(Alarma, Mesa, "sirena", T("Sirena de alerta", "Warning siren"), out var nodo, out var hecho);
@@ -253,7 +253,7 @@ internal static class Obra
             Caja_(ver);
             Sombras(ver);
             hecho.gameObject.AddComponent<Puesta>();
-            Agregar(r);
+            Agregar(r, () => T("Suena en la base antes de que llegue el mal tiempo.", "Sounds at your base before bad weather arrives."));
         }
     }
 

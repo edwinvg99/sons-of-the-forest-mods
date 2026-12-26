@@ -97,6 +97,6 @@ internal static class Obra
             Modelos.Pieza(ver, "Llama", Modelos.Esfera, Modelos.Brillo(new Color(1f, .22f, .06f), 5f), new Vector3(x, A + .345f, -.08f), Quaternion.identity, new Vector3(.022f, .055f, .022f));
         }
         hecho.gameObject.AddComponent<Altar>();
-        Agregar(r);
+        Agregar(r, () => T("Cambia almas por encantos para tus armas, refuerzos y provisiones.", "Trade souls for weapon enchantments, upgrades and supplies."));
     }
 }

@@ -151,7 +151,7 @@ internal static class Obra
                 ? new Vector3(0, .72f, t == Tipo.Eolico ? .12f : .09f)
                 : new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0));
             hecho.gameObject.AddComponent<Puesta>();
-            Agregar(r);
+            Agregar(r, () => Textos.Corto(t));
         }
         catch (Exception ex) { RLog.Error($"[Inge] {t}: {ex}"); }
     }

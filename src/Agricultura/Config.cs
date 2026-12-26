@@ -17,6 +17,7 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaUsar { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaBolsa { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Kelvin { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Ruido { get; private set; }
     private static ConfigEntry<int> _pista;
 
     /// <summary>A quien empieza se le dice tres veces cómo abrir la guía; después, nunca más.</summary>
@@ -48,6 +49,8 @@ public static class Config
         Hallazgo = Category.CreateEntry("hallazgo", 20f, T("Encontrar semillas (%)", "Find seeds (%)"), T("Al recoger plantas silvestres, con qué frecuencia sale una semilla.", "How often picking wild plants also gives you a seed."));
         Hallazgo.SetRange(0f, 100f);
         Kelvin = Category.CreateEntry("kelvin", true, T("Kelvin ayuda en el huerto", "Kelvin helps in the garden"), T("Agrega «cuida el huerto» a su cuaderno cuando hay parcelas cerca.", "Adds “tend the garden” to his notepad when there are plots nearby."));
+        Ruido = Category.CreateEntry("ruido", .7f, T("Volumen de las ventanas", "Window sounds volume"), T("Al echar, recoger y preparar abonos. Solo para ti.", "When you add, collect and make fertilizer. Only for you."));
+        Ruido.SetRange(0f, 1f);
         _pista = Category.CreateEntry("veces_guia", 0, "", "");
         TeclaUsar = Category.CreateEntry("tecla_usar", KeyCode.E, T("Tecla del huerto", "Garden key"), T("Sembrar, regar y cosechar. Sostenida, quita la parcela.", "Plant, water and harvest. Hold it to remove the plot."));
         TeclaBolsa = Category.CreateEntry("tecla_bolsa", KeyCode.R, T("Tecla de las semillas", "Seeds key"), T("Mirando una parcela: cambia de semilla o de abono. Sostenida, abre la bolsa y la guía.", "While looking at a plot: switch seed or fertilizer. Hold it to open the bag and the guide."));

@@ -367,6 +367,36 @@ internal static partial class Prueba
                     Semillas.Elegida = byte.Parse(a[2]);
                 Dice(Bolsa.Estado());
                 return true;
+            case "ventana":
+                {
+                    if (Bolsa.Abierta)
+                        Bolsa.Cerrar();
+                    var c = Enum.Parse<Clase>(a[1], true);
+                    Parcela q = null;
+                    float m = 1e9f;
+                    foreach (var p in Huerto.M.Parcelas)
+                        if (p.Tipo == c)
+                        {
+                            float d = (new Vector3(p.X, p.Y, p.Z) - y.position).sqrMagnitude;
+                            if (d < m)
+                            {
+                                m = d;
+                                q = p;
+                            }
+                        }
+                    if (q == null)
+                    {
+                        Dice("no hay");
+                        return true;
+                    }
+                    if (a.Length > 2)
+                        q.Nutri = F(a[2]);
+                    if (a.Length > 3)
+                        q.Materia = F(a[3]);
+                    Bolsa.AbrirDe(q);
+                    Dice($"{q.Num} {Bolsa.Estado()}");
+                    return true;
+                }
             case "panel":
                 if (Bolsa.Abierta)
                     Bolsa.Cerrar();

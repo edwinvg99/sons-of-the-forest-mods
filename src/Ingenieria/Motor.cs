@@ -110,8 +110,11 @@ public struct Orden { public ushort De; public Dest A; public bool Prender; }
 
 public sealed class Motor
 {
-    public const int MaxReglas = 10, CabeAlmacen = 600, CabeMaquina = 60, MaxAparatos = 220;
-    public const float Gen = 400, Eol = 150, BatDa = 200, BatCabe = 72000, Lleno = 900f, LargoCinta = 2f, PorVuelta = .27f;
+    public const int MaxReglas = 10, CabeAlmacen = 300, CabeMaquina = 60, MaxAparatos = 220;
+    public const float Gen = 250, Eol = 150, BatDa = 150, BatCabe = 72000, Lleno = 900f, Sube = 1.15f, Pierde = .8f, Minimo = .35f, SegTaladro = 45f;
+    public const int DeVeta = 50; /// <summary>Cuánta leña gasta el generador: 1 es lo normal. Lo pone quien aloja.</summary>
+    public static float Leña = 1;
+    public const float LargoCinta = 2f, PorVuelta = .27f;
     public readonly List<Aparato> L = new();
     public readonly List<Orden> Mandos = new();
     public readonly Dictionary<int, Red> Redes = new();
@@ -194,7 +197,7 @@ public sealed class Motor
             if (a.Tipo == Tipo.Transformador)
             {
                 if (a.Activo)
-                    sube = 1.25f;
+                    sube = Sube;
             }
             else if (a.Tipo == Tipo.Fusibles)
                 fus ??= a;
@@ -216,7 +219,7 @@ public sealed class Motor
                 a.Da = va ? Gen * sube : 0;
                 if (va)
                 {
-                    float uso = Math.Clamp((r.Pide - r.DaOtro) / Gen, .25f, 1);
+                    float uso = Leña * Math.Clamp((r.Pide - r.DaOtro) / Gen, Minimo, 1);
                     a.Nivel = Math.Max(0, a.Nivel - dt * uso / Lleno);
                     if (a.Nivel <= 0)
                         Cambio?.Invoke();
@@ -245,7 +248,7 @@ public sealed class Motor
                 }
             }
             else if (falta < 0 && a.Nivel < 1)
-                a.Nivel = Math.Min(1, a.Nivel + Math.Min(-falta / bat, BatDa) * dt / BatCabe);
+                a.Nivel = Math.Min(1, a.Nivel + Math.Min(-falta / bat, BatDa) * Pierde * dt / BatCabe);
             r.Carga += a.Nivel;
             r.Cabe += 1;
         }
@@ -535,11 +538,11 @@ public sealed class Motor
                 return;
             }
             a.Como = Marcha.Andando;
-            a.Avance += dt / 24f;
+            a.Avance += dt / SegTaladro;
             if (a.Avance >= 1)
             {
                 a.Avance = 0;
-                Mas(a.Sale, a.Veta != 0 && _az.Next(100) < 70 ? a.Veta : _az.Next(4) == 0 ? 640 : 476, 1);
+                Mas(a.Sale, a.Veta != 0 && _az.Next(100) < DeVeta ? a.Veta : _az.Next(4) == 0 ? 640 : 476, 1);
             }
             return;
         }
@@ -605,7 +608,7 @@ public sealed class Motor
         if (a.Tipo != Tipo.Generador || c <= 0)
             return 0;
         int k = 0;
-        while (k < n && a.Nivel + c <= 1.02f)
+        while (k < n && a.Nivel < .999f && a.Nivel + c <= 1.02f)
         {
             a.Nivel = Math.Min(1, a.Nivel + c);
             k++;
@@ -618,7 +621,7 @@ public sealed class Motor
     /// <summary>Lo que queman otros mods míos (el carbón de Minerales): objeto y cuánto llena.</summary>
     public static readonly Dictionary<int, float> Otros = new();
     public static float Combustible(int id) =>
-        id switch { 392 => .04f, 395 => .14f, 78 => .5f, 414 => .34f, 390 => .002f, _ => Otros.TryGetValue(id, out var c) ? c : 0 };
+        id switch { 392 => .01f, 395 => .035f, 78 => .16f, 414 => .1f, 390 => .0005f, _ => Otros.TryGetValue(id, out var c) ? c : 0 };
 
     public void Elegir(Aparato a, ushort k)
     {

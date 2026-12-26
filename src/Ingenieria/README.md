@@ -14,6 +14,7 @@ Arma una base que trabaje mientras exploras. Más de 20 máquinas que se conecta
 - **Reglas, sin programar.** El controlador sigue hasta 10 reglas como «SI hay un enemigo cerca, ENTONCES suenan las sirenas» o «SI la batería baja de 25 %, ENTONCES prende los generadores». Se escogen de una lista.
 - **Cables e interruptores de verdad** (desde la 1.2.0). Los aparatos puestos a menos de unos 3 metros se unen con un cable que se ve. Cada uno tiene su propio interruptor con luz verde o roja.
 - **Un computador** que muestra toda tu red y lo que ven tus cámaras.
+- **Ventanas claras** (desde 1.5.0). Cada máquina muestra qué pide, qué está haciendo y a dónde va, en tres pasos con flechas y con su propio sonido.
 
 ## Cómo se usa
 
@@ -33,6 +34,8 @@ En el panel de `F4` o en **Mods > Engineering > Settings**:
 | Ver lo que va en las cintas | Sí |
 | Avisos | Sí |
 | Volumen de la sirena | 0.6 |
+| Volumen de las máquinas (desde 1.5.0) | 0.7 |
+| Leña que gastan los generadores (desde 1.5.0) | 1 (0.25 a 3) |
 
 En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
 
@@ -64,6 +67,7 @@ Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sa
 
 - Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
 - Modelos 3D de [Poly Haven](https://polyhaven.com), dominio público (CC0), combinados con partes propias. El sonido de la sirena es propio.
+- Sonidos de las máquinas y las ventanas de [OpenGameArt](https://opengameart.org), dominio público (CC0), recortados y mezclados: 68 Workshop Sounds (HaelDB), 30 CC0 SFX Loops, 100 CC0 SFX y 100 CC0 SFX #2 (rubberduck), Chimey UI Sounds (MouseBYTE), Fire Crackling (AntumDeluge).
 
 ## Licencia
 

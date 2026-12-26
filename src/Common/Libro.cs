@@ -60,6 +60,109 @@ internal static class Libro
         new HarmonyLib.Harmony(pre + ".libro").Patch(AccessTools.Method(typeof(BlueprintBookController), nameof(BlueprintBookController.Update)), postfix: new HarmonyMethod(typeof(Libro), nameof(Recoge)));
     }
 
+    // ---------- para qué sirve cada cosa ----------
+    // Cada mod apunta lo suyo por el número del plano, y uno solo lo escribe en la hoja: dos renglones debajo de cada dibujo, en el idioma del juego.
+    private const string Dichos = "edwingg.libro.para", Escribe = "edwingg.libro.escribe";
+
+    private static Dictionary<int, Func<string>> Para
+    {
+        get
+        {
+            var d = AppDomain.CurrentDomain;
+            if (d.GetData(Dichos) is not Dictionary<int, Func<string>> l)
+                d.SetData(Dichos, l = new());
+            return l;
+        }
+    }
+
+    internal static void Dice(int plano, Func<string> para) => Para[plano] = para;
+    private static readonly TextMeshProUGUI[] _dice = new TextMeshProUGUI[2];
+    private static IntPtr _diceDe;
+    private static int _diceHoja = -1;
+    private static bool _diceMal;
+    private static string _diceIdioma;
+
+    private static void Decir(BlueprintBookController b)
+    {
+        if (_diceMal)
+            return;
+        var d = AppDomain.CurrentDomain;
+        if (d.GetData(Escribe) is not string y)
+            d.SetData(Escribe, y = _pre);
+        if (y != _pre)
+            return;
+        int p = b._currentPageIndex;
+        if (_diceDe == b.Pointer && _diceHoja == p && _dice[0] != null)
+            return;
+        try
+        {
+            var a = b._topBlueprintName;
+            var c = b._bottomBlueprintName;
+            if (a == null || c == null || p < 0 || p >= b._pages._pages.Count)
+                return;
+            if (_diceDe != b.Pointer || _dice[0] == null)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    var de = i == 0 ? a : c;
+                    var g = UnityEngine.Object.Instantiate(de.gameObject, de.transform.parent);
+                    g.name = "Mod_para" + i;
+                    _dice[i] = g.GetComponent<TextMeshProUGUI>();
+                    foreach (var o in g.GetComponents<MonoBehaviour>())
+                        if (o.TryCast<TMP_Text>() == null)
+                            o.enabled = false;
+                }
+                _diceDe = b.Pointer;
+            }
+            _diceHoja = p;
+            var h = b._pages._pages[p];
+            for (int i = 0; i < 2; i++)
+            {
+                var r = i == 0 ? h._topRecipe : h._bottomRecipe;
+                string s = r != null && Para.TryGetValue(r._id, out var f) ? f() : null;
+                _dice[i].gameObject.SetActive(!string.IsNullOrEmpty(s));
+                if (!string.IsNullOrEmpty(s))
+                {
+                    bool an = s[0] == '|';
+                    Acomodar(_dice[i], i == 0 ? a : c, a.rectTransform, c.rectTransform, i == 1 ? Dos : h._bottomRecipe == null ? Sola : Uno, an);
+                    _dice[i].text = an ? s[1..] : s;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _diceMal = true;
+            RLog.Warning($"[{_pre}] para qué sirve: {ex}");
+        }
+    }
+
+    // Todo sale de la distancia entre los dos nombres («paso»), así cae bien aunque el juego cambie el tamaño de la hoja: dónde empieza bajo cada dibujo, cuánto baja, los bordes de la hoja y la letra.
+    // Un texto que empieza por «|» es angosto: cabe bajo el dibujo, cuando la columna de materiales llega hasta abajo. Con la hoja para una sola cosa hay sitio de sobra y baja un poco.
+    private const float Uno = .850f, Dos = .925f, Sola = .96f, Alto = .125f, Izq = .60f, Der = .90f, Angosto = .10f, Letra = .78f;
+    private static float _enMano = -9;
+    internal static bool EnMano =>
+    Time.unscaledTime - _enMano < .15f;
+
+    private static void Acomodar(TextMeshProUGUI t, TextMeshProUGUI de, RectTransform a, RectTransform c, float baja, bool angosto)
+    {
+        var q = t.rectTransform;
+        var o = de.rectTransform;
+        q.localPosition = o.localPosition;
+        q.localRotation = o.localRotation;
+        q.localScale = o.localScale;
+        float paso = Mathf.Abs(a.localPosition.y - c.localPosition.y) / Mathf.Max(.0001f, o.localScale.y), an = q.rect.width / 2, al = q.rect.height / 2;
+        t.margin = new Vector4(an - paso * Izq, al + paso * baja, an - paso * (angosto ? Angosto : Der), al - paso * (baja + (baja == Sola ? Alto * 2 : Alto)));
+        t.enableAutoSizing = true;
+        t.fontSizeMax = de.fontSize * Letra;
+        t.fontSizeMin = t.fontSizeMax * .85f;
+        t.enableWordWrapping = true;
+        t.fontStyle = FontStyles.Normal;
+        t.alignment = TextAlignmentOptions.TopLeft;
+        t.lineSpacing = -14;
+        t.characterSpacing = 0;
+        t.raycastTarget = false;
+    }
+
     private static Action _textos;
     private static string _idioma;
     private static float _mira;
@@ -89,12 +192,19 @@ internal static class Libro
     /// <summary>El juego abre y recoge las lengüetas con una animación que solo conoce las suyas. Las nuestras se mueven aquí, y solo con el libro en la mano.</summary>
     private static void Recoge(BlueprintBookController __instance)
     {
+        _enMano = Time.unscaledTime;
         if (Time.unscaledTime > _mira)
         {
             _mira = Time.unscaledTime + 1f;
             if (Traducir())
                 __instance.UpdatePageLocalization();
+            if (Idioma.Codigo != _diceIdioma)
+            {
+                _diceIdioma = Idioma.Codigo;
+                _diceHoja = -1;
+            }
         }
+        Decir(__instance);
         if (_mias.Count == 0 || __instance.Pointer != _de)
             return;
         int p = __instance._currentPageIndex;

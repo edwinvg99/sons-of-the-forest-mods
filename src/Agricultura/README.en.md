@@ -18,6 +18,7 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 - **Things to build:** compost bin, rain barrel, water tank, greenhouse, silo, drying rack, seed cabinet and more, all in the blueprint book.
 - **Automatic irrigation and harvest.** Pumps, sprinklers, an irrigation control and a harvester, powered by the game's solar panels and wire.
 - **Kelvin helps.** Pick "tend the garden" on his notepad.
+- **Clear windows** (since 1.4.0). The compost bin and drying rack show what goes in, what is happening and where it goes, with arrows and sounds.
 
 ## How to start
 
@@ -44,6 +45,7 @@ In the `F4` panel or in **Mods > Advanced Farming > Settings**:
 | Kelvin helps in the garden | On |
 | Garden key | E |
 | Seeds key | R |
+| Window sounds volume (since 1.4.0) | 0.7 |
 
 In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
 
@@ -97,6 +99,7 @@ Since version 1.1.0, all my mods share one panel. Press `F4` to see them grouped
   - ["Cabinets"](https://sketchfab.com/3d-models/cabinets-0510bb5872b54e53a4204d1728e1db07) by lagesnpiet
   - ["Leather Pouch"](https://sketchfab.com/3d-models/leather-pouch-2fc8e30ae72d4d968c44bf953312d62b) by FlukierJupiter
   - ["Industrial Robot Arm / Animated"](https://sketchfab.com/3d-models/industrial-robot-arm-animated-46a834ac6bdb4fa0adf8aca6df36eb6d) by Myjato
+- Machine and window sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and mixed: 68 Workshop Sounds (HaelDB), 30 CC0 SFX Loops, 100 CC0 SFX and 100 CC0 SFX #2 (rubberduck), Chimey UI Sounds (MouseBYTE), Fire Crackling (AntumDeluge).
 
 ## License
 

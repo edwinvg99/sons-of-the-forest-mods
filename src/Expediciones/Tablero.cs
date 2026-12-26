@@ -57,7 +57,7 @@ internal static class Obra
         Modelos.Poner(ver, "standing_chalkboard_01", default, g, K);
         Papeles(ver);
         hecho.gameObject.AddComponent<Tablero>();
-        Agregar(r);
+        Agregar(r, () => T("Aquí aceptas encargos, entregas lo que piden y cambias fichas por cosas.", "Take jobs here, hand in what they ask for and trade tokens for items."));
     }
 
     internal static Material Madera => Modelos.Liso(new Color(.30f, .20f, .12f), .15f);

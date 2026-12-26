@@ -9,7 +9,7 @@ namespace Comun;
 internal static class Lienzo
 {
     // Azul metálico y morado. «Oro» es el color que resalta: conserva el nombre porque lo usan todas las ventanas.
-    internal static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Morado = new(.72f, .52f, 1f), Tenue = new(.60f, .65f, .78f), Claro = new(.84f, .87f, .95f), Verde = new(.42f, .86f, .62f), Rojo = new(1f, .45f, .47f), Azul = new(.40f, .76f, 1f), Ambar = new(1f, .74f, .38f);
+    internal static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Morado = new(.72f, .52f, 1f), Tenue = new(.60f, .65f, .78f), Claro = new(.84f, .87f, .95f), Verde = new(.42f, .86f, .62f), Rojo = new(1f, .45f, .47f), Azul = new(.40f, .76f, 1f), Ambar = new(.86f, .68f, 1f);
     internal static GUIStyle Titulo, Nombre, Texto, Centro, Derecha, Numero, Menor, MenorC, Parrafo;
 
     internal static void Estilos()

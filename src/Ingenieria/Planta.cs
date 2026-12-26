@@ -257,7 +257,7 @@ internal static class Planta
                 if (a.Tipo == Tipo.Bateria && a.Activo)
                     bat++;
                 if (a.Tipo == Tipo.Transformador && a.Activo)
-                    sube = 1.25f;
+                    sube = Motor.Sube;
             }
         r.Da = r.DaOtro + (r.Da - r.DaOtro) * sube;
         float falta = r.Pide - r.Da;

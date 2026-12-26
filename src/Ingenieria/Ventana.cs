@@ -18,7 +18,7 @@ public class Pantalla : MonoBehaviour
     private void OnGUI() =>
     Ventana.Dibujar();
 }
-internal static class Ventana
+internal static partial class Ventana
 {
     private const float W = 1040, H = 640;
     internal static Aparato A;
@@ -50,7 +50,10 @@ internal static class Ventana
         if (Abierta || a == null || LocalPlayer.IsInInventory)
             return;
         A = a;
-        Hoja = _pag = _pag2 = 0;
+        Hoja = _pag = _pag2 = _pagR = 0;
+        _ve = -1;
+        _deQuien = 0;
+        _bien = null;
         _regla = -1;
         _dice = null;
         _proxCont = 0;
@@ -164,6 +167,8 @@ internal static class Ventana
                 else
                 {
                     Contar_(t);
+                    if (A.EsMaquina)
+                        Oir(A);
                     if (t > _proxCont && A.Guarda)
                     {
                         _proxCont = t + 1f;
@@ -325,7 +330,10 @@ internal static class Ventana
         {
             if (Abierta)
             {
-                Marco(an, al);
+                if (A.EsMaquina)
+                    Taller_(an, al);
+                else
+                    Marco(an, al);
                 return;
             }
             if (Event.current.type != EventType.Repaint
@@ -383,11 +391,6 @@ internal static class Ventana
         {
             Barra(new Rect(x, y, w, 8), a.Nivel, a.Nivel < .2f ? Lienzo.Rojo : a.Nivel < .5f ? Ambar : Verde);
             y += 20;
-        }
-        else if (a.EsMaquina)
-        {
-            Barra(new Rect(x, y, w, 6), a.Avance, Verde);
-            y += 18;
         }
         float g = Motor.Gasta(a.Tipo);
         if (g > 0)
@@ -451,10 +454,7 @@ internal static class Ventana
                 Compu(z, a);
                 break;
             default:
-                if (a.EsMaquina)
-                    Maquina(z, a);
-                else
-                    Red_(z, a);
+                Red_(z, a);
                 break;
         }
     }
@@ -634,92 +634,6 @@ internal static class Ventana
         Di(new Rect(z.x, y + 4, z.width, 22), Ayuda, Menor, Tenue);
         y += 40;
         Red_(new Rect(z.x, y, z.width, z.yMax - y), a);
-    }
-
-    private static void Maquina(Rect z, Aparato a)
-    {
-        float y = z.y;
-        if (a.Tipo == Tipo.Ensambladora)
-        {
-            var rs = Inge.M.Recetas.Where(r => r.Maq == Tipo.Ensambladora).ToList();
-            Di(new Rect(z.x, y, z.width, 22), T("Qué arma", "What it builds"), Texto, Oro);
-            y += 28;
-            float w = (z.width - 40) / 6;
-            for (int i = 0; i < rs.Count; i++)
-            {
-                var r = new Rect(z.x + i % 6 * (w + 8), y + i / 6 * 50, w, 44);
-                var e = Event.current;
-                bool enc = r.Contains(e.mousePosition), es = a.Elige == i + 1;
-                Caja(r, es ? new Color(.27f, .30f, .54f) : enc ? new Color(.165f, .190f, .310f) : Viva);
-                if (es)
-                    Caja(new Rect(r.x, r.yMax - 3, r.width, 3), Oro);
-                Icono(new Rect(r.x + 4, r.y + 4, 36, 36), Icon(rs[i].Sale[0].Id), Color.white);
-                Di(new Rect(r.x + 42, r.y + 2, w - 44, 40), Modelos.Nombre(rs[i].Sale[0].Id), _chico ??= new GUIStyle(Menor) { wordWrap = true, fontSize = 11 }, Color.white);
-                if (enc && e.type == EventType.MouseDown)
-                {
-                    e.Use();
-                    ushort k = (ushort)(es ? 0 : i + 1);
-                    Inge.Pedir(Pide.Elige, a, q => q.Write(k), _ => _proxCont = 0);
-                }
-            }
-            y += (rs.Count + 5) / 6 * 50 + 6;
-        }
-        var mias = Inge.M.Suyas(a).ToList();
-        if (a.Tipo != Tipo.Taladro)
-        {
-            if (a.Tipo != Tipo.Ensambladora)
-            {
-                Di(new Rect(z.x, y, z.width, 22), T("Qué sabe hacer", "What it can do"), Texto, Oro);
-                y += 26;
-            }
-            int m = a.Tipo == Tipo.Ensambladora ? 1 : 2;
-            float w = (z.width - (m - 1) * 12) / m;
-            for (int i = 0; i < mias.Count && i < 12; i++)
-            {
-                Cuenta(new Rect(z.x + i % m * (w + 12), y + i / m * 40, w, 36), mias[i], a);
-            }
-            y += (Math.Min(mias.Count, 12) + m - 1) / m * 40 + 8;
-        }
-        else
-        {
-            Di(new Rect(z.x, y, z.width, 22), a.Veta != 0
-            ? T($"Está sobre una veta: saca {Modelos.Nombre(a.Veta)}.", $"It sits on a vein: it brings up {Modelos.Nombre(a.Veta)}.")
-            : T("Aquí solo hay piedra.", "Only stone here."), Texto, a.Veta != 0 ? Verde : Claro);
-            y += 34;
-        }
-        float al = z.yMax - y - 26, c = (z.width - 40) / 3;
-        Lista(new Rect(z.x, y, c, al), T("Adentro", "Inside"), De(a.Entra), ref _pag, 1, (id, n) => Sacar(a, false, id, n));
-        Lista(new Rect(z.x + c + 20, y, c, al), T("Hecho", "Done"), De(a.Sale), ref _pag, 1, (id, n) => Sacar(a, true, id, n));
-        if (a.Tipo != Tipo.Taladro)
-        {
-            var sirve = new HashSet<int>(mias.SelectMany(r => r.Entra.Select(q => q.Id)));
-            Lista(new Rect(z.x + 2 * (c + 20), y, c, al), T("De tu mochila", "From your backpack"), _llevo.Where(q => sirve.Contains(q.Id)).ToList(), ref _pag2, 1, (id, n) => Meter(a, id, n), null, T("No llevas nada que le sirva.", "You carry nothing it can use."));
-        }
-        Di(new Rect(z.x, z.yMax - 20, z.width, 20), Ayuda + T(" · las cintas también le meten y le sacan", " · belts also feed and empty it"), Menor, Tenue);
-    }
-
-    private static GUIStyle _chico;
-
-    private static void Cuenta(Rect r, Receta x, Aparato a)
-    {
-        Caja(r, Tarjeta);
-        float p = r.x + 8;
-        void Pon((int Id, int N) o, bool entra)
-        {
-            Icono(new Rect(p, r.y + 4, 28, 28), Icon(o.Id), Color.white);
-            p += 30;
-            var s = "×" + o.N;
-            bool hay = !entra || a.Entra.TryGetValue(o.Id, out int h) && h >= o.N;
-            Di(new Rect(p, r.y, 40, r.height), s, Menor, hay ? Color.white : Tenue);
-            p += Menor.CalcSize(new GUIContent(s)).x + 10;
-        }
-        foreach (var o in x.Entra)
-            Pon(o, true);
-        Di(new Rect(p, r.y, 22, r.height), "→", Centro, Oro);
-        p += 28;
-        foreach (var o in x.Sale)
-            Pon(o, false);
-        Di(new Rect(r.xMax - 70, r.y, 62, r.height), $"{x.Seg:F0} s", Derecha, Tenue);
     }
 
     private static void Filtro(Rect z, Aparato a)

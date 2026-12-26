@@ -148,7 +148,7 @@ public partial class Bolsa
         Clase.Bomba => T("Sube agua del río al depósito.", "Moves river water to the tank."),
         Clase.Control => T("Riega solo cuando hace falta.", "Only waters when needed."),
         Clase.Invernadero => T("9 parcelas en primavera todo el año.", "9 plots, spring all year round."),
-        Clase.Silo => T("Guarda 240 frutos sin dañarse.", "Keeps 240 crops fresh."),
+        Clase.Silo => T($"Guarda {Motor.CabeSilo} frutos sin dañarse.", $"Keeps {Motor.CabeSilo} crops fresh."),
         Clase.Secadero => T("Hace verdura seca para llevar.", "Makes dried food to carry."),
         Clase.Semillero => T("Semillas para todos los jugadores.", "Seeds for every player."),
         _ => T("Cosecha a 6 m y guarda en el silo.", "Harvests within 6 m into the silo.")

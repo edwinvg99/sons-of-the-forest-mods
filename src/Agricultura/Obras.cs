@@ -941,9 +941,36 @@ internal static class Obras
     private static readonly string[] _fotos = { "pagina_huerto", "pagina_huerto2", "pagina_huerto3", "pagina_huerto4", "pagina_huerto5", "pagina_huerto6" };
 
     /// <summary>Nuestras hojas van en su propia pestaña, al final del libro.</summary>
+    /// <summary>Lo que se lee en el cuaderno debajo de cada dibujo.</summary>
+    private static void Dichos()
+    {
+        void D(int id, string es, string en) => Comun.Libro.Dice(id, () => T(es, en));
+        void M(int id, string es, string en) => D(100000 + id, es, en);
+        M(Azada.Id, "|Labra la tierra. Tres golpes hacen una parcela.", "|Tills the soil. Three hits make a plot.");
+        M(Objetos.Bolsa, "Guarda semillas y abonos, y con ella siembras.", "Holds seeds and fertilizer; use it to plant.");
+        M(Objetos.Regadera, "Riega las matas. Llénala en un río o un bidón.", "Waters plants. Fill it at a river or barrel.");
+        M(Objetos.Rociador, "Cura las matas con hongo o pulgón.", "Cures plants with fungus or aphids.");
+        M(Objetos.Medidor, "|Dice qué nutrientes y acidez tiene cada parcela.", "|Shows the nutrients and acidity of a plot.");
+        M(Objetos.Panela, "Azúcar de caña, para comer o hacer aguapanela.", "Cane sugar, to eat or to make aguapanela.");
+        M(Arepa.Id, "Comida de maíz para llevar.", "Corn food to take with you.");
+        D(IdAspersor, "Riega solo alrededor, con agua y corriente.", "Waters around it, using water and power.");
+        D(IdBomba, "Sube agua del río al depósito, con corriente.", "Pumps river water to the tank, using power.");
+        D(IdControl, "Prende el riego solo cuando la tierra está seca.", "Turns watering on only when the soil is dry.");
+        D(IdFogon, "Dos fuegos para cocinar varias cosas a la vez.", "Two fires to cook several things at once.");
+        D(IdCompostera, "Convierte hojas y restos en abono.", "Turns leaves and scraps into fertilizer.");
+        D(IdBidon, "Junta agua de lluvia para llenar la regadera.", "Collects rainwater to fill your watering can.");
+        D(IdDeposito, "Guarda agua para la regadera y los aspersores.", "Stores water for the can and the sprinklers.");
+        D(IdInvernadero, "Protege nueve parcelas del frío.", "Shields nine plots from the cold.");
+        D(IdSilo, "Guarda la cosecha sin que se dañe.", "Stores your harvest without spoiling.");
+        D(IdSecadero, "Seca verduras para que duren más.", "Dries vegetables so they last longer.");
+        D(IdSemillero, "Guarda tus semillas ordenadas por variedad.", "Keeps your seeds sorted by variety.");
+        D(IdCosechadora, "Cosecha sola, lleva al silo y resiembra.", "Harvests alone, fills the silo and replants.");
+    }
+
     private static void Pagina()
     {
         AMano();
+        Dichos();
         Textos();
         var l = new List<(StructureRecipe, StructureRecipe, Texture2D)>();
         for (int i = 0; i < _mano.Count; i += 2)

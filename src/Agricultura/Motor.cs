@@ -204,15 +204,15 @@ public sealed class Motor
     public const byte Golpes = 3, Version = 5;
     public const int Tope = 400;
     public static readonly Ficha[] Fichas = {
-        new() { Id = 1, Es = "Maíz", En = "Corn", Dias = 3f, Min = 4, Max = 7, Sed = 2.2f, Familia = 1, Gasta = .36f },
-        new() { Id = 2, Es = "Papa", En = "Potato", Dias = 2.5f, Min = 5, Max = 9, Sed = 2.6f, Epoca = new[] { 1.1f, .95f, 1f, .55f }, Familia = 2, Gasta = .26f, PhMin = 4.8f, PhMax = 6.3f },
-        new() { Id = 3, Es = "Tomate", En = "Tomato", Dias = 3f, Min = 6, Max = 10, Sed = 1.6f, Epoca = new[] { 1.05f, 1.2f, .7f, .08f }, Familia = 2, Gasta = .34f, PhMin = 5.9f },
-        new() { Id = 4, Es = "Ahuyama", En = "Pumpkin", Dias = 4.5f, Min = 2, Max = 4, Sed = 2f, Epoca = new[] { 1f, 1.1f, 1.1f, .1f }, Familia = 3, Gasta = .34f },
-        new() { Id = 5, Es = "Caña", En = "Sugarcane", Dias = 5f, Min = 6, Max = 9, Sed = 1.8f, Epoca = new[] { 1.05f, 1.25f, .75f, .06f }, Familia = 1, Gasta = .4f, PhMin = 5.4f, PhMax = 7.5f },
-        new() { Id = 6, Es = "Fríjol", En = "Beans", Dias = 2.6f, Min = 5, Max = 9, Sed = 2.2f, Epoca = new[] { 1.1f, 1.1f, .85f, .08f }, Familia = 4, Gasta = -.3f, PhMin = 5.9f, PhMax = 7.3f },
-        new() { Id = 7, Es = "Zanahoria", En = "Carrot", Dias = 2.2f, Min = 5, Max = 8, Sed = 2.4f, Epoca = new[] { 1.1f, .8f, 1.15f, .45f }, Familia = 5, Gasta = .18f },
-        new() { Id = 8, Es = "Ají", En = "Chili pepper", Dias = 3.2f, Min = 6, Max = 10, Sed = 2.5f, Epoca = new[] { .95f, 1.25f, .7f, .05f }, Familia = 2, Gasta = .26f, PhMin = 5.9f },
-        new() { Id = 9, Es = "Cebolla", En = "Onion", Dias = 2.8f, Min = 4, Max = 7, Sed = 2.8f, Epoca = new[] { 1.1f, .85f, 1.1f, .6f }, Familia = 6, Gasta = .2f, PhMin = 5.9f, PhMax = 7.2f } };
+        new() { Id = 1, Es = "Maíz", En = "Corn", Dias = 3f, Min = 3, Max = 6, Sed = 2.2f, Familia = 1, Gasta = .36f },
+        new() { Id = 2, Es = "Papa", En = "Potato", Dias = 2.5f, Min = 4, Max = 7, Sed = 2.6f, Epoca = new[] { 1.1f, .95f, 1f, .55f }, Familia = 2, Gasta = .26f, PhMin = 4.8f, PhMax = 6.3f },
+        new() { Id = 3, Es = "Tomate", En = "Tomato", Dias = 3f, Min = 5, Max = 8, Sed = 1.6f, Epoca = new[] { 1.05f, 1.2f, .7f, .08f }, Familia = 2, Gasta = .34f, PhMin = 5.9f },
+        new() { Id = 4, Es = "Ahuyama", En = "Pumpkin", Dias = 4.5f, Min = 2, Max = 3, Sed = 2f, Epoca = new[] { 1f, 1.1f, 1.1f, .1f }, Familia = 3, Gasta = .34f },
+        new() { Id = 5, Es = "Caña", En = "Sugarcane", Dias = 5f, Min = 5, Max = 7, Sed = 1.8f, Epoca = new[] { 1.05f, 1.25f, .75f, .06f }, Familia = 1, Gasta = .4f, PhMin = 5.4f, PhMax = 7.5f },
+        new() { Id = 6, Es = "Fríjol", En = "Beans", Dias = 2.6f, Min = 4, Max = 7, Sed = 2.2f, Epoca = new[] { 1.1f, 1.1f, .85f, .08f }, Familia = 4, Gasta = -.3f, PhMin = 5.9f, PhMax = 7.3f },
+        new() { Id = 7, Es = "Zanahoria", En = "Carrot", Dias = 2.2f, Min = 4, Max = 6, Sed = 2.4f, Epoca = new[] { 1.1f, .8f, 1.15f, .45f }, Familia = 5, Gasta = .18f },
+        new() { Id = 8, Es = "Ají", En = "Chili pepper", Dias = 3.2f, Min = 5, Max = 8, Sed = 2.5f, Epoca = new[] { .95f, 1.25f, .7f, .05f }, Familia = 2, Gasta = .26f, PhMin = 5.9f },
+        new() { Id = 9, Es = "Cebolla", En = "Onion", Dias = 2.8f, Min = 3, Max = 6, Sed = 2.8f, Epoca = new[] { 1.1f, .85f, 1.1f, .6f }, Familia = 6, Gasta = .2f, PhMin = 5.9f, PhMax = 7.2f } };
     public static Ficha De(byte id) => id >= 1 && id <= Fichas.Length ? Fichas[id - 1] : null;
     /// <summary>Cuánto más rápido se seca la tierra en cada estación.</summary>
     public static readonly float[] Seca = { .9f, 1.5f, .8f, .45f };
@@ -493,7 +493,7 @@ public sealed class Motor
 
     // ---------- aparatos ----------
     /// <summary>Cuánto le cabe a la compostera en puntos de restos, cuántas dosis salen de una llena, y cuántos riegos guardan un bidón y un depósito.</summary>
-    public const int Restos = 40, Dosis = 12, Riegos = 24, RiegosDeposito = 120;
+    public const int Restos = 40, Dosis = 8, Riegos = 24, RiegosDeposito = 120;
     public static int Llenos(Clase t) =>
     t == Clase.Deposito ? RiegosDeposito : t == Clase.Bidon ? Riegos : 0;
     private static double Pizca(int caben) =>
@@ -582,7 +582,7 @@ public sealed class Motor
 
     // ---------- silo, secadero, semillero y cosechadora ----------
     /// <summary>Cuántos frutos le caben al silo, cuántas tajadas al secadero, y cuántas variedades al semillero, con hasta cuántas semillas de cada una.</summary>
-    public const int CabeSilo = 240, CabeSecadero = 16, Variedades = 24, PorVariedad = 99;
+    public const int CabeSilo = 160, SiloViejo = 240 /* lo que cabía antes: un silo ya lleno no pierde nada */, CabeSecadero = 16, Variedades = 24, PorVariedad = 99;
     /// <summary>Qué parte de una tanda se seca por día en cada estación.</summary>
     public static readonly double[] Orea = { .8, 1.2, .7, .35 };
     /// <summary>Cuántas porciones secas salen de un fruto. La caña no se seca: es puro jugo.</summary>
@@ -614,7 +614,7 @@ public sealed class Motor
     }
 
     public static int Libre(Parcela p) =>
-        p.Tipo == Clase.Silo ? CabeSilo - Dentro_(p)
+        p.Tipo == Clase.Silo ? Math.Max(0, CabeSilo - Dentro_(p))
         : p.Tipo == Clase.Secadero ? CabeSecadero - Dentro_(p)
         : 0;
 
@@ -658,7 +658,7 @@ public sealed class Motor
         var r = new byte[10];
         if (c != null)
             Array.Copy(c, r, Math.Min(10, c.Length));
-        int queda = t == Clase.Silo ? CabeSilo : CabeSecadero;
+        int queda = t == Clase.Silo ? SiloViejo : CabeSecadero;
         if (t == Clase.Silo)
             r[0] = 0;
         else

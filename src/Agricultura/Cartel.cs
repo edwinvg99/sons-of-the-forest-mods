@@ -13,7 +13,7 @@ public class Cartel : MonoBehaviour
     private static bool _barras, _planta;
     private static Color _color;
     private static GUIStyle _e1, _e2, _e3, _e4;
-    private static readonly Color Oro = new(1f, .87f, .55f), Azul = new(.36f, .68f, 1f), Verde = new(.42f, .84f, .42f), Rojo = new(1f, .42f, .32f), Ambar = new(1f, .74f, .3f), Gris = new(.78f, .80f, .82f);
+    private static readonly Color Oro = new(.76f, .84f, 1f), Azul = new(.36f, .68f, 1f), Verde = new(.42f, .84f, .42f), Rojo = new(1f, .42f, .32f), Ambar = new(.80f, .62f, 1f), Gris = new(.78f, .80f, .82f);
 
     internal static void Quitar()
     {

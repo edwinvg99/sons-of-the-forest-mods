@@ -69,10 +69,12 @@ internal static class Planos
         }
     }
 
-    internal static void Agregar(StructureRecipe r, Texture2D foto = null)
+    /// <summary>«para» dice en una frase corta (hasta unas 110 letras) para qué sirve: sale en la hoja, debajo del dibujo.</summary>
+    internal static void Agregar(StructureRecipe r, Func<string> para, Texture2D foto = null)
     {
         Lista.Add(r);
         _fotos.Add(foto);
+        Libro.Dice(r._id, para);
     }
 
     // ---------- piezas ----------

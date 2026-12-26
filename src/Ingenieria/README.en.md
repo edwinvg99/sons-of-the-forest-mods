@@ -14,6 +14,7 @@ Build a base that works while you explore. Over 20 machines that plug into the g
 - **Rules, no programming.** The controller runs up to 10 rules like "IF an enemy is near, THEN sound sirens" or "IF battery < 25%, THEN turn on generators". Pick them from a list.
 - **Real cables and switches** (since 1.2.0). Devices placed within about 3 meters join with a cable you can see. Each one has its own switch with a green or red light.
 - **A computer** that shows your whole network and what your cameras see.
+- **Clear windows** (since 1.5.0). Each machine shows what it needs, what it is making and where it goes, in three steps with arrows and its own sound.
 
 ## How to use it
 
@@ -33,6 +34,8 @@ In the `F4` panel or in **Mods > Engineering > Settings**:
 | Show items on belts | On |
 | Notices | On |
 | Siren volume | 0.6 |
+| Machine volume (since 1.5.0) | 0.7 |
+| Generator fuel use (since 1.5.0) | 1 (0.25 to 3) |
 
 In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
 
@@ -64,6 +67,7 @@ Since version 1.1.0, all my mods share one panel. Press `F4` to see them grouped
 
 - Mod by edwingg, made with the help of AI (Claude) and tested in game.
 - 3D models from [Poly Haven](https://polyhaven.com), public domain (CC0), combined with my own parts. The siren sound is my own.
+- Machine and window sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and mixed: 68 Workshop Sounds (HaelDB), 30 CC0 SFX Loops, 100 CC0 SFX and 100 CC0 SFX #2 (rubberduck), Chimey UI Sounds (MouseBYTE), Fire Crackling (AntumDeluge).
 
 ## License
 

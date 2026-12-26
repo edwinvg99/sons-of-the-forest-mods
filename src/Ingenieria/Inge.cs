@@ -51,6 +51,7 @@ internal static class Inge
     {
         Activo = false;
         Bocina.Calla();
+        Ruidos.Calla();
         Ventana.Olvidar();
         Planta.Olvidar();
         Puesta.Olvidar();
@@ -560,6 +561,10 @@ internal static class Inge
         {
             Canal.Paso();
             Ventana.Paso(t);
+            Ruidos.Volumen = Config.Ruido.Value;
+            Motor.Leña = Config.Leña.Value;
+            Ventana.Oido(t);
+            Ruidos.Paso(Time.unscaledDeltaTime);
             Puesta.Cuadro(Time.time);
             Camaras.Paso(t);
             for (int i = _chispas.Count - 1; i >= 0; i--)

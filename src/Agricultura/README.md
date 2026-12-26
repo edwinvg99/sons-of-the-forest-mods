@@ -18,6 +18,7 @@ Convierte cualquier pedazo de la isla en una finca. Labra la tierra, siembra nue
 - **Cosas para construir:** compostera, bidón, depósito de agua, invernadero, silo, secadero, armario de semillas y más, todo en el libro de planos.
 - **Riego y cosecha automáticos.** Bomba, aspersores, control de riego y cosechadora, con los paneles solares y el cable del juego.
 - **Kelvin ayuda.** Elige «cuida el huerto» en su cuaderno.
+- **Ventanas claras** (desde 1.4.0). La compostera y el secadero muestran qué entra, qué está pasando y a dónde va, con flechas y sonidos.
 
 ## Cómo empezar
 
@@ -44,6 +45,7 @@ En el panel de `F4` o en **Mods > Advanced Farming > Settings**:
 | Kelvin ayuda en el huerto | Sí |
 | Tecla del huerto | E |
 | Tecla de las semillas | R |
+| Volumen de las ventanas (desde 1.4.0) | 0.7 |
 
 En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
 
@@ -97,6 +99,7 @@ Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sa
   - ["Cabinets"](https://sketchfab.com/3d-models/cabinets-0510bb5872b54e53a4204d1728e1db07) de lagesnpiet
   - ["Leather Pouch"](https://sketchfab.com/3d-models/leather-pouch-2fc8e30ae72d4d968c44bf953312d62b) de FlukierJupiter
   - ["Industrial Robot Arm / Animated"](https://sketchfab.com/3d-models/industrial-robot-arm-animated-46a834ac6bdb4fa0adf8aca6df36eb6d) de Myjato
+- Sonidos de las máquinas y las ventanas de [OpenGameArt](https://opengameart.org), dominio público (CC0), recortados y mezclados: 68 Workshop Sounds (HaelDB), 30 CC0 SFX Loops, 100 CC0 SFX y 100 CC0 SFX #2 (rubberduck), Chimey UI Sounds (MouseBYTE), Fire Crackling (AntumDeluge).
 
 ## Licencia
 

@@ -390,6 +390,8 @@ internal static class Huerto
 
     private static void Mirar(Visto v)
     {
+        if (Comun.Libro.EnMano)
+            v = null;
         if (v != _mira)
         {
             _desde = -1;

@@ -13,6 +13,8 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> Objetos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Avisos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Ruido { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Leña { get; private set; }
 
     public static void Init()
     {
@@ -24,5 +26,9 @@ public static class Config
         Avisos = Category.CreateEntry("avisos", true, T("Avisos", "Notices"), T("Cuando falta corriente, se acaba la leña o suena una alarma.", "When power runs short, fuel runs out or an alarm goes off."));
         Volumen = Category.CreateEntry("volumen", .6f, T("Volumen de la sirena", "Siren volume"), T("Solo para ti.", "Only for you."));
         Volumen.SetRange(0f, 1f);
+        Ruido = Category.CreateEntry("ruido", .7f, T("Volumen de las máquinas", "Machine volume"), T("El motor de las que trabajan cerca y los avisos de avance y terminado. Solo para ti.", "The sound of nearby running machines and the progress and done chimes. Only for you."));
+        Ruido.SetRange(0f, 1f);
+        Leña = Category.CreateEntry("lena", 1f, T("Leña que gastan los generadores (manda quien aloja)", "Generator fuel use (host decides)"), T("1 es lo normal: 6 troncos dan 15 minutos a toda marcha. Más bajo, dura más.", "1 is normal: 6 logs give 15 minutes at full load. Lower lasts longer."));
+        Leña.SetRange(.25f, 3f);
     }
 }

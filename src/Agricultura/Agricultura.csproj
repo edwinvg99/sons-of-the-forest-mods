@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Agricultura</AssemblyName>
     <RootNamespace>Agricultura</RootNamespace>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -21,6 +21,12 @@
     <Compile Include="..\Common\ParaQue.cs" />
     <Compile Include="..\Common\Tarjetas.cs" />
     <Compile Include="..\Common\Toma.cs" />
+  </ItemGroup>
+
+  <!-- Las ventanas de fabricar y sus sonidos -->
+  <ItemGroup>
+    <Compile Include="..\Common\Workshop\*.cs" />
+    <GameData Include="..\Common\Workshop\sonidos\*.*" DataDir="sonidos" />
   </ItemGroup>
 
   <ItemGroup>

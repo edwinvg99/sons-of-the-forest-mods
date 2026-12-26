@@ -109,3 +109,12 @@ brazo/scene.gltf
 "Industrial Robot Arm / Animated" (https://sketchfab.com/3d-models/industrial-robot-arm-animated-46a834ac6bdb4fa0adf8aca6df36eb6d) by Myjato (https://sketchfab.com/Myjato)
 Licencia: Creative Commons Attribution 4.0 (http://creativecommons.org/licenses/by/4.0/)
 Cambios: una sola posición, sin las cajas de muestra, menos triángulos, textura propia de pintura gastada y tamaño del juego.
+
+Sonidos de otras personas / Sounds by others
+--------------------------------------------
+Todos de OpenGameArt.org, dominio publico CC0 / all from OpenGameArt.org, CC0 public domain.
+Recortados, mezclados, nivelados y pasados a OGG / trimmed, mixed, levelled and converted to OGG.
+  68 Workshop Sounds (HaelDB)
+  30 CC0 SFX Loops, 100 CC0 SFX, 100 CC0 SFX #2 (rubberduck)
+  Chimey UI Sounds (MouseBYTE)
+  Fire Crackling (AntumDeluge)

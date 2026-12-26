@@ -1,6 +1,7 @@
 // Copyright (c) 2026 edwingg. Todos los derechos reservados / All rights reserved.
 using System;
 using System.Collections.Generic;
+using Comun;
 using RedLoader;
 using Sons.Input;
 using SonsSdk;
@@ -80,6 +81,8 @@ public partial class Bolsa : MonoBehaviour
         Cartel.Quitar();
         _yo.enabled = true;
         _fallo = false;
+        _bien = null;
+        _pagT = 0;
         _proxCuenta = _proxFuego = 0;
         _abrio = Time.unscaledTime;
         try
@@ -109,6 +112,7 @@ public partial class Bolsa : MonoBehaviour
     internal static void Paso()
     {
         float t = Time.unscaledTime;
+        Comun.Ruidos.Volumen = Config.Ruido.Value;
         if (Input.GetKeyDown(KeyCode.Escape)
         || t > _abrio + .3f
         && (Input.GetKeyDown(Huerto.TeclaB) || _comp != null && Input.GetKeyDown(Huerto.Tecla))
@@ -231,7 +235,7 @@ public partial class Bolsa : MonoBehaviour
     }
 
     // ---------- dibujo ----------
-    private static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Tenue = new(.60f, .65f, .78f), Verde = new(.52f, .82f, .42f), Rojo = new(.94f, .45f, .34f), Azul = new(.42f, .70f, .96f), Ambar = new(.96f, .70f, .32f);
+    private static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Tenue = new(.60f, .65f, .78f), Verde = new(.52f, .82f, .42f), Rojo = new(.94f, .45f, .34f), Azul = new(.42f, .70f, .96f), Ambar = new(.86f, .68f, 1f);
     private static readonly Color[] Tono = { default, new(1f, .86f, .42f), new(.93f, .76f, .52f), new(1f, .42f, .32f), new(1f, .64f, .26f), new(.70f, .88f, .46f), new(.80f, .50f, .40f), new(1f, .58f, .22f), new(1f, .34f, .24f), new(.90f, .52f, .68f) };
 
     private static Color DeColor(byte c, bool viva)
@@ -356,6 +360,7 @@ public partial class Bolsa : MonoBehaviour
                     Preparado(new Rect(r.x + 20, y, W - 40, 104), m);
                     y += 112;
                 }
+                Flujo.Vuelos();
                 Di(new Rect(r.x + 24, y, W - 48, 20), T($"Los abonos se echan mirando la parcela: [{Huerto.TeclaB}] para escoger y [{Huerto.Tecla}] para echar.", $"To use a fertilizer, look at a plot: [{Huerto.TeclaB}] to choose and [{Huerto.Tecla}] to apply."), _p, Tenue);
             }
             else if (_hoja == 2)
@@ -487,15 +492,29 @@ public partial class Bolsa : MonoBehaviour
         if (m.De != 0)
         {
             int de = Tengo(m.De);
-            bool falta = m.ConFuego && !_fuego;
-            if (Boton(new Rect(bx, r.y + (abono ? 14 : 28), 230, 30), T($"Preparar {m.Salen}", $"Make {m.Salen}"), de >= m.Cuantos && !falta && hay + m.Salen <= Semillas.Tope))
-                Semillas.Preparar(m);
-            Di(new Rect(bx, r.y + (abono ? 45 : 59), 230, 18), T($"{m.DeEs} (tienes {de})", $"{m.DeEn} (you have {de})"), _mc, de < m.Cuantos ? Rojo : falta ? Ambar : Tenue);
+            bool falta = m.ConFuego && !_fuego, si = de >= m.Cuantos && !falta && hay + m.Salen <= Semillas.Tope;
+            float by = r.y + (abono ? 8 : 26);
+            Flujo.Estilos_();
+            var (ic, _) = Cosa(m.De);
+            var q = new Rect(bx, by, 46, 46);
+            Flujo.Cuadro(q, m.De > 21700 ? Dibujo.IconoDe("icono_" + Objetos.De(m.De).Clave) : ic, null, de >= m.Cuantos ? Flujo.Tuyo : Flujo.Falta, m.De == Objetos.Cebolla ? DeColor(9, true)
+            : m.De == Objetos.Aji ? DeColor(8, true)
+            : Color.white);
+            Flujo.Flecha(new Rect(bx + 50, by + 12, 34, 22), si ? 1 : 0, Flujo.Pone, si);
+            if (Boton(new Rect(bx + 90, by + 4, 140, 38), T($"Preparar {m.Salen}", $"Make {m.Salen}"), si)
+                && Semillas.Preparar(m))
+            {
+                Ruidos.Golpe("listo", .8f);
+                Flujo.Vuela(Dibujo.IconoDe("dosis_" + m.Clave), q, new Rect(r.x + 14, r.y + 14, 76, 76));
+            }
+            Di(new Rect(bx - 40, by + 47, 280, 16), falta && de >= m.Cuantos
+            ? T("acércate a un fuego prendido", "get close to a lit fire")
+            : T($"{m.DeEs}  ·  llevas {de}", $"{m.DeEn}  ·  you have {de}"), _mc, de < m.Cuantos || falta ? Flujo.Falta : Tenue);
         }
         else
             Di(new Rect(bx, r.y + 20, 230, 20), T(m.DeEs, m.DeEn), _mc, Tenue);
         if (abono
-        && Boton(new Rect(bx, r.y + 66, 230, 28), puesto ? T("Listo para echar", "Ready to apply") : T("Echar este", "Use this one"), hay > 0, puesto))
+        && Boton(new Rect(bx, r.y + 73, 230, 26), puesto ? T("Listo para echar", "Ready to apply") : T("Echar este", "Use this one"), hay > 0, puesto))
             Semillas.Modo = puesto ? 0 : m.Cual;
     }
 
@@ -667,62 +686,16 @@ public partial class Bolsa : MonoBehaviour
             Di(new Rect(q.x + 84, q.y + 36, 220, 18), T($"en el silo {n}", $"in the silo {n}"), _p, n > 0 ? Oro : Tenue);
             Di(new Rect(q.x + 84, q.y + 55, 220, 18), T($"llevas {t}", $"you carry {t}"), _p, Tenue);
             float bw = 71, by = q.y + 92;
-            if (Boton(new Rect(q.x + 10, by, bw, 32), T("Dejar 1", "Store 1"), entra > 0))
+            if (Boton(new Rect(q.x + 10, by, entra > 1 ? bw : 146, 32), T("Dejar 1", "Store 1"), entra > 0))
                 Guardar(p, c, 1);
-            if (Boton(new Rect(q.x + 85, by, bw, 32), T($"Dejar {Math.Max(1, entra)}", $"Store {Math.Max(1, entra)}"), entra > 1))
+            if (entra > 1
+            && Boton(new Rect(q.x + 85, by, bw, 32), T($"Dejar {Math.Max(1, entra)}", $"Store {Math.Max(1, entra)}"), entra > 1))
                 Guardar(p, c, entra);
-            if (Boton(new Rect(q.x + 160, by, bw, 32), T("Sacar 1", "Take 1"), sale > 0))
+            if (Boton(new Rect(q.x + 160, by, sale > 1 ? bw : 146, 32), T("Sacar 1", "Take 1"), sale > 0))
                 Retirar(p, c, 1, id);
-            if (Boton(new Rect(q.x + 235, by, bw, 32), T($"Sacar {Math.Max(1, Math.Min(10, sale))}", $"Take {Math.Max(1, Math.Min(10, sale))}"), sale > 1))
+            if (sale > 1
+            && Boton(new Rect(q.x + 235, by, bw, 32), T($"Sacar {Math.Max(1, Math.Min(10, sale))}", $"Take {Math.Max(1, Math.Min(10, sale))}"), sale > 1))
                 Retirar(p, c, Math.Min(10, sale), id);
-        }
-        Ojo(r);
-    }
-
-    private static void Secadero(Rect r)
-    {
-        var p = _comp;
-        int secas = p.Cosas[0], hay = Motor.Dentro_(p), crudas = hay - secas, libre = Motor.Libre(p), caben = Objetos.De(Objetos.Seca).Tope - Tengo(Objetos.Seca), sale = Math.Min(secas, caben);
-        float y = r.y + 62, x = r.x + 36;
-        Caja(new Rect(r.x + 20, y, W - 40, 108), Tarjeta);
-        double falta = (1 - p.Avance) / (Motor.Orea[_estacion] * Math.Max(.01, Huerto.M.Ritmo));
-        bool llueve = Huerto.Tiempo().Llueve;
-        Di(new Rect(x, y + 12, 560, 22), T($"Ocupado: {hay} de {Motor.CabeSecadero} porciones", $"In use: {hay} of {Motor.CabeSecadero} portions") + (crudas > 0
-        ? T($"  ·  secándose {crudas}, van en {p.Avance * 100:F0} %", $"  ·  drying {crudas}, {p.Avance * 100:F0}% done")
-        : ""), _p, Color.white);
-        Nivel(x, y + 42, crudas > 0 ? (int)(p.Avance * 100) : 0, 100, Ambar);
-        Di(new Rect(x, y + 72, 600, 22), crudas == 0 ? T("Pon verduras de abajo. En verano se secan más rápido; con lluvia, nada.", "Add vegetables from below. Summer is faster; in the rain nothing dries.")
-            : llueve ? T("Está lloviendo: mientras tanto no se seca.", "It's raining: nothing dries for now.")
-            : T($"La tanda estará lista en {Tiempo(falta)}, si no llueve.", $"This batch will be ready in {Tiempo(falta)}, if it doesn't rain."), _p, llueve && crudas > 0 ? Azul : Tenue);
-        if (Boton(new Rect(r.xMax - 284, y + 32, 248, 40), secas > 0
-            ? caben > 0 ? T($"Sacar {sale} de verdura seca", $"Take {sale} dried") : T("No te cabe más", "You can't carry more")
-            : T("Todavía no hay nada seco", "Nothing dried yet"), sale > 0))
-            Retirar(p, 0, sale, Objetos.Seca);
-        y += 122;
-        int k = 0;
-        for (byte c = 1; c <= 9; c++)
-        {
-            int por = Motor.Porciones(c);
-            if (por == 0)
-                continue;
-            var q = new Rect(r.x + 20 + k % 3 * 322, y + k / 3 * 140, 316, 132);
-            k++;
-            int id = Objetos.DeCultivo(c), n = p.Cosas[c], t = Tengo(id), entra = Math.Min(t, libre / por);
-            var f = Motor.De(c);
-            Caja(q, Tarjeta);
-            Dibujo_(new Rect(q.x + 12, q.y + 12, 58, 58), "icono_" + Objetos.De(id).Clave, DeColor(c, n + t > 0));
-            Di(new Rect(q.x + 84, q.y + 10, 150, 24), T(f.Es, f.En), _n, n + t > 0 ? Color.white : Tenue);
-            Di(new Rect(q.x + 84, q.y + 36, 220, 18), T($"llevas {t}", $"you carry {t}") + (n > 0 ? T($"  ·  secándose {n}", $"  ·  drying {n}") : ""), _p, n > 0 ? Ambar : Tenue);
-            Di(new Rect(q.x + 84, q.y + 55, 220, 18), por == 1
-            ? T("da 1 porción", "gives 1 portion")
-            : T($"da {por} porciones", $"gives {por} portions"), _p, Verde);
-            float by = q.y + 88;
-            if (Boton(new Rect(q.x + 10, by, 96, 32), T("Poner 1", "Add 1"), entra > 0))
-                Guardar(p, c, 1);
-            if (Boton(new Rect(q.x + 110, by, 96, 32), T($"Poner {Math.Max(1, entra)}", $"Add {Math.Max(1, entra)}"), entra > 1))
-                Guardar(p, c, entra);
-            if (Boton(new Rect(q.x + 210, by, 96, 32), T("Quitar 1", "Remove 1"), n > 0 && t < Objetos.De(id).Tope))
-                Retirar(p, c, 1, id);
         }
         Ojo(r);
     }
@@ -938,63 +911,6 @@ public partial class Bolsa : MonoBehaviour
         }
         catch { }
         return _cosa[id] = (u?._icon, n);
-    }
-
-    private static void Compostera(Rect r)
-    {
-        var p = _comp;
-        int listas = Motor.Listas(p), cabe = Motor.Cabe(p);
-        float y = r.y + 62, x = r.x + 36;
-        Caja(new Rect(r.x + 20, y, W - 40, 104), Tarjeta);
-        var b = new Rect(x, y + 40, 600, 18);
-        Caja(b, new Color(1, 1, 1, .10f));
-        float m = (float)p.Materia, f = (float)p.Nutri;
-        Caja(new Rect(b.x, b.y, b.width * m, b.height), new Color(.52f, .36f, .20f));
-        Caja(new Rect(b.x + b.width * m, b.y, b.width * f, b.height), new Color(.46f, .60f, .28f));
-        Di(new Rect(x, y + 12, 600, 22), T(p.Nutri + p.Materia < .01 ? "Está vacía. Échale restos de abajo."
-            : f > .01f ? $"Compost hecho: {m * 100:F0} %   ·   restos pudriéndose: {f * 100:F0} %"
-            : $"Compost hecho: {m * 100:F0} %", p.Nutri + p.Materia < .01 ? "It's empty. Add scraps from below."
-            : f > .01f ? $"Finished compost: {m * 100:F0}%   ·   rotting scraps: {f * 100:F0}%"
-            : $"Finished compost: {m * 100:F0}%"), _p, Color.white);
-        double falta = f / (new[] { .35, .5, .35, .14 }[_estacion] * Math.Max(.01, Huerto.M.Ritmo));
-        Di(new Rect(x, y + 68, 600, 22), f > .01f
-        ? T($"Los restos estarán listos en {Tiempo(falta)}. En verano va más rápido.", $"Scraps will be ready in {Tiempo(falta)}. Summer is faster.")
-        : T($"Llena da {Motor.Dosis} dosis de abono.", $"A full bin gives {Motor.Dosis} doses of fertilizer."), _p, Tenue);
-        if (Boton(new Rect(r.xMax - 284, y + 32, 248, 40), listas > 0
-            ? T($"Sacar {listas} de compost", $"Take {listas} compost")
-            : T("Todavía no hay compost", "No compost yet"), listas > 0 && Semillas.Dosis(Semillas.Compost) + listas <= Semillas.Tope))
-            Sacar(p);
-        y += 118;
-        Di(new Rect(x, y, W - 72, 22), T("Lo que tienes para echarle", "What you can add"), _n, Oro);
-        Di(new Rect(r.xMax - 336, y, 300, 22), cabe > 0
-        ? T($"le caben {cabe} puntos", $"room for {cabe} points")
-        : T("está llena", "it's full"), _d, cabe > 0 ? Tenue : Ambar);
-        y += 32;
-        int k = 0;
-        foreach (var (id, pt) in Restos)
-        {
-            int n = Tengo(id);
-            if (n > 0)
-                _vistos.Add(id);
-            if (!_vistos.Contains(id) || k >= 15)
-                continue;
-            var (ic, nom) = Cosa(id);
-            var q = new Rect(r.x + 20 + k % 3 * 322, y + k / 3 * 82, 316, 76);
-            k++;
-            Caja(q, Tarjeta);
-            if (ic != null)
-                GUI.DrawTexture(new Rect(q.x + 8, q.y + 14, 48, 48), ic, ScaleMode.ScaleToFit);
-            Di(new Rect(q.x + 64, q.y + 8, 150, 22), nom, _p, Color.white);
-            Di(new Rect(q.x + 64, q.y + 30, 150, 18), n > 0 ? T($"tienes {n}", $"you have {n}") : T("se acabó", "none left"), _m, n > 0 ? Tenue : Ambar);
-            Di(new Rect(q.x + 64, q.y + 48, 150, 18), T(pt == 1 ? "1 punto" : $"{pt} puntos", pt == 1 ? "1 point" : $"{pt} points"), _m, Verde);
-            int todas = Math.Min(Math.Min(n, cabe / pt), 200 / pt);
-            if (Boton(new Rect(q.xMax - 98, q.y + 9, 88, 27), T("Echar 1", "Add 1"), todas > 0))
-                Echar(p, id, 1, pt);
-            if (Boton(new Rect(q.xMax - 98, q.y + 40, 88, 27), T($"Echar {Math.Max(1, todas)}", $"Add {Math.Max(1, todas)}"), todas > 1))
-                Echar(p, id, todas, pt);
-        }
-        if (k == 0)
-            Di(new Rect(x, y + 20, W - 72, 24), T("No llevas nada que sirva: hojas, plantas silvestres, arepas o lo que da el huerto.", "You carry nothing useful: leaves, wild plants, arepas or garden produce."), _p, Tenue);
     }
 
     private static void Echar(Parcela p, int id, int n, int puntos)

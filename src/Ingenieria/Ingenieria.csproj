@@ -3,12 +3,18 @@
   <PropertyGroup>
     <AssemblyName>Ingenieria</AssemblyName>
     <RootNamespace>Ingenieria</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\Common\*.cs" Exclude="..\Common\Aro.cs" />
+  </ItemGroup>
+
+  <!-- Las ventanas de fabricar y sus sonidos -->
+  <ItemGroup>
+    <Compile Include="..\Common\Workshop\*.cs" />
+    <GameData Include="..\Common\Workshop\sonidos\*.*" DataDir="sonidos" />
   </ItemGroup>
 
   <ItemGroup>
