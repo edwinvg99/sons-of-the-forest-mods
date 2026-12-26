@@ -834,6 +834,16 @@ internal static partial class Prueba
                     Dice($"bajadas a {a[1]} {a[2]} {a[3]}");
                     return true;
                 }
+            case "lleno":
+                {
+                    var v = LocalPlayer.Vitals;
+                    v.SetFullVitality();
+                    v.SetFullHealth();
+                    v._hydration._currentValue = 100;
+                    v._fullness._currentValue = 100;
+                    v._rested._currentValue = 100;
+                    return true;
+                }
             case "vitales":
                 {
                     var v = LocalPlayer.Vitals;

@@ -24,8 +24,8 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 1. Craft the **hoe** in your backpack: 2 sticks, 1 stone, 1 rope.
 2. Craft the **seed bag**: 2 cloth, 1 rope. The first one comes with 2 corn seeds.
 3. With the hoe in hand, hit the soil 3 times in the same spot.
-4. Put the seed bag in your hand, look at the plot and **left click** to plant. **Right click** opens the bag, to pick another seed or read the **in-game guide**. You can also press **E** at the plot to plant, water and harvest, and **R** to switch seeds.
-5. In the blueprint book, the **Made by hand** pages show what every handmade item needs.
+4. Look at the plot and press **E** to plant, water and harvest. **R** switches seeds. Hold **R** to open the bag and the **in-game guide**, which walks you through everything else. Since version 1.3.0 you can also hold the bag in your hand: **left click** plants, **right click** opens it.
+5. Since version 1.3.0, the **Made by hand** pages in the blueprint book show what every handmade item needs.
 
 Other seeds come from picking wild plants.
 

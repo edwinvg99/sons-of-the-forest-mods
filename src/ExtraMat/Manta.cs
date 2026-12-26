@@ -259,5 +259,70 @@ public class Manta : MonoBehaviour
             _paneles.Add(eje);
         }
         for (int i = 0; i < _paneles.Count; i++) _paneles[i].gameObject.SetActive(i < _usados);
+        try { Despejar(); } catch (Exception ex) { RLog.Warning("[ExtraMat] grass: " + ex.Message); }
     }
+
+    /// <summary>
+    /// El pasto que se ve con la mochila abierta no es el del terreno: el juego pone un suelo falso con matas, hojas o conchas alrededor de sus mantas, según el sitio y la estación.
+    /// Las que caen donde van estas mantas se corren al borde izquierdo, y las que quedarían muy lejos se esconden. Se hace una vez al cargar; vuelven a su lugar si la manta deja de usarse.
+    /// </summary>
+    private const float Borde = .04f, Lejos = .8f;
+    private readonly List<(MeshRenderer Mata, Vector3 Sitio, float Izq, float Der, float Bajo, float Alto)> _matas = new();
+    private bool _medidas;
+
+    [HideFromIl2Cpp]
+    private void Despejar()
+    {
+        if (!_medidas)
+        {
+            _medidas = true;
+            var grupos = _inventario.Find("FakeGround/Layouts");
+            if (grupos == null)
+            {
+                RLog.Warning("[ExtraMat] The game's backpack ground changed; grass may cover the mats.");
+                return;
+            }
+            for (int g = 0; g < grupos.childCount; g++)
+            {
+                var grupo = grupos.GetChild(g);
+                if (!grupo.name.Contains("Details"))
+                    continue;    // los demás son pisos: cueva, búnker, balsa
+                foreach (var r in grupo.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    var f = r.GetComponent<MeshFilter>();
+                    if (!r.enabled || f == null || f.sharedMesh == null)
+                        continue;
+                    var b = f.sharedMesh.bounds;
+                    Bounds t = default;
+                    for (int e = 0; e < 8; e++)
+                    {
+                        var q = _inventario.InverseTransformPoint(r.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((e & 1) * 2 - 1, (e & 2) - 1, (e & 4) / 2 - 1))));
+                        if (e == 0)
+                            t = new Bounds(q, Vector3.zero);
+                        else
+                            t.Encapsulate(q);
+                    }
+                    float encima = Mathf.Min(t.max.x, Reparto.X + Ancho / 2) - Mathf.Max(t.min.x, Reparto.X - Ancho / 2);
+                    if (t.max.y < 0 || encima <= 0 || (t.max.y < .1f && encima < t.size.x * .25f))
+                        continue;    // lo que no asoma, o es bajo y apenas roza, no estorba
+                    _matas.Add((r, r.transform.localPosition, t.min.x, t.max.x, t.min.z, t.max.z));
+                }
+            }
+        }
+        float fondo = Reparto.Arriba - Reparto.Paso * _usados, izquierda = Reparto.X - Ancho / 2 - Borde;
+        foreach (var m in _matas)
+        {
+            if (m.Mata == null)
+                continue;
+            var t = m.Mata.transform;
+            t.localPosition = m.Sitio;
+            bool estorba = _usados > 0 && m.Alto > fondo && m.Bajo < Reparto.Arriba;
+            float corre = m.Der - izquierda;
+            m.Mata.enabled = !estorba || corre <= Lejos;
+            if (estorba && corre <= Lejos)
+                t.position -= _inventario.TransformVector(new Vector3(corre, 0, 0));
+        }
+    }
+
+    private const float Ancho = Reparto.Columnas * Reparto.Celda;
 }

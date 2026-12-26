@@ -24,8 +24,8 @@ Convierte cualquier pedazo de la isla en una finca. Labra la tierra, siembra nue
 1. Fabrica la **azada** en la mochila: 2 palos, 1 piedra, 1 cuerda.
 2. Fabrica la **bolsa de cultivo**: 2 telas, 1 cuerda. La primera trae 2 semillas de maíz.
 3. Con la azada en la mano, golpea la tierra 3 veces en el mismo sitio.
-4. Ponte la bolsa de cultivo en la mano, mira la parcela y siembra con **clic izquierdo**. Con **clic derecho** abres la bolsa, para escoger otra semilla o leer la **guía dentro del juego**. En la parcela también puedes pulsar **E** para sembrar, regar y cosechar, y **R** para cambiar de semilla.
-5. En el cuaderno de planos, las hojas **Se hace a mano** muestran qué lleva cada objeto.
+4. Mira la parcela y pulsa **E** para sembrar, regar y cosechar. **R** cambia de semilla. Sostén **R** para abrir la bolsa y la **guía dentro del juego**, que te explica todo lo demás. Desde la versión 1.3.0 también puedes llevar la bolsa en la mano: **clic izquierdo** siembra y **clic derecho** la abre.
+5. Desde la versión 1.3.0, las hojas **Se hace a mano** del cuaderno de planos muestran qué lleva cada objeto.
 
 Las demás semillas salen al recoger plantas silvestres.
 

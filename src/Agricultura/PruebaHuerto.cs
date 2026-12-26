@@ -684,6 +684,149 @@ internal static partial class Prueba
             case "limite":
                 Dice($"límite {Application.targetFrameRate} vsync {QualitySettings.vSyncCount} pantalla {Screen.width}x{Screen.height} foco {Application.isFocused} segundo plano {Application.runInBackground}");
                 return true;
+            case "piso":
+                {
+                    var sel = Resources.FindObjectsOfTypeAll<Sons.Inventory.InventoryFakeGroundSelector>().First(x => x.gameObject.activeInHierarchy);
+                    var gr = sel.transform.Find("Layouts");
+                    for (int i = 0; i < gr.childCount; i++)
+                        gr.GetChild(i).gameObject.SetActive(gr.GetChild(i).name == a[1]);
+                    Dice("suelo " + a[1]);
+                    return true;
+                }
+            case "matas":
+                {
+                    Transform raiz = SonsSdk.ItemTools.GetInventoryLayoutItemGroup(449)?.transform;
+                    while (raiz != null && raiz.name != "InventorySystem")
+                        raiz = raiz.parent;
+                    if (raiz == null)
+                        return true;
+                    var vi = raiz.Find("Visuals").parent;
+                    foreach (var r in raiz.Find("FakeGround").GetComponentsInChildren<MeshRenderer>(true))
+                    {
+                        var mf = r.GetComponent<MeshFilter>();
+                        if (mf == null || mf.sharedMesh == null)
+                            continue;
+                        var b = mf.sharedMesh.bounds;
+                        Bounds t = default;
+                        for (int e = 0; e < 8; e++)
+                        {
+                            var q = vi.InverseTransformPoint(r.transform.TransformPoint(b.center + Vector3.Scale(b.extents, new Vector3((e & 1) * 2 - 1, (e & 2) - 1, (e & 4) / 2 - 1))));
+                            if (e == 0)
+                                t = new Bounds(q, Vector3.zero);
+                            else
+                                t.Encapsulate(q);
+                        }
+                        Dice($"MATA {(r.gameObject.activeInHierarchy ? "+" : "-")}{(r.enabled ? "" : " OCULTA")} {r.transform.parent.parent.name}/{r.transform.parent.name}/{r.name} x {t.min.x:F2} a {t.max.x:F2} z {t.min.z:F2} a {t.max.z:F2} alto {t.max.y:F2}");
+                    }
+                    return true;
+                }
+            case "quien":
+                {
+                    static string Ruta(Transform t)
+                    {
+                        var r = t.name;
+                        for (var q = t.parent; q != null; q = q.parent)
+                            r = q.name + "/" + r;
+                        return r;
+                    }
+                    foreach (var v in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.HighDefinition.CustomPassVolume>())
+                    {
+                        Dice($"VOL {Ruta(v.transform)} activo {v.isActiveAndEnabled} punto {v.injectionPoint} global {v.isGlobal}");
+                        for (int i = 0; i < v.customPasses.Count; i++)
+                        {
+                            var c = v.customPasses[i];
+                            if (c == null)
+                                continue;
+                            var o = new System.Text.StringBuilder($"  PASE {c.GetIl2CppType().FullName} '{c.name}' {c.enabled}");
+                            foreach (var f in c.GetIl2CppType().GetFields((Il2CppSystem.Reflection.BindingFlags)62))
+                            {
+                                try
+                                {
+                                    var x = f.GetValue(c);
+                                    o.Append($" {f.Name}={(x == null ? "null" : x.ToString())}");
+                                }
+                                catch { }
+                            }
+                            Dice(o.ToString());
+                        }
+                    }
+                    Transform raiz = SonsSdk.ItemTools.GetInventoryLayoutItemGroup(449)?.transform;
+                    while (raiz != null && raiz.name != "InventorySystem")
+                        raiz = raiz.parent;
+                    if (raiz != null)
+                        foreach (var c in raiz.GetComponentsInChildren<Component>(true))
+                        {
+                            if (c == null)
+                                continue;
+                            var ty = c.GetIl2CppType().Name;
+                            var ru = Ruta(c.transform);
+                            if (ru.Contains("LayoutItemGroups")
+                            || ru.Contains("LayoutGroups")
+                            || ty == "Transform"
+                            || ty == "MeshFilter")
+                                continue;
+                            var r = c.TryCast<Renderer>();
+                            Dice($"C {(c.gameObject.activeInHierarchy ? "+" : "-")} {ty} {ru}{(r == null
+                            ? ""
+                            : $" | {r.enabled} {r.sharedMaterial?.name} | {r.sharedMaterial?.shader?.name} capa {c.gameObject.layer} rl {r.renderingLayerMask:x} {r.bounds.size.ToString("F2")}")}");
+                        }
+                    foreach (var c in Resources.FindObjectsOfTypeAll<Camera>())
+                        if (c.isActiveAndEnabled)
+                            Dice($"CAM {Ruta(c.transform)} máscara {c.cullingMask:x} prof {c.depth} textura {c.targetTexture?.name}");
+                    return true;
+                }
+            case "despeja":
+                {
+                    if (a.Length > 1)
+                    {
+                        foreach (var g in Resources.FindObjectsOfTypeAll<MeshRenderer>())
+                            if (g.name == "GrassRemover" && g.transform.parent != null && g.transform.parent.name == "ExtraMat")
+                            {
+                                g.enabled = a[1] == "1";
+                                Dice($"despeje {g.enabled} {g.gameObject.activeInHierarchy} {(g.bounds.center - y.position).ToString("F2")} {g.bounds.size.ToString("F2")}");
+                            }
+                        return true;
+                    }
+                    static string Ruta(Transform t)
+                    {
+                        var r = t.name;
+                        for (var q = t.parent; q != null; q = q.parent)
+                            r = q.name + "/" + r;
+                        return r;
+                    }
+                    foreach (var g in Resources.FindObjectsOfTypeAll<Renderer>())
+                    {
+                        if (g == null)
+                            continue;
+                        var m = g.sharedMaterial;
+                        if (m == null || m.shader == null || !m.shader.name.Contains("Projector"))
+                            continue;
+                        var ru = Ruta(g.transform);
+                        if (!ru.Contains("nventor") && (g.bounds.center - y.position).sqrMagnitude > 36)
+                            continue;
+                        var mf = g.GetComponent<MeshFilter>();
+                        Dice($"{(g.gameObject.activeInHierarchy ? "ACTIVO" : "-")} {g.enabled} {g.GetIl2CppType().Name} {ru} | {m.name} cola {m.renderQueue} | {m.shader.name} | capa {g.gameObject.layer} rl {g.renderingLayerMask:x} | malla {(mf == null || mf.sharedMesh == null
+                        ? ""
+                        : mf.sharedMesh.name + mf.sharedMesh.bounds.ToString())} | {(g.bounds.center - y.position).ToString("F2")} {g.bounds.size.ToString("F2")} esc {g.transform.lossyScale.ToString("F2")} giro {g.transform.eulerAngles.ToString("F0")}");
+                    }
+                    foreach (var m in Resources.FindObjectsOfTypeAll<Material>())
+                        if (m.shader != null && m.shader.name == "Grass Projector HLSL")
+                        {
+                            var o = new System.Text.StringBuilder(m.name);
+                            var sh = m.shader;
+                            for (int i = 0; i < sh.GetPropertyCount(); i++)
+                            {
+                                var n = sh.GetPropertyName(i);
+                                var ty = sh.GetPropertyType(i);
+                                o.Append(' ').Append(n).Append('=').Append(ty == UnityEngine.Rendering.ShaderPropertyType.Texture ? m.GetTexture(n)?.name
+                                : ty == UnityEngine.Rendering.ShaderPropertyType.Color ? m.GetColor(n).ToString()
+                                : ty == UnityEngine.Rendering.ShaderPropertyType.Vector ? m.GetVector(n).ToString()
+                                : m.GetFloat(n).ToString());
+                            }
+                            Dice(o.ToString());
+                        }
+                    return true;
+                }
             case "pasto":
                 {
                     var gm = AdvancedTerrainGrass.GrassManager._instance;
