@@ -12,6 +12,7 @@
     <Compile Include="..\Common\Accesos.cs" />
     <Compile Include="..\Common\Iconos.cs" />
     <Compile Include="..\Common\Idioma.cs" />
+    <Compile Include="..\Common\Interruptor.cs" />
     <Compile Include="..\Common\Lienzo.cs" />
     <Compile Include="..\Common\Manual.cs" />
   </ItemGroup>

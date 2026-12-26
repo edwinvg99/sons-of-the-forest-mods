@@ -51,7 +51,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too.
+All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

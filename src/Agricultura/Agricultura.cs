@@ -36,6 +36,12 @@ public class AgriculturaMod : SonsMod, IOnBeforeLoadSaveReceiver, IOnAfterLoadSa
         Config.Init();
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("Agricultura", () =>
+        {
+            Cartel.Quitar();
+            Bolsa.Cerrar();
+            Kelvin.Pausa();
+        }, null, "Arepa", "Objetos", "Accesos", "Obras", "Regadera", "Semillas.AlAbrir");
         Red.Registrar();
         Kelvin.Registrar();
         SdkEvents.OnWorldExited.Subscribe(Huerto.Olvidar);

@@ -104,6 +104,7 @@ public class AlceMod : SonsMod
         Config.Init();      // aquí y no antes: hasta el menú principal no se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("RideableHorse", () => Montura.Instancia?.Apagar());
         SonsSaveTools.Register(new GuardadoAlce());
         Montura.Red = new EventoCaballo();
         SonsSdk.Networking.Packets.Register(Montura.Red);
@@ -187,6 +188,8 @@ public partial class Montura : MonoBehaviour
     // ------------------------------------------------------------ guardar / cargar
     internal DatosAlce ParaGuardar()
     {
+        if (!_tiene && Cargado != null)
+            return Cargado;      // se guarda antes de haber recogido lo que traía la partida: queda igual
         return new DatosAlce { Tiene = _tiene, Seguir = _seguir, X = _pos.x, Y = _pos.y, Z = _pos.z, Yaw = _yaw, Trineos = TrineosTexto() };
     }
 
@@ -321,6 +324,26 @@ public partial class Montura : MonoBehaviour
         _t = null;
         _cab?.Mostrar(false);
         _fuera = false;
+    }
+
+    /// <summary>Con los mods apagados: baja al jinete y se guarda, sin olvidar dónde estaba ni que es suyo.</summary>
+    internal void Apagar()
+    {
+        if (LocalPlayer.Transform == null)
+            return;
+        if (_montado)
+            Bajar();
+        if (_detras != 0)
+            BajarDetras();
+        if (Vivo)
+            Guardarlo();
+        Ajeno.QuitarTodos();
+        if (_sinCaidaHasta > 0f)
+        {
+            _sinCaidaHasta = 0f;
+            LocalPlayer.FpCharacter._allowFallDamage = true;
+        }
+        _aviso = null;
     }
 
     // ------------------------------------------------------------ bucle

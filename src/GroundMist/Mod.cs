@@ -59,6 +59,7 @@ public class NeblinaMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("GroundMist", Neblina.Salir);
         Neblina.Lista = true;
         SdkEvents.OnWorldExited.Subscribe(Neblina.Salir);
         RLog.Msg("Ground Mist 1.0.0 loaded.");

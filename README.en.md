@@ -52,7 +52,7 @@ The game has no official modding tools and its source code is not public. Each m
 
 ## One panel for everything
 
-`F4` opens a shared window with an icon for each installed mod: open it, give it a key, mark it as a favorite, search for it and read its guide. Every mod ships its own copy of the panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) and only the first one loaded draws it, so none depends on another. It also reads the game’s current key bindings and warns about clashes.
+`F4` opens a shared window with an icon for each installed mod: open it, give it a key, mark it as a favorite, search for it and read its guide. One button turns every mod off or back on mid-game without losing anything saved ([`Interruptor.cs`](src/Common/Interruptor.cs)). Every mod ships its own copy of the panel ([`Manual.cs`](src/Common/Manual.cs), [`Accesos.cs`](src/Common/Accesos.cs)) and only the first one loaded draws it, so none depends on another. It also reads the game’s current key bindings and warns about clashes.
 
 ## What is interesting inside
 

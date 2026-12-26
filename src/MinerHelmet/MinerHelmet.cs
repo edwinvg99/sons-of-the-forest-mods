@@ -62,6 +62,7 @@ public class CascoMod : SonsMod
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("MinerHelmet", Minero.Olvidar);
         ClassInjector.RegisterTypeInIl2Cpp<Minero>();
         var go = new GameObject("MinerHelmet");
         UnityEngine.Object.DontDestroyOnLoad(go);

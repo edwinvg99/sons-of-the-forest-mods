@@ -347,6 +347,8 @@ internal static class Encantos
     }
 
     private static int _armaId;
+    internal static void Apagar() => Quitar();
+    internal static void Volver() => _dicta = Time.unscaledTime + .3f;
 
     private static void Quitar()
     {

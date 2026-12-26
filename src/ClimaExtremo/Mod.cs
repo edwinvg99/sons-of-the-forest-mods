@@ -39,6 +39,13 @@ public class ClimaExtremoMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("ClimaExtremo", () =>
+        {
+            Vista.Olvidar();
+            Efectos.Olvidar();
+            Rayos.Olvidar();
+            Tension.Olvidar();
+        });
         Clima.Red.Registrar();
         Musica.Inicia("ClimaExtremo");
         SdkEvents.OnWorldExited.Subscribe(Clima.Olvidar);

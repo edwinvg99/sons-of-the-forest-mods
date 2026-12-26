@@ -54,6 +54,7 @@ public class ModoFotoMod : SonsMod
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("PhotoMode", () => Camarografo.Instancia?.SalirDelMundo());
         ClassInjector.RegisterTypeInIl2Cpp<Camarografo>();
         var go = new GameObject("ModoFoto");
         UnityEngine.Object.DontDestroyOnLoad(go);

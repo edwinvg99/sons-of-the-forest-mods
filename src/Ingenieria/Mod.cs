@@ -32,6 +32,14 @@ public class IngenieriaMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("Ingenieria", () =>
+        {
+            Bocina.Calla();
+            Ventana.Olvidar();
+            Puesta.Olvidar();
+            Camaras.Olvidar();
+            Planta.Olvidar();
+        });
         Inge.Canal.Registrar();
         SdkEvents.OnWorldExited.Subscribe(Inge.Olvidar);
         RLog.Msg("[Inge] listo");

@@ -96,6 +96,7 @@ public class MascotaMod : SonsMod
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("DogCompanion", () => Compania.Instancia?.Apagar());
         SonsSaveTools.Register(new GuardadoCandy());
         Compania.Red = new EventoCandy();
         SonsSdk.Networking.Packets.Register(Compania.Red);
@@ -180,7 +181,9 @@ public partial class Compania : MonoBehaviour
 
     // ------------------------------------------------------------ guardar / cargar
     internal DatosCandy ParaGuardar() =>
-        new DatosCandy { Tiene = _tiene, Seguir = _seguir, X = _pos.x, Y = _pos.y, Z = _pos.z, Yaw = _yaw };
+        !_tiene && Cargado != null
+        ? Cargado
+        : new DatosCandy { Tiene = _tiene, Seguir = _seguir, X = _pos.x, Y = _pos.y, Z = _pos.z, Yaw = _yaw };
 
     internal void AlSalir()
     {
@@ -278,6 +281,15 @@ public partial class Compania : MonoBehaviour
         catch { }
         Vestir();
         Avisar($"{Config.Nombre.Value}: {Perra.NombreDe(i)}  ({i + 1} / {Perra.Pelajes.Length})", 3f);
+    }
+
+    /// <summary>Con los mods apagados: se va, sin olvidar dónde estaba ni que es suya.</summary>
+    internal void Apagar()
+    {
+        if (Viva) Ocultar();
+        Ajena.QuitarTodas();
+        _aviso = null;
+        _pista = null;
     }
 
     /// <summary>Deja de existir, pero se recuerda dónde está.</summary>

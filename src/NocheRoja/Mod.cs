@@ -35,6 +35,20 @@ public class NocheRojaMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("NocheRoja", () =>
+        {
+            Ventana.Cerrar();
+            Vista.Olvidar();
+            Zonas.Olvidar();
+            Cielo.Olvidar();
+            Terror.Olvidar();
+            Encantos.Apagar();
+        }, () =>
+        {
+            if (Juego.Activo)
+                Cielo.Buscar();
+            Encantos.Volver();
+        }, "Encantos.AlEmpunar");
         Juego.Red.Registrar();
         Musica.Inicia("NocheRoja");
         SdkEvents.OnWorldExited.Subscribe(Juego.Olvidar);

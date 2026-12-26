@@ -292,6 +292,14 @@ internal static class Skins
         foreach (var e in _vivas) if (dueno == null || e.Dueno == dueno) Pintar(e);
     }
 
+    /// <summary>Con los mods apagados las armas vuelven a su color; al prenderlos se pintan otra vez.</summary>
+    internal static void Interruptor()
+    {
+        Inspeccion.Olvidar();
+        Maestria.Olvidar();
+        Repintar();
+    }
+
     internal static void OlvidarMundo()
     {
         _vivas.Clear();
@@ -307,7 +315,7 @@ internal static class Skins
 
     internal static byte Cual(EnMano e)
     {
-        if (!Config.Skins.Value) return 0;
+        if (!Config.Skins.Value || Comun.Interruptor.Apagados) return 0;
         if (e.Dueno == 0) return Mia(e.Arma);
         return Config.SkinsAjenas.Value && Ajenas.TryGetValue(e.Dueno, out var d) && d.TryGetValue(e.Arma, out var c)
             ? c

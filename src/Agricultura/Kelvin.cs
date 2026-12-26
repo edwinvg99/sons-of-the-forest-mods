@@ -192,6 +192,9 @@ internal static class Kelvin
         };
     }
 
+    /// <summary>Con los mods apagados deja de trabajar, sin olvidar el encargo.</summary>
+    internal static void Pausa() => Punto(false);
+
     private static void Soltar()
     {
         if (_f == null) return;

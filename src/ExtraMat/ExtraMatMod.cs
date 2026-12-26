@@ -12,7 +12,11 @@ public class ExtraMatMod : SonsMod
         Vista.Parche();
     }
 
-    protected override void OnSdkInitialized() => Ayuda.Crear();
+    protected override void OnSdkInitialized()
+    {
+        Ayuda.Crear();
+        Comun.Interruptor.Crear("ExtraMat", null, null, "*");
+    }      // la manta guarda cosas: no se apaga
 
     protected override void OnGameStart()
     {

@@ -74,6 +74,7 @@ public class ArmasMod : SonsMod
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("WeaponSkins", Skins.Interruptor, Skins.Interruptor, "Skins", "AlPonerEnLaMano", "AlRehacerMateriales", "AlBanar", "AlMontarAccesorio", "VistaScopeWorks");
         SonsSaveTools.Register(new GuardadoArmas());
         SdkEvents.AfterLoadSave.Subscribe(() => Panel.DeUnaPartidaGuardada = true);
         SdkEvents.OnWorldExited.Subscribe(Panel.OlvidarMundo);

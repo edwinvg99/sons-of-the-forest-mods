@@ -91,7 +91,7 @@ internal static class Manual
     {
         try
         {
-            File.WriteAllLines(Archivo, new[] { $"{_tecla};{_veces}", "sort=" + (_porUso ? "use" : "az"), "favorites=" + string.Join(",", _fav), "uses=" + string.Join(",", _usos.Select(p => p.Key + ":" + p.Value)) }.Concat(Accesos.Escribir()));
+            File.WriteAllLines(Archivo, new[] { $"{_tecla};{_veces}", "sort=" + (_porUso ? "use" : "az"), "mods=" + (Interruptor.Apagados ? "off" : "on"), "favorites=" + string.Join(",", _fav), "uses=" + string.Join(",", _usos.Select(p => p.Key + ":" + p.Value)) }.Concat(Accesos.Escribir()));
         }
         catch { }
     }
@@ -112,6 +112,9 @@ internal static class Manual
         {
             case "sort":
                 _porUso = v != "az";
+                return true;
+            case "mods":
+                Interruptor.Recordar(v == "off");
                 return true;
             case "favorites":
                 _fav.UnionWith(v.Split(',', StringSplitOptions.RemoveEmptyEntries));
@@ -196,7 +199,7 @@ internal static class Manual
         if (i < 0 || i >= _vista.Count)
             return;
         string id = (string)_vista[i][0];
-        if (Principal(id) is { } a)
+        if (!Interruptor.Apagados && Principal(id) is { } a)
             Lanzar(a);
         else
             Ir(_mods.IndexOf(_vista[i]));
@@ -265,6 +268,10 @@ internal static class Manual
                 Cerrar();
             _entro = -1;
             _corre = null;
+            _repasa = 0;
+            _pide = 0;
+            if (Interruptor.Suelto)
+                Interruptor.Prender(true);
             if (_pan != null && _pan.activeSelf)
                 _pan.SetActive(false);
             return;
@@ -282,9 +289,50 @@ internal static class Manual
         if (_entro < 0)
         {
             _entro = t;
+            _dentro = 0;
             _dicho = false;
         }
-        if (!_dicho && t - _entro > 25f && jugando) Avisar(t);
+        if (_dentro == 0 && LocalPlayer.IsInWorld)
+            _dentro = t;
+        if (Interruptor.Apagados
+            && _pide == 0
+            && _repasa < Repasos.Length
+            && _dentro > 0
+            && t - _dentro > Repasos[_repasa])
+            Interruptor.Apagar(_repasa++ < 2);
+        if (Interruptor.Apagados && _repasa > 0 && _pide == 0)
+            try
+            {
+                Interruptor.Mientras?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                if (!_fallaSigue)
+                {
+                    _fallaSigue = true;
+                    RLog.Warning("[Panel] while off: " + ex);
+                }
+            }
+        if (_pide != 0 && Time.frameCount >= _cuando)
+        {
+            bool prende = _pide > 0;
+            _pide = 0;
+            try
+            {
+                if (prende)
+                    Interruptor.Prender();
+                else
+                    Interruptor.Apagar(true);
+            }
+            catch (Exception ex)
+            {
+                RLog.Error("[Panel] switch: " + ex);
+            }
+            _repasa = Repasos.Length;
+            Guardar();
+            return;
+        }
+        if (!_dicho && t - _entro > (Interruptor.Apagados ? 6f : 25f) && jugando) Avisar(t);
         if (_corre != null)
         {
             Correr(t);
@@ -314,7 +362,7 @@ internal static class Manual
             else
                 Cerrar();
         }
-        else if (jugando && !_abierta && Accesos.Pulsado() is { } a)
+        else if (jugando && !_abierta && !Interruptor.Apagados && Accesos.Pulsado() is { } a)
         {
             try
             {
@@ -325,7 +373,7 @@ internal static class Manual
                 RLog.Error($"[Panel] {Accesos.Id(a)}: {ex}");
             }
         }
-        if (jugando && !_abierta && Input.anyKeyDown)
+        if (jugando && !_abierta && !Interruptor.Apagados && Input.anyKeyDown)
             foreach (var a_ in Accesos.Todos)
                 if (!Accesos.Aqui(a_) && Accesos.Tecla(a_) is var k_ && k_ != KeyCode.None && Input.GetKeyDown(k_))
                 {
@@ -365,6 +413,13 @@ internal static class Manual
     private static void Avisar(float t)
     {
         _dicho = true;
+        if (Interruptor.Apagados)
+        {
+            _aviso = T("Tus mods están apagados: aquí los prendes otra vez", "Your mods are off: turn them back on here");
+            _avisa = t + 9f;
+            Mostrar(true);
+            return;
+        }
         Accesos.MirarJuego();
         Accesos.Contar(_tecla);
         string f = Accesos.Firma;
@@ -389,7 +444,7 @@ internal static class Manual
     // Primero se suelta el clic o el número, para que el golpe no lo reciba el juego; después se cierra el panel y se abre lo pedido.
     private static void Lanzar(object[] a)
     {
-        if (Accesos.Corre(a) == null)
+        if (Accesos.Corre(a) == null || Interruptor.Apagados)
             return;
         Uso(Accesos.Mod(a));
         _corre = a;
@@ -449,6 +504,43 @@ internal static class Manual
             Armar();
             return;
         }
+    }
+
+    // ---------- apagar y prender todo ----------
+    /// <summary>Segundos después de entrar a un mundo en que se apagan: primero los mods tienen que recibir lo que traía la partida guardada. Se repite por lo que aparezca tarde.</summary>
+    private static readonly float[] Repasos = { 3f, 8f, 20f, 45f };
+    private static float _dentro;
+    private static int _repasa, _pide;
+    private static bool _fallaSigue;
+
+    // Se deja pasar un cuadro para que el botón alcance a decir que está trabajando.
+    private static void Cambiar(bool prende)
+    {
+        if (_pide != 0)
+            return;
+        _pide = prende ? 1 : -1;
+        _cuando = Time.frameCount + 2;
+        _escoge = null;
+    }
+
+    /// <summary>La franja de arriba del inicio: cómo están los mods y el botón para apagarlos o prenderlos todos.</summary>
+    private static void Llave_(Rect r)
+    {
+        bool off = Interruptor.Apagados;
+        Redonda(r, off ? new Color(.200f, .095f, .150f) : Tarjeta, true);
+        Redonda(new Rect(r.x + 16, r.y + r.height / 2 - 6, 12, 12), off ? Rojo : Verde);
+        string n = off
+        ? T("Todos los mods están apagados", "All mods are off")
+        : T("Los mods están prendidos", "Mods are on");
+        Di(new Rect(r.x + 40, r.y, 320, r.height), n, Fuerte, Color.white);
+        float x = r.x + 56 + Fuerte.CalcSize(new GUIContent(n)).x;
+        Di(new Rect(x, r.y, r.xMax - 250 - x, r.height), off
+            ? T("Lo que construiste y lo que llevas sigue guardado.", "What you built and carry is still saved.")
+            : T("Apágalos todos sin salir de la partida. No se pierde nada.", "Turn them all off without leaving the game. Nothing is lost."), Corta, Tenue);
+        if (Boton(new Rect(r.xMax - 236, r.y + 7, 228, r.height - 14), _pide != 0 ? T("Un momento…", "One moment…")
+            : off ? T("Prender todos los mods", "Turn all mods on")
+            : T("Apagar todos los mods", "Turn all mods off"), _pide == 0, off))
+            Cambiar(off);
     }
 
     private static void Mostrar(bool si)
@@ -818,6 +910,9 @@ internal static class Manual
     private static void Portada(Rect r)
     {
         float y = r.y;
+        Llave_(new Rect(r.x, y, r.width, 46));
+        y += 56;
+        bool off = Interruptor.Apagados;
         if (_aquiMod >= 0 && _busca.Length == 0)
         {
             if (Boton(new Rect(r.x, y, r.width, 34), T($"Estás mirando algo de «{_deMod[(string)_mods[_aquiMod][0]]}»: ver para qué sirve", $"You are looking at something from “{_deMod[(string)_mods[_aquiMod][0]]}”: see what it is for"), true))
@@ -876,8 +971,8 @@ internal static class Manual
                 && !(a != null && te.Contains(e.mousePosition));
             Redonda(b, enc ? Viva : Tarjeta, true);
             int n = _mods.IndexOf(_vista[i]);
-            Ficha(new Rect(b.x + (w - 50) / 2, b.y + 9, 50, 50), Tono(n), libre ? 1.15f : 1);
-            Icono(new Rect(b.x + (w - 32) / 2, b.y + 18, 32, 32), Iconos.De(id), Color.white);
+            Ficha(new Rect(b.x + (w - 50) / 2, b.y + 9, 50, 50), Tono(n), off ? .38f : libre ? 1.15f : 1);
+            Icono(new Rect(b.x + (w - 32) / 2, b.y + 18, 32, 32), Iconos.De(id), off ? Tenue : Color.white);
             if (i < 10)
                 Di(new Rect(b.x + 8, b.y + 7, 18, 20), ((i + 1) % 10).ToString(), Centro, libre ? Oro : Tenue);
             Di(new Rect(b.x + 6, b.y + 60, w - 12, 38), _deMod[id], Bajo, Color.white);
@@ -908,7 +1003,12 @@ internal static class Manual
                 var q = a != null ? gu : te;
                 Caja(new Rect(q.x + 4, q.yMax, q.width - 8, 2), Rojo);
             }
-            if (enc && !pide)
+            if (enc && !pide && off)
+            {
+                dice = T($"{_deMod[id]} está apagado: clic para leer su guía", $"{_deMod[id]} is off: click to read its guide");
+                tono = Claro;
+            }
+            else if (enc && !pide)
             {
                 if (mal != null)
                 {
@@ -957,7 +1057,7 @@ internal static class Manual
         float x = r.x + 12;
         if (!aqui)
         {
-            if (Boton(new Rect(r.x + 7, r.y + 6, 74, 28), T("Usar", "Use"), true))
+            if (Boton(new Rect(r.x + 7, r.y + 6, 74, 28), T("Usar", "Use"), !Interruptor.Apagados))
                 Lanzar(a);
             x = r.x + 92;
         }
@@ -1081,6 +1181,23 @@ internal static class Manual
                         break;
                     case "cierra":
                         Cerrar();
+                        break;
+                    case "apaga":
+                        Cambiar(false);
+                        break;
+                    case "titulo":
+                        if (Environment.CommandLine.Contains("--savegame"))
+                            HarmonyLib.AccessTools.Method("Sons.Gui.PauseMenu:QuitToTitleSkipConfirm").Invoke(null, null);
+                        break;
+                    case "guarda":
+                        Di_("guardado " + HarmonyLib.AccessTools.Method("NebulaMenu.SaveMgr:SaveNow").Invoke(null, new object[] { false }));
+                        break;
+                    case "prende":
+                        Cambiar(true);
+                        break;
+                    case "engancha":
+                        File.WriteAllLines(a[1], Interruptor.Ver());
+                        Di_("listado");
                         break;
                     case "foto":
                         ScreenCapture.CaptureScreenshot(a[1]);

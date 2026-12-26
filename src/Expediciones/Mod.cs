@@ -50,6 +50,13 @@ public class ExpedicionesMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Comun.Interruptor.Crear("Expediciones", () =>
+        {
+            Ventana.Cerrar();
+            Vista.Olvidar();
+            Talentos.Olvidar();
+            Ecos.Olvidar();
+        });
         Expe.Red.Registrar();
         Musica.Inicia("Expediciones");
         SdkEvents.OnWorldExited.Subscribe(Expe.Olvidar);
