@@ -220,23 +220,35 @@ internal static class Ventana
             }
             if (_mira != null)
             {
-                if (Toca(_mira.Tipo))
+                if (_mira != antes)
+                    _baja = -1;
+                bool ll = Toca(_mira.Tipo);
+                if (!_mira.A.SeApaga)
+                {
+                    if (usa)
+                        Abrir(_mira.A);
+                }
+                else
                 {
                     if (usa)
                         _baja = t;
                     if (_baja > 0 && Input.GetKeyUp(k))
                     {
                         _baja = -1;
-                        Alternar(_mira.A);
+                        if (ll)
+                            Alternar(_mira.A);
+                        else
+                            Abrir(_mira.A);
                     }
                     else if (_baja > 0 && t - _baja > .45f)
                     {
                         _baja = -1;
-                        Abrir(_mira.A);
+                        if (ll)
+                            Abrir(_mira.A);
+                        else
+                            Alternar(_mira.A);
                     }
                 }
-                else if (usa)
-                    Abrir(_mira.A);
             }
             else
                 _baja = -1;
@@ -280,7 +292,7 @@ internal static class Ventana
 
     /// <summary>En una línea, cómo está.</summary>
     internal static string Como(Aparato a) =>
-        Cortado(a) ? T("Cortado: falta corriente", "Cut: not enough power") : a.Tipo switch
+        Cortado(a) ? T("Cortado: falta corriente", "Cut: not enough power") : !a.Activo && a.Tipo is (Tipo.Eolico or Tipo.Transformador or Tipo.Sensor) ? T("Apagado", "Off") : a.Tipo == Tipo.Bateria && !a.Activo ? T($"Apagada · carga {a.Nivel * 100:F0} %", $"Off · charge {a.Nivel * 100:F0}%") : a.Tipo switch
 {
     Tipo.Bateria => T($"Carga {a.Nivel * 100:F0} %", $"Charge {a.Nivel * 100:F0}%"),
     Tipo.Generador => (a.Activo
@@ -322,7 +334,11 @@ internal static class Ventana
             || LocalPlayer.IsInInventory)
                 return;
             var a = _mira.A;
-            string s = Como(a), q = Toca(a.Tipo) ? T("mantener: elegir qué corta", "hold: choose what it cuts") : "";
+            string s = Como(a), q = Toca(a.Tipo) ? T("mantener: elegir qué corta", "hold: choose what it cuts")
+            : !a.SeApaga ? ""
+            : a.Manda >= 0 ? T("lo manda la red", "run by the network")
+            : a.Prende ? T("mantener: apagar", "hold: turn off")
+            : T("mantener: prender", "hold: turn on");
             float w = Mathf.Max(230, Mathf.Max(Texto.CalcSize(new GUIContent(s)).x, Menor.CalcSize(new GUIContent(q)).x) + 66), h = q == "" ? 48 : 64, x = an / 2 - w / 2, y = al * .66f;
             Caja(new Rect(x, y, w, h), new Color(.035f, .042f, .078f, .76f));
             Caja(new Rect(x, y, 3, h), De(a));
@@ -386,7 +402,7 @@ internal static class Ventana
             : "", Menor, a.Red == 0 ? Ambar : Tenue);
             y += 28;
         }
-        if (a.SeManda || a.Tipo is Tipo.Controlador or Tipo.Interruptor)
+        if (a.SeApaga)
         {
             if (Boton(new Rect(x, y, w, 36), a.Prende ? T("Apagar", "Turn off") : T("Prender", "Turn on"), true, a.Prende))
                 Alternar(a);
@@ -989,9 +1005,11 @@ internal static class Ventana
     // ---------- la computadora ----------
     private static void Compu(Rect z, Aparato a)
     {
-        if (!a.Corriente)
+        if (!a.Anda)
         {
-            Di(z, T("Sin corriente no prende.", "It needs power to start."), Parrafo, Ambar);
+            Di(z, !a.Activo
+            ? T("Está apagada.", "It is off.")
+            : T("Sin corriente no prende.", "It needs power to start."), Parrafo, Ambar);
             return;
         }
         string[] h = { T("Red", "Grid"), T("Aparatos", "Devices"), T("Cámaras", "Cameras") };

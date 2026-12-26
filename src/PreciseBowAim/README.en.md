@@ -44,6 +44,10 @@ Only you need it. So far I have tested it in single player, so if something look
 
 English and Spanish. It follows the language of your game.
 
+## Mod panel (F4)
+
+Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+
 ## Credits
 
 Mod by edwingg, made with the help of AI (Claude) and tested in game. The curve and the dot use the game's own effects.

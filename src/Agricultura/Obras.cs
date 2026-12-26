@@ -301,6 +301,7 @@ internal static class Obras
             Aparato.Entrar();
             if (_planos.Count == 0)
             {
+                Comun.Idioma.Apunta = true;
                 Dibujo.Cargar();
                 HacerAspersor();
                 HacerFogon();
@@ -939,89 +940,15 @@ internal static class Obras
     // ---------- el libro de planos ----------
     private static readonly string[] _fotos = { "pagina_huerto", "pagina_huerto2", "pagina_huerto3", "pagina_huerto4", "pagina_huerto5", "pagina_huerto6" };
 
-    /// <summary>Nuestras hojas van al final de las de utilidad, después de las jardineras; las categorías que siguen empiezan más adelante.</summary>
+    /// <summary>Nuestras hojas van en su propia pestaña, al final del libro.</summary>
     private static void Pagina()
     {
         Textos();
-        var libro = ItemTools.GetHeldPrefab(552).GetComponent<Sons.Weapon.BlueprintBookController>();
-        var h = libro._pages._pages;
-        int en = h.Count;
-        for (int i = 0; i < h.Count; i++)
-            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_UTILITY")
-                en = i + 1;
-        bool alFinal = en == h.Count;
+        var l = new List<(StructureRecipe, StructureRecipe, Texture2D)>();
         for (int i = 0; i < _fotos.Length; i++)
-            h.Insert(en + i, new Sons.Crafting.BlueprintBookPageData { _topRecipe = _planos[2 * i], _bottomRecipe = _planos[2 * i + 1], _pageTitleLocalizationId = "AGRO_HOJA", _pageImage = Dibujo.IconoDe(_fotos[i]) });
-        if (alFinal)
-            return;
-        var ini = libro._categoryStartingPage;
-        for (int i = 0; i < ini.Count; i++)
-            if (ini[i] >= en)
-                ini[i] += _fotos.Length;
-        var l = libro._tabs;
-        for (int i = 0; i < l.Count; i++)
-            if (l[i] != null && l[i].GetTabPageIndex() >= en)
-                l[i].OverrideTabPageIndex(l[i].GetTabPageIndex() + _fotos.Length);
-        _hoja = en;     // cada hoja tiene su lengüeta al borde; las de después se corren, también si otro mod puso hojas antes
-        new HarmonyLib.Harmony("agricultura.libro").Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.BlueprintBookController), nameof(Sons.Weapon.BlueprintBookController.Initialize)), prefix: new HarmonyLib.HarmonyMethod(typeof(Obras), nameof(AlSacarLibro)));
-    }
-
-    private static int _hoja;
-
-    /// <summary>El juego apunta por número de hoja qué dibujos lleva cada hoja de notas. Con hojas nuevas antes, esos números quedan viejos: apagaban los nombres de otras hojas y las notas salían vacías.</summary>
-    private static void Notas(Sons.Weapon.BlueprintBookController libro)
-    {
-        var o = libro._pageObjectsList;
-        var h = libro._pages._pages;
-        if (o == null || o.Count == 0)
-            return;
-        int va = -1, son = 0, esta = int.MaxValue;
-        for (int i = 0; i < h.Count; i++)
-            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_NOTES")
-            {
-                if (va < 0)
-                    va = i;
-                son++;
-            }
-        for (int i = 0; i < o.Count; i++)
-            esta = Math.Min(esta, o[i]._pageIndex);
-        if (va < 0 || son != o.Count || esta == va)
-            return;
-        for (int i = 0; i < o.Count; i++)
-            o[i]._pageIndex += va - esta;
-    }
-
-    /// <summary>Las lengüetas de las hojas del huerto se ponen en el libro que se saca: cada una es copia de la anterior y va colgada de ella, como las demás.</summary>
-    private static void AlSacarLibro(Sons.Weapon.BlueprintBookController __instance)
-    {
-        try
-        {
-            Notas(__instance);
-            var l = __instance._tabs;
-            for (int h = _hoja; l != null && h < _hoja + _fotos.Length; h++)
-            {
-                if (h < 1 || l.Count <= h || l[h]?.GetTabPageIndex() == h)
-                    continue;
-                var otra = l[h - 1];
-                var raiz = otra?._rootTab;
-                var de = otra?.transform.Find("AnimRoot");
-                if (raiz == null || de == null)
-                    return;
-                var g = UnityEngine.Object.Instantiate(otra.gameObject, de);
-                g.name = "Tab_Huerto";
-                g.transform.localPosition = otra.transform.localPosition;
-                g.transform.localRotation = otra.transform.localRotation;
-                g.transform.localScale = otra.transform.localScale;
-                var n = g.GetComponent<Sons.Crafting.HeldBookInteraction>();
-                n._rootTab = raiz;
-                n.OverrideTabPageIndex(h);
-                l.Insert(h, n);
-                var x = g.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
-                if (x != null)
-                    x.text = (h - raiz.GetTabPageIndex() + 1).ToString();
-            }
-        }
-        catch (Exception ex) { RLog.Warning("[Agro] libro: " + ex); }
+            l.Add((_planos[2 * i], _planos[2 * i + 1], Dibujo.IconoDe(_fotos[i])));
+        Comun.Idioma.Apunta = false;
+        Comun.Libro.Poner("Agricultura", l, Textos);
     }
 
     private static TheForest.Player.Actions.PlayerStructurePlaceAction _poner;
@@ -1056,9 +983,9 @@ internal static class Obras
             foreach (var r in _planos)
             {
                 r._localizationId = "AGRO_PLANO_" + r._id;
-                t.AddEntry(r._localizationId, r._displayName);
+                t.AddEntry(r._localizationId, Comun.Idioma.Pasa(r._displayName));
             }
-            t.AddEntry("AGRO_HOJA", T("Huerto", "Garden"));
+            t.AddEntry(Comun.Libro.Clave("Agricultura"), T("Huerto", "Garden"));
         }
     }
 }

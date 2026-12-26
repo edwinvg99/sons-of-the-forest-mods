@@ -102,6 +102,21 @@ internal static class Obra
     private static void Foco(Transform p, Vector3 q, float t = .035f) =>
         Pieza(p, "Foco", Esfera, Brillo(new Color(.10f, .10f, .10f)), q, Quaternion.identity, Vector3.one * t);
 
+    /// <summary>El interruptor propio, encima de la toma del cable: una cajita con palanca y una luz verde o roja.</summary>
+    private static void Llave(Transform v, Vector3 q)
+    {
+        q += new Vector3(0, .25f, 0);
+        Bloque(v, Acero, q, new Vector3(.12f, .17f, .08f), null, "LlaveCaja");
+        Bloque(v, Oscuro, q + new Vector3(0, -.015f, .041f), new Vector3(.045f, .10f, .004f), null, "LlaveRanura");
+        Vara(v, Madera, q - new Vector3(0, .16f, .02f), q - new Vector3(0, .07f, .02f), .03f);
+        Grupo(v, "Llave", q + new Vector3(0, -.015f, .035f), g =>
+        {
+            Vara(g, Acero, Vector3.zero, new Vector3(0, 0, .075f), .016f);
+            Pieza(g, "Pomo", Esfera, Rojo, new Vector3(0, 0, .08f), Quaternion.identity, Vector3.one * .036f);
+        });
+        Pieza(v, "LlaveLuz", Esfera, Brillo(new Color(.10f, .10f, .10f)), q + new Vector3(0, .062f, .040f), Quaternion.identity, Vector3.one * .026f);
+    }
+
     private static void Uno(Tipo t, Vector3 caja, Action<Transform, Action<int, GameObject>> forma, int cables = 1, Action<Transform> fin = null)
     {
         try
@@ -131,6 +146,10 @@ internal static class Obra
             Toma.Poner(hecho, ver, solo
             ? new Vector3(0, .72f, t == Tipo.Eolico ? .12f : .09f)
             : new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0), !solo);
+            if (new Aparato { Tipo = t }.SeApaga && t != Tipo.Interruptor)
+                Llave(ver, solo
+                ? new Vector3(0, .72f, t == Tipo.Eolico ? .12f : .09f)
+                : new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0));
             hecho.gameObject.AddComponent<Puesta>();
             Agregar(r);
         }

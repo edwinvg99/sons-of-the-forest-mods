@@ -26,7 +26,7 @@ internal static class Ayuda
         {
             case 0:
                 p.P(T("Bitácora", "Logbook"), T("Se abre en cualquier parte: tus encargos, la historia y la extracción.", "Opens anywhere: your contracts, the story and extraction."), 0, p.E(Config.Tecla.Value));
-                p.P(T("Tablero de expediciones", "Expeditions board"), T("Está en el libro de planos, pestaña de utilidad.", "In the blueprint book, utility tab."), 0, null, -1, ManualPlanos.Cuesta(Obra.Id));
+                p.P(T("Tablero de expediciones", "Expeditions board"), T("Está en el libro de planos, pestañas azules y moradas del final.", "In the blueprint book, blue and purple tabs at the end."), 0, null, -1, ManualPlanos.Cuesta(Obra.Id));
                 foreach (var g in Textos.Guia) p.P(T(g.TEs, g.TEn), T(g.Es, g.En));
                 break;
             case 1:

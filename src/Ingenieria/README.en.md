@@ -12,13 +12,15 @@ Build a base that works while you explore. Over 20 machines that plug into the g
 - **Factory.** Conveyor belts carry logs, stones and items between storages and machines: crusher, sawmill, electric furnace, assembler and mining drill.
 - **Defense.** Floodlights, sensors, sirens, automatic doors that never open for enemies, and a Tesla coil that shocks whoever gets within 7 meters.
 - **Rules, no programming.** The controller runs up to 10 rules like "IF an enemy is near, THEN sound sirens" or "IF battery < 25%, THEN turn on generators". Pick them from a list.
+- **Real cables and switches** (since 1.2.0). Devices placed within about 3 meters join with a cable you can see. Each one has its own switch with a green or red light.
 - **A computer** that shows your whole network and what your cameras see.
 
 ## How to use it
 
 1. Open the **blueprint book** on the Engineering pages and build what you need.
-2. Join the machines with the game's **wire**, just like solar panels and lamps.
-3. Look at a machine and press **E** to open it: fuel, items, recipes or rules.
+2. Machines side by side get their cable on their own. Join the ones farther apart with the game's **wire**, just like solar panels and lamps.
+3. Look at a machine and tap **E** to open it: fuel, items, recipes or rules. **Hold E** to turn it on or off.
+4. Not sure what a material is for? Since 1.2.0, point at it in your backpack: a card tells you which machine uses it.
 
 ## Settings
 
@@ -56,7 +58,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+Since version 1.1.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
 
 ## Credits
 

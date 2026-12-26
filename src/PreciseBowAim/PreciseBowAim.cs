@@ -76,7 +76,7 @@ public static class Config
 
 public class PreciseBowAimMod : SonsMod
 {
-    private const string Version = "1.0.1";
+    private const string Version = "1.1.0";
     private static bool _listo;
 
     // RedLoader anota lo que corre en cada cuadro al crear el mod, no después.
@@ -92,6 +92,8 @@ public class PreciseBowAimMod : SonsMod
     {
         Config.Init();      // aquí ya se sabe el idioma del juego
         Comun.AjustesPropios.Crear(this, typeof(Config));
+        Ayuda.Crear();
+        Comun.Interruptor.Crear("PreciseBowAim", CurvaTiro.Apagar);
         // AjustesHUD trae esta misma puntería: con los dos, cada tiro se corregiría dos veces.
         if (AccessTools.TypeByName("AjustesHUD.CurvaTiro") != null)
         {
@@ -111,6 +113,13 @@ public class PreciseBowAimMod : SonsMod
 
 internal static partial class CurvaTiro
 {
+    /// <summary>Con los mods apagados: se quita la curva y se devuelve la vista.</summary>
+    internal static void Apagar()
+    {
+        Soltar();
+        Devolver();
+    }
+
     private static void LeerOpciones()
     {
         _on = Config.Activado.Value;

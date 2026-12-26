@@ -64,5 +64,32 @@ internal static class Idioma
     }
 #endif
     /// <summary>El texto en el idioma del juego.</summary>
-    internal static string T(string es, string en) => Espanol ? es : en;
+    internal static string T(string es, string en)
+    {
+        bool e = Espanol;
+        if (Apunta)
+            _par[e ? es : en] = (es, en);
+        return e ? es : en;
+    }
+
+    /// <summary>Mientras esté prendido, recuerda cada texto en los dos idiomas: así los nombres que el juego guarda al entrar se pueden volver a escribir si cambian el idioma.</summary>
+    internal static bool Apunta;
+    private static readonly System.Collections.Generic.Dictionary<string, (string Es, string En)> _par = new();
+    internal static string Pasa(string s) => s != null && _par.TryGetValue(s, out var p) ? Espanol ? p.Es : p.En : s;
+
+    internal static string Codigo
+    {
+        get
+        {
+            _mirar = -1f;
+            try
+            {
+                return LocalizationSettings.SelectedLocale?.Identifier.Code;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+    }
 }

@@ -1,6 +1,8 @@
 // Copyright (c) 2026 edwingg. Todos los derechos reservados / All rights reserved.
 // La guía del huerto también sale en la guía de todos los mods (F4), con los mismos temas de la bolsa.
 using Comun;
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using static Comun.Idioma;
 namespace Agricultura;
@@ -11,6 +13,31 @@ internal static class Ayuda
     {
         Accesos_();
         Manual.Crear("Agricultura", () => T("Huerto", "Farming"), Bolsa.TemasGuia, Bolsa.ParaManual);
+        ParaQue.Crear("Agricultura", Cuenta);
+    }
+
+    /// <summary>Lo que dice el letrero de la mochila de cada cosa del huerto.</summary>
+    private static (int, List<(string, string)>) Cuenta(int id)
+    {
+        var o = Objetos.De(id);
+        if (!Huerto.Activo || o == null && id != Arepa.Id)
+            return (0, null);
+        var l = new List<(string, string)>();
+        if (o != null)
+            l.Add((T("Para qué sirve", "What it is for"), T(o.DeEs, o.DeEn)));
+        if (id == Arepa.Id)
+            l.Add((T("Qué hacer con ella", "What to do with it"), T("Ásala en cualquier fuego antes de comerla.", "Grill it on any fire before eating it.")));
+        if (id == Objetos.Maiz)
+            l.Add((T("En la mochila", "In your backpack"), ParaQue.Suma(new[] { (id, 2) }) + "  →  " + ParaQue.Nombre(Arepa.Id)));
+        if (id == Objetos.Cana)
+            l.Add((T("En la mochila", "In your backpack"), ParaQue.Suma(new[] { (id, 3) }) + "  →  " + ParaQue.Nombre(Objetos.Panela)));
+        var r = Recetas.ParaGuia().Where(x => x.De.Any(d => d.Item1 == id)).ToList();
+        if (r.Count > 0)
+            l.Add((T("En la olla, con agua, sobre un fuego", "In the cooking pot, with water, over a fire"), string.Join("\n", r.Select(x => ParaQue.Suma(x.De) + "  →  " + T(x.Es, x.En)))));
+        return (id is Objetos.Medidor or Objetos.Rociador ? 3
+        : id == Objetos.Regadera ? 2
+        : id == Objetos.Bolsa ? 0
+        : 4, l);
     }
 
     private static void Accesos_()

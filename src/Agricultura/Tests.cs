@@ -265,6 +265,21 @@ internal static partial class Prueba
                     break;
                 }
             case "fabrica": Dice($"fabricar: {GameState.CraftingSystem.TryCombineIngredients()}"); break;
+            case "punto":
+                {
+                    var cam = Camera.allCameras.FirstOrDefault(c => c.isActiveAndEnabled);
+                    var cu = cam.WorldToScreenPoint(UnityEngine.Object.FindObjectOfType<Sons.Inventory.InventoryCursorController>()._cursorTransform.position);
+                    foreach (var g in LocalPlayer.Transform.GetComponentsInChildren<Sons.Inventory.InventoryLayoutItem>())
+                    {
+                        if (g.GetComponentInParent<Sons.Inventory.InventoryLayoutItemGroup>()?._itemId != int.Parse(a[1]))
+                            continue;
+                        var p = cam.WorldToScreenPoint(g.GetComponentsInChildren<Renderer>().First(r => r.enabled).bounds.center);
+                        Dice($"punto {p.x:F0} {p.y:F0} raton {cu.x:F0} {cu.y:F0} señala {LocalPlayer.Inventory._hoveredItem?._itemID} letrero {Comun.ParaQue.Viendo} {Comun.ParaQue.Texto_}");
+                        break;
+                    }
+                    break;
+                }
+            case "dale": LocalPlayer.Inventory.AddItem(int.Parse(a[1]), a.Length > 2 ? int.Parse(a[2]) : 1); break;
             case "misitio":
                 {
                     foreach (var g in LocalPlayer.Transform.GetComponentsInChildren<Sons.Inventory.InventoryLayoutItemGroup>(true))

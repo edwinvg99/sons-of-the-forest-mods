@@ -44,12 +44,16 @@ internal static class Planta
             catch { }
         _toque.Clear();
         _g.Clear();
+        _huella = 0;
+        _hechos.Clear();
+        Hilos.Olvidar();
     }
 
-    /// <summary>Los aparatos pegados comparten la corriente sin cable; de un grupo a otro sí hace falta el cable del juego. Cada quien lo arma en su lado, igual que hace el juego con los cables.</summary>
+    /// <summary>Los aparatos pegados se unen solos con un cable corto que se ve; de un grupo a otro hace falta el cable del juego. Cada quien lo arma en su lado, igual que hace el juego con los cables.</summary>
     internal const float Pegado = 3.2f;
     private static int _huella;
     private static float _proxPega;
+    private static readonly HashSet<(ushort, ushort)> _hechos = new();
 
     private static void Pegar()
     {
@@ -59,11 +63,15 @@ internal static class Planta
                 h = h * 31 + p.A.Num;
         float t = Time.unscaledTime;
         bool nuevo = h != _huella;
+        if (nuevo)
+            _hechos.RemoveWhere(x => !Puesta.Todas.Any(p => p != null && p.A != null && p.A.Num == x.Item1)
+            || !Puesta.Todas.Any(p => p != null && p.A != null && p.A.Num == x.Item2));
         if (!nuevo && t < _proxPega)
             return;
         _huella = h;
         _proxPega = t + 6f;
         var l = Puesta.Todas.Where(p => p != null && p.A != null && p.Hilo != null && p.Grid != null).ToArray();
+        var pares = new List<(float D, int I, int J)>();
         for (int i = 0; i < l.Length; i++)
             for (int j = i + 1; j < l.Length; j++)
             {
@@ -72,6 +80,14 @@ internal static class Planta
                     continue;
                 var a = l[i].Hilo;
                 var b = l[j].Hilo;
+                var par = (l[i].A.Num, l[j].A.Num);
+                if (_hechos.Contains(par) || !a.IsConnectedWithWire(b))
+                {
+                    _hechos.Add(par);
+                    pares.Add((x * x + z * z, i, j));
+                }
+                else
+                    pares.Add((-1, i, j));     // con el cable del juego puesto a mano no se dibuja otro
                 if (!nuevo && a.PowerGrid is { } ga && b.PowerGrid is { } gb && ga.Id == gb.Id)
                     continue;
                 try
@@ -89,6 +105,28 @@ internal static class Planta
                     RLog.Warning("[Inge] pegar: " + ex.Message);
                 }
             }
+        // de todas las uniones se dibujan las más cortas que alcanzan para unirlos a todos
+        pares.Sort((p, q) => p.D.CompareTo(q.D));
+        var jefe = new int[l.Length];
+        for (int i = 0; i < jefe.Length; i++)
+            jefe[i] = i;
+        int De(int i)
+        {
+            while (jefe[i] != i)
+                i = jefe[i] = jefe[jefe[i]];
+            return i;
+        }
+        var ver = new List<(Puesta, Puesta)>();
+        foreach (var (d, i, j) in pares)
+        {
+            int p = De(i), q = De(j);
+            if (p == q)
+                continue;
+            jefe[p] = q;
+            if (d >= 0)
+                ver.Add((l[i], l[j]));
+        }
+        Hilos.Poner(ver);
     }
 
     /// <summary>Dos veces por segundo. Solo mira las redes donde hay algo de este mod.</summary>
@@ -216,9 +254,9 @@ internal static class Planta
             if (a.Red == r.Id)
             {
                 luz |= a.Corriente;
-                if (a.Tipo == Tipo.Bateria)
+                if (a.Tipo == Tipo.Bateria && a.Activo)
                     bat++;
-                if (a.Tipo == Tipo.Transformador)
+                if (a.Tipo == Tipo.Transformador && a.Activo)
                     sube = 1.25f;
             }
         r.Da = r.DaOtro + (r.Da - r.DaOtro) * sube;
@@ -226,12 +264,14 @@ internal static class Planta
         r.Falta = !luz && falta > .5f;
         if (!luz || falta <= .5f || bat == 0)
             return;
-        foreach (var a in m.L) if (a.Red == r.Id && a.Tipo == Tipo.Bateria) a.Da = falta / bat;
+        foreach (var a in m.L)
+            if (a.Red == r.Id && a.Tipo == Tipo.Bateria && a.Activo)
+                a.Da = falta / bat;
         r.Da = r.Pide;
     }
 
     private static float Invitado(Motor m, Aparato a) =>
-        a.Tipo switch { Tipo.Eolico => Motor.Eol * Viento, Tipo.Generador => a.Activo && a.Nivel > 0 ? Motor.Gen : 0, Tipo.Bateria => a.Nivel > 0 ? Motor.BatDa : 0, _ => 0 };
+        a.Tipo switch { Tipo.Eolico => a.Activo ? Motor.Eol * Viento : 0, Tipo.Generador => a.Activo && a.Nivel > 0 ? Motor.Gen : 0, Tipo.Bateria => a.Activo && a.Nivel > 0 ? Motor.BatDa : 0, _ => 0 };
 
     // ---------- los aparatos del juego y los de otros mods ----------
     private static Dest Clase(ElectricDevice d)

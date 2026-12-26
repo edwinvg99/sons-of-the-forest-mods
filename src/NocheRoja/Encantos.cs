@@ -14,7 +14,7 @@ using UnityEngine;
 using static Comun.Idioma;
 namespace NocheRoja;
 
-public class DatosEncantos { public int Almas; public string Reliquias, Armas, Abiertos; }
+public class DatosEncantos { public int Almas; public string Reliquias, Armas, Abiertos, Refuerzos; }
 public class GuardadoEncantos : ICustomSaveable<DatosEncantos>
 {
     public string Name =>
@@ -22,7 +22,7 @@ public class GuardadoEncantos : ICustomSaveable<DatosEncantos>
     public bool IncludeInPlayerSave =>
     true;
     public DatosEncantos Save() =>
-    new() { Almas = Encantos.Almas, Reliquias = string.Join(";", Encantos.Reliquias), Armas = string.Join(";", Encantos.Mias.Select(x => $"{x.Key}:{(byte)x.Value.E}:{x.Value.N}")), Abiertos = string.Join(";", Encantos.Abiertos) };
+    new() { Almas = Encantos.Almas, Reliquias = string.Join(";", Encantos.Reliquias), Armas = string.Join(";", Encantos.Mias.Select(x => $"{x.Key}:{(byte)x.Value.E}:{x.Value.N}")), Abiertos = string.Join(";", Encantos.Abiertos), Refuerzos = string.Join(";", Encantos.Refuerzos.Select(x => $"{x.Key}:{x.Value}")) };
     public void Load(DatosEncantos d) =>
     Encantos.Recibir(d);
 }
@@ -32,7 +32,8 @@ internal static class Encantos
     internal static int Almas;
     internal static readonly int[] Reliquias = new int[6];
     internal static readonly Dictionary<int, (Encanto E, byte N)> Mias = new();
-    internal static readonly List<string> Abiertos = new();
+    internal static readonly List<string> Abiertos = new(); /// <summary>Lo reforzada que está cada arma, aparte de su encanto.</summary>
+    internal static readonly Dictionary<int, byte> Refuerzos = new();
     /// <summary>Todo lo que se puede encantar, de corte o de tiro.</summary>
     internal static readonly int[] Todas = { 431, 356, 379, 380, 359, 367, 477, 474, 485, 525, 340, 663, 394, 396, 503, 355, 386, 358, 361, 353, 365, 360, 443, 459 };
     internal const int Lanza = 474;
@@ -42,6 +43,7 @@ internal static class Encantos
         Almas = 0;
         Array.Clear(Reliquias);
         Mias.Clear();
+        Refuerzos.Clear();
         Abiertos.Clear();
         _ult.Clear();
         _mano = 0;
@@ -67,6 +69,15 @@ internal static class Encantos
             && e is > 0 and <= 5
             && n is > 0 and <= 3)
                 Mias[id] = ((Encanto)e, n);
+        }
+        foreach (var x in (d.Refuerzos ?? "").Split(';'))
+        {
+            var p = x.Split(':');
+            if (p.Length == 2
+            && int.TryParse(p[0], out int id)
+            && byte.TryParse(p[1], out byte n)
+            && n is > 0 and <= Motor.Refuerzos)
+                Refuerzos[id] = n;
         }
         Abiertos.AddRange((d.Abiertos ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries).TakeLast(40));
     }
@@ -140,6 +151,77 @@ internal static class Encantos
         return true;
     }
 
+    // ---------- gastar almas ----------
+    private static bool Paga(int n)
+    {
+        if (Almas < n)
+            return false;
+        Almas -= n;
+        Juego.Sonar(Sonidos.Encanta, LocalPlayer.Transform.position, .55f);
+        return true;
+    }
+
+    internal static bool Canjear(Jefe j)
+    {
+        if (!Paga(Motor.PrecioReliquia))
+            return false;
+        Reliquias[(byte)j]++;
+        return true;
+    }
+
+    /// <summary>Lo que lleva y lo que le cabe; la munición y las demás cosas solo se venden si caben todas.</summary>
+    internal static (int Tiene, int Cabe) Cuantos(int id)
+    {
+        try
+        {
+            var v = LocalPlayer.Inventory;
+            return (v.AmountOf(id), v.GetMaxAmountOf(id));
+        }
+        catch
+        {
+            return (0, 0);
+        }
+    }
+
+    internal static bool Comprar(int k)
+    {
+        var a = Motor.Tienda[k];
+        var (t, c) = Cuantos(a.Id);
+        if (t + a.N > c || !Paga(a.Precio))
+            return false;
+        Juego.Dar(a.Id, a.N);
+        return true;
+    }
+
+    internal static int Reforzada(int id) => Refuerzos.TryGetValue(id, out byte n) ? n : 0;
+
+    internal static bool Reforzar(int id)
+    {
+        int n = Reforzada(id) + 1;
+        if (n > Motor.Refuerzos || !Todas.Contains(id) || !Paga(Motor.CuestaRefuerzo(n)))
+            return false;
+        Refuerzos[id] = (byte)n;
+        return true;
+    }
+
+    /// <summary>El mismo golpe pasa por varias partes del cuerpo: se sube una sola vez.</summary>
+    private static readonly int[] _subidos = new int[24];
+    private static int _iSub;
+    internal static float Subio;
+
+    private static void Sube(IImpactData g, int n)
+    {
+        int k = g.GetUniqueId();
+        if (Array.IndexOf(_subidos, k) >= 0)
+            return;
+        _subidos[_iSub++ % _subidos.Length] = k;
+        float d = g.RemainingRawDamage;
+        if (d <= 0)
+            return;
+        g.SetRemainingRawDamage(d * Motor.Refuerzo(n));
+        Subio += d * (Motor.Refuerzo(n) - 1);
+    }
+
     // ---------- golpear ----------
     private static int _mano, _tiro;
     private static readonly Dictionary<int, float> _ult = new();
@@ -191,7 +273,7 @@ internal static class Encantos
         try
         {
             if (!Juego.Activo
-                || Mias.Count == 0
+                || Mias.Count == 0 && Refuerzos.Count == 0
                 || impactData == null
                 || LocalPlayer.Transform == null
                 || impactData.IsPlayerTrap)
@@ -205,10 +287,16 @@ internal static class Encantos
             int arma = tipo == ImpactType.Melee ? _mano
             : impactData.ProjectileType == ImpactProjectileType.Spear ? Lanza
             : _tiro;
-            if (!Mias.TryGetValue(arma, out var m))
+            bool enc = Mias.TryGetValue(arma, out var m);
+            int re = Reforzada(arma);
+            if (!enc && re == 0)
                 return;
             var a = __instance.GetComponentInParent<VailActor>();
-            if (a == null || a._isDead || !Tropas.EsEnemigo((int)a.TypeId))
+            if (a == null || a._isDead || (int)a.TypeId is 9 or 10)
+                return;
+            if (re > 0)
+                Sube(impactData, re);
+            if (!enc || !Tropas.EsEnemigo((int)a.TypeId))
                 return;
             int k = a.GetInstanceID();
             float t = Time.time;

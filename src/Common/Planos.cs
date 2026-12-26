@@ -26,7 +26,7 @@ internal static class Planos
     internal static void Entrar(string prefijo, Func<string> hoja, Action hacer)
     {
         _pre = prefijo;
-        _titulo = prefijo.ToUpperInvariant() + "_HOJA";
+        _titulo = Libro.Clave(prefijo);
         _nombreHoja = hoja;
         if (_molde == null)
         {
@@ -37,7 +37,11 @@ internal static class Planos
             _molde = g.transform;
         }
         if (Lista.Count == 0)
+        {
+            Idioma.Apunta = true;
             hacer();
+            Idioma.Apunta = false;
+        }
         foreach (var r in Lista)
             CustomBlueprintManager.AddRecipeToDatabase(r);
         if (!_pagina && Lista.Count > 0)
@@ -221,111 +225,13 @@ internal static class Planos
     }
 
     // ---------- el libro ----------
-    // Varios mods pueden agregar hojas: cada uno pone las suyas después de las de los demás y ninguno guarda en qué número quedaron.
-    private static Sons.Weapon.BlueprintBookController Molde =>
-        ItemTools.GetHeldPrefab(552).GetComponent<Sons.Weapon.BlueprintBookController>();
-
     private static void Pagina()
     {
         Textos();
-        var libro = Molde;
-        var h = libro._pages._pages;
-        int en = h.Count;
-        for (int i = 0; i < h.Count; i++)
-            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_UTILITY")
-                en = i + 1;
-        while (en < h.Count && !(h[en]._pageTitleLocalizationId ?? "").StartsWith("BLUEPRINT_PAGE"))
-            en++;
-        int n = (Lista.Count + 1) / 2;
-        bool alFinal = en == h.Count;
-        for (int i = 0; i < n; i++)
-            h.Insert(en + i, new Sons.Crafting.BlueprintBookPageData { _topRecipe = Lista[2 * i], _bottomRecipe = 2 * i + 1 < Lista.Count ? Lista[2 * i + 1] : null, _pageTitleLocalizationId = _titulo, _pageImage = _fotos[2 * i] ?? Modelos.Tex("hoja" + (i + 1), false) });
-        if (!alFinal)
-        {
-            var ini = libro._categoryStartingPage;
-            for (int i = 0; i < ini.Count; i++)
-                if (ini[i] >= en)
-                    ini[i] += n;
-            var l = libro._tabs;
-            for (int i = 0; i < l.Count; i++)
-                if (l[i] != null && l[i].GetTabPageIndex() >= en)
-                    l[i].OverrideTabPageIndex(l[i].GetTabPageIndex() + n);
-        }
-        var m = new HarmonyLib.HarmonyMethod(typeof(Planos), nameof(AlSacarLibro)) { priority = HarmonyLib.Priority.Last };
-        new HarmonyLib.Harmony(_pre + ".libro").Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.BlueprintBookController), nameof(Sons.Weapon.BlueprintBookController.Initialize)), prefix: m);
-    }
-
-    /// <summary>El juego apunta por número de hoja qué dibujos lleva cada hoja de notas. Con hojas nuevas antes, esos números quedan viejos: apagaban los nombres de otras hojas y las notas salían vacías.</summary>
-    private static void Notas(Sons.Weapon.BlueprintBookController libro)
-    {
-        var o = libro._pageObjectsList;
-        var h = libro._pages._pages;
-        if (o == null || o.Count == 0)
-            return;
-        int va = -1, son = 0, esta = int.MaxValue;
-        for (int i = 0; i < h.Count; i++)
-            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_NOTES")
-            {
-                if (va < 0)
-                    va = i;
-                son++;
-            }
-        for (int i = 0; i < o.Count; i++)
-            esta = Math.Min(esta, o[i]._pageIndex);
-        if (va < 0 || son != o.Count || esta == va)
-            return;
-        for (int i = 0; i < o.Count; i++)
-            o[i]._pageIndex += va - esta;
-    }
-
-    /// <summary>La lengüeta de cada hoja nueva. Se le hace a toda hoja que no tenga, sea del mod que sea.</summary>
-    private static void AlSacarLibro(Sons.Weapon.BlueprintBookController __instance)
-    {
-        try
-        {
-            Notas(__instance);
-            var l = __instance._tabs;
-            var h = __instance._pages._pages;
-            if (l == null)
-                return;
-            for (int p = 1; p < h.Count; p++)
-            {
-                if ((h[p]._pageTitleLocalizationId ?? "").StartsWith("BLUEPRINT_PAGE"))
-                    continue;
-                int donde = -1;
-                bool ya = false;
-                for (int i = 0; i < l.Count; i++)
-                {
-                    if (l[i] == null)
-                        continue;
-                    int q = l[i].GetTabPageIndex();
-                    if (q == p)
-                        ya = true;
-                    if (q == p - 1)
-                        donde = i;
-                }
-                if (ya || donde < 0)
-                    continue;
-                var otra = l[donde];
-                var raiz = otra._rootTab;
-                var de = otra.transform.Find("AnimRoot");
-                if (raiz == null || de == null)
-                    continue;
-                var g = UnityEngine.Object.Instantiate(otra.gameObject, de);
-                g.name = "Tab_" + _pre;
-                g.transform.localPosition = otra.transform.localPosition;
-                g.transform.localRotation = otra.transform.localRotation;
-                g.transform.localScale = otra.transform.localScale;
-                var n = g.GetComponent<Sons.Crafting.HeldBookInteraction>();
-                n._rootTab = raiz;
-                n.OverrideTabPageIndex(p);
-                l.Insert(donde + 1, n);
-                var x = g.GetComponentInChildren<TMPro.TextMeshProUGUI>(true);
-                if (x != null)
-                    x.text = (p - raiz.GetTabPageIndex() + 1).ToString();
-            }
-        }
-        catch (Exception ex) { RLog.Warning($"[{_pre}] libro: {ex}"); }
+        var l = new List<(StructureRecipe, StructureRecipe, Texture2D)>();
+        for (int i = 0; i < Lista.Count; i += 2)
+            l.Add((Lista[i], i + 1 < Lista.Count ? Lista[i + 1] : null, _fotos[i] ?? Modelos.Tex("hoja" + (i / 2 + 1), false)));
+        Libro.Poner(_pre, l, Textos);
     }
 
     private static void Textos()
@@ -337,7 +243,7 @@ internal static class Planos
             foreach (var r in Lista)
             {
                 r._localizationId = $"{_pre.ToUpperInvariant()}_PLANO_{r._id}";
-                t.AddEntry(r._localizationId, r._displayName);
+                t.AddEntry(r._localizationId, Idioma.Pasa(r._displayName));
             }
             t.AddEntry(_titulo, _nombreHoja());
         }

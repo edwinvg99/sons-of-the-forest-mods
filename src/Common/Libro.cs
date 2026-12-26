@@ -1,0 +1,369 @@
+// Copyright (c) 2026 edwingg. Todos los derechos reservados / All rights reserved.
+// Las hojas nuevas del libro de planos. Van al final, en pestañas propias con su icono: cada mod con varias hojas tiene la suya y los de una o dos comparten otra. Así las pestañas del juego quedan como vienen.
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using RedLoader;
+using Sons.Crafting;
+using Sons.Crafting.Structures;
+using Sons.Weapon;
+using SonsSdk;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+namespace Comun;
+
+internal static class Libro
+{
+    // La clave del título dice de qué mod es la hoja: así cualquiera de los mods arma las pestañas de todos, aunque cada uno venga compilado aparte.
+    private const string Mio = "EDWINGG_HOJA_", Marca = "Mod_";
+    private const int Grande = 3;
+    private static string _pre;
+    internal static string Clave(string pre) =>
+        Mio + pre;
+    private static BlueprintBookController Molde =>
+    ItemTools.GetHeldPrefab(552).GetComponent<BlueprintBookController>();
+
+    private static string De(BlueprintBookPageData h)
+    {
+        var s = h._pageTitleLocalizationId ?? "";
+        return s.StartsWith(Mio) ? s[Mio.Length..] : null;
+    }
+
+    private static int Cuantas(Il2CppSystem.Collections.Generic.List<BlueprintBookPageData> h, string de)
+    {
+        int n = 0;
+        for (int i = 0; i < h.Count; i++)
+            if (De(h[i]) == de)
+                n++;
+        return n;
+    }
+
+    /// <summary>Una vez por sesión. Los grandes van antes que los pequeños, para que los pequeños queden seguidos.</summary>
+    internal static void Poner(string pre, List<(StructureRecipe Arriba, StructureRecipe Abajo, Texture2D Foto)> hojas, Action textos)
+    {
+        _pre = pre;
+        _textos = textos;
+        _idioma = Idioma.Codigo;
+        var h = Molde._pages._pages;
+        int en = h.Count;
+        if (hojas.Count >= Grande)
+            for (int i = 0; i < h.Count; i++)
+                if (De(h[i]) is { } d && Cuantas(h, d) < Grande)
+                {
+                    en = i;
+                    break;
+                }
+        for (int i = 0; i < hojas.Count; i++)
+            h.Insert(en + i, new BlueprintBookPageData { _topRecipe = hojas[i].Arriba, _bottomRecipe = hojas[i].Abajo, _pageTitleLocalizationId = Clave(pre), _pageImage = hojas[i].Foto });
+        new HarmonyLib.Harmony(pre + ".libro").Patch(AccessTools.Method(typeof(BlueprintBookController), nameof(BlueprintBookController.Initialize)), prefix: new HarmonyMethod(typeof(Libro), nameof(AlSacar)) { priority = Priority.First });
+        new HarmonyLib.Harmony(pre + ".libro").Patch(AccessTools.Method(typeof(BlueprintBookController), nameof(BlueprintBookController.Update)), postfix: new HarmonyMethod(typeof(Libro), nameof(Recoge)));
+    }
+
+    private static Action _textos;
+    private static string _idioma;
+    private static float _mira;
+
+    /// <summary>Si cambiaron el idioma con la partida abierta, los nombres de las hojas se escriben otra vez.</summary>
+    private static bool Traducir()
+    {
+        try
+        {
+            if (Idioma.Codigo is not { } id || id == _idioma)
+                return false;
+            _idioma = id;
+            _textos?.Invoke();
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    // Las nuestras, si a este mod le tocó hacerlas: la raíz, de qué hoja a cuál y sus lengüetas.
+    private static readonly List<(int De, int A, List<Transform> Hojas)> _mias = new();
+    private static IntPtr _de;
+    private const float Abierta = -.016f, Cerrada = -.010f;
+
+    /// <summary>El juego abre y recoge las lengüetas con una animación que solo conoce las suyas. Las nuestras se mueven aquí, y solo con el libro en la mano.</summary>
+    private static void Recoge(BlueprintBookController __instance)
+    {
+        if (Time.unscaledTime > _mira)
+        {
+            _mira = Time.unscaledTime + 1f;
+            if (Traducir())
+                __instance.UpdatePageLocalization();
+        }
+        if (_mias.Count == 0 || __instance.Pointer != _de)
+            return;
+        int p = __instance._currentPageIndex;
+        float k = Time.unscaledDeltaTime * .04f;
+        foreach (var (de, a, l) in _mias)
+        {
+            float x = p >= de && p <= a ? Abierta : Cerrada;
+            foreach (var t in l)
+            {
+                if (t == null)
+                {
+                    _mias.Clear();
+                    return;
+                }
+                var v = t.localPosition;
+                if (v.x == x)
+                    continue;
+                v.x = Mathf.MoveTowards(v.x, x, k);
+                t.localPosition = v;
+            }
+        }
+    }
+
+    /// <summary>El juego apunta por número de hoja qué dibujos lleva cada hoja de notas. Si otro mod pone hojas antes, esos números quedan viejos: apagaban los nombres de otras hojas y las notas salían vacías.</summary>
+    private static void Notas(BlueprintBookController libro)
+    {
+        var o = libro._pageObjectsList;
+        var h = libro._pages._pages;
+        if (o == null || o.Count == 0)
+            return;
+        int va = -1, son = 0, esta = int.MaxValue;
+        for (int i = 0; i < h.Count; i++)
+            if (h[i]._pageTitleLocalizationId == "BLUEPRINT_PAGE_NOTES")
+            {
+                if (va < 0)
+                    va = i;
+                son++;
+            }
+        for (int i = 0; i < o.Count; i++)
+            esta = Math.Min(esta, o[i]._pageIndex);
+        if (va < 0 || son != o.Count || esta == va)
+            return;
+        for (int i = 0; i < o.Count; i++)
+            o[i]._pageIndex += va - esta;
+    }
+
+    /// <summary>Cada libro que se saca es una copia nueva: aquí se le hacen las pestañas. Lo hace el primero de los mods que llegue y los demás ya las encuentran.</summary>
+    private static void AlSacar(BlueprintBookController __instance)
+    {
+        try
+        {
+            Traducir();
+            var l = __instance._tabs;
+            var h = __instance._pages._pages;
+            if (l == null)
+                return;
+            for (int i = 0; i < l.Count; i++)
+                if (l[i] != null && l[i].name.StartsWith(Marca))
+                    return;
+            Notas(__instance);
+            Ajenas(l, h);
+            HeldBookInteraction molde = null, hoja = null;
+            for (int i = 0; i < l.Count; i++)
+                if (l[i] != null && l[i]._rootTab == null && (molde == null || l[i].name == "Tab_Utility"))
+                    molde = l[i];
+            if (molde == null)
+                return;
+            for (int i = 0; i < l.Count; i++)
+                if (l[i] != null && l[i]._rootTab != null && Suelta(l[i]))
+                {
+                    hoja = l[i];
+                    if (hoja._rootTab.name == molde.name)
+                        break;
+                }
+            if (hoja == null)
+                return;
+            var chicos = new HashSet<string>();
+            for (int p = 0; p < h.Count; p++)
+                if (De(h[p]) is { } d && Cuantas(h, d) < Grande)
+                    chicos.Add(d);
+            string va = null;
+            HeldBookInteraction raiz = null, ult = null;
+            int c = 0;
+            Color col = default;
+            List<Transform> suyas = null;
+            _mias.Clear();
+            _de = __instance.Pointer;
+            var puesto = molde.transform.parent;
+            for (int p = 0; p < h.Count; p++)
+            {
+                var d = De(h[p]);
+                if (d == null)
+                    continue;
+                bool chico = chicos.Contains(d);
+                string sec = chico ? "Varios" : d;
+                if (sec != va)
+                {
+                    va = sec;
+                    col = Tonos[c++ % Tonos.Length];
+                    raiz = ult = Copia(molde, puesto, Marca + sec, null, p, col);
+                    raiz.transform.SetAsLastSibling();
+                    Dibujo(raiz, Iconos.De(chico && chicos.Count > 1 ? "_mod" : d));
+                    __instance._categoryStartingPage.Add(p);
+                    suyas = new();
+                    int fin = p;
+                    while (fin + 1 < h.Count && De(h[fin + 1]) is { } o && (chico ? chicos.Contains(o) : o == d))
+                        fin++;
+                    _mias.Add((p, fin, suyas));
+                }
+                else
+                {
+                    var n = Copia(hoja, ult.transform.Find("AnimRoot"), Marca + sec + "_" + (p - raiz.GetTabPageIndex() + 1), raiz, p, col);
+                    var x = n.GetComponentInChildren<TextMeshProUGUI>(true);
+                    if (x != null)
+                    {
+                        int nu = p - raiz.GetTabPageIndex() + 1;
+                        x.text = nu.ToString();
+                        x.enableWordWrapping = false;
+                        if (nu > 9)
+                        {
+                            x.enableAutoSizing = false;
+                            x.fontSize *= .72f;
+                        }
+                    }
+                    Caja(ult, molde);
+                    Caja(n, hoja);
+                    ult = n;
+                    suyas.Add(n.transform);
+                    var v = n.transform.localPosition;
+                    v.x = Cerrada;
+                    n.transform.localPosition = v;
+                }
+                l.Insert(Math.Min(p, l.Count), ult);
+            }
+            Cabe(puesto);
+        }
+        catch (Exception ex) { RLog.Warning($"[{_pre}] libro: {ex}"); }
+    }
+
+    /// <summary>La copia trae el avisador del mouse de la original, pero sin nadie escuchándolo: ni efecto al pasar ni clic. Sin él, el juego le pone uno nuevo y bien conectado al prenderla.</summary>
+    private static void Oye(HeldBookInteraction t)
+    {
+        var g = t.gameObject;
+        g.SetActive(false);
+        foreach (var p in g.GetComponents<Endnight.Utilities.MouseEventsProxy>())
+            UnityEngine.Object.DestroyImmediate(p);
+        t._mouseEventsProxy = null;
+        g.SetActive(true);
+    }
+
+    // En el juego solo la última lengüeta tiene la caja ancha; las demás llevan una angosta para que el cursor alcance cada número.
+    private static void Caja(HeldBookInteraction t, HeldBookInteraction de)
+    {
+        var a = t.GetComponent<BoxCollider>();
+        var b = de.GetComponent<BoxCollider>();
+        if (a == null || b == null)
+            return;
+        a.size = b.size;
+        a.center = b.center;
+    }
+
+    private static readonly Color[] Tonos = { new(.16f, .30f, .62f), new(.34f, .22f, .62f), new(.10f, .42f, .52f), new(.48f, .20f, .50f), new(.20f, .24f, .46f) };
+
+    private static bool Suelta(HeldBookInteraction t)
+    {
+        var a = t.transform.Find("AnimRoot");
+        if (a == null)
+            return false;
+        for (int i = 0; i < a.childCount; i++)
+            if (a.GetChild(i).GetComponent<HeldBookInteraction>() != null)
+                return false;
+        return true;
+    }
+
+    private static HeldBookInteraction Copia(HeldBookInteraction de, Transform en, string nombre, HeldBookInteraction raiz, int hoja, Color c)
+    {
+        var g = UnityEngine.Object.Instantiate(de.gameObject, en);
+        g.name = nombre;
+        var t = g.transform;
+        t.localPosition = de.transform.localPosition;
+        t.localRotation = de.transform.localRotation;
+        t.localScale = de.transform.localScale;
+        var a = t.Find("AnimRoot");
+        for (int i = a.childCount - 1; i >= 0; i--)
+            if (a.GetChild(i).GetComponent<HeldBookInteraction>() != null)
+                UnityEngine.Object.DestroyImmediate(a.GetChild(i).gameObject);
+        var n = g.GetComponent<HeldBookInteraction>();
+        n._rootTab = raiz;
+        n.OverrideTabPageIndex(hoja);
+        var r = a.Find("TactiPadTab")?.GetComponent<MeshRenderer>();
+        if (r != null)
+        {
+            var m = r.material;
+            m.SetColor("_BaseColor", c);
+        }
+        Oye(n);
+        return n;
+    }
+
+    private static void Dibujo(HeldBookInteraction t, Texture2D x)
+    {
+        foreach (var i in t.GetComponentsInChildren<Image>(true))
+            if (i.name == "Icon")
+            {
+                i.sprite = Sprite.Create(x, new Rect(0, 0, x.width, x.height), new Vector2(.5f, .5f));
+                i.color = new Color(.05f, .05f, .07f);
+                i.preserveAspect = true;
+                i.gameObject.SetActive(true);
+            }
+            else if (i.name == "BackgroundInner")
+            {
+                i.color = Color.white;
+                i.gameObject.SetActive(true);
+            }
+    }
+
+    /// <summary>Con muchas pestañas se achican todas por igual, para que ninguna se salga del libro.</summary>
+    private static void Cabe(Transform puesto)
+    {
+        int n = 0;
+        for (int i = 0; i < puesto.childCount; i++)
+            if (puesto.GetChild(i).gameObject.activeSelf
+            && puesto.GetChild(i).GetComponent<HeldBookInteraction>() != null)
+                n++;
+        if (n > Caben)
+            puesto.localScale *= Caben / (float)n;
+    }
+
+    private const int Caben = 9;
+
+    /// <summary>La lengüeta de las hojas que otros mods meten en medio sin hacérsela.</summary>
+    private static void Ajenas(Il2CppSystem.Collections.Generic.List<HeldBookInteraction> l, Il2CppSystem.Collections.Generic.List<BlueprintBookPageData> h)
+    {
+        for (int p = 1; p < h.Count; p++)
+        {
+            if (De(h[p]) != null || (h[p]._pageTitleLocalizationId ?? "").StartsWith("BLUEPRINT_PAGE"))
+                continue;
+            int donde = -1;
+            bool ya = false;
+            for (int i = 0; i < l.Count; i++)
+            {
+                if (l[i] == null)
+                    continue;
+                int q = l[i].GetTabPageIndex();
+                if (q == p)
+                    ya = true;
+                if (q == p - 1)
+                    donde = i;
+            }
+            if (ya || donde < 0)
+                continue;
+            var otra = l[donde];
+            var raiz = otra._rootTab;
+            var de = otra.transform.Find("AnimRoot");
+            if (raiz == null || de == null)
+                continue;
+            var g = UnityEngine.Object.Instantiate(otra.gameObject, de);
+            g.name = "Tab_" + _pre;
+            g.transform.localPosition = otra.transform.localPosition;
+            g.transform.localRotation = otra.transform.localRotation;
+            g.transform.localScale = otra.transform.localScale;
+            var n = g.GetComponent<HeldBookInteraction>();
+            n._rootTab = raiz;
+            n.OverrideTabPageIndex(p);
+            Oye(n);
+            l.Insert(donde + 1, n);
+            var x = g.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (x != null)
+                x.text = (p - raiz.GetTabPageIndex() + 1).ToString();
+        }
+    }
+}

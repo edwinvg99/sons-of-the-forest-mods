@@ -40,6 +40,8 @@ internal static class Ventana
         return _ic[id] = t;
     }
 
+    private static GUIStyle _chica;
+
     internal static void Abrir(int hoja = -1)
     {
         if (Abierta || LocalPlayer.IsInInventory || !Juego.Activo)
@@ -75,8 +77,8 @@ internal static class Ventana
                 return;
             }
             if (Input.GetKeyDown(KeyCode.Tab))
-                Hoja = (Hoja + 1) % 4;
-            for (int i = 0; i < 4; i++)
+                Hoja = (Hoja + 1) % 5;
+            for (int i = 0; i < 5; i++)
                 if (Input.GetKeyDown(KeyCode.Alpha1 + i))
                     Hoja = i;
             if (t > _proxCuenta)
@@ -95,6 +97,9 @@ internal static class Ventana
                 }
                 if (!_armas.Contains(_sel))
                     _sel = _armas.Count > 0 ? _armas[0] : 0;
+                if (Hoja == 4)
+                    foreach (var a in Motor.Tienda)
+                        _bolsa[a.Id] = Encantos.Cuantos(a.Id);
             }
             return;
         }
@@ -123,10 +128,13 @@ internal static class Ventana
         Caja(new Rect(r.x, r.y, W, 3), Rojo_);
         Icono(new Rect(r.x + 22, r.y + 14, 34, 34), Modelos.Tex("ic_luna", false), Rojo_);
         Di(new Rect(r.x + 66, r.y + 14, 260, 34), T("Noche roja", "Blood moon"), Titulo, Color.white);
-        string[] h = { T("Armas", "Weapons"), T("La luna", "The moon"), T("Tumbas", "Graves"), T("Jefes", "Bosses") };
-        for (int i = 0; i < 4; i++)
-            if (Boton(new Rect(r.x + 280 + i * 124, r.y + 16, 116, 30), h[i], true, Hoja == i))
+        string[] h = { T("Armas", "Weapons"), T("La luna", "The moon"), T("Tumbas", "Graves"), T("Jefes", "Bosses"), T("Tienda", "Shop") };
+        for (int i = 0; i < 5; i++)
+            if (Boton(new Rect(r.x + 262 + i * 118, r.y + 16, 112, 30), h[i], true, Hoja == i))
+            {
                 Hoja = i;
+                _proxCuenta = 0;
+            }
         Di(new Rect(r.xMax - 164, r.y + 14, 140, 34), T("Esc para cerrar", "Esc to close"), Derecha, Tenue);
         float y = r.y + 60;
         Caja(new Rect(r.x + 20, y, W - 40, 44), Carta);
@@ -151,14 +159,17 @@ internal static class Ventana
             case 2:
                 Tumbas(z);
                 break;
-            default:
+            case 3:
                 Jefes(z);
+                break;
+            default:
+                Tienda(z);
                 break;
         }
         string pie = _dice != null && Time.unscaledTime < _diceHasta ? _dice
-            : Hoja != 0 ? ""
-            : Juego.Altares.L.Count == 0 && !_junto ? T("Construye un altar de sangre para encantar (libro de planos, hoja Noche roja).", "Build a blood altar to enchant (blueprint book, Blood moon page).")
-            : !_junto ? T("Para encantar hay que estar junto al altar.", "You need to be next to the altar to enchant.")
+            : Hoja is not (0 or 4) ? ""
+            : Juego.Altares.L.Count == 0 && !_junto ? T("Construye un altar de sangre para encantar y comprar (libro de planos, hoja Noche roja).", "Build a blood altar to enchant and buy (blueprint book, Blood moon page).")
+            : !_junto ? T("Para encantar y comprar hay que estar junto al altar.", "You need to be next to the altar to enchant and buy.")
             : "";
         Di(new Rect(r.x + 24, r.yMax - 36, W - 48, 24), pie, Texto, pie == _dice ? _diceColor : Ambar);
     }
@@ -197,13 +208,31 @@ internal static class Ventana
         }
         float x = z.x + A + 20, y = z.y, an = z.width - A - 20;
         Encantos.Mias.TryGetValue(_sel, out var ya);
-        Caja(new Rect(x, y, an, 70), Carta);
-        Icono(new Rect(x + 14, y + 9, 52, 52), Icon(_sel), Color.white);
+        Caja(new Rect(x, y, an, 98), Carta);
+        Icono(new Rect(x + 14, y + 10, 52, 52), Icon(_sel), Color.white);
         Di(new Rect(x + 80, y + 10, an - 90, 24), Modelos.Nombre(_sel), Nombre, Color.white);
         Di(new Rect(x + 80, y + 38, an - 90, 20), ya.E == 0
         ? T("Sin encantar", "Not enchanted")
         : $"{Textos.De(ya.E)} {Textos.Romano(ya.N)}: {Textos.Hace(ya.E, ya.N)}", Texto, ya.E == 0 ? Tenue : Textos.Color_((byte)ya.E));
-        y += 78;
+        int re = Encantos.Reforzada(_sel);
+        bool lleno = re >= Motor.Refuerzos;
+        int cu = Motor.CuestaRefuerzo(re + 1);
+        for (int i = 0; i < Motor.Refuerzos; i++)
+            Caja(new Rect(x + 14 + i * 11, y + 74, 8, 12), i < re ? Metal : new Color(1, 1, 1, .12f));
+        Di(new Rect(x + 80, y + 69, 330, 20), re == 0
+        ? T("Sin reforzar", "Not reinforced")
+        : T($"Refuerzo {re}: +{Mas(re)} % de daño", $"Reinforced {re}: +{Mas(re)}% damage"), Texto, re == 0 ? Tenue : Metal);
+        if (lleno)
+            Di(new Rect(x + an - 236, y + 62, 220, 30), T("Al máximo", "Maxed out"), Derecha, Metal);
+        else
+        {
+            Icono(new Rect(x + an - 262, y + 66, 20, 20), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
+            Di(new Rect(x + an - 238, y + 65, 60, 22), cu.ToString(), Texto, Encantos.Almas >= cu ? Color.white : Rojo);
+            if (Boton(new Rect(x + an - 170, y + 60, 154, 32), T($"Reforzar: +{Mas(re + 1)} %", $"Reinforce: +{Mas(re + 1)}%"), _junto && Encantos.Almas >= cu)
+            && Encantos.Reforzar(_sel))
+                Dice(T($"{Modelos.Nombre(_sel)}: +{Mas(re + 1)} % de daño", $"{Modelos.Nombre(_sel)}: +{Mas(re + 1)}% damage"), Metal);
+        }
+        y += 104;
         for (byte i = 1; i <= 5; i++)
         {
             var e = (Encanto)i;
@@ -243,6 +272,55 @@ internal static class Ventana
             y += 78;
         }
     }
+
+    private static readonly Color Metal = new(.62f, .72f, 1f);
+    private static string Mas(int n) =>
+    ((Motor.Refuerzo(n) - 1) * 100).ToString("0");
+
+    private static void Tienda(Rect z)
+    {
+        float w = (z.width - 32) / 5;
+        for (byte i = 1; i <= 5; i++)
+        {
+            var c = new Rect(z.x + (i - 1) * (w + 8), z.y, w, 92);
+            var col = Textos.Color_(i);
+            Caja(c, Carta);
+            Caja(new Rect(c.x, c.y, 3, c.height), col);
+            Icono(new Rect(c.x + 14, c.y + 10, 34, 34), Modelos.Tex("ic_r" + i, false), col);
+            Di(new Rect(c.x + 58, c.y + 8, w - 62, 20), Textos.Reliquia((Jefe)i), Texto, Color.white);
+            Di(new Rect(c.x + 58, c.y + 28, w - 62, 18), T("Para: ", "For: ") + Textos.De((Encanto)i), Menor, Tenue);
+            if (Boton(new Rect(c.x + 14, c.y + 54, w - 26, 28), T($"1 por {Motor.PrecioReliquia} almas", $"1 for {Motor.PrecioReliquia} souls"), _junto && Encantos.Almas >= Motor.PrecioReliquia)
+                && Encantos.Canjear((Jefe)i))
+                Dice(T($"Reliquia: {Textos.Reliquia((Jefe)i)}", $"Relic: {Textos.Reliquia((Jefe)i)}"), col);
+        }
+        float y0 = z.y + 102, h = 72, a4 = (z.width - 24) / 4;
+        int k = 0;
+        for (int i = 0; i < Motor.Tienda.Length; i++)
+        {
+            var a = Motor.Tienda[i];
+            if (!Juego.Existe(a.Id))
+                continue;
+            var c = new Rect(z.x + k % 4 * (a4 + 8), y0 + k / 4 * (h + 6), a4, h);
+            k++;
+            var (t, cabe) = _bolsa.TryGetValue(a.Id, out var b) ? b : (0, 0);
+            bool si = t + a.N <= cabe;
+            string n = Modelos.Nombre(a.Id);
+            Caja(c, Carta);
+            Icono(new Rect(c.x + 8, c.y + 12, 46, 46), Icon(a.Id), Color.white);
+            Di(new Rect(c.x + 62, c.y + 5, a4 - 66, 20), $"{n} ×{a.N}", n.Length > 26 ? _chica ??= new GUIStyle(Menor) { fontSize = Menor.fontSize - 2 }
+            : n.Length > 18 ? Menor
+            : Texto, Color.white);
+            Di(new Rect(c.x + 62, c.y + 23, a4 - 66, 17), T($"Llevas {t} de {cabe}", $"You have {t} of {cabe}"), Menor, Tenue);
+            if (Boton(new Rect(c.x + 62, c.y + 42, a4 - 72, 24), si ? T($"{a.Precio} almas", $"{a.Precio} souls") : T("No te cabe", "No room"), _junto && si && Encantos.Almas >= a.Precio)
+                && Encantos.Comprar(i))
+            {
+                _proxCuenta = 0;
+                Dice($"+{a.N} {n}", Verde);
+            }
+        }
+    }
+
+    private static readonly Dictionary<int, (int, int)> _bolsa = new();
 
     private static void Luna(Rect z)
     {
@@ -312,7 +390,7 @@ internal static class Ventana
             Di(new Rect(c.x + 64, c.y + 44, w - 70, 20), d[i].Item1, Menor, Claro);
         }
         y += 88;
-        string[] g = { T("Cada noche roja que aguanten hace la siguiente más dura, y su cofre mejor.", "Every blood moon you survive makes the next one harder, and its chest better."), T("Salen de tumbas alrededor de donde estén reunidos. Si hay un altar cerca, van contra él.", "They rise from graves around wherever you are gathered. If an altar is near, they go for it."), T("Entre oleadas hay unos segundos para recargar. En la última viene un jefe con un poder.", "You get a few seconds to reload between waves. A boss with a power comes in the last one."), T("Si amanece antes de terminar, se queman, pero no dejan cofre.", "If dawn comes before you finish, they burn away but leave no chest."), T("Cada enemigo de estas peleas da almas a todos. Las reliquias salen solo de los cofres con jefe.", "Every enemy in these fights gives souls to everyone. Relics only come from chests with a boss.") };
+        string[] g = { T("Cada noche roja que aguanten hace la siguiente más dura, y su cofre mejor.", "Every blood moon you survive makes the next one harder, and its chest better."), T("Salen de tumbas alrededor de donde estén reunidos. Si hay un altar cerca, van contra él.", "They rise from graves around wherever you are gathered. If an altar is near, they go for it."), T("Entre oleadas hay unos segundos para recargar. En la última viene un jefe con un poder.", "You get a few seconds to reload between waves. A boss with a power comes in the last one."), T("Si amanece antes de terminar, se queman, pero no dejan cofre.", "If dawn comes before you finish, they burn away but leave no chest."), T("Cada enemigo de estas peleas da almas a todos. Las reliquias salen de los cofres con jefe o se cambian por almas en el altar.", "Every enemy in these fights gives souls to everyone. Relics come from boss chests, or from trading souls at the altar.") };
         foreach (var l in g)
         {
             Caja(new Rect(z.x + 6, y + 9, 6, 6), Rojo_);

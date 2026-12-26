@@ -3,12 +3,17 @@
   <PropertyGroup>
     <AssemblyName>PreciseBowAim</AssemblyName>
     <RootNamespace>PreciseBowAim</RootNamespace>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\Common\Accesos.cs" />
     <Compile Include="..\Common\AjustesPropios.cs" />
+    <Compile Include="..\Common\Iconos.cs" />
     <Compile Include="..\Common\Idioma.cs" />
+    <Compile Include="..\Common\Interruptor.cs" />
+    <Compile Include="..\Common\Lienzo.cs" />
+    <Compile Include="..\Common\Manual.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -19,11 +24,14 @@
     <Reference Include="$(RL)\net6\SonsSdk.dll" Private="false" />
     <Reference Include="$(RL)\Game\BulletBallistics.dll" Private="false" />
     <Reference Include="$(RL)\Game\Endnight.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Endnight.Localization.dll" Private="false" />
     <Reference Include="$(RL)\Game\Il2Cppmscorlib.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.FieldOfView.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Gui.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Sons.Input.dll" Private="false" />
     <Reference Include="$(RL)\Game\Sons.Item.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Unity.InputSystem.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.Localization.dll" Private="false" />
     <Reference Include="$(RL)\Game\Unity.TextMeshPro.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.CoreModule.dll" Private="false" />
@@ -33,6 +41,8 @@
     <Reference Include="$(RL)\Game\UnityEngine.TextRenderingModule.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.UI.dll" Private="false" />
     <Reference Include="$(RL)\Game\UnityEngine.UIModule.dll" Private="false" />
+    <Reference Include="$(RL)\Game\Il2CppSystem.Core.dll" Private="false" Condition="Exists('$(RL)\Game\Il2CppSystem.Core.dll')" />
+    <Reference Include="$(RL)\Game\UnityEngine.ScreenCaptureModule.dll" Private="false" Condition="'$(Prueba)' == 'si'" />
   </ItemGroup>
 
 </Project>

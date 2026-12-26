@@ -47,6 +47,7 @@ internal static class Manual
             d.SetData(Dueno, id);
             Leer();
             d.SetData(Llave, (int)_tecla);
+            d.SetData("edwingg.manual.ir", (Action<string, int>)IrA);
             GlobalEvents.OnUpdate.Subscribe(Paso);
         }
         catch (Exception ex) { RLog.Warning($"[{id}] guide: {ex.Message}"); }
@@ -63,6 +64,17 @@ internal static class Manual
         k == KeyCode.None
         ? T("Esc para cerrar", "Esc to close")
         : T($"{Tecla(k)} o Esc para cerrar", $"{Tecla(k)} or Esc to close");
+
+    /// <summary>Abre el panel derecho en una hoja de la guía de un mod.</summary>
+    private static void IrA(string id, int tema)
+    {
+        if (_abierta)
+            return;
+        Abrir();
+        int i = _mods.FindIndex(m => (string)m[0] == id);
+        if (i >= 0)
+            Ir(i, tema);
+    }
 
     // ---------- la tecla y el aviso de las primeras veces ----------
     private static KeyCode _tecla = KeyCode.F4;

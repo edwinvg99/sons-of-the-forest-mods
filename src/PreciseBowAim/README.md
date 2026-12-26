@@ -44,6 +44,10 @@ Solo lo necesitas tú. Hasta ahora lo he probado en un jugador; si en cooperativ
 
 Español e inglés. Sigue el idioma de tu juego.
 
+## Panel de los mods (F4)
+
+Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+
 ## Créditos
 
 Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego. La curva y el punto usan los efectos del propio juego.

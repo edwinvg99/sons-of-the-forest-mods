@@ -281,6 +281,64 @@ internal static class Prueba
                 for (int i = 1; i < 6; i++)
                     Encantos.Reliquias[i] = int.Parse(a[2]);
                 return true;
+            case "refuerza":
+                {
+                    int id = int.Parse(a[1]);
+                    if (a.Length > 2)
+                        Encantos.Refuerzos[id] = byte.Parse(a[2]);
+                    else
+                        Ordenes.Dice($"reforzar {Encantos.Reforzar(id)}");
+                    Ordenes.Dice($"{id} en {Encantos.Reforzada(id)}, almas {Encantos.Almas}");
+                    return true;
+                }
+            case "canjea":
+                Ordenes.Dice($"canje {Encantos.Canjear((Jefe)int.Parse(a[1]))}; almas {Encantos.Almas} reliquias {string.Join(",", Encantos.Reliquias)}");
+                return true;
+            case "tienda":
+                for (int i = 0; i < Motor.Tienda.Length; i++)
+                {
+                    var x = Motor.Tienda[i];
+                    var (t0, c0) = Encantos.Cuantos(x.Id);
+                    bool ok = a.Length > 1 && Encantos.Comprar(i);
+                    Ordenes.Dice($"{i} {x.Id} {Modelos.Nombre(x.Id)} ×{x.N} a {x.Precio}: existe {Juego.Existe(x.Id)} lleva {t0} de {c0}; compra {ok}, ahora {Encantos.Cuantos(x.Id).Tiene}, almas {Encantos.Almas}");
+                }
+                return true;
+            // el mismo golpe de siempre contra el enemigo más cercano, para ver cuánta vida le quita
+            case "pega":
+                {
+                    var go = new GameObject("PruebaGolpe");
+                    go.SetActive(false);
+                    go.transform.SetParent(LocalPlayer.Transform, false);
+                    var de = go.AddComponent<Sons.Gameplay.MeleeWeapon>();
+                    UnityEngine.Object.Destroy(go, 5f);
+                    var e = Sons.Ai.Vail.VailActorManager.GetActiveActors();
+                    Sons.Ai.Vail.VailActor m = null;
+                    float d = 1e9f;
+                    for (int i = 0; i < e.Count; i++)
+                    {
+                        if (e[i] == null || e[i]._isDead || !Tropas.EsEnemigo((int)e[i].TypeId))
+                            continue;
+                        float q = (e[i].Position() - y.position).sqrMagnitude;
+                        if (q < d)
+                        {
+                            d = q;
+                            m = e[i];
+                        }
+                    }
+                    if (m == null)
+                    {
+                        Ordenes.Dice("sin enemigo");
+                        return true;
+                    }
+                    var s = de.Cast<IImpactSender>();
+                    var g = new MeleeImpactData(s, default, Ordenes.F(a[1]), Vector3.forward, Vector3.forward, null);
+                    g.SetIsPlayer(true);
+                    var nodos = m.GetComponentsInChildren<Sons.Weapon.DamageNode>(true);
+                    float h0 = m.GetHealth(), s0 = Encantos.Subio;
+                    nodos[0].OnImpact(s, g.Cast<IImpactData>());
+                    Ordenes.Dice($"pega {a[1]} a {m.TypeId} en {nodos[0].name}: vida {h0:F1} -> {m.GetHealth():F1}, subió {Encantos.Subio - s0:F2}, id {g.Cast<IImpactData>().GetUniqueId()}, nodos {nodos.Length}");
+                    return true;
+                }
             case "encanta":
                 Encantos.Mias[int.Parse(a[1])] = ((Encanto)int.Parse(a[2]), byte.Parse(a[3]));
                 return true;
@@ -427,6 +485,37 @@ internal static class Prueba
                     LocalPlayer.SetPosition(q);
                     LocalPlayer.SetLookRotation(Quaternion.LookRotation(p + Vector3.up * 1.1f - (q + Vector3.up * .7f)));
                     Ordenes.Dice($"frente a {mejor.TypeId} vida {mejor.GetHealth():F0} golpes {Encantos.Golpes}");
+                    return true;
+                }
+            case "frente":
+                {
+                    var e = Sons.Ai.Vail.VailActorManager.GetActiveActors();
+                    Sons.Ai.Vail.VailActor m = null;
+                    float d = 1e9f;
+                    for (int i = 0; i < e.Count; i++)
+                    {
+                        if (e[i] == null || e[i]._isDead || !Tropas.EsEnemigo((int)e[i].TypeId))
+                            continue;
+                        float q = (e[i].Position() - y.position).sqrMagnitude;
+                        if (q < d)
+                        {
+                            d = q;
+                            m = e[i];
+                        }
+                    }
+                    if (m == null)
+                    {
+                        Ordenes.Dice("sin enemigo");
+                        return true;
+                    }
+                    var c = m.Position();
+                    var v = y.position - c;
+                    v.y = 0;
+                    var o = c + v.normalized * Ordenes.F(a[1]);
+                    o.y = Juego.Alto(o.x, o.z) + 1f;
+                    LocalPlayer.SetPosition(o);
+                    LocalPlayer.SetLookRotation(Quaternion.LookRotation(c + Vector3.up * 1.2f - (o + Vector3.up * .7f)));
+                    Ordenes.Dice($"frente a {m.TypeId} vida {m.GetHealth():F1} subió {Encantos.Subio:F2}");
                     return true;
                 }
             case "barre":

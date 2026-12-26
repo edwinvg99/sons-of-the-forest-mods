@@ -220,6 +220,7 @@ internal static class Prueba
                 Ordenes.Dice($"puestas {Puesta.Todas.Count} aparatos {Inge.M.L.Count} mandos {string.Join(" ", Inge.M.Mandos.Select(m => m.De + ":" + m.A + "=" + m.Prender))}");
                 return true;
             case "redes":
+                Ordenes.Dice($"hilos dibujados {Hilos.Hay}");
                 foreach (var r in Inge.M.Redes.Values)
                     Ordenes.Dice(FormattableString.Invariant($"red {r.Id}: otros {r.DaOtro:F0} da {r.Da:F0} pide {r.Pide:F0} batería {r.Carga:F2}/{r.Cabe} falta {r.Falta}"));
                 return true;

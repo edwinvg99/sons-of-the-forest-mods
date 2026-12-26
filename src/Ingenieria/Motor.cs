@@ -95,6 +95,8 @@ public sealed class Aparato
     public SortedDictionary<int, int> Listo => Tipo == Tipo.Almacen ? Entra : Sale;
     public Dest Clase =>
         Tipo switch { Tipo.Reflector => Dest.Reflectores, Tipo.Sirena => Dest.Sirenas, Tipo.Puerta => Dest.Puertas, Tipo.Cinta => Dest.Cintas, Tipo.Generador => Dest.Generadores, Tipo.Bobina => Dest.Bobinas, _ => EsMaquina ? Dest.Maquinas : Dest.Otros };
+    /// <summary>Lo que trae su propio interruptor. El almacén no usa corriente y la caja de fusibles es la que protege.</summary>
+    public bool SeApaga => Tipo is not (Tipo.Nada or Tipo.Almacen or Tipo.Fusibles);
     public bool Toca(Dest d) =>
         d >= Dest.GrupoA ? Grupo == d - Dest.GrupoA + 1 : SeManda && d == Clase;
 
@@ -190,10 +192,13 @@ public sealed class Motor
             if (a.Red != r.Id)
                 continue;
             if (a.Tipo == Tipo.Transformador)
-                sube = 1.25f;
+            {
+                if (a.Activo)
+                    sube = 1.25f;
+            }
             else if (a.Tipo == Tipo.Fusibles)
                 fus ??= a;
-            else if (a.Tipo == Tipo.Bateria)
+            else if (a.Tipo == Tipo.Bateria && a.Activo)
                 bat++;
         }
         foreach (var a in L)
@@ -202,7 +207,7 @@ public sealed class Motor
                 continue;
             if (a.Tipo == Tipo.Eolico)
             {
-                a.Da = Eol * Math.Clamp(a.Viento, 0, 1) * sube;
+                a.Da = a.Activo ? Eol * Math.Clamp(a.Viento, 0, 1) * sube : 0;
                 da += a.Da;
             }
             else if (a.Tipo == Tipo.Generador)
@@ -222,11 +227,13 @@ public sealed class Motor
         }
         float falta = r.Pide - da, pone = 0;
         r.Carga = r.Cabe = 0;
-        if (bat > 0) foreach (var a in L)
+        foreach (var a in L)
         {
             if (a.Red != r.Id || a.Tipo != Tipo.Bateria)
                 continue;
             a.Da = 0;
+            if (!a.Activo)
+                continue;
             if (falta > 0)
             {
                 float x = Math.Min(Math.Min(falta - pone, BatDa), a.Nivel * BatCabe / Math.Max(dt, .01f));

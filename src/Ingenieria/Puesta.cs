@@ -27,7 +27,10 @@ public class Puesta : MonoBehaviour
     private Transform[] _marcas;
     private readonly List<(int Id, GameObject G)> _bultos = new();
     private int _color = -1, _visto = -1, _prendida = -1;
-    private float _abre, _giro, _vel;
+    private float _abre, _giro, _vel, _baja = -1;
+    private Transform _llave;
+    private MeshRenderer _llaveLuz;
+    private int _llaveVe = -1;
     internal bool Abierta;
 
     private void OnEnable()
@@ -44,6 +47,8 @@ public class Puesta : MonoBehaviour
             return;
         _foco = De("Foco");
         _luz = De("Luz");
+        _llave = _ver.Find("Llave");
+        _llaveLuz = De("LlaveLuz");
         switch (Tipo)
         {
             case Tipo.Eolico:
@@ -180,7 +185,16 @@ public class Puesta : MonoBehaviour
         if (Tipo == Tipo.Sensor && A.Corriente)
             c = A.Enemigo ? 3 : A.Jugador ? 4 : 1;
         if (Tipo == Tipo.Eolico)
-            c = 1;
+            c = A.Activo ? 1 : 3;
+        if (_llaveLuz != null)
+        {
+            int e = A.Activo ? 1 : 3;
+            if (e != _llaveVe)
+            {
+                _llaveVe = e;
+                _llaveLuz.sharedMaterial = Luz(e);
+            }
+        }
         if (c != _color)
         {
             _color = c;
@@ -244,14 +258,26 @@ public class Puesta : MonoBehaviour
 
     private void Mover(float t, float dt)
     {
+        if (_llave != null)
+        {
+            float b = _baja < 0 ? A.Activo ? 1 : 0 : Mathf.MoveTowards(_baja, A.Activo ? 1 : 0, dt * 6);
+            if (b != _baja)
+            {
+                _baja = b;
+                _llave.localRotation = Quaternion.Euler(Mathf.Lerp(38, -38, b), 0, 0);
+            }
+        }
         bool anda = A.Como == Marcha.Andando;
         switch (Tipo)
         {
             case Tipo.Eolico:
                 {
                     float v = Planta.Viento;
+                    _vel = Mathf.MoveTowards(_vel, A.Activo ? 30 + v * 620 : 0, dt * 160);
+                    if (_vel <= 0)
+                        break;
                     _a.rotation = Quaternion.Slerp(_a.rotation, Quaternion.LookRotation(-Planta.Sopla), dt * .4f);
-                    _giro = (_giro + dt * (30 + v * 620)) % 360;
+                    _giro = (_giro + dt * _vel) % 360;
                     _b.localRotation = Quaternion.Euler(0, 0, _giro);
                     break;
                 }

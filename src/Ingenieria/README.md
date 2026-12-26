@@ -12,13 +12,15 @@ Arma una base que trabaje mientras exploras. Más de 20 máquinas que se conecta
 - **Fábrica.** Las cintas transportadoras llevan troncos, piedras y objetos entre almacenes y máquinas: trituradora, aserradero, horno eléctrico, ensambladora y taladro minero.
 - **Defensa.** Reflectores, sensores, sirenas, puertas automáticas que nunca se abren para los enemigos y una bobina Tesla que electrocuta a quien se acerque a menos de 7 metros.
 - **Reglas, sin programar.** El controlador sigue hasta 10 reglas como «SI hay un enemigo cerca, ENTONCES suenan las sirenas» o «SI la batería baja de 25 %, ENTONCES prende los generadores». Se escogen de una lista.
+- **Cables e interruptores de verdad** (desde la 1.2.0). Los aparatos puestos a menos de unos 3 metros se unen con un cable que se ve. Cada uno tiene su propio interruptor con luz verde o roja.
 - **Un computador** que muestra toda tu red y lo que ven tus cámaras.
 
 ## Cómo se usa
 
 1. Abre el **libro de planos** en las hojas de Ingeniería y construye lo que necesites.
-2. Une las máquinas con el **cable** del juego, igual que los paneles solares y las lámparas.
-3. Mira una máquina y pulsa **E** para abrirla: combustible, objetos, recetas o reglas.
+2. Las máquinas puestas lado a lado se unen solas con su cable. Las que estén más lejos únelas con el **cable** del juego, igual que los paneles solares y las lámparas.
+3. Mira una máquina y pulsa **E** para abrirla: combustible, objetos, recetas o reglas. **Sostén E** para prenderla o apagarla.
+4. ¿No sabes para qué sirve un material? Desde la 1.2.0, señálalo en la mochila: un letrero dice qué máquina lo usa.
 
 ## Ajustes
 
@@ -56,7 +58,7 @@ Inglés y español. Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 
-Todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sale un icono por cada uno que tengas: ábrelo, ponle su propia tecla, márcalo como favorito, búscalo y lee su guía dentro del juego. Las teclas que chocan con el juego salen con borde rojo. La tecla del panel también se cambia. Un botón arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
 
 ## Créditos
 

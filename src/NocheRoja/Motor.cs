@@ -653,6 +653,14 @@ public sealed class Motor
         return e switch { Encanto.Veneno => (new[] { 14f, 26f, 42f }[n - 1], 5f, 0, 0), Encanto.Rayo => (new[] { 12f, 20f, 30f }[n - 1], .8f, 0, n), Encanto.Segador => (0, 0, new[] { .12f, .18f, .25f }[n - 1], 0), Encanto.Fuego => (new[] { 8f, 14f, 22f }[n - 1], new[] { 3f, 5f, 7f }[n - 1], 0, 0), Encanto.Sangre => (0, 0, new[] { 2f, 3.5f, 5f }[n - 1], 0), _ => (0, 0, 0, 0) };
     }
 
+    // ---------- en qué se gastan las almas que sobran ----------
+    public const int PrecioReliquia = 60, Refuerzos = 5;
+    public static int CuestaRefuerzo(int nivel) =>
+    nivel switch { 1 => 20, 2 => 40, 3 => 70, 4 => 110, _ => 160 }; /// <summary>Por cuánto se multiplica el daño del arma. Va aparte del encanto.</summary>
+    public static float Refuerzo(int nivel) => 1f + .06f * Math.Clamp(nivel, 0, Refuerzos);
+    /// <summary>La tienda del altar: munición, medicinas, explosivos y materiales.</summary>
+    public static readonly (ushort Id, byte N, byte Precio)[] Tienda = { (362, 14, 12), (363, 6, 12), (364, 8, 12), (387, 9, 15), (369, 5, 12), (368, 6, 12), (373, 8, 12), (618, 8, 8), (476, 12, 12), (437, 3, 12), (439, 2, 8), (554, 1, 40), (381, 2, 25), (388, 2, 15), (417, 1, 25), (420, 1, 45), (419, 3, 10), (403, 2, 10), (416, 2, 15), (418, 3, 12) };
+
     // ---------- guardar y compartir ----------
     public byte[] Bytes()
     {

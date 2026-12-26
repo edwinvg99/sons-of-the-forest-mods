@@ -45,7 +45,7 @@ internal static class Ayuda
                 p.P(T("Estación meteorológica", "Weather station"), T("El pronóstico, lo que está pasando y qué hacer.", "The forecast, what is happening now and what to do."), 0, null, -1, ManualPlanos.Cuesta(Obra.Estacion));
                 p.P(T("Pararrayos", "Lightning rod"), T("Protege 45 metros a la redonda.", "Protects everything within 45 metres."), 0, null, -1, ManualPlanos.Cuesta(Obra.Rayos));
                 p.P(T("Sirena de alerta", "Warning siren"), T("Suena cuando se acerca un clima fuerte.", "Sounds when severe weather is close."), 0, null, -1, ManualPlanos.Cuesta(Obra.Alarma));
-                p.P(T("Dónde están", "Where to find them"), T("Libro de planos, pestaña de utilidad, hojas «Clima extremo».", "Blueprint book, utility tab, “Extreme Weather” pages."));
+                p.P(T("Dónde están", "Where to find them"), T("Libro de planos, pestañas azules y moradas del final, hojas «Clima extremo».", "Blueprint book, blue and purple tabs at the end, “Extreme Weather” pages."));
                 break;
         }
     }

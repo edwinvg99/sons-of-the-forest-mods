@@ -12,6 +12,8 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **Cursed graves** all over the island, in three levels. Defile one, survive what comes out and keep the loot.
 - **Five bosses with powers:** Venom leaves poison clouds, Lightning marks where it will strike, The Caller brings reinforcements, Ember sets the ground on fire and The Devourer heals with every bite.
 - **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
+- **Reinforced weapons** (since 1.3.0): spend only souls for up to +30% damage, on top of the enchantment.
+- **A soul shop** (since 1.3.0): trade spare souls for the boss relic you choose, ammo, medicine, explosives and materials.
 - **A blood altar** to build at your base, from the blueprint book.
 - **Music and sound that build dread:** drums that grow with the wave, a silence before each boss, a heartbeat when you are badly hurt and breathing near the graves.
 - **A journal (F4)** with the next blood moon, the nearest graves, the bosses and your weapons.
@@ -20,7 +22,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 
 1. Press **F4** and open Blood Moon to see when the next blood moon is, or track a grave.
 2. **Hold E** to defile a grave, and later to open the chest.
-3. Build the **blood altar** (blueprint book, Blood moon page) and open the journal next to it to enchant.
+3. Build the **blood altar** (blueprint book, Blood moon page) and open the journal next to it to enchant, reinforce and buy.
 
 If dawn comes before you finish, the dead burn away but leave no chest.
 
@@ -71,7 +73,7 @@ English and Spanish. It follows the language of your game.
 
 ## Mod panel (F4)
 
-All my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side.
+Since version 1.2.0, all my mods share one panel. Press `F4` to see an icon for each one you have installed: open it, give it its own key, mark favorites, search, and read its in-game guide. Keys that clash with the game show a red border. The panel key can be changed too. One button at the top turns all my mods off or back on without leaving the game: what you built and carry stays saved. It only affects my mods, on your side. In version 1.0.0 the journal opened with `F7`.
 
 ## Credits
 
