@@ -17,7 +17,7 @@ public class ExpedicionesMod : SonsMod
 #if PRUEBA
         OnUpdateCallback = () =>
         {
-            Ordenes.Paso("Expediciones", Prueba.Orden);
+            Ordenes.Paso("Expediciones", a => Oye(a) || Prueba.Orden(a));
             Reloj.Mide("paso", Expe.Paso);
             Prueba.Auto();
             Prueba.Cuevas();
@@ -27,7 +27,22 @@ public class ExpedicionesMod : SonsMod
         OnUpdateCallback = Expe.Paso;
 #endif
     }
-
+#if PRUEBA
+    private static bool Oye(string[] a)
+    {
+        if (a[0] == "oye")
+        {
+            Ordenes.Dice(Musica.Estado());
+            return true;
+        }
+        if (a[0] == "suena")
+        {
+            Ecos.Suceso_((Suceso)int.Parse(a[1]));
+            return true;
+        }
+        return false;
+    }
+#endif
     protected override void OnSdkInitialized()
     {
         ClassInjector.RegisterTypeInIl2Cpp<Pantalla>();
@@ -35,6 +50,7 @@ public class ExpedicionesMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Expe.Red.Registrar();
+        Musica.Inicia("Expediciones");
         SdkEvents.OnWorldExited.Subscribe(Expe.Olvidar);
         RLog.Msg("[Expe] listo");
     }

@@ -236,6 +236,7 @@ internal static class Juego
         Zonas.Olvidar();
         Cielo.Olvidar();
         Encantos.Olvidar();
+        Terror.Olvidar();
         Red.Cerrar();
         Altares.Vaciar();
         _donde.Clear();
@@ -559,6 +560,7 @@ internal static class Juego
             Mide("vista", () => Vista.Paso(t));
             Mide("zonas", () => Zonas.Paso(t));
             Mide("cielo", Cielo.Paso);
+            Mide("terror", () => Terror.Paso(t));
             Mide("arma", Encantos.Cuadro_);
             if (t < _proxTurno)
                 return;

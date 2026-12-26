@@ -3,17 +3,19 @@
   <PropertyGroup>
     <AssemblyName>NocheRoja</AssemblyName>
     <RootNamespace>NocheRoja</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\Common\*.cs" Exclude="..\Common\Aro.cs" />
+    <Compile Include="..\Common\Sound\Musica.cs" />
   </ItemGroup>
 
   <!-- Modelo, texturas y sonidos: los crean las herramientas de tools/. No vienen en el repositorio -->
   <ItemGroup>
     <GameData Include="modelos\**\*.*" DataDir="modelos" />
+    <GameData Include="sonidos\**\*.*" DataDir="sonidos" />
   </ItemGroup>
 
   <ItemGroup>

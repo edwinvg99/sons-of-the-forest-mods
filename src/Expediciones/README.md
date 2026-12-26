@@ -37,6 +37,7 @@ En **Mods > Expeditions > Settings**:
 | Marcas en el mundo | Sí |
 | Encargos en el tablero | 5 (3 a 6) |
 | Encargos con enemigos | Sí |
+| Volumen | 0.8 (en 0 se apagan los tambores y golpes) |
 
 En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
 
@@ -63,9 +64,10 @@ Inglés y español. Sigue el idioma de tu juego.
 
 - Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
 - Modelos 3D de [Poly Haven](https://polyhaven.com), dominio público (CC0), combinados con partes propias. Las misiones usan lugares del propio mapa del juego.
+- Sonidos de [OpenGameArt](https://opengameart.org), dominio público (CC0), recortados y nivelados: Horde War Drums (William Hector), Awestruck (isaiah658), Horror Hit Soundpack 1 (psychhead_).
 
 ## Licencia
 
-Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos y sonidos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por un fan, sin relación con Endnight Games.

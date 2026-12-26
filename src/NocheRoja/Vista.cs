@@ -406,6 +406,7 @@ internal static class Vista
         bool noche = tumba == 0, cerca = l < 170f;
         if (!noche && !cerca)
             return;
+        Terror.Suceso_(s, p);
         var lado = y.position + new Vector3(30, 8, 20);
         switch (s)
         {
@@ -431,8 +432,6 @@ internal static class Vista
                 break;
             case Suceso.SaleJefe:
                 Cartel(Textos.De(j), Textos.Poder(j), true, 7f);
-                Juego.SonarLejos(Sonidos.Grito, p, 1f);
-                Juego.SonarLejos(Sonidos.Trueno, p, .8f);
                 break;
             case Suceso.CaeJefe:
                 Cartel(T($"{Textos.De((Jefe)d)} cayó", $"{Textos.De((Jefe)d)} is down"), T("Acaben con los que quedan.", "Finish off the rest."));
@@ -462,6 +461,8 @@ internal static class Vista
     private static ushort _jefeDe;
     internal static ulong JefeId =>
     _jefeId;
+    internal static bool JefeVivo(ushort batalla) =>
+    _jefe != 0 && _jefeDe == batalla && Time.unscaledTime < _jefeHasta;
     private static VailActor _jefeA;
     private static float _proxAura;
     private static ulong _jefeAId;

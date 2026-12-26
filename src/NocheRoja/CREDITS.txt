@@ -13,3 +13,17 @@ Game-icons.net, Creative Commons Attribution 3.0 (CC BY 3.0), en otro tamaño y 
   Lorc: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe,
   burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor, bleeding-heart
   sbed: death-skull
+
+Sonidos de otras personas / Sounds by others
+--------------------------------------------
+Todos de OpenGameArt.org, dominio público CC0 / all from OpenGameArt.org, CC0 public domain.
+Recortados, nivelados y pasados a OGG / trimmed, levelled and converted to OGG.
+  Ambient Horror Track 01 (Cleyton Kauffman): visperas
+  When the Shadows Gather (Tsorthan Grove): tregua
+  Horde War Drums (William Hector): pelea
+  Boss Battle Music (Juhani Junkala / SubspaceAudio): jefe
+  War Horns (Eldritch Grim): cuernos, anuncio
+  Heartbeat sounds (bart): latido, latidor
+  Ghost breath (qubodup): aliento
+  Awestruck (isaiah658): amanece
+  Horror Hit Soundpack 1 (psychhead_): golpe1-4, susto1-6

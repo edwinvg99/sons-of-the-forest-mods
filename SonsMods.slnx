@@ -6,6 +6,7 @@
     <Project Path="src/EnemyHealthBars/EnemyHealthBars.csproj" />
     <Project Path="src/Expediciones/Expediciones.csproj" />
     <Project Path="src/ExtraMat/ExtraMat.csproj" />
+    <Project Path="src/GroundMist/GroundMist.csproj" />
     <Project Path="src/Ingenieria/Ingenieria.csproj" />
     <Project Path="src/MinerHelmet/MinerHelmet.csproj" />
     <Project Path="src/NocheRoja/NocheRoja.csproj" />

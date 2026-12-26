@@ -37,6 +37,7 @@ In **Mods > Expeditions > Settings**:
 | World markers | On |
 | Contracts on the board | 5 (3 to 6) |
 | Contracts with enemies | On |
+| Volume | 0.8 (0 turns the drums and hits off) |
 
 In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
 
@@ -63,9 +64,10 @@ English and Spanish. It follows the language of your game.
 
 - Mod by edwingg, made with the help of AI (Claude) and tested in game.
 - 3D models from [Poly Haven](https://polyhaven.com), public domain (CC0), combined with my own parts. The missions use places from the game's own map.
+- Sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and levelled by me: Horde War Drums (William Hector), Awestruck (isaiah658), Horror Hit Soundpack 1 (psychhead_).
 
 ## License
 
-Copyright (c) 2026 edwingg. All rights reserved, except the third-party models, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+Copyright (c) 2026 edwingg. All rights reserved, except the third-party models and sounds, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
 
 This is an unofficial fan-made mod, not affiliated with Endnight Games.

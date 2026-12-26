@@ -23,6 +23,7 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> Empuja { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Avisos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Ambiente { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Provocar { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> Tecla { get; private set; }
 
@@ -47,6 +48,8 @@ public static class Config
         Avisos = B("avisos", "Avisos en pantalla", "On-screen notices", "Cuando algo empieza, se pone fuerte o termina. Con una estación meteorológica avisa antes.", "When something starts, gets strong or ends. A weather station warns you earlier.");
         Volumen = Category.CreateEntry("volumen", .8f, T("Volumen", "Volume"), T("Del viento, los truenos y la sirena de este mod.", "Of this mod's wind, thunder and siren."));
         Volumen.SetRange(0f, 1f);
+        Ambiente = Category.CreateEntry("ambiente", .8f, T("Ambiente de tensión", "Tension ambience"), T("Golpes graves, tensión en las tormentas y susurros en la niebla. En 0 se apaga.", "Deep hits, storm tension and whispers in the fog. 0 turns it off."));
+        Ambiente.SetRange(0f, 1f);
         Provocar = B("provocar", "Poder provocar el clima", "Can trigger weather", "Agrega una hoja a la ventana de la estación para empezar o cortar cualquiera. Solo quien aloja.", "Adds a page to the station window to start or stop any of them. Host only.", false);
         Tecla = Category.CreateEntry("tecla", KeyCode.E, T("Tecla para usar la estación", "Use station key"), T("Mirando la estación.", "While looking at the station."));
     }

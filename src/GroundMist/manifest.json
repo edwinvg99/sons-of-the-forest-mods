@@ -1,0 +1,12 @@
+{
+  "id": "GroundMist",
+  "name": "Ground Mist",
+  "author": "edwingg",
+  "version": "1.0.0",
+  "description": "A low mist that hugs the ground, drifts with the wind and swirls when players, animals and enemies walk, run or jump through it. Very light on the graphics card. English and Spanish.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "dependencies": [],
+  "url": "https://sotf-mods.com/profile/edwingg"
+}

@@ -221,6 +221,7 @@ internal static class Expe
         Vista.Olvidar();
         Tropas.Olvidar();
         Talentos.Olvidar();
+        Ecos.Olvidar();
         Red.Cerrar();
         Tableros.Clear();
         _solo.Clear();
@@ -411,6 +412,7 @@ internal static class Expe
             byte cap = r.ReadByte();
             int d = r.ReadInt32();
             string q = t == 0 ? "" : Textos.Titulo(t, cap);
+            Ecos.Suceso_(s);
             switch (s)
             {
                 case Suceso.Aceptado:
@@ -543,6 +545,7 @@ internal static class Expe
         Red.Paso();
         Ventana.Paso();
         Vista.Paso(t);
+        Ecos.Paso(t);
         if (t < _proxTurno) return;
         _proxTurno = t + .2f;
         try

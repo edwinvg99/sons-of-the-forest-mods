@@ -65,6 +65,7 @@ internal static class Clima
         Vista.Olvidar();
         Efectos.Olvidar();
         Rayos.Olvidar();
+        Tension.Olvidar();
         Red.Cerrar();
         Estaciones.Vaciar();
         Pararrayos.Vaciar();
@@ -193,6 +194,7 @@ internal static class Clima
                             Vista.Cartel(Textos.Nombre(t) + (f is Fase.Empieza or Fase.Fuerte ? " · " + Textos.Fuerza(fu) : ""), Textos.Avisa(t, f), f is Fase.Fuerte or Fase.Ojo);
                         if (f is Fase.Empieza or Fase.Ojo)
                             Rayos.Sirena();
+                        Tension.Cambio(f);
                         break;
                     }
                 case 2:
@@ -202,12 +204,15 @@ internal static class Clima
                         if (Config.Avisos.Value)
                             Vista.Cartel(T($"Se acerca: {Textos.Nombre(t)}", $"Incoming: {Textos.Nombre(t)}"), Textos.Falta(h) + " · " + Textos.Consejo(t), true);
                         Rayos.Sirena();
+                        Tension.Aviso(true);
                         break;
                     }
                 case 3:
                     {
                         var t = (Fenomeno)r.ReadByte();
-                        if (Config.Avisos.Value) Avisar(Textos.Senal(t), 5f);
+                        if (Config.Avisos.Value)
+                            Avisar(Textos.Senal(t), 5f);
+                        Tension.Aviso(false);
                         break;
                     }
                 case 4:
@@ -282,6 +287,7 @@ internal static class Clima
             Vista.Paso(t);
             Efectos.Cuadro();
             Rayos.Paso(t);
+            Tension.Paso(t);
             if (t < _prox)
                 return;
             _prox = t + .5f;

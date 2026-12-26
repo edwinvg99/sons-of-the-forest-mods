@@ -13,6 +13,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **Five bosses with powers:** Venom leaves poison clouds, Lightning marks where it will strike, The Caller brings reinforcements, Ember sets the ground on fire and The Devourer heals with every bite.
 - **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
 - **A blood altar** to build at your base, from the blueprint book.
+- **Music and sound that build dread:** drums that grow with the wave, a silence before each boss, a heartbeat when you are badly hurt and breathing near the graves.
 - **A journal (F7)** with the next blood moon, the nearest graves, the bosses and your weapons.
 
 ## How to play it
@@ -42,6 +43,7 @@ In **Mods > Blood Moon > Settings**:
 | Show the fight on screen | On |
 | World markers | On |
 | Effects volume | 0.8 |
+| Horror music and ambience | 0.8 (0 turns it off) |
 | Journal key | F7 |
 | Use key | E |
 
@@ -72,11 +74,12 @@ English and Spanish. It follows the language of your game.
 - Mod by edwingg, made with the help of AI (Claude) and tested in game.
 - From [OpenGameArt](https://opengameart.org), public domain (CC0): Broken Stone Slab (Pavel Kutejnikov, Ragnar Random), Bloody altar and Coffin (Paul Wortmann), Stone coffin (yd, Nobiax), Human skull (mold).
 - From [OpenGameArt](https://opengameart.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Medieval props textured" by mirex (crosses, tombstones and fences), scaled and retextured by me.
+- Sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and levelled by me: Ambient Horror Track 01 (Cleyton Kauffman), When the Shadows Gather (Tsorthan Grove), Horde War Drums (William Hector), Boss Battle Music (Juhani Junkala), War Horns (Eldritch Grim), Heartbeat Sounds (bart), Ghost Breath (qubodup), Awestruck (isaiah658), Horror Hit Soundpack 1 (psychhead_).
 - From [Poly Haven](https://polyhaven.com), public domain (CC0): gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock, excavated_soil_wall, medieval_blocks_03.
 - Icons from [Game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), resized and recolored by me: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe, burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor and bleeding-heart by Lorc; death-skull by sbed.
 
 ## License
 
-Copyright (c) 2026 edwingg. All rights reserved, except the third-party models and icons, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+Copyright (c) 2026 edwingg. All rights reserved, except the third-party models, icons and sounds, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
 
 This is an unofficial fan-made mod, not affiliated with Endnight Games.

@@ -13,6 +13,7 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Cinco jefes con poderes:** uno deja nubes de veneno, otro marca dónde caerá el rayo, otro llama refuerzos, otro prende el suelo y otro se cura con cada mordida.
 - **Cinco encantos** para tus armas cuerpo a cuerpo: veneno, rayo en cadena, segador, fuego y sangre. Se pagan con almas y reliquias de los jefes.
 - **Un altar de sangre** para construir en tu base, desde el libro de planos.
+- **Música y sonidos que van metiendo miedo:** tambores que crecen con la oleada, un silencio antes de cada jefe, un latido cuando estás muy herido y respiraciones cerca de las tumbas.
 - **Un diario (F7)** con la próxima noche roja, las tumbas más cercanas, los jefes y tus armas.
 
 ## Cómo se juega
@@ -42,6 +43,7 @@ En **Mods > Blood Moon > Settings**:
 | Mostrar la pelea en pantalla | Sí |
 | Marcas en el mundo | Sí |
 | Volumen de los efectos | 0.8 |
+| Música y ambiente de terror | 0.8 (en 0 se apaga) |
 | Tecla del diario | F7 |
 | Tecla para usar | E |
 
@@ -72,11 +74,12 @@ Inglés y español. Sigue el idioma de tu juego.
 - Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
 - De [OpenGameArt](https://opengameart.org), dominio público (CC0): Broken Stone Slab (Pavel Kutejnikov, Ragnar Random), Bloody altar y Coffin (Paul Wortmann), Stone coffin (yd, Nobiax), Human skull (mold).
 - De [OpenGameArt](https://opengameart.org), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/): "Medieval props textured" de mirex (cruces, lápidas y cercas), con otro tamaño y otras texturas.
+- Sonidos de [OpenGameArt](https://opengameart.org), dominio público (CC0), recortados y nivelados: Ambient Horror Track 01 (Cleyton Kauffman), When the Shadows Gather (Tsorthan Grove), Horde War Drums (William Hector), Boss Battle Music (Juhani Junkala), War Horns (Eldritch Grim), Heartbeat Sounds (bart), Ghost Breath (qubodup), Awestruck (isaiah658), Horror Hit Soundpack 1 (psychhead_).
 - De [Poly Haven](https://polyhaven.com), dominio público (CC0): gothic_statue, wooden_candlestick, treasure_chest, worn_mossy_plasterwall, mossy_rock, excavated_soil_wall, medieval_blocks_03.
 - Iconos de [Game-icons.net](https://game-icons.net), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), con otro tamaño y color: evil-moon, spectre, tombstone, crowned-skull, locked-chest, poison-bottle, lightning-helix, scythe, burning-embers, heart-drop, snake-bite, lightning-storm, ringing-bell, burning-meteor y bleeding-heart de Lorc; death-skull de sbed.
 
 ## Licencia
 
-Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos e iconos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos, iconos y sonidos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por un fan, sin relación con Endnight Games.

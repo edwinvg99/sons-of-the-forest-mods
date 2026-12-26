@@ -17,14 +17,21 @@ public class ClimaExtremoMod : SonsMod
 #if PRUEBA
         OnUpdateCallback = () =>
         {
-            Ordenes.Paso("ClimaExtremo", a => Prueba.Orden(a) || Ensayo.Orden(a));
+            Ordenes.Paso("ClimaExtremo", a => Oye(a) || Prueba.Orden(a) || Ensayo.Orden(a));
             Reloj.Mide("paso", Clima.Paso);
         };
 #else
         OnUpdateCallback = Clima.Paso;
 #endif
     }
-
+#if PRUEBA
+    private static bool Oye(string[] a)
+    {
+        if (a[0] != "oye") return false;
+        Ordenes.Dice(Musica.Estado());
+        return true;
+    }
+#endif
     protected override void OnSdkInitialized()
     {
         ClassInjector.RegisterTypeInIl2Cpp<Pantalla>();
@@ -32,6 +39,7 @@ public class ClimaExtremoMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Clima.Red.Registrar();
+        Musica.Inicia("ClimaExtremo");
         SdkEvents.OnWorldExited.Subscribe(Clima.Olvidar);
         RLog.Msg("[Clima] listo");
     }

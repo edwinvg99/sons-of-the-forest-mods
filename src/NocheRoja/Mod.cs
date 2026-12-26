@@ -35,6 +35,7 @@ public class NocheRojaMod : SonsMod
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Juego.Red.Registrar();
+        Musica.Inicia("NocheRoja");
         SdkEvents.OnWorldExited.Subscribe(Juego.Olvidar);
         RLog.Msg("[Noche] listo");
     }
@@ -312,6 +313,12 @@ internal static class Prueba
                 return true;
             case "dios":
                 _dios = a[1] == "si";
+                return true;
+            case "oye":
+                Ordenes.Dice(Musica.Estado() + " || " + Terror.Que);
+                return true;
+            case "golpe":
+                Musica.Golpe(a[1], 1f);
                 return true;
             case "sonido": Juego.Sonar(string.Join(" ", a[1..]), y.position + y.forward * 3f, 1f); return true;
             case "enemigos":

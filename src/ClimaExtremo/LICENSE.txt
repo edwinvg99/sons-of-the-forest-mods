@@ -22,3 +22,11 @@ Sin permiso escrito del autor no puedes resubirlo, copiar ni redistribuir su có
 venderlo, presentarlo como tuyo ni usarlo para entrenar inteligencias artificiales.
 
 3D models: Poly Haven (polyhaven.com), public domain (CC0). / Modelos 3D: Poly Haven, dominio público (CC0).
+
+Sonidos de otras personas / Sounds by others
+--------------------------------------------
+Todos de OpenGameArt.org, dominio público CC0 / all from OpenGameArt.org, CC0 public domain.
+Recortados, nivelados y pasados a OGG / trimmed, levelled and converted to OGG.
+  4 Atmospheric Ghostly Loops (Independent.nu): tension, niebla, ojo
+  Horror Hit Soundpack 1 (psychhead_): golpe1, golpe2, golpe4, susto1, susto4
+  Ghost breath (qubodup): aliento

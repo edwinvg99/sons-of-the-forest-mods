@@ -16,7 +16,7 @@ The island stops being calm. Lightning fells trees, the sea floods the beaches a
 - **Dense fog.** You can only see a few meters.
 - **Gale.** Gusts that push you and bring down a tree or two.
 
-Trees fall for real, and you keep the wood.
+Trees fall for real, and you keep the wood. You also hear it coming: deep hits, a drone under the storm and whispers in the fog.
 
 ## Get ready
 
@@ -40,6 +40,7 @@ In **Mods > Extreme Weather > Settings**:
 | Wind pushes you | On |
 | On-screen notices | On |
 | Volume | 0.8 |
+| Tension ambience | 0.8 (0 turns it off) |
 | Can trigger weather | Off |
 | Use station key | E |
 
@@ -69,9 +70,10 @@ English and Spanish. It follows the language of your game.
 
 - Mod by edwingg, made with the help of AI (Claude) and tested in game.
 - 3D models from [Poly Haven](https://polyhaven.com), public domain (CC0), combined with my own parts. The siren sound is my own.
+- Sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and levelled by me: 4 Atmospheric Ghostly Loops (Independent.nu), Horror Hit Soundpack 1 (psychhead_), Ghost Breath (qubodup).
 
 ## License
 
-Copyright (c) 2026 edwingg. All rights reserved, except the third-party models, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
+Copyright (c) 2026 edwingg. All rights reserved, except the third-party models and sounds, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
 
 This is an unofficial fan-made mod, not affiliated with Endnight Games.

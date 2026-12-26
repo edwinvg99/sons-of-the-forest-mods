@@ -15,6 +15,7 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> PanelY { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<int> Ofertas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Enemigos { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
 
     public static void Init()
     {
@@ -27,6 +28,8 @@ public static class Config
         Marcas = Category.CreateEntry("marcas", true, T("Marcas en el mundo", "World markers"), T("Señala a dónde ir, con la distancia.", "Points to where to go, with the distance."));
         Ofertas = Category.CreateEntry("ofertas", 5, T("Encargos en el tablero", "Contracts on the board"), T("Cuántos hay para escoger. En cooperativo manda el del anfitrión.", "How many to choose from. In co-op the host's value is used."));
         Ofertas.SetRange(3, 6);
+        Volumen = Category.CreateEntry("volumen", .8f, T("Volumen", "Volume"), T("Tambores y golpes de los encargos. En 0 se apagan.", "Contract drums and hits. 0 turns them off."));
+        Volumen.SetRange(0f, 1f);
         Enemigos = Category.CreateEntry("enemigos", true, T("Encargos con enemigos", "Contracts with enemies"), T("Si lo apagas, solo salen los de buscar, explorar y entregar. En cooperativo manda el del anfitrión.", "When off, only searching, exploring and delivery contracts appear. In co-op the host's value is used."));
     }
 }

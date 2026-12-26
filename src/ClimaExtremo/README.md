@@ -16,7 +16,7 @@ La isla deja de ser tranquila. Los rayos tumban árboles, el mar inunda las play
 - **Niebla densa.** Solo se ve a unos metros.
 - **Vendaval.** Ráfagas que empujan y tumban uno que otro árbol.
 
-Los árboles caen de verdad, y te queda la madera.
+Los árboles caen de verdad, y te queda la madera. Además se oye venir: golpes graves, un zumbido bajo la tormenta y susurros en la niebla.
 
 ## Prepárate
 
@@ -40,6 +40,7 @@ En **Mods > Extreme Weather > Settings**:
 | El viento empuja | Sí |
 | Avisos en pantalla | Sí |
 | Volumen | 0.8 |
+| Ambiente de tensión | 0.8 (en 0 se apaga) |
 | Poder provocar el clima | No |
 | Tecla para usar la estación | E |
 
@@ -69,9 +70,10 @@ Inglés y español. Sigue el idioma de tu juego.
 
 - Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego.
 - Modelos 3D de [Poly Haven](https://polyhaven.com), dominio público (CC0), combinados con partes propias. El sonido de la sirena es propio.
+- Sonidos de [OpenGameArt](https://opengameart.org), dominio público (CC0), recortados y nivelados: 4 Atmospheric Ghostly Loops (Independent.nu), Horror Hit Soundpack 1 (psychhead_), Ghost Breath (qubodup).
 
 ## Licencia
 
-Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
+Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos y sonidos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por un fan, sin relación con Endnight Games.
