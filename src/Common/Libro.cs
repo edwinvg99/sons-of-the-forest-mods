@@ -76,13 +76,35 @@ internal static class Libro
     }
 
     internal static void Dice(int plano, Func<string> para) => Para[plano] = para;
-    private static readonly TextMeshProUGUI[] _dice = new TextMeshProUGUI[2];
-    private static IntPtr _diceDe;
-    private static int _diceHoja = -1;
-    private static bool _diceMal;
-    private static string _diceIdioma;
 
-    private static void Decir(BlueprintBookController b)
+    // Cada jugador que saca su libro tiene uno en este PC. Lo de cada libro va aparte: con uno solo para todos, dos libros abiertos a la vez se quitaban el puesto, el texto se escribía encima en cada cuadro y las lengüetas quedaban cerradas.
+    private sealed class Abierto
+    {
+        internal BlueprintBookController B;
+        internal bool Mio;
+        internal readonly TextMeshProUGUI[] Dice = new TextMeshProUGUI[2];
+        internal int Hoja = -1;
+        internal string Idioma;
+        internal readonly List<(int De, int A, List<Transform> Hojas)> Hojas = new();
+    }
+
+    private static readonly List<Abierto> _libros = new();
+
+    private static Abierto El(BlueprintBookController b)
+    {
+        for (int i = 0; i < _libros.Count; i++)
+            if (_libros[i].B != null && _libros[i].B.Pointer == b.Pointer)
+                return _libros[i];
+        _libros.RemoveAll(x => x.B == null);
+        var y = TheForest.Utils.LocalPlayer.Transform;
+        var e = new Abierto { B = b, Mio = y != null && b.transform.root == y.root };
+        _libros.Add(e);
+        return e;
+    }
+
+    private static bool _diceMal;
+
+    private static void Decir(BlueprintBookController b, Abierto e)
     {
         if (_diceMal)
             return;
@@ -92,7 +114,8 @@ internal static class Libro
         if (y != _pre)
             return;
         int p = b._currentPageIndex;
-        if (_diceDe == b.Pointer && _diceHoja == p && _dice[0] != null)
+        var dice = e.Dice;
+        if (e.Hoja == p && dice[0] != null)
             return;
         try
         {
@@ -100,32 +123,29 @@ internal static class Libro
             var c = b._bottomBlueprintName;
             if (a == null || c == null || p < 0 || p >= b._pages._pages.Count)
                 return;
-            if (_diceDe != b.Pointer || _dice[0] == null)
-            {
+            if (dice[0] == null)
                 for (int i = 0; i < 2; i++)
                 {
                     var de = i == 0 ? a : c;
                     var g = UnityEngine.Object.Instantiate(de.gameObject, de.transform.parent);
                     g.name = "Mod_para" + i;
-                    _dice[i] = g.GetComponent<TextMeshProUGUI>();
+                    dice[i] = g.GetComponent<TextMeshProUGUI>();
                     foreach (var o in g.GetComponents<MonoBehaviour>())
                         if (o.TryCast<TMP_Text>() == null)
                             o.enabled = false;
                 }
-                _diceDe = b.Pointer;
-            }
-            _diceHoja = p;
+            e.Hoja = p;
             var h = b._pages._pages[p];
             for (int i = 0; i < 2; i++)
             {
                 var r = i == 0 ? h._topRecipe : h._bottomRecipe;
                 string s = r != null && Para.TryGetValue(r._id, out var f) ? f() : null;
-                _dice[i].gameObject.SetActive(!string.IsNullOrEmpty(s));
+                dice[i].gameObject.SetActive(!string.IsNullOrEmpty(s));
                 if (!string.IsNullOrEmpty(s))
                 {
                     bool an = s[0] == '|';
-                    Acomodar(_dice[i], i == 0 ? a : c, a.rectTransform, c.rectTransform, i == 1 ? Dos : h._bottomRecipe == null ? Sola : Uno, an);
-                    _dice[i].text = an ? s[1..] : s;
+                    Acomodar(dice[i], i == 0 ? a : c, a.rectTransform, c.rectTransform, i == 1 ? Dos : h._bottomRecipe == null ? Sola : Uno, an);
+                    dice[i].text = an ? s[1..] : s;
                 }
             }
         }
@@ -184,39 +204,38 @@ internal static class Libro
         }
     }
 
-    // Las nuestras, si a este mod le tocó hacerlas: la raíz, de qué hoja a cuál y sus lengüetas.
-    private static readonly List<(int De, int A, List<Transform> Hojas)> _mias = new();
-    private static IntPtr _de;
     private const float Abierta = -.016f, Cerrada = -.010f;
 
     /// <summary>El juego abre y recoge las lengüetas con una animación que solo conoce las suyas. Las nuestras se mueven aquí, y solo con el libro en la mano.</summary>
     private static void Recoge(BlueprintBookController __instance)
     {
+        var e = El(__instance);
+        if (!e.Mio)
+            return;
         _enMano = Time.unscaledTime;
         if (Time.unscaledTime > _mira)
         {
             _mira = Time.unscaledTime + 1f;
             if (Traducir())
                 __instance.UpdatePageLocalization();
-            if (Idioma.Codigo != _diceIdioma)
+            if (Idioma.Codigo != e.Idioma)
             {
-                _diceIdioma = Idioma.Codigo;
-                _diceHoja = -1;
+                e.Idioma = Idioma.Codigo;
+                e.Hoja = -1;
             }
         }
-        Decir(__instance);
-        if (_mias.Count == 0 || __instance.Pointer != _de)
-            return;
+        Decir(__instance, e);
+        if (e.Hojas.Count == 0) return;
         int p = __instance._currentPageIndex;
         float k = Time.unscaledDeltaTime * .04f;
-        foreach (var (de, a, l) in _mias)
+        foreach (var (de, a, l) in e.Hojas)
         {
             float x = p >= de && p <= a ? Abierta : Cerrada;
             foreach (var t in l)
             {
                 if (t == null)
                 {
-                    _mias.Clear();
+                    e.Hojas.Clear();
                     return;
                 }
                 var v = t.localPosition;
@@ -290,8 +309,8 @@ internal static class Libro
             int c = 0;
             Color col = default;
             List<Transform> suyas = null;
-            _mias.Clear();
-            _de = __instance.Pointer;
+            var mias = El(__instance).Hojas;
+            mias.Clear();
             var puesto = molde.transform.parent;
             for (int p = 0; p < h.Count; p++)
             {
@@ -301,7 +320,7 @@ internal static class Libro
                 bool chico = d != null && chicos.Contains(d);
                 string sec = d == null ? va : chico ? "Varios" : d;
                 if (d == null)
-                    _mias[^1] = (_mias[^1].De, p, suyas);
+                    mias[^1] = (mias[^1].De, p, suyas);
                 if (sec != va)
                 {
                     va = sec;
@@ -314,7 +333,7 @@ internal static class Libro
                     int fin = p;
                     while (fin + 1 < h.Count && De(h[fin + 1]) is { } o && (chico ? chicos.Contains(o) : o == d))
                         fin++;
-                    _mias.Add((p, fin, suyas));
+                    mias.Add((p, fin, suyas));
                 }
                 else
                 {

@@ -112,9 +112,91 @@ internal static class Mover
         var h = new HarmonyLib.Harmony("edwingg.mover." + typeof(Mover).Assembly.GetName().Name);
         h.Patch(AccessTools.Method(typeof(ElectricDeviceScrewStructure), nameof(ElectricDeviceScrewStructure.CanBeDismantled)), postfix: new HarmonyMethod(typeof(Mover), nameof(Puede)));
         h.Patch(AccessTools.Method(typeof(ScrewStructureWireConnector), nameof(ScrewStructureWireConnector.OnDestroy)), prefix: new HarmonyMethod(typeof(Mover), nameof(SinToma)));
+        Red(h);
         if (ConFuego != 0)
             h.Patch(AccessTools.Method(typeof(PlayerRelocateScrewStructureAction), nameof(PlayerRelocateScrewStructureAction.CanBeDismantled)), postfix: new HarmonyMethod(typeof(Mover), nameof(Puede2)));
         h.Patch(AccessTools.Method(typeof(PlayerRelocateScrewStructureAction), nameof(PlayerRelocateScrewStructureAction.EnterRelocateOrDismantleStructureState)), prefix: new HarmonyMethod(typeof(Mover), nameof(Antes)), postfix: new HarmonyMethod(typeof(Mover), nameof(Despues)));
+    }
+
+    // ---------- en multijugador ----------
+    // El juego les cuenta a los demás qué lleva cada quien con un número que solo llega a 510, y los nuestros van por 21000: lo tomaba como «nada» y lo levantado se perdía.
+    // Mientras el juego lo escribe o lo lee, cada plano grande usa un número corto que esté libre. Sale de la lista de planos, así que da igual en todos los PC con los mismos mods. Lo pone uno solo de los mods.
+    private const int Tope = 510;
+    private const string Corto = "edwingg.mover.corto";
+    private static readonly Dictionary<IntPtr, int> _corto = new();
+    private static int _eran = -1;
+
+    private static void Red(HarmonyLib.Harmony h)
+    {
+        var d = AppDomain.CurrentDomain;
+        if (d.GetData(Corto) != null)
+            return;
+        d.SetData(Corto, true);
+        var t = typeof(HeldScrewStructureProxy);
+        foreach (var n in new[] { nameof(HeldScrewStructureProxy.BeginRelocateStructure), nameof(HeldScrewStructureProxy.BeginRelocateRecipe), nameof(HeldScrewStructureProxy.StructureRecipeIdChanged) })
+            h.Patch(AccessTools.Method(t, n), prefix: new HarmonyMethod(typeof(Mover), nameof(Acorta)), finalizer: new HarmonyMethod(typeof(Mover), nameof(Alarga)));
+    }
+
+    private static void Acorta(out List<(StructureRecipe R, int Id)> __state)
+    {
+        __state = new();
+        try
+        {
+            var l = StructureCraftingSystem._instance._recipeDatabase._recipes;
+            if (_eran != l.Count)
+            {
+                _eran = l.Count;
+                _corto.Clear();
+                var hay = new HashSet<int>();
+                var largos = new List<StructureRecipe>();
+                for (int i = 0; i < l.Count; i++)
+                    if (l[i] is { } r)
+                    {
+                        if (r._id > Tope)
+                            largos.Add(r);
+                        else
+                            hay.Add(r._id);
+                    }
+                largos.Sort((a, b) => a._id.CompareTo(b._id));
+                int n = Tope - 1;
+                foreach (var r in largos)
+                {
+                    while (n > 0 && hay.Contains(n))
+                        n--;
+                    if (n <= 0)
+                        break;
+                    _corto[r.Pointer] = n--;
+                }
+            }
+            for (int i = 0; i < l.Count; i++)
+                if (l[i] is { } r && r._id > Tope && _corto.TryGetValue(r.Pointer, out int c))
+                {
+                    __state.Add((r, r._id));
+                    r._id = c;
+                }
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning($"[{typeof(Mover).Assembly.GetName().Name}] mover entre jugadores: {ex.Message}");
+        }
+    }
+
+    private static Exception Alarga(Exception __exception, List<(StructureRecipe R, int Id)> __state)
+    {
+        if (__state != null)
+            foreach (var (r, id) in __state) r._id = id;
+        return __exception;
+    }
+
+    /// <summary>Por el plano mismo y no por su número: mientras se levanta algo entre varios, el número es otro.</summary>
+    private static bool Mia(StructureRecipe r)
+    {
+        if (r == null)
+            return false;
+        foreach (var x in _mias.Values)
+            if (x != null && x.Pointer == r.Pointer)
+                return true;
+        return false;
     }
 
     // El cable del juego que alguien tendió hasta lo nuestro: si lo nuestro se va, el juego lo deja colgando del aire. El anfitrión lo retira y el rollo queda en el piso.
@@ -128,7 +210,7 @@ internal static class Mover
             if (BoltNetwork.isClient || TheForest.Utils.LocalPlayer.Transform == null)
                 return;
             var e = __instance.GetComponentInParent<ElectricDeviceScrewStructure>(true);
-            if (e == null || e._recipe is not { } r || !_mias.ContainsKey(r._id))
+            if (e == null || !Mia(e._recipe))
                 return;
             var l = __instance.Wire?._connectedWires;
             int n = l?.Count ?? 0;
@@ -187,7 +269,7 @@ internal static class Mover
     {
         try
         {
-            if (!__result && __instance._recipe is { } r && _mias.ContainsKey(r._id))
+            if (!__result && Mia(__instance._recipe))
                 __result = true;
         }
         catch { }
@@ -197,7 +279,7 @@ internal static class Mover
     private static void Antes(StructureRecipe __0, out Vector3 __state)
     {
         __state = default;
-        if (__0 != null && _mias.ContainsKey(__0._id))
+        if (Mia(__0))
         {
             __state = __0._initialPlacementRotationOffset;
             __0._initialPlacementRotationOffset = Vector3.zero;
@@ -206,7 +288,7 @@ internal static class Mover
 
     private static void Despues(StructureRecipe __0, Vector3 __state)
     {
-        if (__0 != null && _mias.ContainsKey(__0._id))
+        if (Mia(__0))
             __0._initialPlacementRotationOffset = __state;
     }
 
