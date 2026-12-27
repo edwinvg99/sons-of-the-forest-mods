@@ -313,7 +313,8 @@ internal static class Cielo
                 UnityEngine.Object.DontDestroyOnLoad(g);
                 var r = g.GetComponent<MeshRenderer>();
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                r.receiveShadows = false;
+                r.receiveShadows = false; /* a 9 km no hay sondas de luz: el motor se perdía buscándolas, 40 ms por cuadro cada uno (de 62 a 11 FPS) */ r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off;
+                r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             }
             return true;
         }
@@ -335,6 +336,15 @@ internal static class Cielo
         _i.indirectDiffuseLightingMultiplier.Override(Ambiente);
         _i.reflectionLightingMultiplier.Override(Mathf.Sqrt(Ambiente));
         Zonas.Tono(Mathf.Pow(2, -Expo * .8f));
+    }
+
+    internal static void Sondas(bool si)
+    {
+        foreach (var g in new[] { _halo, _disco })
+            if (g != null)
+                g.GetComponent<MeshRenderer>().lightProbeUsage = si
+                ? UnityEngine.Rendering.LightProbeUsage.BlendProbes
+                : UnityEngine.Rendering.LightProbeUsage.Off;
     }
 
     internal static string QueLuna() =>

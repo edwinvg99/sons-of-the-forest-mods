@@ -476,6 +476,7 @@ internal static class Prueba
                     }
                     return true;
                 }
+            case "sondas": Cielo.Sondas(a[1] == "si"); return true;
             case "cielo": Cielo.Prueba_ = Ordenes.F(a[1]); return true;
             case "dios": _dios = a[1] == "si"; return true;
             case "oye":
