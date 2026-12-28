@@ -69,6 +69,8 @@ internal sealed class Mando
         foreach (var c in _con.Values) c.ProxEstado = 0;
     }
 
+    internal int Pendientes(uint c) => _con.TryGetValue(c, out var x) ? x.Falta.Count : 0;
+
     internal void SeFue(uint c)
     {
         _con.Remove(c);

@@ -117,7 +117,9 @@ public partial class Montura
         // el juego puede devolverle la gravedad al jugador (al cargar, al salir de un menú...): se vuelve a sujetar
         if (!LocalPlayer.Rigidbody.isKinematic) SujetarJugador();
 
-        bool activo = Cursor.lockState == CursorLockMode.Locked && !LocalPlayer.IsInInventory;
+        bool activo = Cursor.lockState == CursorLockMode.Locked
+            && !LocalPlayer.IsInInventory
+            && AppDomain.CurrentDomain.GetData("edwingg.foto") is not true;      // en modo foto las teclas mueven la cámara
         float ad = 0f, ws = 0f;
         bool galope = false, salto = false;
 #if PRUEBA

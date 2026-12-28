@@ -77,7 +77,7 @@ internal static class Manual
     }
 
     internal static string Tecla(KeyCode k) =>
-        k switch { KeyCode.BackQuote => T("Ñ", "`"), >= KeyCode.Alpha0 and <= KeyCode.Alpha9 => ((int)k - 48).ToString(), KeyCode.None => Panel, KeyCode.Mouse2 or KeyCode.Mouse3 or KeyCode.Mouse4 or KeyCode.Mouse5 or KeyCode.Mouse6 => T("Ratón ", "Mouse ") + ((int)k - 322), _ => k.ToString() };
+        k switch { KeyCode.LeftAlt => T("Alt izq.", "Left Alt"), KeyCode.CapsLock => T("Bloq Mayús", "Caps Lock"), KeyCode.BackQuote => T("Ñ", "`"), >= KeyCode.Alpha0 and <= KeyCode.Alpha9 => ((int)k - 48).ToString(), KeyCode.None => Panel, KeyCode.Mouse2 or KeyCode.Mouse3 or KeyCode.Mouse4 or KeyCode.Mouse5 or KeyCode.Mouse6 => T("Ratón ", "Mouse ") + ((int)k - 322), _ => k.ToString() };
     /// <summary>La tecla del panel: sirve de rótulo para lo que no tiene tecla propia.</summary>
     internal static string Panel =>
         ((KeyCode)(AppDomain.CurrentDomain.GetData(Llave) is int i ? i : (int)KeyCode.F4)).ToString();

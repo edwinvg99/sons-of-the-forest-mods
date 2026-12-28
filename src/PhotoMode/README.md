@@ -11,6 +11,10 @@ Un clic esconde toda la interfaz, muestra tu personaje y suelta la cámara. Encu
 - **Cámara libre.** Muévela a donde quieras, hasta 40 metros de ti.
 - **Fotos limpias.** Sin barras, sin accesos rápidos, sin mira y sin manos flotando frente a la cámara.
 - **Tu personaje completo.** Con la ropa y lo que lleves en la mano, o escondido si solo quieres el paisaje.
+- **Estudio de fotos (`Tab`).** 12 filtros, brillo, contraste, color, resplandor, grano y bordes oscuros.
+- **Tu propio cielo.** Elige la hora, gira el sol, pon nubes, niebla, lluvia, un aguacero o una ventisca. Solo lo ves tú, y al salir vuelven el clima y la hora de verdad.
+- **Luz de estudio.** Ilumina a tu personaje desde cualquier lado, con el color que quieras.
+- **Trucos de cámara.** Desenfoca el fondo, congela el mundo (en un jugador), franjas de cine, cuadrícula para encuadrar y gráficos al máximo solo para la foto.
 - **Acercar e inclinar.** Desde paisajes amplios hasta retratos de cerca.
 - **Sin riesgo.** El juego sigue corriendo: si algo te hace daño, vuelves de una vez a tu personaje.
 
@@ -26,13 +30,14 @@ Un clic esconde toda la interfaz, muestra tu personaje y suelta la cámara. Encu
 | Rueda del ratón | Acercar y alejar |
 | Flechas izquierda y derecha | Inclinar |
 | `R` | Volver al inicio |
-| `Tab` | Esconder la ayuda |
+| `Tab` | Abrir y cerrar el estudio de fotos |
+| `H` | Esconder la ayuda |
 
 Las fotos quedan en **Imágenes > Sons Of The Forest**. La tecla, la velocidad, la sensibilidad y lo demás están en el panel de `F4` o en **Mods > Photo Mode > Settings**.
 
 ## Bueno saberlo
 
-- El mundo no se pausa: los enemigos siguen ahí. Busca un momento tranquilo, o sé valiente.
+- El mundo no se pausa, salvo que lo congeles en el estudio (solo en un jugador): los enemigos siguen ahí. Busca un momento tranquilo, o sé valiente.
 - Si tienes el mod ScopeWorks, la chaqueta y las manos de tu personaje pueden verse negras mientras sostienes las armas que ese mod cambia. Usa otra cosa para la foto.
 
 ## Multijugador

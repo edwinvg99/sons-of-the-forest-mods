@@ -60,8 +60,9 @@ public class ModoFotoMod : SonsMod
         UnityEngine.Object.DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<Camarografo>();
+        SdkEvents.OnGameActivated.Subscribe(() => Estudio.Recuperar());
         SdkEvents.OnWorldExited.Subscribe(() => Camarografo.Instancia?.SalirDelMundo());
-        RLog.Msg("Photo Mode 1.0.0 loaded.");
+        RLog.Msg("Photo Mode 1.4.0 loaded.");
     }
 }
 
@@ -114,8 +115,13 @@ public class Camarografo : MonoBehaviour
             if (Time.unscaledTime - _entro > .2f
                 && (Input.GetKeyDown(Config.Tecla.Value) || Input.GetKeyDown(KeyCode.Escape)))
             {
-                Salir();
-                return;
+                if (Mesa.Abierta && Input.GetKeyDown(KeyCode.Escape))
+                    Mesa.Abrir(false);
+                else
+                {
+                    Salir();
+                    return;
+                }
             }
             float vida = Vida();
             if (vida < _vida - .5f && (Config.SalirSiTePegan.Value || vida < 2f))
@@ -129,15 +135,23 @@ public class Camarografo : MonoBehaviour
                 _proxEsconde = Time.unscaledTime + .3f;
                 Esconder();
             }
-            _sueltos = Cursor.lockState == CursorLockMode.Locked ? 0 : _sueltos + 1;
+            Mesa.Paso();
+            if (Input.GetKeyDown(KeyCode.Tab))
+                Mesa.Abrir(!Mesa.Abierta);
+            if (Mesa.Pide)
+            {
+                Mesa.Pide = false;
+                Estudio.Distancia.Pon((_pos - _centro).magnitude);
+            }
+            _sueltos = Mesa.Abierta || Cursor.lockState == CursorLockMode.Locked ? 0 : _sueltos + 1;
             if (_sueltos > 2)
             {
                 Salir();
                 return;
             }      // se abrió otro panel o un menú
             Mover(Mathf.Min(.05f, Time.unscaledDeltaTime));
-            if (Input.GetKeyDown(KeyCode.Tab)) _ayuda = !_ayuda;
-            if (Input.GetKeyDown(KeyCode.Mouse0)) Disparar();
+            if (Input.GetKeyDown(KeyCode.H)) _ayuda = !_ayuda;
+            if (Input.GetKeyDown(KeyCode.Mouse0) && !Mesa.Abierta) Disparar();
             if (_dispara > 0 && Time.frameCount >= _dispara)
             {
                 _dispara = 0;
@@ -172,8 +186,9 @@ public class Camarografo : MonoBehaviour
     private void Mover(float dt)
     {
         float s = .11f * Config.Sensibilidad.Value * _fov / 70f, k = 1f - Mathf.Exp(-25f * dt);
-        _yawV = Mathf.Lerp(_yawV, Input.GetAxisRaw("Mouse X") * s, k);
-        _pitchV = Mathf.Lerp(_pitchV, Input.GetAxisRaw("Mouse Y") * s, k);
+        bool gira = !Mesa.Abierta || Input.GetMouseButton(1) || Input.GetMouseButton(0) && !Mesa.Encima && !Mesa.Tirando;      // con el panel abierto se gira arrastrando
+        _yawV = Mathf.Lerp(_yawV, gira ? Input.GetAxisRaw("Mouse X") * s : 0, k);
+        _pitchV = Mathf.Lerp(_pitchV, gira ? Input.GetAxisRaw("Mouse Y") * s : 0, k);
         _yaw += _yawV;
         _pitch = Mathf.Clamp(_pitch - _pitchV, -89f, 89f);
         float E(KeyCode mas, KeyCode menos) => (Input.GetKey(mas) ? 1f : 0f) - (Input.GetKey(menos) ? 1f : 0f);
@@ -236,6 +251,8 @@ public class Camarografo : MonoBehaviour
             try { InputSystem.SetState(InputState.Locked, true); } catch { }
             Cursor.visible = false;
             Cursor.lockState = CursorLockMode.Locked;
+            AppDomain.CurrentDomain.SetData("edwingg.foto", true);
+            Estudio.Entrar();
             BuscarMiCuerpo();
             CallarPaneles();
             Enganchar(true);
@@ -252,7 +269,11 @@ public class Camarografo : MonoBehaviour
         if (!Activo)
             return;
         Activo = false;
+        AppDomain.CurrentDomain.SetData("edwingg.foto", false);
+        if (Mesa.Abierta)
+            Mesa.Abrir(false);
         Enganchar(false);
+        Estudio.Salir();
         _soltar = Time.unscaledTime + .2f;      // un momento después, o el mismo Esc abriría la pausa
         Devolver();
         foreach (var c in _escondidos) if (c != null) c.enabled = true;
@@ -433,6 +454,7 @@ public class Camarografo : MonoBehaviour
             _camT.SetPositionAndRotation(_pos, Quaternion.Euler(_pitch, _yaw, _rolo));
             _cam.fieldOfView = _fov;
             _corrida = true;
+            Estudio.Cuadro(_pos, _yaw, _centro);
             if (!_esperando)
             {
                 _esperando = true;
@@ -503,19 +525,29 @@ public class Camarografo : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!Activo || _dispara >= 0 || UnityEngine.Event.current.type != EventType.Repaint) return;
+        if (!Activo)
+            return;
+        bool pinta = UnityEngine.Event.current.type == EventType.Repaint;
+        if (pinta)
+            Mesa.Marco(_dispara >= 0);
+        if (_dispara >= 0)
+            return;
+        if (Mesa.Abierta)
+            Mesa.Dibujar();
+        if (!pinta)
+            return;
         _letra ??= new GUIStyle(GUI.skin.label) { fontSize = 14, alignment = TextAnchor.MiddleCenter, richText = true };
         float t = Time.unscaledTime - _aviso;
         if (t < .12f)
             Caja(new Rect(0, 0, Screen.width, Screen.height), new Color(1f, 1f, 1f, .7f * (1f - t / .12f)));
         if (t < 2.5f) Cartel(_texto, Screen.height * .1f, Mathf.Clamp01((2.5f - t) / .5f));
-        if (!_ayuda) return;
+        if (!_ayuda || Mesa.Abierta) return;
         if (_ayudaDe != Espanol || _ayudaTecla != Config.Tecla.Value || _ayudaTxt == null)
         {
             _ayudaDe = Espanol;
             _ayudaTecla = Config.Tecla.Value;
-            string B(string k, string es, string en) => $"<color=#ffbd38><b>{k}</b></color> {T(es, en)}   ";
-            _ayudaTxt = (B(_ayudaTecla == KeyCode.None ? "Esc" : Comun.Manual.Tecla(_ayudaTecla), "salir", "exit") + B(T("Clic", "Click"), "tomar foto", "take photo") + B("W A S D", "mover", "move") + B("Q E", "bajar y subir", "down and up") + B(T("Rueda", "Wheel"), "acercar", "zoom") + B("← →", "inclinar", "tilt") + B("R", "enderezar", "reset") + B("Tab", "esconder esta ayuda", "hide this help")).TrimEnd();
+            string B(string k, string es, string en) => $"<color=#9db0ff><b>{k}</b></color> {T(es, en)}   ";
+            _ayudaTxt = (B(_ayudaTecla == KeyCode.None ? "Esc" : Comun.Manual.Tecla(_ayudaTecla), "salir", "exit") + B(T("Clic", "Click"), "tomar foto", "take photo") + B("W A S D", "mover", "move") + B("Q E", "bajar y subir", "down and up") + B(T("Rueda", "Wheel"), "acercar", "zoom") + B("← →", "inclinar", "tilt") + B("R", "enderezar", "reset") + B("Tab", "filtros, cielo y luz", "filters, sky and light") + B("H", "esconder esta ayuda", "hide this help")).TrimEnd();
         }
         Cartel(_ayudaTxt, Screen.height - 54f, 1f);
     }
@@ -562,6 +594,34 @@ public class Camarografo : MonoBehaviour
             {
                 case "entra": Entrar(); break;
                 case "sale": Salir(); break;
+                case "mesa":
+                    Mesa.Abrir(a[1] == "si");
+                    if (a.Length > 2)
+                        typeof(Mesa).GetField("_hoja", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, int.Parse(a[2]));
+                    break;
+                case "filtro":
+                    Estudio.Elegido = int.Parse(a[1]);
+                    Estudio.Sucio = true;
+                    break;
+                case "clima": Estudio.Pon((Tiempo)int.Parse(a[1])); break;
+                case "congela": Estudio.Congelar(a[1] == "si"); break;
+                case "franjas": Estudio.Franjas = a[1] == "si"; break;
+                case "limpia": Estudio.Limpiar(); break;
+                case "perilla":
+                    ((Perilla)typeof(Estudio).GetField(a[1], BindingFlags.NonPublic | BindingFlags.Static).GetValue(null)).Pon(F(2));
+                    break;
+                case "cielo":
+                    Estudio.Dice();
+                    break;
+                case "lindo":
+                    Estudio.Embellecer(a[1] == "si");
+                    break;
+                case "lluvias":
+                    Estudio.Lluvias();
+                    break;
+                case "foco":
+                    Estudio.FocoMax = F(1);
+                    break;
                 case "pon":
                     {
                         var q = Quaternion.Euler(0f, _camT.eulerAngles.y, 0f);

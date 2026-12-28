@@ -31,6 +31,8 @@ internal static class Tarjetas
         ["Ingenieria"] = new object[] { 3, 1, "Ingeniería", "Engineering", "Energía, cintas y máquinas", "Power, belts and machines" },
         ["Minerales"] = new object[] { 3, 2, "Minerales", "Minerals", "Pica, funde y recubre", "Mine, smelt and plate" },
         ["ExtraMat"] = new object[] { 3, 3, "Manta extra", "Extra mat", "Más espacio en la mochila", "More room in the backpack" },
+        ["Esquemas"] = new object[] { 3, 4, "Esquemas", "Schematics", "Casas enteras para llenar", "Whole houses to fill in" },
+        ["Tarzan"] = new object[] { 4, 5, "Tarzán", "Tarzan", "Trepa y salta entre árboles", "Climb and leap through trees" },
         ["Expediciones"] = new object[] { 4, 0, "Expediciones", "Expeditions", "Contratos y tesoros", "Contracts and treasure" },
         ["MinerHelmet"] = new object[] { 4, 1, "Casco minero", "Miner helmet", "Luz con las manos libres", "Hands-free light" },
         ["Explorador"] = new object[] { 4, 2, "Explorador", "Explorer", "Encuentra cuevas y objetos", "Find caves and items" },

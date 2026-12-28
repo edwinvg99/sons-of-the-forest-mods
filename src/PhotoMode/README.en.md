@@ -11,6 +11,10 @@ One click hides the whole interface, shows your character and frees the camera. 
 - **Free camera.** Move it anywhere up to 40 meters from you.
 - **Clean photos.** No bars, no hotbar, no crosshair, no hands floating in front of the camera.
 - **Your whole character.** With the clothes and the item you are holding, or hidden if you only want the scenery.
+- **Photo studio (`Tab`).** 12 filters, brightness, contrast, colour, glow, grain and dark edges.
+- **Your own sky.** Pick the hour, turn the sun, add clouds, fog, rain, a storm or a blizzard. Only you see it, and the real weather and time come back when you leave.
+- **Studio light.** Light your character from any side, in the colour you want.
+- **Camera tricks.** Blur the background, freeze the world (single player), cinema bars, a framing grid, and maximum graphics just for the photo.
 - **Zoom and tilt.** From wide landscapes to close portraits.
 - **Safe.** The game keeps running, so if something hurts you, you go straight back to your character.
 
@@ -26,13 +30,14 @@ One click hides the whole interface, shows your character and frees the camera. 
 | Mouse wheel | Zoom |
 | Left and right arrows | Tilt |
 | `R` | Reset the camera |
-| `Tab` | Hide the help |
+| `Tab` | Open and close the photo studio |
+| `H` | Hide the help |
 
 Photos are saved in **Pictures > Sons Of The Forest**. The key, camera speed, mouse sensitivity and the rest are in the `F4` panel or in **Mods > Photo Mode > Settings**.
 
 ## Good to know
 
-- The world does not pause: enemies keep moving. Pick a quiet moment, or be brave.
+- The world does not pause unless you freeze it in the studio (single player only): enemies keep moving. Pick a quiet moment, or be brave.
 - With the ScopeWorks mod installed, your character's jacket and hands can look black while you hold the weapons that mod changes. Hold something else for the photo.
 
 ## Multiplayer
