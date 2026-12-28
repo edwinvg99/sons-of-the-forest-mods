@@ -86,7 +86,9 @@ internal static class Manual
     internal static string Cierra(KeyCode k) =>
         k == KeyCode.None
         ? T("Esc para cerrar", "Esc to close")
-        : T($"{Tecla(k)} o Esc para cerrar", $"{Tecla(k)} or Esc to close");
+        : (Chino
+        ? $"按 {Tecla(k)} 或 Esc 关闭"
+        : T($"{Tecla(k)} o Esc para cerrar", $"{Tecla(k)} or Esc to close"));
 
     /// <summary>Abre el panel derecho en una hoja de la guía de un mod.</summary>
     private static void IrA(string id, int tema)
@@ -446,7 +448,9 @@ internal static class Manual
         if (n > 0 && f != Accesos.Avisados)
             _aviso = n == 1
             ? T("Una tecla de tus mods choca con otra: cámbiala aquí", "One of your mod keys clashes with another: change it here")
-            : T($"{n} teclas de tus mods chocan con otras: cámbialas aquí", $"{n} of your mod keys clash with others: change them here");
+            : (Chino
+            ? $"有 {n} 个模组按键冲突：在这里更改"
+            : T($"{n} teclas de tus mods chocan con otras: cámbialas aquí", $"{n} of your mod keys clash with others: change them here"));
         else if (_veces < 3)
         {
             _aviso = T("Panel de los mods: úsalos y ajústalos todos aquí", "Mod panel: use and set up all of them here");
@@ -795,11 +799,15 @@ internal static class Manual
             Llave_(new Rect(r.xMax - 610, r.y + 15, 176, 32));
             if (Boton(new Rect(r.xMax - 398, r.y + 15, 210, 32), _escoge == _yo
                 ? T("Pulsa una tecla…", "Press a key…")
-                : T($"Tecla del panel: {Tecla(_tecla)}", $"Panel key: {Tecla(_tecla)}"), true, _escoge == _yo))
+                : (Chino
+                ? $"面板按键：{Tecla(_tecla)}"
+                : T($"Tecla del panel: {Tecla(_tecla)}", $"Panel key: {Tecla(_tecla)}")), true, _escoge == _yo))
                 _escoge = _escoge == _yo ? null : _yo;
             if (Boton(new Rect(r.xMax - 176, r.y + 15, 156, 32), _tecla == KeyCode.Escape
             ? T("Cerrar  (Esc)", "Close  (Esc)")
-            : T($"Cerrar  ({Tecla(_tecla)} o Esc)", $"Close  ({Tecla(_tecla)} or Esc)"), true))
+            : (Chino
+            ? $"关闭（{Tecla(_tecla)} 或 Esc）"
+            : T($"Cerrar  ({Tecla(_tecla)} o Esc)", $"Close  ({Tecla(_tecla)} or Esc)")), true))
             {
                 Cerrar();
                 return;
@@ -1006,7 +1014,7 @@ internal static class Manual
             {
                 Caja(new Rect(0, fy, 4, todo), off ? c * .5f : c);
                 Di(new Rect(16, fy, Rotulo - 26, alto / 2 + 8), Tarjetas.Titulo(g), _ge, Color.white);
-                Di(new Rect(16, fy + alto / 2 + 10, Rotulo - 26, 18), l.Count == 1 ? "1 mod" : $"{l.Count} mods", _gf, Tenue);
+                Di(new Rect(16, fy + alto / 2 + 10, Rotulo - 26, 18), Idioma.Chino ? $"{l.Count} 个模组" : l.Count == 1 ? "1 mod" : $"{l.Count} mods", _gf, Tenue);
             }
             for (int i = 0; i < l.Count; i++)
             {
@@ -1064,11 +1072,17 @@ internal static class Manual
                     if (enTe)
                         dice = T("Clic para cambiar esta tecla.", "Click to change this key.");
                     else if (enGu)
-                        dice = T($"{_deMod[id]}: ajustes, teclas y guía", $"{_deMod[id]}: settings, keys and guide");
+                        dice = (Chino
+                        ? $"{_deMod[id]}：设置、按键和指南"
+                        : T($"{_deMod[id]}: ajustes, teclas y guía", $"{_deMod[id]}: settings, keys and guide"));
                     else if (off)
-                        dice = T($"{_deMod[id]} está apagado: clic para leer su guía", $"{_deMod[id]} is off: click to read its guide");
+                        dice = (Chino
+                        ? $"{_deMod[id]} 已关闭：点击阅读指南"
+                        : T($"{_deMod[id]} está apagado: clic para leer su guía", $"{_deMod[id]} is off: click to read its guide"));
                     else if (Adentro(l[i]))
-                        dice = T($"Ver «{_busca.Trim()}» en {_deMod[id]}", $"See “{_busca.Trim()}” in {_deMod[id]}");
+                        dice = (Chino
+                        ? $"在 {_deMod[id]} 中查看“{_busca.Trim()}”"
+                        : T($"Ver «{_busca.Trim()}» en {_deMod[id]}", $"See “{_busca.Trim()}” in {_deMod[id]}"));
                     else if (mal != null)
                     {
                         dice = $"{_deMod[id]}, «{Accesos.Nombre(mal)}» ({Tecla(Accesos.Tecla(mal))}): {Accesos.Choque(mal)}";
@@ -1076,9 +1090,13 @@ internal static class Manual
                     }
                     else
                         dice = a == null
-                        ? T($"{_deMod[id]}: clic para usarlo y ajustarlo", $"{_deMod[id]}: click to use it and change its settings")
+                        ? (Chino
+                        ? $"{_deMod[id]}：点击使用并更改设置"
+                        : T($"{_deMod[id]}: clic para usarlo y ajustarlo", $"{_deMod[id]}: click to use it and change its settings"))
                         : $"{_deMod[id]}: {Accesos.Nombre(a)}" + (Accesos.De(id).Count(Accesos.Inicio) is var nn && nn > 1
-                        ? T($"  ·  {nn - 1} más en el engranaje", $"  ·  {nn - 1} more under the gear")
+                        ? (Chino
+                        ? $"  ·  齿轮中还有 {nn - 1} 个"
+                        : T($"  ·  {nn - 1} más en el engranaje", $"  ·  {nn - 1} more under the gear"))
                         : "");
                 }
                 if (e.type != EventType.MouseDown || e.button != 0)
@@ -1100,7 +1118,9 @@ internal static class Manual
             fy += todo + Hueco;
         }
         if (_vista.Count == 0)
-            Di(new Rect(0, 60, r.width, 40), T($"Ningún mod tiene «{_busca}»", $"No mod matches “{_busca}”"), Centro, Tenue);
+            Di(new Rect(0, 60, r.width, 40), (Chino
+            ? $"没有模组匹配“{_busca}”"
+            : T($"Ningún mod tiene «{_busca}»", $"No mod matches “{_busca}”")), Centro, Tenue);
         GUI.EndGroup();
         _alto = fy + _baja - Hueco - cabe;
         if (_alto > 1)
@@ -1134,7 +1154,9 @@ internal static class Manual
         float pie = r.yMax - 26;
         Di(new Rect(r.x, pie, r.width - (mira ? 400 : 0), 26), dice ?? T("Clic en una tarjeta para usar el mod. El engranaje abre sus ajustes y su guía.", "Click a card to use the mod. The gear opens its settings and guide."), Texto, dice == null ? Tenue : tono);
         if (mira
-            && Boton(new Rect(r.xMax - 390, pie, 390, 26), T($"Estás mirando algo de «{_deMod[(string)_mods[_aquiMod][0]]}»: ver qué es", $"You are looking at something from “{_deMod[(string)_mods[_aquiMod][0]]}”: see what it is"), true))
+            && Boton(new Rect(r.xMax - 390, pie, 390, 26), (Chino
+            ? $"你正看着“{_deMod[(string)_mods[_aquiMod][0]]}”的物品：查看它是什么"
+            : T($"Estás mirando algo de «{_deMod[(string)_mods[_aquiMod][0]]}»: ver qué es", $"You are looking at something from “{_deMod[(string)_mods[_aquiMod][0]]}”: see what it is")), true))
             Ir(_aquiMod, _aquiTema);
     }
 

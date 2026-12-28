@@ -1,0 +1,129 @@
+it is the panel key	这是面板按键
+quick save	快速保存
+quick load	快速读取
+lighter	打火机
+player list	玩家列表
+sleep	睡觉
+voice chat	语音聊天
+console	控制台
+blueprint book	蓝图书
+drop or put away	丢弃或收起
+inventory	背包
+use and pick up	使用和拾取
+reload and rotate	装填和旋转
+crouch	蹲下
+run	奔跑
+jump	跳跃
+walk	行走
+chat	聊天
+dismantle	拆除
+map	地图
+build	建造
+developer screens	开发者界面
+hotbar	快捷栏
+Use & settings	使用与设置
+Settings	设置
+Use	使用
+They save themselves and apply right away.	自动保存，立即生效。
+Sure? Press again	确定吗？再按一次
+Back to defaults	恢复默认
+All mods are off	所有模组已关闭
+This mod is off	此模组已关闭
+Turn them on	全部开启
+Turn it on	开启
+Enter saves	回车保存
+Click to change it	点击更改
+Press a key (Esc: cancel)	请按一个键（Esc：取消）
+Left Alt	左 Alt
+Caps Lock	大写锁定
+`	`
+Mouse 	鼠标 
+Esc to close	按 Esc 关闭
+Your mods are off: turn them back on here	你的模组已关闭：在这里重新开启
+One of your mod keys clashes with another: change it here	有一个模组按键冲突：在这里更改
+Mod panel: use and set up all of them here	模组面板：在这里使用和设置所有模组
+One moment…	请稍候…
+Mods off	模组已关闭
+Mods on	模组已开启
+Click to turn all mods on.	点击开启所有模组。
+Click to turn all mods off without leaving the game. Nothing is lost.	点击关闭所有模组，无需退出游戏。不会丢失任何东西。
+My mods	我的模组
+Type to search mods and settings	输入以搜索模组和设置
+Press a key…	请按一个键…
+Close  (Esc)	关闭（Esc）
+Home	主页
+Press…	请按键…
++ key	+ 按键
+Click to change this key.	点击更改此按键。
+Press the new key. Delete removes it and Esc leaves it as it was.	请按新的按键。Delete 移除，Esc 保持不变。
+Your mods are off. What you built and carry is still saved.	你的模组已关闭。你建造和携带的东西仍会保留。
+Keys with a red border clash with something else: click them to change them.	红框按键与其他功能冲突：点击更改。
+Click a card to use the mod. The gear opens its settings and guide.	点击卡片使用模组。齿轮打开设置和指南。
+Press the key. Delete removes it and Esc leaves it.	请按键。Delete 移除，Esc 保持不变。
+only while looking at something from the mod	仅在看向该模组的物品时
+Moving what you placed	移动已放置的物品
+Look at the structure and hold the game's dismantle key (C unless you changed it). You carry it, choose the spot and click. What is inside goes with it.	看向建筑并按住游戏的拆除键（默认为 C）。你会拿起它，选好位置后点击。里面的东西会一起移动。
+open the full guide	打开完整指南
+World & weather	世界与天气
+Combat	战斗
+Animals	动物
+Base & items	基地与物品
+Explore	探索
+Players	玩家
+Extras	其他
+Extreme weather	极端天气
+Start storms and hurricanes	召唤风暴和飓风
+Weather & time	天气与时间
+Set the time and weather	设置时间和天气
+Ground mist	地面薄雾
+Low fog over the ground	贴近地面的低雾
+Blood moon	血月
+Sieges, bosses and souls	围攻、首领与灵魂
+Cleanup	清理
+Clears what is left over	清理残留物
+Weapon skins	武器皮肤
+A new look for your weapons	给武器换个新外观
+Health bars	血条
+How much health enemies have	显示敌人的生命值
+Radar	雷达
+Warns you of nearby enemies	提醒附近有敌人
+Bow aim	弓箭瞄准
+Where the arrow will land	显示箭的落点
+Horse	马
+Call it, ride it, haul logs	召唤、骑乘、拖运原木
+Dog	狗
+Follows, warns and fetches	跟随、警戒和取物
+Farming	农场
+Plant, water and cook	播种、浇水和烹饪
+Engineering	工程
+Power, belts and machines	电力、传送带和机器
+Minerals	矿物
+Mine, smelt and plate	采矿、冶炼和镀层
+Extra mat	额外垫子
+More room in the backpack	更大的背包空间
+Schematics	建筑蓝图
+Whole houses to fill in	可逐步填建的整栋房屋
+Tarzan	泰山
+Climb and leap through trees	攀爬并在树间跳跃
+Expeditions	远征
+Contracts and treasure	委托与宝藏
+Miner helmet	矿工头盔
+Hands-free light	解放双手的照明
+Explorer	探索者
+Find caves and items	寻找洞穴和物品
+Progress tree	进度树
+Goals for this save	本存档的目标
+World stats	世界统计
+Your world in numbers	你的世界数据
+Marker	标记
+Point a place out to others	为他人标出地点
+Rescue alert	救援提醒
+Who went down, and where	谁倒下了，在哪里
+Game	游戏
+Difficulty and teleport	难度与传送
+Photo mode	拍照模式
+Free camera, clean screen	自由镜头，干净画面
+Performance	性能
+More FPS when you need it	需要时提高帧数
+Nebula and others	Nebula 与其他
+Settings for other mods	其他模组的设置

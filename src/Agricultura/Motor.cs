@@ -966,11 +966,11 @@ public sealed class Motor
         return mas;
     }
 
-    /// <summary>Un turno de una bomba: reparte lo que alcanzó a sacar entre lo que tenga cerca, empezando por lo más vacío.</summary>
-    public void Bombear(Parcela b, bool corriente, bool hayAgua, double horas, Action<Parcela> cambio)
+    /// <summary>Un turno de una bomba: reparte lo que alcanzó a sacar entre lo que tenga cerca, empezando por lo más vacío. Dice cuántos riegos movió; de un pozo no pasa del tope.</summary>
+    public double Bombear(Parcela b, bool corriente, bool hayAgua, double horas, Action<Parcela> cambio, double tope = double.MaxValue)
     {
         var como = !corriente ? Marcha.Apagado : !hayAgua ? Marcha.SinAgua : Marcha.Listo;
-        double saco = como == Marcha.Listo ? PorHora * Math.Clamp(horas, 0, 24) : 0;
+        double saco = como == Marcha.Listo ? Math.Min(tope, PorHora * Math.Clamp(horas, 0, 24)) : 0, echo = 0;
         if (como == Marcha.Listo) for (int vuelta = 0; vuelta < 8; vuelta++)
         {
             Parcela q = null;
@@ -985,6 +985,7 @@ public sealed class Motor
             double n = Math.Min(saco, (1 - q.Agua) * Llenos(q.Tipo));
             q.Agua = Math.Min(1, q.Agua + n / Llenos(q.Tipo));
             saco -= n;
+            echo += n;
             cambio(q);
         }
         if (b.Como != como)
@@ -992,6 +993,7 @@ public sealed class Motor
             b.Como = como;
             cambio(b);
         }
+        return echo;
     }
 
     /// <summary>Lo que ve un control de riego a su alrededor.</summary>

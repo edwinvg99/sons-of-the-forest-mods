@@ -33,7 +33,16 @@ internal static class Huerto
     private static readonly GuardadoHuerto _guardado = new();
     private static bool _registrado;
     private static string _porCargar;
-    private sealed class Visto { internal Parcela P; internal Dibujo.Cuerpo C; internal bool Cerca, SinPasto, Enferma; }
+
+    private sealed class Visto
+    {
+        internal Parcela P;
+        internal Dibujo.Cuerpo C;
+        internal bool Cerca, Enferma;
+        internal int Corte = -1;
+        internal float Repaso;
+    }
+
     internal static Anfitrion Anf;
     internal static Invitado Inv;
     private static readonly List<Visto> _v = new(), _cerca = new();
@@ -84,6 +93,7 @@ internal static class Huerto
         Bolsa.Cerrar();
         Regadera.Olvidar();
         Tuberia.Olvidar();
+        Pozos.Olvidar();
         foreach (var v in _v)
             v.C?.Quitar();
         _v.Clear();
@@ -298,6 +308,7 @@ internal static class Huerto
             else
                 _cerca.Remove(v);
         }
+        // El pasto se corta al acercarse, y se da un repaso a los pocos segundos: si el juego estaba sembrando ese trozo justo entonces, el primer corte se pierde
         if (p.Tipo != Clase.Bancal)
             return;
         Avisar(v, d);
@@ -310,9 +321,10 @@ internal static class Huerto
                 return;
             v.C = new Dibujo.Cuerpo(p);
         }
-        if (l < 2 && !v.SinPasto)
+        if (l < 2 && (v.Corte != Siembra || v.Repaso > 0 && Time.time > v.Repaso))
         {
-            v.SinPasto = true;
+            v.Repaso = v.Corte != Siembra ? Time.time + 4f : 0;
+            v.Corte = Siembra;
             Pasto(new Vector3(p.X, p.Y, p.Z), .88f);
         }
         v.C.Poner(p, l);
@@ -329,12 +341,43 @@ internal static class Huerto
         if (!mal || !Activo || d > 40f * 40f || Motor.De(p.Cultivo) is not { } f)
             return;
         Avisar(p.Plaga == Plaga.Hongo
-            ? T($"Le salió hongo a una parcela de {f.Es.ToLowerInvariant()}.", $"Fungus on a plot of {f.En.ToLowerInvariant()}.")
-            : T($"Le cayó pulgón a una parcela de {f.Es.ToLowerInvariant()}.", $"Aphids on a plot of {f.En.ToLowerInvariant()}."));
+            ? (Chino
+            ? $"一块{T(f.Es, f.En)}地感染了真菌。"
+            : T($"Le salió hongo a una parcela de {f.Es.ToLowerInvariant()}.", $"Fungus on a plot of {f.En.ToLowerInvariant()}."))
+            : (Chino
+            ? $"一块{T(f.Es, f.En)}地有蚜虫。"
+            : T($"Le cayó pulgón a una parcela de {f.Es.ToLowerInvariant()}.", $"Aphids on a plot of {f.En.ToLowerInvariant()}.")));
+    }
+
+    /// <summary>Cuántas veces ha vuelto a sembrar el juego su pasto: lo hace al cambiar la calidad gráfica en plena partida, y ahí toca despejar otra vez.</summary>
+    internal static int Siembra;
+
+    public static void AlSembrarPasto()
+    {
+        Siembra++;
+#if PRUEBA
+        RLog.Msg("[Agro] pasto sembrado otra vez " + Siembra);
+#endif
+    }
+
+    internal static void EscucharPasto(HarmonyLib.Harmony h)
+    {
+        foreach (var n in new[] { "Init", "InitCells", "InitCellsFast", "RefreshGrassRenderingSettings" })
+            try
+            {
+                h.Patch(HarmonyLib.AccessTools.Method(typeof(AdvancedTerrainGrass.GrassManager), n), postfix: new HarmonyLib.HarmonyMethod(typeof(Huerto), nameof(AlSembrarPasto)));
+            }
+            catch (Exception ex)
+            {
+                RLog.Warning("[Agro] pasto " + n + ": " + ex.Message);
+            }
     }
 
     internal static void Pasto(Vector3 p, float radio)
     {
+#if PRUEBA
+        RLog.Msg($"[Agro] despejo {p.ToString("F0")} celdas {AdvancedTerrainGrass.GrassManager._instance?.isActiveAndEnabled} jugador {LocalPlayer.Transform?.position.ToString("F0")}");
+#endif
         try
         {
             var g = AdvancedTerrainGrass.GrassManager._instance;
@@ -728,7 +771,9 @@ internal static class Huerto
                     ushort era = p.Genes;
                     if (Objetos.Caben(id) < tope)
                     {
-                        Avisar(T($"No te cabe más: {f.Es.ToLowerInvariant()}.", $"You can't carry more {f.En.ToLowerInvariant()}."));
+                        Avisar((Chino
+                        ? $"你带不下更多{T(f.Es, f.En)}了。"
+                        : T($"No te cabe más: {f.Es.ToLowerInvariant()}.", $"You can't carry more {f.En.ToLowerInvariant()}.")));
                         return;
                     }
                     Pedir(Que.Cosechar, p, 0, null, r =>
@@ -745,8 +790,12 @@ internal static class Huerto
                         Sonar(Hojas, aqui);
                         var g = Motor.De(b.Cultivo);
                         bool mejor = bolsa && Genes.Suma(b.Genes) > Genes.Suma(era);
-                        Avisar(T($"{g.Es}: {b.Frutos}" + (bolsa ? $" y {b.Semillas} de semilla" : ""), $"{g.En}: {b.Frutos}" + (bolsa ? $" and {b.Semillas} seed{(b.Semillas == 1 ? "" : "s")}" : "")) + (mejor
-    ? T($". ¡Semilla mejor! {Semillas.Cualidades(b.Genes)}", $". Better seed! {Semillas.Cualidades(b.Genes)}")
+                        Avisar((Chino
+    ? $"{T(g.Es, g.En)}：{b.Frutos}" + (bolsa ? $"，种子 {b.Semillas} 粒" : "")
+    : T($"{g.Es}: {b.Frutos}" + (bolsa ? $" y {b.Semillas} de semilla" : ""), $"{g.En}: {b.Frutos}" + (bolsa ? $" and {b.Semillas} seed{(b.Semillas == 1 ? "" : "s")}" : ""))) + (mejor
+    ? (Chino
+    ? $"。更好的种子！{Semillas.Cualidades(b.Genes)}"
+    : T($". ¡Semilla mejor! {Semillas.Cualidades(b.Genes)}", $". Better seed! {Semillas.Cualidades(b.Genes)}"))
     : ""));
                     });
                     break;
@@ -828,7 +877,9 @@ internal static class Huerto
         }
         var f = Motor.De(Semillas.Elegida);
         int n = Semillas.Hay(Semillas.Elegida);
-        Avisar(T($"{f.Es}: {n} {(n == 1 ? "semilla" : "semillas")}. Apunta a una parcela y haz clic.", $"{f.En}: {n} seed{(n == 1 ? "" : "s")}. Look at a plot and click."), 4f);
+        Avisar((Chino
+        ? $"{T(f.Es, f.En)}：{n} 粒种子。看向地块并点击。"
+        : T($"{f.Es}: {n} {(n == 1 ? "semilla" : "semillas")}. Apunta a una parcela y haz clic.", $"{f.En}: {n} seed{(n == 1 ? "" : "s")}. Look at a plot and click.")), 4f);
     }
 
     private static void Regar(Parcela p) =>

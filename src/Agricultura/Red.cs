@@ -138,8 +138,12 @@ internal static class Red
                 if (string.IsNullOrEmpty(n))
                     n = T("Un jugador", "A player");
                 Huerto.Avisar(otra
-                    ? T($"{n} tiene otra versión de Agricultura. Pónganse la misma para compartir el huerto.", $"{n} has a different version of Farming. Use the same one to share the garden.")
-                    : T($"{n} no tiene el mod Agricultura: no verá el huerto.", $"{n} does not have the Farming mod and will not see the garden."), 8f);
+                    ? (Chino
+                    ? $"{n} 的农场模组版本不同。请使用相同版本来共享菜园。"
+                    : T($"{n} tiene otra versión de Agricultura. Pónganse la misma para compartir el huerto.", $"{n} has a different version of Farming. Use the same one to share the garden."))
+                    : (Chino
+                    ? $"{n} 没有农场模组，看不到菜园。"
+                    : T($"{n} no tiene el mod Agricultura: no verá el huerto.", $"{n} does not have the Farming mod and will not see the garden.")), 8f);
                 return;
             }
         }

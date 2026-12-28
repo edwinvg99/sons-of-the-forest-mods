@@ -17,6 +17,7 @@ Convierte cualquier pedazo de la isla en una finca. Labra la tierra, siembra nue
 - **Comida nueva.** Arepas, panela, sopas y verdura seca, en los fuegos del juego o en un fogón de piedra con dos hornillas.
 - **Cosas para construir:** compostera, bidón, depósito de agua, invernadero, silo, secadero, armario de semillas y más, todo en el libro de planos.
 - **Riego y cosecha automáticos.** Bomba, aspersores, control de riego y cosechadora, con los paneles solares y el cable del juego.
+- **Funciona con [Water Wells](https://sotf-mods.com/mods/shokocc/water-wells), de ShokoCC** (desde la 1.6.0, opcional). Una bomba a menos de 4 metros de un pozo saca agua de él, así que puedes sembrar lejos de los ríos. Siempre deja 2 tragos en el pozo.
 - **Kelvin ayuda.** Elige «cuida el huerto» en su cuaderno.
 - **Ventanas claras** (desde 1.4.0). La compostera y el secadero muestran qué entra, qué está pasando y a dónde va, con flechas y sonidos.
 - **Todo se puede mover** (desde 1.5.0). Mantén la tecla de desmontar del juego mirando lo que pusiste y elige otro sitio. Se va con lo que tenga adentro.
@@ -68,7 +69,7 @@ Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos
 
 ## Idiomas
 
-Inglés y español. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.6.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

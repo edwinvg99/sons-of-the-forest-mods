@@ -1054,8 +1054,12 @@ internal static class Obras
             break;
         }
         return todo
-            ? T($"{Nombre(id)}: tienes todo. Abre la mochila, pon los materiales en la manta y pulsa la tuerca.", $"{Nombre(id)}: you have everything. Open your backpack, put the materials on the mat and press the gear.")
-            : T($"{Nombre(id)}. Tienes: {pide}.", $"{Nombre(id)}. You have: {pide}.");
+            ? (Chino
+            ? $"{Nombre(id)}：材料已齐。打开背包，把材料放在垫子上并点击齿轮。"
+            : T($"{Nombre(id)}: tienes todo. Abre la mochila, pon los materiales en la manta y pulsa la tuerca.", $"{Nombre(id)}: you have everything. Open your backpack, put the materials on the mat and press the gear."))
+            : (Chino
+            ? $"{Nombre(id)}。你有：{pide}。"
+            : T($"{Nombre(id)}. Tienes: {pide}.", $"{Nombre(id)}. You have: {pide}."));
     }
 
     private static string Nombre(int id)
@@ -1099,7 +1103,7 @@ internal static class Obras
             var l = new List<(int, int)>();
             for (int i = 0; i < r._ingredients.Count; i++)
                 l.Add((r._ingredients[i].ItemId, r._ingredients[i].Count));
-            yield return (r._displayName, r._id switch { IdCompostera => Clase.Compostera, IdBidon => Clase.Bidon, IdDeposito => Clase.Deposito, IdAspersor => Clase.Aspersor, IdBomba => Clase.Bomba, IdControl => Clase.Control, IdInvernadero => Clase.Invernadero, IdSilo => Clase.Silo, IdSecadero => Clase.Secadero, IdSemillero => Clase.Semillero, IdCosechadora => Clase.Cosechadora, _ => null }, l.ToArray());
+            yield return (Comun.Idioma.Pasa(r._displayName), r._id switch { IdCompostera => Clase.Compostera, IdBidon => Clase.Bidon, IdDeposito => Clase.Deposito, IdAspersor => Clase.Aspersor, IdBomba => Clase.Bomba, IdControl => Clase.Control, IdInvernadero => Clase.Invernadero, IdSilo => Clase.Silo, IdSecadero => Clase.Secadero, IdSemillero => Clase.Semillero, IdCosechadora => Clase.Cosechadora, _ => null }, l.ToArray());
         }
     }
 

@@ -85,8 +85,8 @@ internal static class Arepa
             Datos._perishableData = p;
             var u = Datos._uiData;
             u._itemId = Id;
-            u._title = "Arepa";
-            u._titlePlural = "Arepas";
+            u._title = T("Arepa", "Arepa");
+            u._titlePlural = T("Arepas", "Arepas");
             u._translationKey = "AREPA_AGRO";
             u._description = T("Masa de maíz. Ásala en la fogata.", "Corn dough. Grill it on a fire.");
             Dibujo.Iconos(u, "icono_arepa");

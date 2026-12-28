@@ -73,7 +73,7 @@ internal static class Tuberia
         if (f != 0)
             foreach (var p in m.Parcelas)
                 if (p.Tipo is Clase.Bidon or Clase.Deposito or Clase.Aspersor or Clase.Bomba)
-                    f = f * 1000003 + p.Num * 31L + (long)(p.X * 8) * 7 + (long)(p.Z * 8);
+                    f = f * 1000003 + p.Num * 31L + (long)(p.X * 8) * 7 + (long)(p.Z * 8) + (p.Tipo == Clase.Bomba && Pozo(p) is { } w ? w.Repite * 97L + (long)(w.X * 8) * 13 : 0);
         if (f == _firma)
             return;
         _firma = f;
@@ -101,6 +101,8 @@ internal static class Tuberia
                 var ya = new List<Parcela> { b };
                 var quedan = guarda.FindAll(p => (p.X - b.X) * (p.X - b.X) + (p.Z - b.Z) * (p.Z - b.Z) < Motor.Empuja * Motor.Empuja
                 && Mathf.Abs(p.Y - b.Y) < 8f);
+                if (Pozo(b) is { } w && !Huerto.AguaDulce(new Vector3(b.X, b.Y, b.Z)))
+                    van.Add((b, w));
                 while (quedan.Count > 0)
                 {
                     Parcela de = null, a = null;
@@ -142,8 +144,10 @@ internal static class Tuberia
         }
     }
 
+    /// <summary>El pozo del que bebe una bomba, si lo hay. Con río al lado, no tiende manguera al pozo.</summary>
+    private static Parcela Pozo(Parcela b) => Pozos.Cerca(new Vector3(b.X, b.Y, b.Z)) is { } w ? Pozos.Punto(w) : null;
     private static float Borde(Parcela p) =>
-        p.Tipo switch { Clase.Deposito => .60f, Clase.Bidon => .20f, Clase.Bomba => .24f, _ => .02f };
+        p.Tipo switch { Clase.Deposito => .60f, Clase.Bidon => .20f, Clase.Bomba => Pozos.Es(p) ? 1.6f : .24f, _ => .02f };
     private static float Boca(Parcela p) =>
         p.Tipo switch { Clase.Deposito => .24f, Clase.Bidon => .16f, Clase.Bomba => .22f, _ => .16f };
 
@@ -182,6 +186,36 @@ internal static class Tuberia
         }     // una manguera nunca queda del todo derecha
         c.Add(b - d * (l - fin + .05f) + Vector3.up * Boca(x.B) * .9f);
         c.Add(b - d * (l - fin) + Vector3.up * Boca(x.B));
+        if (Pozos.Es(x.B))     // en el pozo: sube por los troncos o el muro, pasa el borde y baja al agua
+        {
+            c.RemoveRange(c.Count - 2, 2);
+            if (l < 2.2f)
+            {
+                ini = Mathf.Min(.24f, l * .3f);
+                c.Clear();
+                c.Add(a + d * ini + Vector3.up * Boca(x.A));
+            }
+            float muro = x.B.Repite > 1 ? 0 : .40f, antes = -9;
+            for (float r = Mathf.Min(1.55f, l - ini - .05f); r > .42f; r -= .09f)
+            {
+                var p = b - d * r;
+                float y = Mathf.Max(Huerto.Piso(p, b.y), Pozos.Alto(x.B, p));
+                if (r < .74f)
+                    y = Mathf.Max(y, b.y + muro);
+                y += Radio;
+                if (antes > -9 && y < antes - .3f)
+                    y = antes - .3f;
+                antes = y;
+                p.y = y;
+                c.Add(p);
+            }
+            var q = b - d * .36f;
+            q.y = antes - .06f;
+            c.Add(q);
+            q = b - d * .31f;
+            q.y = b.y + .06f;
+            c.Add(q);
+        }
         const int K = 6;
         var P = new Vector3[c.Count * (K + 1)];
         var N = new Vector3[P.Length];

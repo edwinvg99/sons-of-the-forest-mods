@@ -228,10 +228,13 @@ internal static class Accesos
             var o = l.Find(b => b != a && Tecla(b) == k);
             if (o != null)
             {
-                _choques[Id(a)] = T($"también es de «{Nombre(o)}»", $"also used by “{Nombre(o)}”");
+                _choques[Id(a)] = (Chino
+                ? $"“{Nombre(o)}”也在使用"
+                : T($"también es de «{Nombre(o)}»", $"also used by “{Nombre(o)}”"));
                 continue;
             }
-            if (DelJuego(k) is string j) _choques[Id(a)] = T($"el juego la usa: {j}", $"the game uses it: {j}");
+            if (DelJuego(k) is string j)
+                _choques[Id(a)] = (Chino ? $"游戏正在使用：{j}" : T($"el juego la usa: {j}", $"the game uses it: {j}"));
         }
     }
 

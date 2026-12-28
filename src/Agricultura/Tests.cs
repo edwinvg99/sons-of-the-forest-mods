@@ -882,7 +882,7 @@ internal static partial class Prueba
                 Dice("guardado");
                 break;
             default:
-                if (!OrdenHuerto(a) && !Cocina(a) && !Accesos(a) && !OrdenObra(a))
+                if (!OrdenHuerto(a) && !Cocina(a) && !Accesos(a) && !OrdenObra(a) && !Pozos.Orden(a))
                     Dice("no conozco " + a[0]);
                 break;
         }

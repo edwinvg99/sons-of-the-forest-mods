@@ -29,9 +29,11 @@ internal static class Regadera
         d._uiData._leftClick = ItemUiData.LeftClickCommands.equip;
         d._uiData._rightClick = ItemUiData.RightClickCommands.None;
         d._usedStatEffect = Array.Empty<StatEffect>();
-        if (_parche) return;
+        if (_parche)
+            return;
         _parche = true;
         var h = new HarmonyLib.Harmony("agricultura.regadera");
+        Huerto.EscucharPasto(h);
         h.Patch(HarmonyLib.AccessTools.Method(typeof(InteractableWaterNode), "GrabEnter"), prefix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlVerAgua)));
         h.Patch(HarmonyLib.AccessTools.Method(typeof(InteractableWaterNode), "EnableIcons"), postfix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlMostrar)));
         h.Patch(HarmonyLib.AccessTools.Method(typeof(Sons.Weapon.FlaskController), "Update"), postfix: new HarmonyLib.HarmonyMethod(typeof(Regadera), nameof(AlTener)));

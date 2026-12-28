@@ -66,16 +66,66 @@ internal static class Idioma
     /// <summary>El texto en el idioma del juego.</summary>
     internal static string T(string es, string en)
     {
-        bool e = Espanol;
-        if (Apunta)
-            _par[e ? es : en] = (es, en);
-        return e ? es : en;
+        var s = Chino && en != null && EnChino.TryGetValue(en, out var z) ? z : Espanol ? es : en;
+        if (Apunta && s != null)
+            _par[s] = (es, en);
+        return s;
+    }
+
+    private static System.Collections.Generic.Dictionary<string, string> _enChino;
+
+    /// <summary>El chino va en zh.txt, un texto por línea: inglés, tabulador, chino. Solo se lee si el juego está en chino.</summary>
+    private static System.Collections.Generic.Dictionary<string, string> EnChino
+    {
+        get
+        {
+            if (_enChino != null) return _enChino;
+            var d = new System.Collections.Generic.Dictionary<string, string>();
+            foreach (var n in new[] { "zh.comun", "zh.mod" })
+                try
+                {
+                    using var s = typeof(Idioma).Assembly.GetManifestResourceStream(n);
+                    if (s == null)
+                        continue;
+                    using var r = new System.IO.StreamReader(s);
+                    string l;
+                    while ((l = r.ReadLine()) != null)
+                    {
+                        int i = l.IndexOf('\t');
+                        if (i > 0)
+                            d[l[..i]] = l[(i + 1)..];
+                    }
+                }
+                catch { }
+            return _enChino = d;
+        }
+    }
+
+    /// <summary>Lo nuevo va también en chino.</summary>
+    internal static string T(string es, string en, string zh) => Chino ? zh : T(es, en);
+    private static bool _zh;
+    private static float _mirarZh = -1f;
+
+    internal static bool Chino
+    {
+        get
+        {
+            if (Time.unscaledTime < _mirarZh)
+                return _zh;
+            _mirarZh = Time.unscaledTime + 2f;
+            try
+            {
+                _zh = LocalizationSettings.SelectedLocale?.Identifier.Code.StartsWith("zh", StringComparison.OrdinalIgnoreCase) == true;
+            }
+            catch { }
+            return _zh;
+        }
     }
 
     /// <summary>Mientras esté prendido, recuerda cada texto en los dos idiomas: así los nombres que el juego guarda al entrar se pueden volver a escribir si cambian el idioma.</summary>
     internal static bool Apunta;
     private static readonly System.Collections.Generic.Dictionary<string, (string Es, string En)> _par = new();
-    internal static string Pasa(string s) => s != null && _par.TryGetValue(s, out var p) ? Espanol ? p.Es : p.En : s;
+    internal static string Pasa(string s) => s != null && _par.TryGetValue(s, out var p) ? T(p.Es, p.En) : s;
     private static readonly System.Collections.Generic.Dictionary<string, string> Tildes = new() { ["Otono"] = "Otoño", ["Dia"] = "Día", ["dia"] = "día" };
 
     /// <summary>El nombre de una opción como se le muestra al jugador: SiempreAtardecer es «Siempre atardecer».</summary>

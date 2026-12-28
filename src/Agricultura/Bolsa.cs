@@ -311,7 +311,7 @@ public partial class Bolsa : MonoBehaviour
             Caja(new Rect(r.x, r.y, W, 3), Oro);
             Di(new Rect(r.x + 24, r.y + 14, 400, 34), _comp == null
             ? SoloGuia ? T("Guía del huerto", "Farming guide") : T("Bolsa de cultivo", "Seed bag")
-            : _comp.Tipo switch { Clase.Silo => "Silo", Clase.Secadero => T("Secadero", "Drying rack"), Clase.Semillero => T("Armario de semillas", "Seed cabinet"), _ => T("Compostera", "Compost bin") }, _t, Color.white);
+            : _comp.Tipo switch { Clase.Silo => T("Silo", "Silo"), Clase.Secadero => T("Secadero", "Drying rack"), Clase.Semillero => T("Armario de semillas", "Seed cabinet"), _ => T("Compostera", "Compost bin") }, _t, Color.white);
             Di(new Rect(r.xMax - 324, r.y + 14, 300, 34), T("Esc para cerrar", "Esc to close"), _d, Tenue);
             if (_comp != null)
             {
@@ -361,7 +361,9 @@ public partial class Bolsa : MonoBehaviour
                     y += 112;
                 }
                 Flujo.Vuelos();
-                Di(new Rect(r.x + 24, y, W - 48, 20), T($"Los abonos se echan mirando la parcela: [{Huerto.TeclaB}] para escoger y [{Huerto.Tecla}] para echar.", $"To use a fertilizer, look at a plot: [{Huerto.TeclaB}] to choose and [{Huerto.Tecla}] to apply."), _p, Tenue);
+                Di(new Rect(r.x + 24, y, W - 48, 20), (Chino
+                ? $"使用肥料时请看向地块：[{Huerto.TeclaB}] 选择，[{Huerto.Tecla}] 施用。"
+                : T($"Los abonos se echan mirando la parcela: [{Huerto.TeclaB}] para escoger y [{Huerto.Tecla}] para echar.", $"To use a fertilizer, look at a plot: [{Huerto.TeclaB}] to choose and [{Huerto.Tecla}] to apply.")), _p, Tenue);
             }
             else if (_hoja == 2)
                 Resumen(r, y);
@@ -388,8 +390,10 @@ public partial class Bolsa : MonoBehaviour
 
     private static string Tiempo(double d) =>
         d < 1
-        ? T($"{Math.Max(1, (int)Math.Round(d * 24))} h", $"{Math.Max(1, (int)Math.Round(d * 24))} h")
-        : T($"{Un(d, true)} días", $"{Un(d)} days");
+        ? (Chino
+        ? $"{Math.Max(1, (int)Math.Round(d * 24))} 小时"
+        : T($"{Math.Max(1, (int)Math.Round(d * 24))} h", $"{Math.Max(1, (int)Math.Round(d * 24))} h"))
+        : (Chino ? $"{Un(d)} 天" : T($"{Un(d, true)} días", $"{Un(d)} days"));
 
     private static void Dato(float x, float y, float w, int n, string s, Color c)
     {
@@ -423,10 +427,14 @@ public partial class Bolsa : MonoBehaviour
         Dibujo_(new Rect(r.x + 12, r.y + 6, 47, 47), "icono_" + Objetos.De(id).Clave, tono);
         float x = r.x + 70, y1 = r.y + 7, y2 = r.y + 31;
         Di(new Rect(x, y1, 130, 24), T(f.Es, f.En), _n, hay > 0 ? Color.white : Tenue);
-        Di(new Rect(x, y2, 130, 20), T(hay == 1 ? "1 semilla" : hay == 0 ? "sin semillas" : $"{hay} semillas", hay == 1 ? "1 seed" : hay == 0 ? "no seeds" : $"{hay} seeds"), _p, hay > 0 ? Oro : Tenue);
+        Di(new Rect(x, y2, 130, 20), (Chino
+        ? hay == 0 ? "没有种子" : $"{hay} 粒种子"
+        : T(hay == 1 ? "1 semilla" : hay == 0 ? "sin semillas" : $"{hay} semillas", hay == 1 ? "1 seed" : hay == 0 ? "no seeds" : $"{hay} seeds")), _p, hay > 0 ? Oro : Tenue);
         double v = Motor.Epoca(f, _estacion, g), dias = f.Dias / (v * (1 + .05 * Genes.De(g, Genes.Rapida)) * Math.Max(.01, Huerto.M.Ritmo));
         x = r.x + 206;
-        Di(new Rect(x, y1, 160, 22), T($"Madura en {Un(dias, true)} días", $"Ripens in {Un(dias)} days"), _p, v < .3 ? Rojo : v < .9 ? Ambar : Verde);
+        Di(new Rect(x, y1, 160, 22), (Chino
+        ? $"{Un(dias)} 天成熟"
+        : T($"Madura en {Un(dias, true)} días", $"Ripens in {Un(dias)} days")), _p, v < .3 ? Rojo : v < .9 ? Ambar : Verde);
         Di(new Rect(x, y2, 160, 20), v < .3 ? T("No es su época", "Wrong season")
         : v < .9 ? T("Va lento en esta época", "Slow this season")
         : T("Buena época", "Good season"), _p, Tenue);
@@ -435,7 +443,7 @@ public partial class Bolsa : MonoBehaviour
         : f.Sed < 1.75f ? T("Mucha agua", "Lots of water")
         : f.Sed < 2.3f ? T("Agua normal", "Normal water")
         : T("Poca agua", "Little water"), _p, Azul);
-        Di(new Rect(x, y2, 100, 20), T($"Da {f.Min} a {f.Max}", $"Yields {f.Min}-{f.Max}"), _p, Tenue);
+        Di(new Rect(x, y2, 100, 20), (Chino ? $"产量 {f.Min}-{f.Max}" : T($"Da {f.Min} a {f.Max}", $"Yields {f.Min}-{f.Max}")), _p, Tenue);
         x = r.x + 486;
         if (lote != null)
         {
@@ -445,7 +453,9 @@ public partial class Bolsa : MonoBehaviour
                     Semillas.OtraVariedad(c, -1);
                 if (Boton(new Rect(x + 180, y1 + 1, 24, 20), ">", true))
                     Semillas.OtraVariedad(c, 1);
-                Di(new Rect(x + 24, y1, 156, 22), T($"variedad {Semillas.Lotes(c).IndexOf(lote) + 1} de {tipos} · hay {lote.N}", $"variety {Semillas.Lotes(c).IndexOf(lote) + 1} of {tipos} · {lote.N} left"), _mc, Color.white);
+                Di(new Rect(x + 24, y1, 156, 22), (Chino
+                ? $"第 {Semillas.Lotes(c).IndexOf(lote) + 1} 种，共 {tipos} 种 · 剩 {lote.N} 粒"
+                : T($"variedad {Semillas.Lotes(c).IndexOf(lote) + 1} de {tipos} · hay {lote.N}", $"variety {Semillas.Lotes(c).IndexOf(lote) + 1} of {tipos} · {lote.N} left")), _mc, Color.white);
             }
             else
                 Di(new Rect(x, y1, 204, 22), Genes.Suma(g) == 0
@@ -461,7 +471,7 @@ public partial class Bolsa : MonoBehaviour
         }
         if (Boton(new Rect(r.xMax - 252, r.y + 15, 116, 29), puesta ? T("Se siembra", "Planting") : T("Sembrar", "Plant this"), hay > 0, puesta))
             Elegir(c);
-        if (Boton(new Rect(r.xMax - 128, r.y + 15, 116, 29), T($"Semillas ({fr})", $"Seeds ({fr})"), fr > 0 && hay < Semillas.Tope))
+        if (Boton(new Rect(r.xMax - 128, r.y + 15, 116, 29), (Chino ? $"种子（{fr}）" : T($"Semillas ({fr})", $"Seeds ({fr})")), fr > 0 && hay < Semillas.Tope))
             Semillas.Sacar(c);
         if (Event.current.type == EventType.Repaint
         && new Rect(r.xMax - 128, r.y + 15, 116, 29).Contains(Event.current.mousePosition))
@@ -485,7 +495,9 @@ public partial class Bolsa : MonoBehaviour
         Dibujo_(new Rect(r.x + 14, r.y + 14, 76, 76), "dosis_" + m.Clave, new Color(1, 1, 1, hay > 0 ? 1f : .4f));
         float x = r.x + 108;
         Di(new Rect(x, r.y + 12, 260, 26), T(m.Es, m.En), _n, hay > 0 ? Color.white : Tenue);
-        Di(new Rect(x + 270, r.y + 14, 160, 24), T(hay == 1 ? "1 dosis" : $"{hay} dosis", hay == 1 ? "1 dose" : $"{hay} doses"), _p, hay > 0 ? Oro : Tenue);
+        Di(new Rect(x + 270, r.y + 14, 160, 24), (Chino
+        ? $"{hay} 份"
+        : T(hay == 1 ? "1 dosis" : $"{hay} dosis", hay == 1 ? "1 dose" : $"{hay} doses")), _p, hay > 0 ? Oro : Tenue);
         Di(new Rect(x, r.y + 42, 520, 20), T(m.HaceEs, m.HaceEn), _p, Verde);
         Di(new Rect(x, r.y + 66, 520, 20), T(m.OjoEs, m.OjoEn), _p, !abono && Tengo(Objetos.Rociador) > 0 ? Tenue : Ambar);
         float bx = r.xMax - 244;
@@ -501,7 +513,7 @@ public partial class Bolsa : MonoBehaviour
             : m.De == Objetos.Aji ? DeColor(8, true)
             : Color.white);
             Flujo.Flecha(new Rect(bx + 50, by + 12, 34, 22), si ? 1 : 0, Flujo.Pone, si);
-            if (Boton(new Rect(bx + 90, by + 4, 140, 38), T($"Preparar {m.Salen}", $"Make {m.Salen}"), si)
+            if (Boton(new Rect(bx + 90, by + 4, 140, 38), (Chino ? $"制作 {m.Salen} 份" : T($"Preparar {m.Salen}", $"Make {m.Salen}")), si)
                 && Semillas.Preparar(m))
             {
                 Ruidos.Golpe("listo", .8f);
@@ -509,7 +521,9 @@ public partial class Bolsa : MonoBehaviour
             }
             Di(new Rect(bx - 40, by + 47, 280, 16), falta && de >= m.Cuantos
             ? T("acércate a un fuego prendido", "get close to a lit fire")
-            : T($"{m.DeEs}  ·  llevas {de}", $"{m.DeEn}  ·  you have {de}"), _mc, de < m.Cuantos || falta ? Flujo.Falta : Tenue);
+            : (Chino
+            ? $"{T(m.DeEs, m.DeEn)}  ·  你有 {de}"
+            : T($"{m.DeEs}  ·  llevas {de}", $"{m.DeEn}  ·  you have {de}")), _mc, de < m.Cuantos || falta ? Flujo.Falta : Tenue);
         }
         else
             Di(new Rect(bx, r.y + 20, 230, 20), T(m.DeEs, m.DeEn), _mc, Tenue);
@@ -537,7 +551,9 @@ public partial class Bolsa : MonoBehaviour
             Dato(x + 3 * cw, y + 78, cw, _cansadas, T("con la tierra cansada", "with tired soil"), _cansadas > 0 ? Ambar : Tenue);
         }
         Di(new Rect(x, y + 148, W - 72, 20), T("Estamos en ", "It is ") + Epoca(_estacion) + (_creciendo > 0 && _pronto < 1000
-            ? T($"  ·  la próxima cosecha, en {Tiempo(_pronto)}", $"  ·  next harvest in {Tiempo(_pronto)}")
+            ? (Chino
+            ? $"  ·  下次收获还需 {Tiempo(_pronto)}"
+            : T($"  ·  la próxima cosecha, en {Tiempo(_pronto)}", $"  ·  next harvest in {Tiempo(_pronto)}"))
             : ""), _p, Tenue);
         y += 190;
         Di(new Rect(x, y, 400, 24), T("CÓMO CUIDARLO", "HOW TO KEEP IT HEALTHY"), _n, Oro);
@@ -657,10 +673,12 @@ public partial class Bolsa : MonoBehaviour
             llevo += Tengo(Objetos.DeCultivo(c));
         float y = r.y + 62, x = r.x + 36;
         Caja(new Rect(r.x + 20, y, W - 40, 84), Tarjeta);
-        Di(new Rect(x, y + 12, 600, 22), T($"Guardado: {hay} de {Motor.CabeSilo}", $"Stored: {hay} of {Motor.CabeSilo}") + (libre == 0 ? T("  ·  está lleno", "  ·  it's full") : ""), _p, libre == 0 ? Ambar : Color.white);
+        Di(new Rect(x, y + 12, 600, 22), (Chino
+        ? $"已存放：{hay} / {Motor.CabeSilo}"
+        : T($"Guardado: {hay} de {Motor.CabeSilo}", $"Stored: {hay} of {Motor.CabeSilo}")) + (libre == 0 ? T("  ·  está lleno", "  ·  it's full") : ""), _p, libre == 0 ? Ambar : Color.white);
         Nivel(x, y + 42, hay, Motor.CabeSilo, Oro);
         if (Boton(new Rect(r.xMax - 284, y + 22, 248, 40), llevo > 0
-            ? T($"Guardar todo ({llevo})", $"Store everything ({llevo})")
+            ? (Chino ? $"全部存入（{llevo}）" : T($"Guardar todo ({llevo})", $"Store everything ({llevo})"))
             : T("No llevas cosecha", "You carry no crops"), llevo > 0 && libre > 0))
         {
             int va = libre;
@@ -683,18 +701,22 @@ public partial class Bolsa : MonoBehaviour
             Caja(q, Tarjeta);
             Dibujo_(new Rect(q.x + 12, q.y + 12, 58, 58), "icono_" + Objetos.De(id).Clave, DeColor(c, n + t > 0));
             Di(new Rect(q.x + 84, q.y + 10, 150, 24), T(f.Es, f.En), _n, n + t > 0 ? Color.white : Tenue);
-            Di(new Rect(q.x + 84, q.y + 36, 220, 18), T($"en el silo {n}", $"in the silo {n}"), _p, n > 0 ? Oro : Tenue);
-            Di(new Rect(q.x + 84, q.y + 55, 220, 18), T($"llevas {t}", $"you carry {t}"), _p, Tenue);
+            Di(new Rect(q.x + 84, q.y + 36, 220, 18), (Chino ? $"粮仓中 {n}" : T($"en el silo {n}", $"in the silo {n}")), _p, n > 0 ? Oro : Tenue);
+            Di(new Rect(q.x + 84, q.y + 55, 220, 18), (Chino ? $"身上 {t}" : T($"llevas {t}", $"you carry {t}")), _p, Tenue);
             float bw = 71, by = q.y + 92;
             if (Boton(new Rect(q.x + 10, by, entra > 1 ? bw : 146, 32), T("Dejar 1", "Store 1"), entra > 0))
                 Guardar(p, c, 1);
             if (entra > 1
-            && Boton(new Rect(q.x + 85, by, bw, 32), T($"Dejar {Math.Max(1, entra)}", $"Store {Math.Max(1, entra)}"), entra > 1))
+            && Boton(new Rect(q.x + 85, by, bw, 32), (Chino
+            ? $"存 {Math.Max(1, entra)}"
+            : T($"Dejar {Math.Max(1, entra)}", $"Store {Math.Max(1, entra)}")), entra > 1))
                 Guardar(p, c, entra);
             if (Boton(new Rect(q.x + 160, by, sale > 1 ? bw : 146, 32), T("Sacar 1", "Take 1"), sale > 0))
                 Retirar(p, c, 1, id);
             if (sale > 1
-            && Boton(new Rect(q.x + 235, by, bw, 32), T($"Sacar {Math.Max(1, Math.Min(10, sale))}", $"Take {Math.Max(1, Math.Min(10, sale))}"), sale > 1))
+            && Boton(new Rect(q.x + 235, by, bw, 32), (Chino
+            ? $"取 {Math.Max(1, Math.Min(10, sale))}"
+            : T($"Sacar {Math.Max(1, Math.Min(10, sale))}", $"Take {Math.Max(1, Math.Min(10, sale))}")), sale > 1))
                 Retirar(p, c, Math.Min(10, sale), id);
         }
         Ojo(r);
@@ -784,9 +806,15 @@ public partial class Bolsa : MonoBehaviour
         }
         y += 96;
         float cw = (W - 40) / 2 - 6, x1 = r.x + 20, x2 = r.x + 20 + cw + 12;
-        Di(new Rect(x1 + 4, y, cw, 24), T($"EN TU BOLSA: {Semillas.Hay(_cual)}", $"IN YOUR BAG: {Semillas.Hay(_cual)}"), _n, Oro);
-        Di(new Rect(x2 + 4, y, cw, 24), T($"EN EL ARMARIO: {hay[_cual]}", $"IN THE CABINET: {hay[_cual]}"), _n, Oro);
-        Di(new Rect(x2, y + 2, cw, 20), T($"{tipos} de {Motor.Variedades} variedades", $"{tipos} of {Motor.Variedades} varieties"), _d, tipos >= Motor.Variedades ? Ambar : Tenue);
+        Di(new Rect(x1 + 4, y, cw, 24), (Chino
+        ? $"你的种子袋：{Semillas.Hay(_cual)}"
+        : T($"EN TU BOLSA: {Semillas.Hay(_cual)}", $"IN YOUR BAG: {Semillas.Hay(_cual)}")), _n, Oro);
+        Di(new Rect(x2 + 4, y, cw, 24), (Chino
+        ? $"种子柜：{hay[_cual]}"
+        : T($"EN EL ARMARIO: {hay[_cual]}", $"IN THE CABINET: {hay[_cual]}")), _n, Oro);
+        Di(new Rect(x2, y + 2, cw, 20), (Chino
+        ? $"{tipos} / {Motor.Variedades} 个品种"
+        : T($"{tipos} de {Motor.Variedades} variedades", $"{tipos} of {Motor.Variedades} varieties")), _d, tipos >= Motor.Variedades ? Ambar : Tenue);
         y += 32;
         for (int i = 0; i < Math.Min(PorPag, mias.Count); i++)
         {

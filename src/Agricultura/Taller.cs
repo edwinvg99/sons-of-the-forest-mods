@@ -63,12 +63,18 @@ public partial class Bolsa
         float m = (float)p.Materia, f = (float)p.Nutri;
         double falta = f / (new[] { .35, .5, .35, .14 }[_estacion] * Math.Max(.01, Huerto.M.Ritmo));
         bool pudre = f > .01f;
-        string d(int n) => T(n == 1 ? "1 dosis" : $"{n} dosis", n == 1 ? "1 dose" : $"{n} doses");
-        string s = listas > 0 ? T($"Hay {d(listas)} de compost para recoger", $"{d(listas)} of compost to collect")
-            : pudre ? T($"Los restos se están pudriendo: listos en {Tiempo(falta)}", $"The scraps are rotting: ready in {Tiempo(falta)}")
+        string d(int n) => (Chino ? $"{n} 份" : T(n == 1 ? "1 dosis" : $"{n} dosis", n == 1 ? "1 dose" : $"{n} doses"));
+        string s = listas > 0 ? (Chino
+            ? $"{d(listas)}堆肥可领取"
+            : T($"Hay {d(listas)} de compost para recoger", $"{d(listas)} of compost to collect"))
+            : pudre ? (Chino
+            ? $"残渣正在腐熟：还需 {Tiempo(falta)}"
+            : T($"Los restos se están pudriendo: listos en {Tiempo(falta)}", $"The scraps are rotting: ready in {Tiempo(falta)}"))
             : T("Échale restos para hacer compost", "Add scraps to make compost"), sub = listas > 0 ? T("Pásalo a tu bolsa de cultivo y de ahí se lo echas a las parcelas.", "Move it to your seed bag, then use it on your plots.")
             : pudre ? cabe > 0 ? T("Puedes seguir echándole. En verano va más rápido.", "You can keep adding. Summer is faster.") : T("Está llena: solo queda esperar. En verano va más rápido.", "It is full: just wait. Summer is faster.")
-            : T($"Hojas, plantas y comida que no uses. Llena da {Motor.Dosis} dosis de abono.", $"Leaves, plants and food you don't need. A full bin gives {Motor.Dosis} doses.");
+            : (Chino
+            ? $"树叶、植物和不需要的食物。装满可得 {Motor.Dosis} 份。"
+            : T($"Hojas, plantas y comida que no uses. Llena da {Motor.Dosis} dosis de abono.", $"Leaves, plants and food you don't need. A full bin gives {Motor.Dosis} doses."));
         var (a, b, c) = Pasos(r, s, sub, listas > 0 ? Tuyo : pudre ? Hace : Pone, T("Echa restos", "Add scraps"), T("Se pudre", "It rots"), T("A tu bolsa", "Your bag"), m + f > .01f, pudre, listas > 0);
         // 1: lo que llevas
         var l = new List<(int Id, int Pt)>();
@@ -92,7 +98,9 @@ public partial class Bolsa
             var q = new Rect(a.x, a.y + (i - _pagT * por) * (h + 6), a.width, h);
             int k = Flujo.Fila(q, ic, Color.white, nom, n == 0
             ? T("se te acabó", "none left")
-            : T($"llevas {n}  ·  {pt * 2.5f:0.#} % cada una", $"you have {n}  ·  {pt * 2.5f:0.#}% each"), n == 0 ? Flujo.Falta : Tenue, n > 0 && van == 0 ? T("No cabe", "Full") : T("Echar 1", "Add 1"), van > 0, van > 1 ? T($"Echar {van}", $"Add {van}") : null, van > 1, 88);
+            : (Chino
+            ? $"你有 {n}  ·  每个 {pt * 2.5f:0.#}%"
+            : T($"llevas {n}  ·  {pt * 2.5f:0.#} % cada una", $"you have {n}  ·  {pt * 2.5f:0.#}% each")), n == 0 ? Flujo.Falta : Tenue, n > 0 && van == 0 ? T("No cabe", "Full") : T("Echar 1", "Add 1"), van > 0, van > 1 ? (Chino ? $"添加 {van}" : T($"Echar {van}", $"Add {van}")) : null, van > 1, 88);
             if (k > 0)
             {
                 Ruidos.Golpe("echa", .8f);
@@ -118,7 +126,9 @@ public partial class Bolsa
         Di(new Rect(b.x, y, b.width, 40), $"{(m + f) * 100:F0} %", Enorme, pudre ? Hace : m > 0 ? Tuyo : Tenue);
         Di(new Rect(b.x, y + 40, b.width, 20), cabe > 0 ? T("llena", "full") : T("llena del todo", "completely full"), ChicoC, Tenue);
         Di(new Rect(b.x - 6, y + 64, b.width + 12, 40), pudre
-        ? T($"lo que falta sale en {Tiempo(falta)}", $"the rest is ready in {Tiempo(falta)}")
+        ? (Chino
+        ? $"其余还需 {Tiempo(falta)}"
+        : T($"lo que falta sale en {Tiempo(falta)}", $"the rest is ready in {Tiempo(falta)}"))
         : "", ChicoC, Claro_);
         // 3: a dónde va
         var ico = Dibujo.IconoDe("dosis_compost");
@@ -133,7 +143,11 @@ public partial class Bolsa
         {
             Ruidos.Golpe("toma");
             Vuela(ico, t, new Rect(c.x + c.width / 2 - 26, c.yMax - 150, 52, 52));
-            Bien(T($"+ {d(listas)} de compost en tu bolsa de cultivo", $"+ {d(listas)} of compost in your seed bag"), T($"Está en la hoja «Abonos y remedios». Llevas {llevo + listas}.", $"Find it under “Soil & remedies”. You have {llevo + listas}."));
+            Bien((Chino
+            ? $"种子袋增加 {d(listas)}堆肥"
+            : T($"+ {d(listas)} de compost en tu bolsa de cultivo", $"+ {d(listas)} of compost in your seed bag")), (Chino
+            ? $"在“肥料与药剂”中查看。你有 {llevo + listas} 份。"
+            : T($"Está en la hoja «Abonos y remedios». Llevas {llevo + listas}.", $"Find it under “Soil & remedies”. You have {llevo + listas}.")));
             Sacar(p);
         }
         var bo = new Rect(c.x + c.width / 2 - 26, c.yMax - 150, 52, 52);
@@ -141,7 +155,9 @@ public partial class Bolsa
         var ib = Ic(Objetos.Bolsa);
         if (ib != null)
             GUI.DrawTexture(bo, ib, ScaleMode.ScaleToFit);
-        Di(new Rect(c.x - 6, c.yMax - 94, c.width + 12, 40), T($"En tu bolsa llevas {d(llevo)} de compost", $"Your bag holds {d(llevo)} of compost"), ChicoC, llevo > 0 ? Color.white : Tenue);
+        Di(new Rect(c.x - 6, c.yMax - 94, c.width + 12, 40), (Chino
+        ? $"种子袋中有 {d(llevo)}堆肥"
+        : T($"En tu bolsa llevas {d(llevo)} de compost", $"Your bag holds {d(llevo)} of compost")), ChicoC, llevo > 0 ? Color.white : Tenue);
         if (Boton(new Rect(c.x, c.yMax - 44, c.width, 36), T("Ver mis abonos", "See my fertilizers"), Semillas.TengoBolsa))
         {
             Ruidos.Golpe("clic");
@@ -164,10 +180,14 @@ public partial class Bolsa
         int secas = p.Cosas[0], hay = Motor.Dentro_(p), crudas = hay - secas, libre = Motor.Libre(p), llevo = Tengo(Objetos.Seca), sale = Math.Min(secas, Objetos.De(Objetos.Seca).Tope - llevo);
         double falta = (1 - p.Avance) / (Motor.Orea[_estacion] * Math.Max(.01, Huerto.M.Ritmo));
         bool llueve = Huerto.Tiempo().Llueve, anda = crudas > 0 && !llueve;
-        string s = secas > 0 ? T(secas == 1
+        string s = secas > 0 ? (Chino
+            ? $"{secas} 份干菜可领取"
+            : T(secas == 1
             ? "Hay 1 porción seca para recoger"
-            : $"Hay {secas} porciones secas para recoger", secas == 1 ? "1 dried portion to collect" : $"{secas} dried portions to collect")
-            : crudas > 0 ? llueve ? T("Está lloviendo: mientras tanto no se seca", "It's raining: nothing dries for now") : T($"Secándose: listo en {Tiempo(falta)}", $"Drying: ready in {Tiempo(falta)}")
+            : $"Hay {secas} porciones secas para recoger", secas == 1 ? "1 dried portion to collect" : $"{secas} dried portions to collect"))
+            : crudas > 0 ? llueve ? T("Está lloviendo: mientras tanto no se seca", "It's raining: nothing dries for now") : (Chino
+            ? $"晾晒中：还需 {Tiempo(falta)}"
+            : T($"Secándose: listo en {Tiempo(falta)}", $"Drying: ready in {Tiempo(falta)}"))
             : T("Pon verduras a secar", "Hang vegetables to dry"), sub = secas > 0 ? T("Pásalas a tu mochila: duran mucho más que la verdura fresca.", "Move them to your backpack: they last much longer than fresh ones.")
             : crudas > 0 ? llueve ? T("Sigue sola cuando escampe.", "It goes on when the rain stops.") : T("En verano va más rápido. Si llueve, se detiene.", "Summer is faster. Rain stops it.")
             : T("La verdura seca no se daña y sirve para el camino.", "Dried vegetables keep well and travel well.");
@@ -186,7 +206,9 @@ public partial class Bolsa
                 break;
             int z = Flujo.Fila(q, Ic(id), DeColor(v, true), T(fi.Es, fi.En), t == 0
             ? T("no llevas", "none on you")
-            : T($"llevas {t}  ·  da {(por == 1 ? "1 porción" : por + " porciones")}", $"you have {t}  ·  gives {por}"), t == 0 ? Tenue : Claro_, t > 0 && van == 0 ? T("No cabe", "Full") : T("Poner 1", "Add 1"), van > 0, van > 1 ? T($"Poner {van}", $"Add {van}") : null, van > 1, 88);
+            : (Chino
+            ? $"你有 {t}  ·  可得 {por}"
+            : T($"llevas {t}  ·  da {(por == 1 ? "1 porción" : por + " porciones")}", $"you have {t}  ·  gives {por}")), t == 0 ? Tenue : Claro_, t > 0 && van == 0 ? T("No cabe", "Full") : T("Poner 1", "Add 1"), van > 0, van > 1 ? (Chino ? $"添加 {van}" : T($"Poner {van}", $"Add {van}")) : null, van > 1, 88);
             if (z > 0)
             {
                 Ruidos.Golpe("echa", .8f);
@@ -197,7 +219,9 @@ public partial class Bolsa
         var seca = Ic(Objetos.Seca);
         Cuadro(_rCentro, seca, crudas > 0 ? crudas.ToString() : null, anda ? Hace : Gris, new Color(1, 1, 1, crudas > 0 ? 1 : .35f));
         Di(new Rect(b.x - 6, _rCentro.yMax + 6, b.width + 12, 24), crudas > 0 ? T("secándose", "drying") : T("vacío", "empty"), MedioC, crudas > 0 ? Color.white : Tenue);
-        Di(new Rect(b.x, _rCentro.yMax + 28, b.width, 20), T($"ocupado {hay} de {Motor.CabeSecadero}", $"{hay} of {Motor.CabeSecadero} in use"), ChicoC, Tenue);
+        Di(new Rect(b.x, _rCentro.yMax + 28, b.width, 20), (Chino
+        ? $"已用 {hay} / {Motor.CabeSecadero}"
+        : T($"ocupado {hay} de {Motor.CabeSecadero}", $"{hay} of {Motor.CabeSecadero} in use")), ChicoC, Tenue);
         if (crudas > 0)
         {
             float y0 = _rCentro.yMax + 56;
@@ -224,19 +248,25 @@ public partial class Bolsa
         float av = crudas > 0 ? (float)p.Avance : 0;
         Di(new Rect(b.x, y, b.width, 40), crudas > 0 ? $"{av * 100:F0} %" : "—", Enorme, anda ? Hace : Tenue);
         Flecha(new Rect(b.x + 18, y + 42, b.width - 36, 42), av, Hace, anda);
-        Di(new Rect(b.x - 6, y + 86, b.width + 12, 20), crudas > 0 ? T($"listo en {Tiempo(falta)}", $"ready in {Tiempo(falta)}") : "", ChicoC, Tenue);
+        Di(new Rect(b.x - 6, y + 86, b.width + 12, 20), crudas > 0
+        ? (Chino
+        ? $"还需 {Tiempo(falta)}"
+        : T($"listo en {Tiempo(falta)}", $"ready in {Tiempo(falta)}"))
+        : "", ChicoC, Tenue);
         Cuadro(_rFin, seca, secas > 0 ? secas.ToString() : null, secas > 0 ? Tuyo : Gris, new Color(1, 1, 1, secas > 0 ? 1 : .35f));
         Di(new Rect(c.x - 6, _rFin.yMax + 6, c.width + 12, 24), T("Verdura seca", "Dried vegetables"), MedioC, Color.white);
         Di(new Rect(c.x, _rFin.yMax + 30, c.width, 20), secas > 0 ? T("lista para recoger", "ready to collect") : T("todavía no hay", "none yet"), ChicoC, secas > 0 ? Tuyo : Tenue);
         var mo = new Rect(c.x + c.width / 2 - 34, c.yMax - 158, 68, 90);
-        Mochila(mo, T($"llevas {llevo}", $"you have {llevo}"), secas > 0);
+        Mochila(mo, (Chino ? $"你有 {llevo}" : T($"llevas {llevo}", $"you have {llevo}")), secas > 0);
         if (Grande(new Rect(c.x - 4, c.yMax - 50, c.width + 8, 46), secas == 0 ? T("Nada todavía", "Nothing yet")
         : sale > 0 ? T("A mi mochila", "Take it")
         : T("No te cabe más", "Backpack full"), Tuyo, sale > 0))
         {
             Ruidos.Golpe("toma");
             Vuela(seca, _rFin, mo);
-            Bien($"+ {sale}  {T("verdura seca", "dried vegetables")}", T($"Ya está en tu mochila. Llevas {llevo + sale}.", $"It is in your backpack now. You have {llevo + sale}."));
+            Bien($"+ {sale}  {T("verdura seca", "dried vegetables")}", (Chino
+            ? $"已放入背包。你有 {llevo + sale} 份。"
+            : T($"Ya está en tu mochila. Llevas {llevo + sale}.", $"It is in your backpack now. You have {llevo + sale}.")));
             Retirar(p, 0, sale, Objetos.Seca);
         }
         Ojo(r);

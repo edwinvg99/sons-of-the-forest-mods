@@ -348,7 +348,9 @@ internal static class Semillas
             ushort g = suerte < .35 ? Genes.Con(0, _azar.Next(Genes.Cuantos), suerte < .08 ? 2 : 1) : (ushort)0;
             Sumar(c, 1, g);
             var f = Motor.De(c);
-            Huerto.Avisar(T($"Encontraste una semilla de {f.Es.ToLowerInvariant()}" + (g != 0 ? $": {Cualidades(g)}." : "."), $"You found a {f.En.ToLowerInvariant()} seed" + (g != 0 ? $": {Cualidades(g)}." : ".")));
+            Huerto.Avisar((Chino
+            ? $"你找到了一粒{T(f.Es, f.En)}种子" + (g != 0 ? $"：{Cualidades(g)}。" : "。")
+            : T($"Encontraste una semilla de {f.Es.ToLowerInvariant()}" + (g != 0 ? $": {Cualidades(g)}." : "."), $"You found a {f.En.ToLowerInvariant()} seed" + (g != 0 ? $": {Cualidades(g)}." : "."))));
         }
         catch (Exception ex) { RLog.Warning("[Agro] semilla silvestre: " + ex.Message); }
     }

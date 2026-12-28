@@ -96,7 +96,7 @@ tools/             Python: modelos 3D, pelajes, camuflajes y sonidos
 docs/              retos técnicos y fotos
 ```
 
-Cada mod es independiente: tiene su proyecto, su página y sus ajustes, y no necesita a los demás, menos Advanced Farming, que usa Extra Mat. Los textos salen en español o en inglés según el idioma del juego. Los comentarios del código están en español.
+Cada mod es independiente: tiene su proyecto, su página y sus ajustes, y no necesita a los demás, menos Advanced Farming, que usa Extra Mat. Los textos salen en español o en inglés según el idioma del juego (Advanced Farming, también en chino). Los comentarios del código están en español.
 
 ## Compilar
 

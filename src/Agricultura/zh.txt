@@ -1,0 +1,473 @@
+Farming is turned off in this world.	本世界已关闭种植功能。
+Corn dough. Grill it on a fire.	玉米面团，用火烤熟。
+Farming	农场
+What it is for	用途
+What to do with it	怎么使用
+Grill it on any fire before eating it.	食用前先在任意火堆上烤熟。
+In your backpack	在背包中
+In the cooking pot, with water, over a fire	放入锅中，加水，在火上煮
+Seed bag and garden status	种子袋与菜园状态
+Plant, water and harvest	播种、浇水和收获
+Switch seed or open the pouch	切换种子或打开种子袋
+You need a seed bag: 2 cloth and 1 rope.	你需要种子袋：2 块布和 1 根绳子。
+spring	春季
+summer	夏季
+autumn	秋季
+winter	冬季
+Farming guide	种植指南
+Seed bag	种子袋
+Drying rack	晾晒架
+Seed cabinet	种子柜
+Compost bin	堆肥箱
+Esc to close	按 Esc 关闭
+Seeds	种子
+Soil & remedies	肥料与药剂
+Your garden	你的菜园
+Records	记录
+Guide	指南
+Seeds from well-kept plants sometimes improve. Two varieties side by side will cross.	精心照料的植株有时会产出改良种子。两个品种相邻种植会杂交。
+Wrong season	季节不合适
+Slow this season	本季生长缓慢
+Good season	季节合适
+Lots of water	需水多
+Normal water	需水一般
+Little water	需水少
+common seed	普通种子
+improved variety	改良品种
+Planting	正在播种
+Plant this	播种这个
+Take 2 seeds from one fruit	从一个果实中取 2 粒种子
+get close to a lit fire	请靠近点燃的火堆
+Ready to apply	可以施用
+Use this one	使用这个
+No plots yet. Hit the soil three times with the hoe.	还没有地块。用锄头敲击土地三次。
+plots	地块
+growing	生长中
+to harvest	可收获
+withered	已枯萎
+thirsty	缺水
+sick	生病
+weedy	有杂草
+with tired soil	土壤贫瘠
+It is 	现在是
+HOW TO KEEP IT HEALTHY	如何保持菜园健康
+Rotate	轮作
+Don't repeat a family: corn and cane; potato, tomato and chili. It tires the soil and brings aphids.	不要连续种同一科：玉米和甘蔗；土豆、番茄和辣椒。这会耗尽土壤并招来蚜虫。
+Plant beans	种豆子
+The only crop that gives nutrients back. Great after corn.	唯一能恢复养分的作物，适合接在玉米之后。
+Fertilize	施肥
+Compost for everything, ash if the soil is acidic, bone meal if it is worn out.	堆肥万能；土壤偏酸用草木灰；土壤贫瘠用骨粉。
+Don't overwater	不要过度浇水
+Soaked soil brings fungus. If you see white patches, let it dry a bit or use onion remedy.	土壤积水会长真菌。看到白斑时，让它干一些或使用洋葱药剂。
+Check often	经常检查
+Fungus and aphids spread to the next plot. Treat them early and pull the weeds.	真菌和蚜虫会传染相邻地块。尽早治疗并拔除杂草。
+Keep the best	留下最好的
+Plant improved seeds, and put two varieties of the same crop side by side to cross them.	种植改良种子，并把同一作物的两个品种相邻种植来杂交。
+Measure	测量
+With the soil meter in your backpack you can see each plot's nutrients and acidity.	背包里带着土壤检测仪，就能看到每块地的养分和酸度。
+items harvested	收获数量
+harvests	收获次数
+picked by machine	机器采收
+portions dried	晾干份数
+plants lost	损失植株
+WHAT EACH CROP HAS GIVEN	各作物的产量
+in the silos	在粮仓中
+PICKED IN TWO WEEKS	两周内的收获
+13 days ago	13 天前
+today	今天
+Nothing yet.	暂无。
+Picked today	今日收获
+In two weeks	两周内
+Stored in silos	粮仓存量
+Dried and ready	已晾干
+If you dismantle it, everything stored in it is lost.	拆除后，里面存放的物品会全部丢失。
+  ·  it's full	  ·  已满
+You carry no crops	你没有携带农作物
+Store 1	存 1
+Take 1	取 1
+Store all	全部存入
+You carry no seeds of this crop.	你没有这种作物的种子。
+Take all	全部取出
+None of this crop here yet.	这里还没有这种作物。
+It is shared: any player can store and take seeds.	共享存储：所有玩家都能存取种子。
+Compost bin · 	堆肥箱 · 
+rotting	腐熟中
+empty	空
+Drying rack · 	晾晒架 · 
+Seed cabinet · 	种子柜 · 
+Harvester · 	收割机 · 
+no power	没有电
+no silo	没有粮仓
+silo full	粮仓已满
+harvesting	收割中
+ready	就绪
+Water barrel	水桶
+Water tank	水箱
+no water	没有水
+pumping	抽水中
+watering	浇水中
+everything is full	全部已满
+Sprinkler · 	洒水器 · 
+Water pump · 	水泵 · 
+Greenhouse	温室
+Irrigation control · no power	灌溉控制器 · 没有电
+Half-tilled soil	未翻好的土地
+Tilled soil	已翻好的土地
+ · greenhouse	 · 温室
+ · withered	 · 已枯萎
+ · ready to harvest	 · 可以收获
+ · sprouting 	 · 发芽中 
+ · growing 	 · 生长中 
+ · ripening 	 · 成熟中 
+The watering can is empty     	浇水壶是空的     
+Hold the watering can to fill it here	手持浇水壶即可在此装水
+Rain or a pump fills it	由雨水或水泵装满
+It is full	已满
+Hit it again with the hoe	再用锄头敲击一次
+Nothing dries in the rain.	下雨时无法晾晒。
+Fills tanks and barrels within 40 meters	为 40 米内的水箱和水桶注水
+Waiting for tanks or barrels to go down	等待水箱或水桶的水位下降
+Place a barrel or a tank within 16 meters	请在 16 米内放置水桶或水箱
+The tank is empty	水箱是空的
+Waters whatever is drying within 6 meters	为 6 米内缺水的地块浇水
+Wire it to a solar panel	请用电线连接太阳能板
+It is switched off: hold [E] to turn it on	已关闭：按住 [E] 开启
+Panels give nothing at night. Put a golf cart battery next to it	太阳能板夜间不发电，请在旁边放一块高尔夫球车电池
+Power is coming back	电力正在恢复
+Place a silo within 16 meters: it stores the harvest there.	请在 16 米内放置粮仓：收成会存放在那里。
+Take something out of the silo so it can go on.	从粮仓取出一些物品才能继续。
+Picks ripe crops within 6 meters and takes them to the silo.	收割 6 米内的成熟作物并送往粮仓。
+No plots within 16 meters.	16 米内没有地块。
+It has fungus: 	感染真菌：
+It has aphids: 	有蚜虫：
+make onion remedy in the bag.	请在种子袋中制作洋葱药剂。
+make chili remedy in the bag.	请在种子袋中制作辣椒药剂。
+apply the remedy.	请使用药剂。
+you need a sprayer: vodka bottle, wire and duct tape.	需要喷雾器：伏特加瓶、电线和胶带。
+It's thirsty! It will die if it stays dry.	它缺水了！一直干旱会枯死。
+Low on water: growing slowly.	水分不足：生长缓慢。
+Weeds steal its water and food.	杂草会抢走水分和养分。
+Careful: it is already well fed, and this will burn it.	注意：土壤养分已足，再施会烧苗。
+It barely grows in this cold.	天气太冷，几乎不生长。
+It crosses with the variety next to it: the seed can take after both.	它会与旁边的品种杂交：种子可能继承两者的特性。
+The soil is tired: fertilize it or plant beans.	土壤贫瘠：请施肥或种豆子。
+The same family grew here: better switch crops.	这里种过同科作物：最好换一种。
+The soil is too acidic for this crop: add ash.	土壤对这种作物太酸：请加草木灰。
+The soil has too much ash: add compost.	草木灰过多：请加堆肥。
+Crop growth speed	作物生长速度
+1 is normal: corn takes about 3 days. In co-op the host's value is used.	1 为正常：玉米约需 3 天。联机时以房主的设置为准。
+Crops need water	作物需要浇水
+When off, the soil never dries out. In co-op the host's value is used.	关闭后土壤不会变干。联机时以房主的设置为准。
+Soil gets tired	土壤会贫瘠
+Each harvest uses up the soil, so you fertilize and rotate crops. In co-op the host's value is used.	每次收获都会消耗土壤，因此需要施肥和轮作。联机时以房主的设置为准。
+Pests and weeds	病虫害与杂草
+Fungus, aphids and weeds. In co-op the host's value is used.	真菌、蚜虫和杂草。联机时以房主的设置为准。
+Sprinklers use up water	洒水器消耗水
+From a barrel or tank within 16 meters. In co-op the host's value is used.	取自 16 米内的水桶或水箱。联机时以房主的设置为准。
+Find seeds (%)	获得种子的几率（%）
+How often picking wild plants also gives you a seed.	采集野生植物时获得种子的频率。
+Kelvin helps in the garden	凯文帮忙打理菜园
+Adds “tend the garden” to his notepad when there are plots nearby.	附近有地块时，在他的记事本中加入“打理菜园”。
+Window sounds volume	窗口音量
+When you add, collect and make fertilizer. Only for you.	添加、领取和制作肥料时的声音。仅影响你自己。
+Garden key	菜园按键
+Plant, water and harvest. Hold it to remove the plot.	播种、浇水和收获。按住可移除地块。
+Seeds key	种子按键
+While looking at a plot: switch seed or fertilizer. Hold it to open the bag and the guide.	看向地块时：切换种子或肥料。按住打开种子袋和指南。
+First steps	第一步
+Keys	按键
+Water	水
+Soil and pests	土壤与病虫害
+Cooking	烹饪
+What to build	建造什么
+Auto irrigation	自动灌溉
+With friends	与朋友一起
+Craft the hoe	制作锄头
+Open your backpack and combine the materials on the mat.	打开背包，在垫子上组合材料。
+Craft the seed bag	制作种子袋
+It holds your seeds and fertilizers. The first one comes with 2 corn seeds.	用来存放种子和肥料。第一个附带 2 粒玉米种子。
+Make a plot	开垦地块
+With the hoe in hand, hit the soil 3 times in the same spot.	手持锄头，在同一位置敲击土地 3 次。
+Plant	播种
+Craft the watering can	制作浇水壶
+Fill it at rivers and lakes, just like the flask.	在河流和湖泊装水，和水壶一样。
+Water it	浇水
+Harvest	收获
+Done! You know the basics. Other seeds come from picking wild plants.	完成！你已掌握基础。其他种子来自采集野生植物。
+Work the plot	打理地块
+Plant, water, treat, fertilize, weed and harvest. The label tells you what it will do.	播种、浇水、治疗、施肥、除草和收获。标签会显示将执行的操作。
+Removes the plot you are looking at.	移除你看着的地块。
+Switch	切换
+Looking at a plot, goes to the next seed or fertilizer. On the control and the harvester it changes the setting.	看向地块时，切换到下一种种子或肥料。在控制器和收割机上则更改设置。
+Opens this window.	打开此窗口。
+Quick access	快捷栏
+Food, the hoe and the watering can go on the backpack and on keys 1 to 0, just like meat.	食物、锄头和浇水壶可以挂在背包上，并设为 1 到 0 键，和肉类一样。
+Bag in hand	手持种子袋
+Click: plant where you look. Right click: open this window. You can give it a number key in your backpack.	左键：在看向的地块播种。右键：打开此窗口。可在背包中为它设置数字键。
+Kelvin helps	凯文帮忙
+Near the garden, choose “tend the garden” on his notepad. He uses water, silo and cabinet within 16 m.	在菜园附近，从他的记事本选择“打理菜园”。他会使用 16 米内的水、粮仓和种子柜。
+You can change the garden keys in the mod panel (F4), under Farming.	可在模组面板（F4）的“农场”中更改菜园按键。
+Watering can	浇水壶
+Rain	雨水
+Waters everything outdoors and fills barrels and tanks.	浇灌所有露天地块，并装满水桶和水箱。
+Seasons	季节
+Soil dries faster in summer. In winter almost nothing grows outside: use the greenhouse.	夏季土壤干得更快。冬季室外几乎不生长：请使用温室。
+No water	缺水
+The plant stops growing. After about 3 dry days it dies.	植株停止生长。干旱约 3 天后会枯死。
+Too much water	水太多
+Soaked soil brings fungus. Water when the label shows little water left.	土壤积水会长真菌。标签显示水分不足时再浇水。
+Each harvest uses it up. Rotate crops, and plant beans to restore it.	每次收获都会消耗土壤。请轮作，并种豆子来恢复。
+Compost	堆肥
+Good for everything. Put leaves and scraps in the compost bin and wait.	适合所有情况。把树叶和残渣放进堆肥箱，然后等待。
+Ash and bone meal	草木灰和骨粉
+Ash removes acidity. Bone meal feeds at once, but only use it on worn soil.	草木灰降低酸度。骨粉立即见效，但只能用于贫瘠的土壤。
+Soil meter	土壤检测仪
+Carry it in your backpack and the label will show nutrients and acidity.	放在背包里，标签就会显示养分和酸度。
+Fungus: white patches	真菌：白色斑点
+Cured with onion remedy and the sprayer. It spreads to nearby plots.	用洋葱药剂和喷雾器治疗。会传染附近的地块。
+Aphids: yellow dotted leaves	蚜虫：带斑点的黄叶
+Killed with chili remedy and the sprayer. It spreads too.	用辣椒药剂和喷雾器消灭。同样会传染。
+Sprayer	喷雾器
+Needed to apply both remedies. Make them in “Soil & remedies”.	使用两种药剂都需要它。在“肥料与药剂”中制作。
+Arepa	玉米饼
+Craft it in your backpack and grill it on any fire.	在背包中制作，然后在任意火堆上烤熟。
+Panela	红糖块
+Craft it in your backpack. Raw it gives energy; boiled it makes aguapanela.	在背包中制作。直接吃可恢复体力；煮开可做红糖水。
+Soups go in the cooking pot, with clean water, over any fire.	汤要放入锅中，加干净的水，在任意火堆上煮。
+Everything is in the blueprint book, on the “Garden” pages.	所有建筑都在蓝图书的“菜园”页面。
+Pump	水泵
+At the edge of a river or lake, within 40 m of the tank. The hose lays itself.	放在河边或湖边，距水箱 40 米内。水管会自动铺设。
+Tank	水箱
+Within 16 m of the sprinklers. Holds 120 waterings.	距洒水器 16 米内。可储存 120 次浇水。
+Sprinkler	洒水器
+Waters every plot within 6 m.	浇灌 6 米内的所有地块。
+Irrigation control	灌溉控制器
+Solar panel	太阳能板
+With the panel in hand, look at the ground and click. [Q] and [R] rotate it. A golf cart battery next to it gives power at night.	手持太阳能板，看向地面并点击。[Q] 和 [R] 旋转。旁边放一块高尔夫球车电池可在夜间供电。
+Wire	电线
+With the wire in hand, stand close: click the panel's black box, then the device's socket: the small grey box with copper. From there you can go on to another.	手持电线靠近：点击太阳能板的黑盒，再点击设备的插座（带铜片的灰色小盒）。可继续连接下一台。
+Switch on and off	开启与关闭
+Every device has a switch: get close and hold [E]. If it isn't running, its label says why.	每台设备都有开关：靠近并按住 [E]。如果没有运转，标签会说明原因。
+How much power	耗电量
+In full sun a panel gives 100; at night, nothing. Use: pump 60, harvester 50, sprinkler 40, control 10.	阳光充足时一块太阳能板提供 100；夜间为零。耗电：水泵 60、收割机 50、洒水器 40、控制器 10。
+The garden is shared	菜园是共享的
+Anyone can plant, water and harvest. It is saved in the host's world.	任何人都能播种、浇水和收获。数据保存在房主的世界中。
+The bag is yours	种子袋是你自己的
+Each player carries their own seeds. To share them, use the seed cabinet.	每位玩家携带自己的种子。想分享请使用种子柜。
+Same version	相同版本
+Everyone needs the same version of the mod. You are told if someone is missing it.	所有人需要相同版本的模组。有人缺少时会提示你。
+Settings	设置
+Growth speed, water, pests and the rest are decided by the host.	生长速度、水分、病虫害等由房主决定。
+Two fires to cook several things.	两个火位，可同时烹饪。
+Turns leaves and scraps into compost.	把树叶和残渣变成堆肥。
+24 waterings. Filled by rain or by hand.	可浇 24 次。由雨水或手动装满。
+120 waterings. Feeds the sprinklers.	可浇 120 次。为洒水器供水。
+Waters within 6 m. Needs power.	浇灌 6 米内。需要电力。
+Moves river water to the tank.	把河水输送到水箱。
+Only waters when needed.	只在需要时浇水。
+9 plots, spring all year round.	9 个地块，全年如春。
+Makes dried food to carry.	制作便于携带的干粮。
+Seeds for every player.	供所有玩家使用的种子。
+Harvests within 6 m into the silo.	收割 6 米内的作物并送入粮仓。
+The watering can is empty. Fill it at a stream, a lake or a barrel.	浇水壶是空的。请在溪流、湖泊或水桶处装水。
+You have no seeds. Pick wild plants, or take them from a fruit in the bag.	你没有种子。采集野生植物，或在种子袋中从果实里取种。
+Hold the watering can to fill it here.	手持浇水壶即可在此装水。
+It is empty. Rain or a pump fills it, or you can pour water in with the watering can.	它是空的。由雨水或水泵装满，也可以用浇水壶倒水进去。
+Look at a plot to water it.	看向地块来浇水。
+Look at an empty plot to plant.	看向空地块来播种。
+Make a plot first: hit the soil with the hoe.	先开垦地块：用锄头敲击土地。
+Something is already growing here.	这里已经种了东西。
+The host didn't respond.	房主没有响应。
+Another player got there first.	另一名玩家抢先了一步。
+There is no more room.	没有空间了。
+No room: another plot is too close.	空间不足：离另一块地太近。
+The ground is too steep here.	这里的地面太陡。
+The garden is full.	菜园已满。
+There isn't enough soil here.	这里的土壤不够。
+The ground is too uneven here.	这里的地面不平整。
+There is water here.	这里有水。
+Something is in the way here.	这里有东西挡住了。
+DO IT ALL	全部都做
+WATER	浇水
+CLEAR PESTS	清除病虫害
+HARVEST	收获
+PLANT	播种
+TEND THE GARDEN	打理菜园
+REST	休息
+KEEP AT IT	持续打理
+Kelvin is done: 	凯文完成了：
+There is no water: he needs a barrel or tank with water within 16 m.	没有水：他需要 16 米内有水的水桶或水箱。
+No room for the rest: he needs a silo within 16 m.	剩下的放不下了：他需要 16 米内的粮仓。
+To plant he needs seeds in a seed cabinet within 16 m.	播种需要 16 米内的种子柜里有种子。
+The seeds in the cabinet don't grow this season.	种子柜里的种子本季不生长。
+He couldn't reach a plot.	他无法到达某个地块。
+Kelvin: the garden is all set.	凯文：菜园一切就绪。
+Water pump	水泵
+Stone stove	石砌炉灶
+Silo	粮仓
+Harvester	收割机
+Stone hoe	石锄
+Raw arepa	生玉米饼
+Made by hand	手工制作
+Garden	菜园
+stamina	体力
+rest	休息
+warmth	保暖
+strength	力量
+chopping	伐木
+The host has a different version of Farming. Use the same one to share the garden.	房主的农场模组版本不同。请使用相同版本来共享菜园。
+The host does not have Farming turned on: the garden cannot be used here.	房主没有启用农场模组：无法在这里使用菜园。
+A player	一名玩家
+plant	播种
+water	浇水
+The bag comes with 2 corn seeds.	种子袋附带 2 粒玉米种子。
+yield	高产
+fast	速生
+cold	耐寒
+hardy	抗病
+Add scraps to make compost	添加残渣来制作堆肥
+Move it to your seed bag, then use it on your plots.	移到种子袋，然后用在地块上。
+You can keep adding. Summer is faster.	可以继续添加。夏季更快。
+It is full: just wait. Summer is faster.	已满：等待即可。夏季更快。
+Add scraps	添加残渣
+It rots	腐熟
+Your bag	你的种子袋
+You carry nothing useful. Pick up leaves or wild plants, or bring arepas or crops.	你没有可用的东西。去捡树叶或野生植物，或带来玉米饼或农作物。
+none left	没有了
+Full	已满
+Add 1	添加 1
+full	装填度
+completely full	完全装满
+ready to collect	可以领取
+none yet	还没有
+Nothing yet	暂无
+Bag is full	种子袋已满
+Move to my bag	移到种子袋
+See my fertilizers	查看我的肥料
+It's raining: nothing dries for now	正在下雨：暂时无法晾晒
+Hang vegetables to dry	挂上蔬菜来晾晒
+Move them to your backpack: they last much longer than fresh ones.	移到背包：比新鲜的保存更久。
+It goes on when the rain stops.	雨停后继续。
+Summer is faster. Rain stops it.	夏季更快，下雨会中断。
+Dried vegetables keep well and travel well.	干菜耐存放，也便于携带。
+Add vegetables	添加蔬菜
+It dries	晾晒
+Your backpack	你的背包
+none on you	身上没有
+drying	晾晒中
+click to take it back	点击取回
+Dried vegetables	干菜
+Take it	取出
+Backpack full	背包已满
+dried vegetables	干菜
+Corn	玉米
+Potato	土豆
+Potatoes	土豆
+Tomato	番茄
+Tomatoes	番茄
+Pumpkin	南瓜
+Pumpkins	南瓜
+Sugarcane	甘蔗
+Sugarcanes	甘蔗
+Beans	豆子
+Carrot	胡萝卜
+Carrots	胡萝卜
+Chili pepper	辣椒
+Chili peppers	辣椒
+Onion	洋葱
+Onions	洋葱
+Corn cob	玉米棒
+Corn cobs	玉米棒
+Soil meters	土壤检测仪
+Sprayers	喷雾器
+Panelas	红糖块
+Seed bags	种子袋
+Watering cans	浇水壶
+Two make an arepa. Also goes in the stew.	两根可做一个玉米饼，也能放入炖汤。
+Not eaten raw. Goes in the stew.	不能生吃，可放入炖汤。
+Eat it raw or in a soup.	可生吃或煮汤。
+A single one makes a very filling cream soup.	一个就能做一份很顶饱的浓汤。
+Chew it, or make panela with three.	可以直接嚼，三根可做红糖块。
+Not eaten raw. Goes in the pot, with onion or with meat.	不能生吃。与洋葱或肉一起放入锅中。
+Eat it raw or cook it in the pot.	可生吃或放入锅中煮。
+Raw, it gives energy and a lot of thirst. Also used to make a remedy against aphids.	生吃可恢复体力，但会很口渴。也可制作防治蚜虫的药剂。
+For the pot. Also used to make a remedy against fungus.	用于烹饪。也可制作防治真菌的药剂。
+While you carry it, each plot's label shows its nutrients and acidity.	携带时，每块地的标签会显示养分和酸度。
+Used to treat sick plants. Prepare the remedy in the seed bag.	用于治疗生病的植株。药剂在种子袋中制作。
+From the drying rack. Filling and light: good for a trip. Makes you a bit thirsty.	来自晾晒架。顶饱又轻便，适合旅行。会有点口渴。
+Unrefined cane sugar. With water in the pot it makes aguapanela.	未精制的蔗糖块。加水放入锅中可煮成红糖水。
+Holds your seeds. Take it in hand to plant, and to choose what to plant.	存放种子。拿在手上即可播种并选择种类。
+Fill it at a stream and water plots with it in hand.	在溪流装水，拿在手上为地块浇水。
+Ash	草木灰
+Bone meal	骨粉
+Onion remedy	洋葱药剂
+Chili remedy	辣椒药剂
+Improves everything: nutrients, matter and acidity.	全面改善：养分、有机质和酸度。
+You have to wait for the compost bin.	需要等待堆肥箱制作。
+from the compost bin	来自堆肥箱
+Makes acidic soil sweeter.	降低土壤酸度。
+Barely feeds it, and too much is harmful.	几乎没有养分，过量有害。
+3 sticks, next to a fire	3 根木棍，在火堆旁
+The strongest one, and it works at once.	养分最强，立即见效。
+On good soil it burns the plants.	用在肥沃的土壤会烧苗。
+2 bones	2 根骨头
+Cures fungus: the white patches.	治疗真菌：白色斑点。
+Applied with the sprayer.	用喷雾器施用。
+1 onion	1 个洋葱
+Kills aphids: yellow leaves with dots.	消灭蚜虫：带斑点的黄叶。
+1 chili pepper	1 个辣椒
+Aguapanela	红糖水
+Tomato soup	番茄汤
+Pumpkin cream soup	南瓜浓汤
+Sancocho stew	桑科乔炖汤
+Bean stew	炖豆子
+Beans with meat	肉炖豆子
+Carrot cream soup	胡萝卜浓汤
+Spicy broth	香辣汤
+stick	木棍
+sticks	木棍
+stone	石头
+stones	石头
+rope	绳子
+ropes	绳子
+cloth	布
+tape	胶带
+bottle	瓶子
+bottles	瓶子
+circuit	电路板
+circuits	电路板
+wire	电线
+wires	电线
+tarp	防水布
+tarps	防水布
+plank	木板
+planks	木板
+meat	肉
+corn cob	玉米棒
+corn cobs	玉米棒
+cane	甘蔗
+canes	甘蔗
+chili	辣椒
+chilis	辣椒
+|Tills the soil. Three hits make a plot.	|翻土，敲三下开垦地块。
+Holds seeds and fertilizer; use it to plant.	存放种子和肥料，用它来播种。
+Waters plants. Fill it at a river or barrel.	为植物浇水。在河流或水桶装水。
+Cures plants with fungus or aphids.	治疗感染真菌或蚜虫的植株。
+|Shows the nutrients and acidity of a plot.	|显示地块的养分和酸度。
+Cane sugar, to eat or to make aguapanela.	蔗糖块，可食用或煮红糖水。
+Corn food to take with you.	便于携带的玉米食物。
+Waters around it, using water and power.	消耗水和电力，自动浇灌周围。
+Pumps river water to the tank, using power.	用电力把河水抽到水箱。
+Turns watering on only when the soil is dry.	只在土壤干燥时启动浇水。
+Two fires to cook several things at once.	两个火位，可同时烹饪。
+Turns leaves and scraps into fertilizer.	把树叶和残渣变成肥料。
+Collects rainwater to fill your watering can.	收集雨水，可装满浇水壶。
+Stores water for the can and the sprinklers.	为浇水壶和洒水器储水。
+Shields nine plots from the cold.	保护九个地块免受寒冷。
+Stores your harvest without spoiling.	存放收成，不会变质。
+Dries vegetables so they last longer.	晾干蔬菜，保存更久。
+Keeps your seeds sorted by variety.	按品种分类存放种子。
+Harvests alone, fills the silo and replants.	自动收割、送入粮仓并重新播种。
+Arepas	玉米饼
+Stone hoes	石锄
+For tilling the soil.	用来翻土。

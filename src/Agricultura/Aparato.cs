@@ -15,7 +15,8 @@ public class Aparato : MonoBehaviour
     private GameObject _corriente, _agua;
     private float _alto = -9, _prueba, _descansa, _miroAgua;
     private double _hora = -1;
-    private bool _habia, _hayRio, _podado;
+    private bool _habia, _hayRio, _pozoBajo;
+    private int _podado = -1;
     internal Parcela P;
     /// <summary>El juego enciende y apaga esta pieza vacía según haya corriente: así lo saben todos los jugadores.</summary>
     internal const string SitioCorriente = "Renderables/Corriente", SitioAgua = "Renderables/TopSpinPivot/Agua", SitioNivel = "Renderables/Nivel", Marca = "AgroTipo_";
@@ -238,11 +239,11 @@ public class Aparato : MonoBehaviour
                 P = m.PorNum(r.Num);
         }
         if (_tipo == Clase.Invernadero
-            && !_podado
+            && _podado != Huerto.Siembra
             && LocalPlayer.Transform != null
             && (LocalPlayer.Transform.position - c).sqrMagnitude < 50f * 50f)
         {
-            _podado = true;
+            _podado = Huerto.Siembra;
             Huerto.Pasto(c, 2.6f);
         }
         if (_agua != null)     // el aspersor echa agua mientras riega, y unos segundos al recibir corriente para que se vea que sirve
@@ -378,7 +379,19 @@ public class Aparato : MonoBehaviour
                         _miroAgua = t + 60f;
                         _hayRio = Huerto.AguaDulce(transform.position);
                     }
-                    m.Bombear(P, Corriente, _hayRio, van, anf.Cambio);
+                    if (_hayRio || Pozos.Cerca(transform.position) is not { } pozo)
+                    {
+                        m.Bombear(P, Corriente, _hayRio, van, anf.Cambio);
+                        return false;
+                    }
+                    double da = Pozos.Da(pozo);
+                    if (da <= 0)
+                        _pozoBajo = true;
+                    else if (da >= Pozos.PorTrago)
+                        _pozoBajo = false;     // cuando llega a lo que se deja para beber, espera a que suba un trago entero
+                    double saco = m.Bombear(P, Corriente, !_pozoBajo, van, anf.Cambio, da);
+                    if (saco > 0)
+                        Pozos.Sacar(pozo, saco);
                     return false;
                 }
             case Clase.Control:

@@ -35,7 +35,7 @@ internal static class Recetas
             var l = new List<string>();
             foreach (var (t, n, nivel) in o.Da)
             {
-                string s = t switch { Tipo.Fullness => T($"llena {n}", $"food {n}"), Tipo.Hydration => T($"quita sed {n}", $"water {n}"), Tipo.Health => T($"cura {n}", $"heals {n}"), Tipo.Stamina => T("energía", "stamina"), Tipo.Rest => T("descanso", "rest"), Tipo.ThermalRating => T("abriga", "warmth"), Tipo.StrengthBoostModifier => T("fuerza", "strength"), Tipo.TreeChopBoostModifier => T("tala", "chopping"), _ => null };
+                string s = t switch { Tipo.Fullness => (Chino ? $"饱食 {n}" : T($"llena {n}", $"food {n}")), Tipo.Hydration => (Chino ? $"水分 {n}" : T($"quita sed {n}", $"water {n}")), Tipo.Health => (Chino ? $"治疗 {n}" : T($"cura {n}", $"heals {n}")), Tipo.Stamina => T("energía", "stamina"), Tipo.Rest => T("descanso", "rest"), Tipo.ThermalRating => T("abriga", "warmth"), Tipo.StrengthBoostModifier => T("fuerza", "strength"), Tipo.TreeChopBoostModifier => T("tala", "chopping"), _ => null };
                 if (s != null)
                     l.Add(s);
             }

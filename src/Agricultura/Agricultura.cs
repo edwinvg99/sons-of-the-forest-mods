@@ -110,5 +110,7 @@ public class AgriculturaMod : SonsMod, IOnBeforeLoadSaveReceiver, IOnAfterLoadSa
     }
 
     internal static void Pista() =>
-        Huerto.Avisar(Comun.Idioma.T($"Sostén [{Huerto.TeclaB}] para ver la guía del huerto.", $"Hold [{Huerto.TeclaB}] to see the farming guide."), 8f);
+        Huerto.Avisar((Comun.Idioma.Chino
+        ? $"按住 [{Huerto.TeclaB}] 查看种植指南。"
+        : Comun.Idioma.T($"Sostén [{Huerto.TeclaB}] para ver la guía del huerto.", $"Hold [{Huerto.TeclaB}] to see the farming guide.")), 8f);
 }

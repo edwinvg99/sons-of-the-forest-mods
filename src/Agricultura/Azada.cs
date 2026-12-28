@@ -58,10 +58,10 @@ internal static class Azada
             Datos._type = Datos._type | Sons.Items.Core.Types.Craftable;
             var u = Datos._uiData;
             u._itemId = Id;
-            u._title = "Azada de piedra";
-            u._titlePlural = "Azadas de piedra";
+            u._title = Comun.Idioma.T("Azada de piedra", "Stone hoe");
+            u._titlePlural = Comun.Idioma.T("Azadas de piedra", "Stone hoes");
             u._translationKey = "AZADA_DE_PIEDRA";
-            u._description = "Para preparar la tierra.";
+            u._description = Comun.Idioma.T("Para preparar la tierra.", "For tilling the soil.");
             Dibujo.Iconos(u, "icono_azada");
             Datos._heldPrefab = Copia(ItemDatabaseManager.ItemById(Hacha)._heldPrefab);
             Datos._pickupPrefab = Copia(ItemDatabaseManager.ItemById(Hacha)._pickupPrefab);

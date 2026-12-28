@@ -17,6 +17,7 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 - **New food.** Arepas, panela, soups and dried vegetables, cooked on the game's own fires or on a stone stove with two burners.
 - **Things to build:** compost bin, rain barrel, water tank, greenhouse, silo, drying rack, seed cabinet and more, all in the blueprint book.
 - **Automatic irrigation and harvest.** Pumps, sprinklers, an irrigation control and a harvester, powered by the game's solar panels and wire.
+- **Works with [Water Wells](https://sotf-mods.com/mods/shokocc/water-wells) by ShokoCC** (since 1.6.0, optional). A pump within 4 meters of a well draws water from it, so you can farm far from any river. It always leaves 2 drinks in the well.
 - **Kelvin helps.** Pick "tend the garden" on his notepad.
 - **Clear windows** (since 1.4.0). The compost bin and drying rack show what goes in, what is happening and where it goes, with arrows and sounds.
 - **Move it any time** (since 1.5.0). Hold the game's dismantle key while looking at anything you placed, then choose a new spot. What is inside goes with it.
@@ -68,7 +69,7 @@ I tested it in co-op with two real players. I also tested it with larger simulat
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.6.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

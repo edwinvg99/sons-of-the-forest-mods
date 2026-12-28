@@ -70,31 +70,41 @@ public partial class Bolsa
                     P(T("Fabrica la azada", "Craft the hoe"), T("Abre la mochila y combina los materiales sobre la manta.", "Open your backpack and combine the materials on the mat."), Azada.Id, null, H(azada > 0), (392, 2), (640, 1), (403, 1));
                     P(T("Fabrica la bolsa de cultivo", "Craft the seed bag"), T("Guarda tus semillas y abonos. La primera trae 2 semillas de maíz.", "It holds your seeds and fertilizers. The first one comes with 2 corn seeds."), Objetos.Bolsa, null, H(Semillas.TengoBolsa), (415, 2), (403, 1));
                     P(T("Haz una parcela", "Make a plot"), T("Con la azada en la mano, golpea la tierra 3 veces en el mismo sitio.", "With the hoe in hand, hit the soil 3 times in the same spot."), 0, null, H(parcelas > 0));
-                    P(T("Siembra", "Plant"), T($"Con la bolsa en la mano, mira la parcela y haz clic. Sin ella, pulsa [{e}]. Con [{s}] cambias de semilla.", $"With the seed bag in hand, look at the plot and click. Without it, press [{e}]. [{s}] switches seeds."), 0, e, H(sembro));
+                    P(T("Siembra", "Plant"), (Chino
+    ? $"手持种子袋，看向地块并点击。没拿在手上时按 [{e}]。[{s}] 切换种子。"
+    : T($"Con la bolsa en la mano, mira la parcela y haz clic. Sin ella, pulsa [{e}]. Con [{s}] cambias de semilla.", $"With the seed bag in hand, look at the plot and click. Without it, press [{e}]. [{s}] switches seeds.")), 0, e, H(sembro));
                     P(T("Fabrica la regadera", "Craft the watering can"), T("Se llena en ríos y lagos, igual que la cantimplora.", "Fill it at rivers and lakes, just like the flask."), Objetos.Regadera, null, H(Tengo(Objetos.Regadera) > 0), (419, 1), (414, 2));
-                    P(T("Riega", "Water it"), T($"Con la regadera en la mano, mira la parcela y pulsa [{e}]. La lluvia también riega.", $"With the watering can in hand, look at the plot and press [{e}]. Rain waters it too."), 0, e, H(rego));
-                    P(T("Cosecha", "Harvest"), T($"El maíz tarda unos 3 días. Cuando el letrero diga «para cosechar», pulsa [{e}].", $"Corn takes about 3 days. When the label says it is ready, press [{e}]."), Objetos.Maiz, e, H(cosecho));
+                    P(T("Riega", "Water it"), (Chino
+    ? $"手持浇水壶，看向地块并按 [{e}]。雨水也会浇灌。"
+    : T($"Con la regadera en la mano, mira la parcela y pulsa [{e}]. La lluvia también riega.", $"With the watering can in hand, look at the plot and press [{e}]. Rain waters it too.")), 0, e, H(rego));
+                    P(T("Cosecha", "Harvest"), (Chino
+    ? $"玉米约需 3 天。标签显示可以收获时，按 [{e}]。"
+    : T($"El maíz tarda unos 3 días. Cuando el letrero diga «para cosechar», pulsa [{e}].", $"Corn takes about 3 days. When the label says it is ready, press [{e}].")), Objetos.Maiz, e, H(cosecho));
                     int van = 0;
                     foreach (var q in _renglones)
                         if (q.Hecho == 1)
                             van++;
                     _pie = van == _renglones.Count
                     ? T("¡Listo! Ya sabes lo básico. Las demás semillas salen al recoger plantas silvestres.", "Done! You know the basics. Other seeds come from picking wild plants.")
-                    : T($"Llevas {van} de {_renglones.Count}. Se marcan solos a medida que los haces.", $"{van} of {_renglones.Count} done. They are ticked off as you go.");
+                    : (Chino
+                    ? $"已完成 {van} / {_renglones.Count}，完成后会自动打勾。"
+                    : T($"Llevas {van} de {_renglones.Count}. Se marcan solos a medida que los haces.", $"{van} of {_renglones.Count} done. They are ticked off as you go."));
                     break;
                 }
             case 1:
                 P(T("Trabajar la parcela", "Work the plot"), T("Siembra, riega, cura, abona, arranca maleza y cosecha. El letrero dice qué va a hacer.", "Plant, water, treat, fertilize, weed and harvest. The label tells you what it will do."), 0, e);
-                P(T($"Sostener [{e}]", $"Hold [{e}]"), T("Quita la parcela que miras.", "Removes the plot you are looking at."), 0, e);
+                P((Chino ? $"按住 [{e}]" : T($"Sostener [{e}]", $"Hold [{e}]")), T("Quita la parcela que miras.", "Removes the plot you are looking at."), 0, e);
                 P(T("Cambiar", "Switch"), T("Mirando una parcela, pasa a la siguiente semilla o abono. En el control y la cosechadora cambia el ajuste.", "Looking at a plot, goes to the next seed or fertilizer. On the control and the harvester it changes the setting."), 0, s);
-                P(T($"Sostener [{s}]", $"Hold [{s}]"), T("Abre esta ventana.", "Opens this window."), 0, s);
+                P((Chino ? $"按住 [{s}]" : T($"Sostener [{s}]", $"Hold [{s}]")), T("Abre esta ventana.", "Opens this window."), 0, s);
                 P(T("Accesos rápidos", "Quick access"), T("La comida, la azada y la regadera se cuelgan en la mochila y se ponen en las teclas 1 a 0, como la carne.", "Food, the hoe and the watering can go on the backpack and on keys 1 to 0, just like meat."), Arepa.Id);
                 P(T("Bolsa en la mano", "Bag in hand"), T("Clic: sembrar lo que miras. Clic derecho: abrir esta ventana. En la mochila se le puede poner un número.", "Click: plant where you look. Right click: open this window. You can give it a number key in your backpack."), Objetos.Bolsa);
                 P(T("Kelvin ayuda", "Kelvin helps"), T("Cerca del huerto, elige «cuida el huerto» en su cuaderno. Usa agua, silo y armario a menos de 16 m.", "Near the garden, choose “tend the garden” on his notepad. He uses water, silo and cabinet within 16 m."), 0, e);
                 _pie = T("Las teclas del huerto se cambian en el panel de los mods (F4), en Huerto.", "You can change the garden keys in the mod panel (F4), under Farming.");
                 break;
             case 2:
-                P(T("Regadera", "Watering can"), T($"Da {Regadera.Riegos} riegos. Se llena en ríos y lagos, o con [{e}] en un bidón o depósito.", $"Holds {Regadera.Riegos} waterings. Fill it at rivers and lakes, or with [{e}] at a barrel or tank."), Objetos.Regadera);
+                P(T("Regadera", "Watering can"), (Chino
+                    ? $"可浇 {Regadera.Riegos} 次。在河流和湖泊装水，或在水桶、水箱旁按 [{e}]。"
+                    : T($"Da {Regadera.Riegos} riegos. Se llena en ríos y lagos, o con [{e}] en un bidón o depósito.", $"Holds {Regadera.Riegos} waterings. Fill it at rivers and lakes, or with [{e}] at a barrel or tank.")), Objetos.Regadera);
                 P(T("Lluvia", "Rain"), T("Riega todo lo que esté al aire libre y llena bidones y depósitos.", "Waters everything outdoors and fills barrels and tanks."));
                 P(T("Estaciones", "Seasons"), T("En verano la tierra se seca más rápido. En invierno casi nada crece afuera: usa el invernadero.", "Soil dries faster in summer. In winter almost nothing grows outside: use the greenhouse."));
                 P(T("Sin agua", "No water"), T("La mata deja de crecer. Si pasa unos 3 días seca, se muere.", "The plant stops growing. After about 3 dry days it dies."));
@@ -122,9 +132,13 @@ public partial class Bolsa
                 break;
             case 6:
                 P(T("Bomba", "Pump"), T("A la orilla de un río o lago, a menos de 40 m del depósito. La manguera sale sola.", "At the edge of a river or lake, within 40 m of the tank. The hose lays itself."));
+                if (Pozos.Hay)
+                    P(T("Bomba en un pozo", "Pump on a well", "水泵与水井"), T("También sirve a menos de 4 m de un pozo de Water Wells. Deja siempre 2 tragos para beber.", "It also works within 4 m of a Water Wells well. It always leaves 2 drinks in it.", "放在 Water Wells 水井 4 米内也能用，始终留下 2 份饮用水。"));
                 P(T("Depósito", "Tank"), T("A menos de 16 m de los aspersores. Guarda 120 riegos.", "Within 16 m of the sprinklers. Holds 120 waterings."));
                 P(T("Aspersor", "Sprinkler"), T("Moja las parcelas que tenga a menos de 6 m.", "Waters every plot within 6 m."));
-                P(T("Control de riego", "Irrigation control"), T($"Con él, los aspersores a menos de 16 m riegan solo cuando hace falta. [{s}] cambia cuándo.", $"With it, sprinklers within 16 m only run when needed. [{s}] changes when."));
+                P(T("Control de riego", "Irrigation control"), (Chino
+                ? $"有了它，16 米内的洒水器只在需要时启动。[{s}] 更改时机。"
+                : T($"Con él, los aspersores a menos de 16 m riegan solo cuando hace falta. [{s}] cambia cuándo.", $"With it, sprinklers within 16 m only run when needed. [{s}] changes when.")));
                 P(T("Panel solar", "Solar panel"), T("Con el panel en la mano, mira al suelo y haz clic. [Q] y [R] lo giran. Una batería de carrito de golf a su lado da corriente de noche.", "With the panel in hand, look at the ground and click. [Q] and [R] rotate it. A golf cart battery next to it gives power at night."), 634);
                 P(T("Cable", "Wire"), T("Con el cable en la mano, acércate: clic en la caja negra del panel y clic en la toma del aparato: la cajita gris con cobre. De ahí puede seguir a otro.", "With the wire in hand, stand close: click the panel's black box, then the device's socket: the small grey box with copper. From there you can go on to another."), 418);
                 P(T("Encender y apagar", "Switch on and off"), T("Cada aparato tiene interruptor: acércate y sostén [E]. Si no anda, su letrero dice por qué.", "Every device has a switch: get close and hold [E]. If it isn't running, its label says why."));
@@ -149,7 +163,9 @@ public partial class Bolsa
         Clase.Bomba => T("Sube agua del río al depósito.", "Moves river water to the tank."),
         Clase.Control => T("Riega solo cuando hace falta.", "Only waters when needed."),
         Clase.Invernadero => T("9 parcelas en primavera todo el año.", "9 plots, spring all year round."),
-        Clase.Silo => T($"Guarda {Motor.CabeSilo} frutos sin dañarse.", $"Keeps {Motor.CabeSilo} crops fresh."),
+        Clase.Silo => (Chino
+            ? $"保存 {Motor.CabeSilo} 件作物，不会变质。"
+            : T($"Guarda {Motor.CabeSilo} frutos sin dañarse.", $"Keeps {Motor.CabeSilo} crops fresh.")),
         Clase.Secadero => T("Hace verdura seca para llevar.", "Makes dried food to carry."),
         Clase.Semillero => T("Semillas para todos los jugadores.", "Seeds for every player."),
         _ => T("Cosecha a 6 m y guarda en el silo.", "Harvests within 6 m into the silo.")

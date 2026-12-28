@@ -96,7 +96,7 @@ tools/             Python: 3D models, coats, skins and sounds
 docs/              technical challenges and screenshots
 ```
 
-Each mod stands alone: it has its own project, page and settings, and does not need the others, except Advanced Farming, which uses Extra Mat. In-game text follows the game's language, English or Spanish. Code comments are in Spanish.
+Each mod stands alone: it has its own project, page and settings, and does not need the others, except Advanced Farming, which uses Extra Mat. In-game text follows the game's language, English or Spanish (Advanced Farming also in Chinese). Code comments are in Spanish.
 
 ## Building
 
