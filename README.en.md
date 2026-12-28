@@ -9,10 +9,10 @@
   <img src="https://img.shields.io/badge/Unity-HDRP%20·%20IL2CPP-000000?style=flat-square&logo=unity&logoColor=white" alt="Unity HDRP and IL2CPP">
   <img src="https://img.shields.io/badge/Harmony-runtime%20patching-f5a623?style=flat-square" alt="Harmony">
   <img src="https://img.shields.io/badge/Python-NumPy%20·%20Blender-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/mods-17-2ea44f?style=flat-square" alt="17 mods">
+  <img src="https://img.shields.io/badge/mods-18-2ea44f?style=flat-square" alt="18 mods">
 </p>
 
-Seventeen mods for **Sons Of The Forest**, a co-op survival game built with Unity. They add a full farm, blood moons with bosses, contracts across the island, machines that follow rules, extreme weather, a horse two players can ride, a dog that brings your arrows back, 65 weapon skins, a shot curve that is accurate to within centimeters, rescue alerts, and several information panels.
+Eighteen mods for **Sons Of The Forest**, a co-op survival game built with Unity. They add a full farm, blood moons with bosses, contracts across the island, machines that follow rules, extreme weather, a horse two players can ride, a dog that brings your arrows back, 65 weapon skins, a shot curve that is accurate to within centimeters, rescue alerts, and several information panels.
 
 The game has no official modding tools and its source code is not public. Each mod hooks into the running game, brings its own models and textures, and syncs between players.
 
@@ -47,6 +47,7 @@ The game has no official modding tools and its source code is not public. Each m
   <tr>
     <td valign="top"><a href="src/ExtraMat/README.en.md"><img src="docs/img/ExtraMat/1_cover.jpg" alt="Extra Mat"></a><br><b><a href="src/ExtraMat/README.en.md">Extra Mat</a></b><br>Extra mats in the backpack for items from other mods. Includes a guide and an example for modders.</td>
     <td valign="top"><a href="src/GroundMist/README.en.md"><img src="docs/img/GroundMist/1_cover.jpg" alt="Ground Mist"></a><br><b><a href="src/GroundMist/README.en.md">Ground Mist</a></b><br>Low mist that parts with the wind, footsteps and animals, for 1 to 3 FPS.</td>
+    <td valign="top"><a href="src/Tarzan/README.en.md"><img src="docs/img/Tarzan/1_cover.jpg" alt="Tarzan"></a><br><b><a href="src/Tarzan/README.en.md">Tarzan</a></b><br>Climb any tree and leap from trunk to trunk: a standing forest as fast transport.</td>
   </tr>
 </table>
 
@@ -89,7 +90,7 @@ src/
   PhotoMode/  EnemyHealthBars/  ProgressTree/  WorldStats/
   RescueAlert/  MinerHelmet/  ExtraMat/
   Agricultura/  NocheRoja/  Expediciones/  Ingenieria/  ClimaExtremo/
-  GroundMist/
+  GroundMist/  Tarzan/
   Common/          what the mods share: language, settings, network, blueprints, windows and models
 tools/             Python: 3D models, coats, skins and sounds
 docs/              technical challenges and screenshots
@@ -109,7 +110,7 @@ The repository contains no game files, 3D models, textures or sounds. It builds,
 
 ## Status
 
-- Sixteen mods are approved and available on [sotf-mods.com](https://sotf-mods.com). Ground Mist is under review.
+- Seventeen mods are approved and available on [sotf-mods.com](https://sotf-mods.com). Tarzan is the newest and comes next.
 - Tested in the game. The five newest were rehearsed in a session between two copies of the game on one PC; with more players, and for the other mods, the network code was rehearsed with simulated players.
 - Dedicated servers are not supported yet.
 
