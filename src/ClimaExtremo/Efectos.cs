@@ -42,6 +42,8 @@ internal static class Efectos
         Callar();
         A = new Aire { Ver = Aire.VeLejos };
         _marY.Clear();
+        _fuegos = null;
+        _sopla = 0;
         _sed = -1;
         Techo = Adentro = false;
         Afuera = 1;
@@ -118,8 +120,27 @@ internal static class Efectos
         if (Afuera != f)
             Afuera = Mathf.MoveTowards(Afuera, f, Time.deltaTime * .7f);
         Niebla(Mathf.Exp(Mathf.Lerp(Mathf.Log(Aire.VeLejos), Mathf.Log(A.Ver), Afuera)));
-        if (A.Viento > .45f || A.Nieve > .3f)
-            Empujon();
+    }
+
+    /// <summary>En el paso de la física: la cámara del juego se calcula con ese paso, y empujar en cada cuadro la hacía temblar.</summary>
+    internal static void Fisico()
+    {
+        if (Clima.Activo && LocalPlayer.Transform != null && (A.Viento > .45f || A.Nieve > .3f))
+            try
+            {
+                Empujon();
+            }
+            catch (Exception ex)
+            {
+                var x = ex.ToString();
+                if (x != _roto)
+                {
+                    _roto = x;
+                    RLog.Error("[Clima] " + x);
+                }
+            }
+        else
+            _sopla = 0;
     }
 
     // ---------- techo ----------
@@ -155,7 +176,9 @@ internal static class Efectos
         WindManager.SetAndLockIntensity(v);
     }
 
-    private static float _rafaga, _proxRafaga;
+    private static float _rafaga, _sopla, _proxRafaga;
+    internal static float Racha =>
+    _sopla;
 
     internal static Vector3 Sopla
     {
@@ -177,13 +200,14 @@ internal static class Efectos
         var f = LocalPlayer.FpCharacter;
         if (rb == null || f == null || rb.isKinematic || LocalPlayer.IsInInventory)
             return;
-        float t = Time.time, dt = Time.deltaTime;
+        float t = Time.time, dt = Time.fixedDeltaTime;
         if (t > _proxRafaga)
         {
             _proxRafaga = t + UnityEngine.Random.Range(1.6f, 4.5f);
             _rafaga = UnityEngine.Random.Range(.25f, 1f);
         }
-        float r = _rafaga * Mathf.Clamp01((_proxRafaga - t) * .8f);
+        _sopla = Mathf.MoveTowards(_sopla, _rafaga * Mathf.Clamp01((_proxRafaga - t) * .8f), dt * 1.3f);
+        float r = _sopla;
         var v = rb.velocity;
         v.y = 0;
         bool anda = v.sqrMagnitude > .6f;
@@ -254,6 +278,9 @@ internal static class Efectos
     /// <summary>La línea de la nieve baja hasta la costa y vuelve a subir.</summary>
     private static void Nieve(float n)
     {
+#if PRUEBA
+        if (Medir.SinNieve) return;
+#endif
         var s = SnowHeightManager.Instance;
         if (s == null)
             return;
@@ -292,12 +319,12 @@ internal static class Efectos
         float t = Time.unscaledTime;
         if (m == _marPuesto && (m == 0 || t < _proxMar))
             return;
-        if (_marY.Count == 0 || t > _proxMar)
+        if (_marY.Count == 0)
+            Mares();
+        if (t > _proxMar)
         {
             _proxMar = t + 10f;
-            foreach (var o in UnityEngine.Object.FindObjectsOfType<Crest.OceanRenderer>())
-                if (!_marY.ContainsKey(o.GetInstanceID()))
-                    _marY[o.GetInstanceID()] = (o, o.transform.position.y);
+            Mio(Crest.OceanRenderer.Instance);
         }
         _marPuesto = m;
         foreach (var (o, y) in _marY.Values)
@@ -312,6 +339,18 @@ internal static class Efectos
             o._hasCachedSeaLevel = false;
         }
         Sons.Physics.WaterLevelSensor._cachedOceanSeaLevel = float.NaN;
+    }
+
+    private static void Mio(Crest.OceanRenderer o)
+    {
+        if (o != null && !_marY.ContainsKey(o.GetInstanceID()))
+            _marY[o.GetInstanceID()] = (o, o.transform.position.y);
+    }
+
+    private static void Mares()
+    {
+        foreach (var o in UnityEngine.Object.FindObjectsOfType<Crest.OceanRenderer>())
+            Mio(o);
     }
 
     internal static float NivelDelMar
@@ -455,9 +494,12 @@ internal static class Efectos
         if (!sopla && _marPuesto < .3f)
             return;
         float mar = NivelDelMar;
-        foreach (var f in UnityEngine.Object.FindObjectsOfType<Construction.CookingFireNew>())
+        if (_fuegos == null)
+            Anotar();
+        _fuegos.RemoveAll(f => f == null);
+        foreach (var f in _fuegos)
         {
-            if (f == null || !f.IsLit || f._infinitePutOut)
+            if (!f.IsLit || !f.gameObject.activeInHierarchy || f._infinitePutOut)
                 continue;
             var p = f.transform.position;
             if (p.y < mar - .1f && p.y > mar - 12f || sopla && UnityEngine.Random.value < .5f && !BajoTecho(p))
@@ -468,6 +510,35 @@ internal static class Efectos
         }
     }
 
+    private static List<Construction.CookingFireNew> _fuegos;
+    private static bool _parcheF;
+
+    /// <summary>Buscar las fogatas por todo el mundo congela el juego unos 60 ms: se hace una vez al cargar y después cada una se anota al aparecer.</summary>
+    internal static void Anotar()
+    {
+        if (!_parcheF)
+        {
+            _parcheF = true;
+            var h = new HarmonyLib.Harmony("climaextremo.fuegos"); /* el juego deja el componente apagado: OnEnable no avisa */ foreach (var n in new[] { "Awake", "SetLitStatus" })
+                h.Patch(HarmonyLib.AccessTools.Method(typeof(Construction.CookingFireNew), n), postfix: new HarmonyLib.HarmonyMethod(typeof(Efectos), nameof(FuegoNuevo)));
+        }
+        _fuegos = new();
+        foreach (var f in UnityEngine.Object.FindObjectsOfType<Construction.CookingFireNew>())
+            _fuegos.Add(f);
+        if (_marY.Count == 0)
+            Mares();
+    }
+
+    public static void FuegoNuevo(Construction.CookingFireNew __instance)
+    {
+        if (_fuegos != null && !_fuegos.Exists(f => f != null && f.Pointer == __instance.Pointer))
+            _fuegos.Add(__instance);
+    }
+
+    internal static int Mareas =>
+        _marY.Count;
+    internal static int Fuegos =>
+    _fuegos?.Count ?? -1;
     internal static int Apagadas;
 
     // ---------- sonido ----------

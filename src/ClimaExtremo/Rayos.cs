@@ -216,12 +216,26 @@ internal static class Rayos
     }
 
     // ---------- árboles ----------
+    /// <summary>Lo que hay alrededor de un punto. Buscarlo por todo el mundo congela el juego unos 60 ms.</summary>
+    internal static List<C> Cerca<C>(Vector3 q, float r) where C : Component
+    {
+        var l = new List<C>();
+        var ya = new HashSet<IntPtr>();
+        foreach (var c in Physics.OverlapSphere(q, r, ~LayerMask.GetMask("Terrain"), QueryTriggerInteraction.Collide))
+        {
+            var x = c.GetComponentInParent<C>();
+            if (x != null && ya.Add(x.Pointer))
+                l.Add(x);
+        }
+        return l;
+    }
+
     /// <summary>El árbol en pie más cercano a un punto, a más de «lejos» de cualquier jugador y, si se pide, sin nada construido alrededor.</summary>
     private static TreeSwapper Arbol(Vector3 q, float radio, float lejos, float libre)
     {
         TreeSwapper m = null;
         float d = radio * radio;
-        foreach (var t in UnityEngine.Object.FindObjectsOfType<TreeSwapper>())
+        foreach (var t in Cerca<TreeSwapper>(q, radio + 3f))
         {
             if (t == null || t._isSwapped || !t.isActiveAndEnabled)
                 continue;
@@ -306,7 +320,7 @@ internal static class Rayos
         if ((q - LocalPlayer.Transform.position).sqrMagnitude > 130f * 130f)
             return;
         int n = 0;
-        foreach (var b in UnityEngine.Object.FindObjectsOfType<BurnableFoliage>())
+        foreach (var b in Cerca<BurnableFoliage>(q, r + 3f))
         {
             if (b == null || b.IsBurning)
                 continue;

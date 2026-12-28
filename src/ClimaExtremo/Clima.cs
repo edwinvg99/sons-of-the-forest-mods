@@ -293,13 +293,23 @@ internal static class Clima
         float t = Time.unscaledTime;
         try
         {
-            Red.Paso();
-            Vista.Paso(t);
-            Efectos.Cuadro();
-            Rayos.Paso(t);
-            Tension.Paso(t);
-            if (t < _prox)
-                return;
+
+#if PRUEBA
+            Medir.R.Restart();
+            try
+            {
+#endif
+                Red.Paso();
+                Vista.Paso(t);
+                Efectos.Cuadro();
+                Rayos.Paso(t);
+                Tension.Paso(t);
+#if PRUEBA
+            }
+            finally { Medir.Gasto = Medir.R.Elapsed.TotalMilliseconds; }
+            if (Medir.SinTurno) return;
+#endif
+            if (t < _prox) return;
             _prox = t + .5f;
             double h = Hora();
             if (Mando)
@@ -340,9 +350,14 @@ internal static class Clima
             Quiere.Mar = Mathf.Min(Quiere.Mar, MarMaximo);
             double dh = _antes < 0 ? 0 : Math.Clamp(h - _antes, 0, .25);
             _antes = h;
+#if PRUEBA
+            Medir.R.Restart();
+#endif
             Efectos.Turno(h, dh);
-            if (Mando)
-                Rayos.Turno(dh);
+#if PRUEBA
+            Medir.GastoTurno = Medir.R.Elapsed.TotalMilliseconds;
+#endif
+            if (Mando) Rayos.Turno(dh);
             Compartir();
         }
         catch (Exception ex)

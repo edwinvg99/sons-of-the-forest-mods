@@ -20,9 +20,11 @@ public class ClimaExtremoMod : SonsMod
             Ordenes.Paso("ClimaExtremo", a => Oye(a) || Prueba.Orden(a) || Ensayo.Orden(a));
             Reloj.Mide("paso", Clima.Paso);
         };
+        OnGUICallback = Medir.Cuadro;
 #else
         OnUpdateCallback = Clima.Paso;
 #endif
+        OnFixedUpdateCallback = Efectos.Fisico;
     }
 #if PRUEBA
     private static bool Oye(string[] a)
@@ -71,7 +73,19 @@ public class ClimaExtremoMod : SonsMod
         }
     }
 
-    protected override void OnGameStart() => Clima.Empezar();
+    protected override void OnGameStart()
+    {
+        Clima.Empezar();
+        if (Clima.Activo)
+            try
+            {
+                Efectos.Anotar();
+            }
+            catch (Exception ex)
+            {
+                RLog.Warning("[Clima] fogatas: " + ex.Message);
+            }
+    }
 }
 #if PRUEBA
 internal static class Prueba
@@ -80,6 +94,7 @@ internal static class Prueba
 
     internal static bool Orden(string[] a)
     {
+        if (Medir.Orden(a)) return true;
         var y = LocalPlayer.Transform;
         switch (a[0])
         {
