@@ -144,8 +144,10 @@ internal static partial class Ventana
         if (anda && en != null)
         {
             int s = Mathf.Max(1, Mathf.CeilToInt((1 - _av) * en.Seg)), mas = en.Entra.Min(e => Hay(a, e.Id) / e.N) - 1;
-            return ($"{Verbo(a.Tipo)}: {(en.Sale[0].N > 1 ? en.Sale[0].N + " × " : "")}{Nom(en, l)}", T($"Sale en {s} s", $"Done in {s} s") + (mas > 0
-            ? T($"  ·  después hace {mas} más", $"  ·  then {mas} more")
+            return ($"{Verbo(a.Tipo)}: {(en.Sale[0].N > 1 ? en.Sale[0].N + " × " : "")}{Nom(en, l)}", (Comun.Idioma.Chino ? $"{s} 秒后完成" : T($"Sale en {s} s", $"Done in {s} s")) + (mas > 0
+            ? (Comun.Idioma.Chino
+            ? $"  ·  之后还有 {mas} 个"
+            : T($"  ·  después hace {mas} más", $"  ·  then {mas} more"))
             : T("  ·  es la última con lo que tiene", "  ·  last one with what it has")), Hace);
         }
         if (!Dentro(a, r))
@@ -154,8 +156,12 @@ internal static partial class Ventana
             int Le(int id, int pide) => pide - Hay(a, id) - (si ? 0 : Tengo(id));
             var s = string.Join(", ", r.Entra.Where(e => Le(e.Id, e.N) > 0).Select(e => $"{Le(e.Id, e.N)} × {Modelos.Nombre(e.Id)}"));
             return ((si ? T("Échale ", "Add ") : T("Te falta conseguir ", "You still need ")) + s, si
-            ? T($"Ya lo llevas en la mochila. Con eso hace: {n}.", $"You are carrying it. With that it makes: {n}.")
-            : T($"Para hacer: {n}. Lo que falta sale en rosado.", $"To make: {n}. What is missing shows in pink."), si ? Pone : Falta);
+            ? (Comun.Idioma.Chino
+            ? $"你已携带。可制作：{n}。"
+            : T($"Ya lo llevas en la mochila. Con eso hace: {n}.", $"You are carrying it. With that it makes: {n}."))
+            : (Comun.Idioma.Chino
+            ? $"要制作：{n}。缺少的以粉色显示。"
+            : T($"Para hacer: {n}. Lo que falta sale en rosado.", $"To make: {n}. What is missing shows in pink.")), si ? Pone : Falta);
         }
         return (T("No tiene corriente", "It has no power"), SinLuz(a), Falta);
     }
@@ -307,11 +313,11 @@ internal static partial class Ventana
             var (id, n) = x.Entra[i];
             int hay = Hay(a, id), ll = Tengo(id), pon = Entra_(a, id, hay < n ? n - hay : n);
             var f = new Rect(z.x, z.y + i * h, z.width, h - 6);
-            int k = Material(f, Icon(id), Modelos.Nombre(id), hay, n, ll, ll > 0 ? T($"en tu mochila: {ll}", $"in your backpack: {ll}")
+            int k = Material(f, Icon(id), Modelos.Nombre(id), hay, n, ll, ll > 0 ? (Comun.Idioma.Chino ? $"背包中：{ll}" : T($"en tu mochila: {ll}", $"in your backpack: {ll}"))
             : hay >= n ? T("completo", "complete")
-            : T("no llevas: consíguelo", "none on you: find some"), pon > 0 ? T($"Echar {pon}", $"Add {pon}")
+            : T("no llevas: consíguelo", "none on you: find some"), pon > 0 ? (Comun.Idioma.Chino ? $"加入 {pon}" : T($"Echar {pon}", $"Add {pon}"))
             : hay >= n ? T("Listo", "Ready")
-            : T("Falta", "Missing"), pon > 0, hay > 0 ? T($"Sacar {hay}", $"Take {hay}") : null);
+            : T("Falta", "Missing"), pon > 0, hay > 0 ? (Comun.Idioma.Chino ? $"拿取 {hay}" : T($"Sacar {hay}", $"Take {hay}")) : null);
             if (k == 1)
                 Echar_(a, id, pon, f);
             else if (k == 2)
@@ -374,8 +380,12 @@ internal static partial class Ventana
         Di(new Rect(z.x, y, z.width, 42), anda ? $"{Mathf.FloorToInt(_av * 100)} %" : "—", Enorme, anda ? Hace : Tenue);
         Flecha(new Rect(z.x + 24, y + 44, z.width - 48, 46), anda ? _av : 0, Hace, anda);
         Di(new Rect(z.x, y + 94, z.width, 20), anda
-        ? T($"sale en {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} s", $"done in {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} s")
-        : T($"tarda {(tal ? Motor.SegTaladro : m.Seg):F0} s", $"takes {(tal ? Motor.SegTaladro : m.Seg):F0} s"), ChicoC, Tenue);
+        ? (Comun.Idioma.Chino
+        ? $"{Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} 秒后完成"
+        : T($"sale en {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} s", $"done in {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} s"))
+        : (Comun.Idioma.Chino
+        ? $"需要 {(tal ? Motor.SegTaladro : m.Seg):F0} 秒"
+        : T($"tarda {(tal ? Motor.SegTaladro : m.Seg):F0} s", $"takes {(tal ? Motor.SegTaladro : m.Seg):F0} s")), ChicoC, Tenue);
     }
 
     private static void Tomar_(Aparato a, int id, int n, Rect de)
@@ -393,7 +403,9 @@ internal static partial class Ventana
         if (n <= 0)
         {
             Ruidos.Golpe("falta", .8f);
-            Dice(T($"No te cabe más {Modelos.Nombre(id).ToLower()} en la mochila", $"Your backpack cannot hold more {Modelos.Nombre(id).ToLower()}"));
+            Dice((Comun.Idioma.Chino
+            ? $"你的背包装不下更多{Modelos.Nombre(id)}"
+            : T($"No te cabe más {Modelos.Nombre(id).ToLower()} en la mochila", $"Your backpack cannot hold more {Modelos.Nombre(id).ToLower()}")));
             return;
         }
         _espera = 0;
@@ -446,7 +458,7 @@ internal static partial class Ventana
         Flecha_(new Rect(z.x + z.width / 2 - 13, y - 126, 26, 26), hay);
         Mochila(new Rect(z.x + z.width / 2 - 32, y - 96, 64, 86), id == 0 || l.Count > 1
         ? T("tu mochila", "your backpack")
-        : T($"llevas {Tengo(id)}", $"you have {Tengo(id)}"), hay);
+        : (Comun.Idioma.Chino ? $"你有 {Tengo(id)}" : T($"llevas {Tengo(id)}", $"you have {Tengo(id)}")), hay);
         if (Grande(new Rect(z.x - 4, y, z.width + 8, 44), hay ? T("A mi mochila", "Take it") : T("Nada todavía", "Nothing yet"), Tuyo, hay))
             foreach (var (k, n) in l) Tomar_(a, k, n, _rSale);
     }
@@ -473,7 +485,11 @@ internal static partial class Ventana
             Alternar(a);
         }
         bool red = Inge.M.Redes.TryGetValue(a.Red, out var q) && a.Red != 0;
-        Di(new Rect(r.x + 200, r.y, 560, r.height), T($"Gasta {Motor.Gasta(a.Tipo):F0} W", $"Uses {Motor.Gasta(a.Tipo):F0} W") + (red ? T($"   ·   la red da {q.Da:F0} W y se usan {q.Pide:F0} W", $"   ·   the network gives {q.Da:F0} W, {q.Pide:F0} W used")
+        Di(new Rect(r.x + 200, r.y, 560, r.height), (Comun.Idioma.Chino
+        ? $"耗电 {Motor.Gasta(a.Tipo):F0} W"
+        : T($"Gasta {Motor.Gasta(a.Tipo):F0} W", $"Uses {Motor.Gasta(a.Tipo):F0} W")) + (red ? (Comun.Idioma.Chino
+        ? $"   ·   电网供电 {q.Da:F0} W，用电 {q.Pide:F0} W"
+        : T($"   ·   la red da {q.Da:F0} W y se usan {q.Pide:F0} W", $"   ·   the network gives {q.Da:F0} W, {q.Pide:F0} W used"))
         : a.Red == 0 ? T("   ·   no está conectada a ninguna red", "   ·   not connected to any network")
         : ""), Texto, a.Red == 0 || red && q.Falta ? Falta : Tenue);
         float x = r.xMax - 6 - 5 * 36;

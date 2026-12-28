@@ -34,7 +34,7 @@ Only you need it. Each player has their own tree, and it also works when you joi
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.4.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

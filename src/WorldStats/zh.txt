@@ -1,0 +1,161 @@
+How to use it	使用方法
+Open and close the panel	打开和关闭面板
+What it shows	显示内容
+Kills, living enemies, caves, how angry the cannibals are, every player, the world, Kelvin and Virginia.	击杀、存活敌人、洞穴、食人族的愤怒程度、每位玩家、世界、凯尔文和弗吉尼亚。
+It changes nothing	不改变任何内容
+It only reads the numbers the game already keeps.	只读取游戏已有的数据。
+Day 	天数 
+Spring	春季
+Summer	夏季
+Fall	秋季
+Winter	冬季
+Snowing	下雪
+No rain	无雨
+Light rain	小雨
+Heavy rain	大雨
+Raining	下雨
+Hard	困难
+Hard Survival	困难生存
+Peaceful	和平
+Creative	创造
+Custom	自定义
+Enemies	敌人
+None	无
+Enemy health	敌人生命
+Low	低
+High	高
+Enemy damage	敌人伤害
+Enemy aggression	敌人攻击性
+Day length	昼夜长度
+Short	短
+Long	长
+Realistic	真实
+Luxury Bunker	豪华地堡
+Bunker A, maintenance	地堡 A（维护）
+Bunker B, maintenance	地堡 B（维护）
+Bunker C, maintenance	地堡 C（维护）
+Entertainment Bunker	娱乐地堡
+Food Bunker	食物地堡
+Residential Bunker	住宅地堡
+Bunker 	地堡
+Cave 	洞穴
+On the surface	在地表
+In a cave	在洞穴中
+In Cave 	在洞穴
+In a bunker	在地堡中
+In Bunker 	在地堡
+In the 	在
+In the golf cart	在高尔夫球车上
+Gliding	滑翔中
+Underwater	在水下
+In the water	在水中
+Rabbit	兔子
+Squirrel	松鼠
+Sea turtle	海龟
+Shark	鲨鱼
+Seagull	海鸥
+Eagle	老鹰
+Duck	鸭子
+Moose	驼鹿
+Salmon	鲑鱼
+Bat	蝙蝠
+Deer	鹿
+Bluebird	蓝鸲
+Hummingbird	蜂鸟
+Land turtle	陆龟
+Raccoon	浣熊
+Skunk	臭鼬
+Muddy male	泥人（男）
+Muddy female	泥人（女）
+Heavy male	壮汉
+Fat male	胖子（男）
+Fat female	胖子（女）
+Painted male	彩绘者（男）
+Painted female	彩绘者（女）
+Gold mask	金面具
+Faceless	无面者
+Fingers	手指怪
+Mutant baby	变异婴儿
+Twins	双胞胎
+Mr. Puffy	Puffy 先生
+Miss Puffy	Puffy 小姐
+Demon	恶魔
+Demon boss	恶魔首领
+Puffy boss (male)	Puffy 首领（男）
+Puffy boss (female)	Puffy 首领（女）
+Final boss	最终首领
+Creepy Virginia	诡异弗吉尼亚
+World Stats	世界统计
+World stats enabled	启用世界统计
+Panel with the data of the world, the players and the kills.	显示世界、玩家和击杀数据的面板。
+Panel key	面板按键
+Opens and closes the stats panel.	打开和关闭统计面板。
+day	白天
+night	夜晚
+Difficulty: 	难度：
+WORLD	世界
+Season	季节
+Locked	已锁定
+in 1 day	1 天后
+Temperature outside	室外温度
+Weather	天气
+Waiting for the host's data. The host needs this mod.	正在等待主机的数据。主机需要安装此模组。
+Trees cut	砍伐的树木
+CANNIBALS	食人族
+Maxed out	已达最高
+Very angry	非常愤怒
+Angry	愤怒
+Annoyed	恼怒
+Calm	平静
+Anger at you	对你的愤怒
+Days survived	存活天数
+Cannibals killed	击杀的食人族
+Entering their villages	进入他们的村庄
+Armor they wear	他们穿的护甲
+Times seen in their villages	在他们村庄中被看到的次数
+Last time they saw you	他们上次看到你
+COMPANIONS	同伴
+ · very wary	 · 非常戒备
+ · wary	 · 戒备
+ · trusts you	 · 信任你
+ · trusts you a lot	 · 非常信任你
+Alive	存活
+Dead	死亡
+No data	无数据
+just now	刚刚
+When another player with this mod joins, their stats show up here too.	当其他安装此模组的玩家加入时，他们的统计也会显示在这里。
+You	你
+Player	玩家
+you	你
+Waiting for their data. They need this mod too.	正在等待他们的数据。他们也需要安装此模组。
+Down	倒下
+Cold and sick	寒冷且生病
+Sick	生病
+Cold	寒冷
+Health	生命
+Energy	精力
+Food	食物
+Water	水
+Rest	休息
+Strength level	力量等级
+to next	到下一级
+Armor pieces	护甲件数
+Items consumed	消耗的物品
+Most consumed	消耗最多
+Items crafted	制作的物品
+Kills	击杀
+Caves & bunkers	洞穴与地堡
+Waiting for the host's data.	正在等待主机的数据。
+Today	今天
+Deadliest day	击杀最多的一天
+Average per day	每日平均
+None yet.	还没有。
+Left on the whole island.	全岛剩余。
+None.	无。
+Inhabited villages	有人居住的村庄
+of	/
+Cannibals in villages	村庄中的食人族
+Enemies left inside	里面剩余的敌人
+Empty	空
+Cannibals	食人族
+Mutants	变种人

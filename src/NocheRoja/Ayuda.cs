@@ -44,7 +44,7 @@ internal static class Ayuda
         int q = Juego.Faltan;
         string s = q == 1
         ? T("Sale mañana en la noche.", "It rises tomorrow night.")
-        : T($"Faltan {q} noches.", $"{q} nights to go.");
+        : (Comun.Idioma.Chino ? $"还有 {q} 个夜晚。" : T($"Faltan {q} noches.", $"{q} nights to go."));
         return Juego.Mando
         ? s
         : s + T(" Empezarla ya solo lo puede hacer quien aloja.", " Only the host can start it right away.");
@@ -75,7 +75,9 @@ internal static class Ayuda
             case 2:
                 p.P(T("Círculos en el suelo", "Circles on the ground"), T("El aro rojo a rayas avisa: sal antes de que se llene. Si te quemas o te envenenas, se ponen rojos los bordes de la pantalla.", "The striped red ring is a warning: get out before it fills. When you are burned or poisoned, the edges of the screen turn red."));
                 foreach (var j in _jefes)
-                    p.P(Textos.De(j), Textos.Poder(j) + T($" Deja: {Textos.Reliquia(j)}, para el encanto de {Textos.De(Motor.De(j)).ToLower()}.", $" Drops: {Textos.Reliquia(j)}, for the {Textos.De(Motor.De(j)).ToLower()} enchantment."));
+                    p.P(Textos.De(j), Textos.Poder(j) + (Comun.Idioma.Chino
+                    ? $" 掉落：{Textos.Reliquia(j)}，用于{Textos.De(Motor.De(j))}附魔。"
+                    : T($" Deja: {Textos.Reliquia(j)}, para el encanto de {Textos.De(Motor.De(j)).ToLower()}.", $" Drops: {Textos.Reliquia(j)}, for the {Textos.De(Motor.De(j)).ToLower()} enchantment.")));
                 break;
             case 3:
                 p.P(T("Altar de sangre", "Blood altar"), T("Aquí se encantan las armas. Está en el libro de planos, pestañas azules y moradas del final.", "This is where weapons are enchanted. In the blueprint book, blue and purple tabs at the end."), 0, null, -1, ManualPlanos.Cuesta(Obra.Id));
@@ -83,21 +85,29 @@ internal static class Ayuda
                 p.P(T("Qué cuesta", "What it costs"), string.Join("   ", Enumerable.Range(1, 3).Select(n =>
                 {
                     var c = Motor.Cuesta(n);
-                    return T($"Nivel {n}: {c.Almas} almas y {c.Reliquias} {(c.Reliquias == 1 ? "reliquia" : "reliquias")}.", $"Level {n}: {c.Almas} souls and {c.Reliquias} {(c.Reliquias == 1 ? "relic" : "relics")}.");
+                    return (Comun.Idioma.Chino
+    ? $"{n} 级：{c.Almas} 灵魂和 {c.Reliquias} 个圣物。"
+    : T($"Nivel {n}: {c.Almas} almas y {c.Reliquias} {(c.Reliquias == 1 ? "reliquia" : "reliquias")}.", $"Level {n}: {c.Almas} souls and {c.Reliquias} {(c.Reliquias == 1 ? "relic" : "relics")}."));
                 })) + " " + T("Las almas salen de los enemigos de estas peleas y las reliquias, de los jefes.", "Souls come from the enemies in these fights, and relics from the bosses."));
                 foreach (var j in _jefes)
                 {
                     var x = Motor.De(j);
-                    p.P(Textos.De(x), string.Join("   ", Enumerable.Range(1, 3).Select(n => $"{n}: {Textos.Hace(x, n)}.")) + T($" Usa la reliquia {Textos.Reliquia(j)}.", $" Uses the {Textos.Reliquia(j)} relic."));
+                    p.P(Textos.De(x), string.Join("   ", Enumerable.Range(1, 3).Select(n => $"{n}: {Textos.Hace(x, n)}.")) + (Comun.Idioma.Chino
+                    ? $" 使用{Textos.Reliquia(j)}圣物。"
+                    : T($" Usa la reliquia {Textos.Reliquia(j)}.", $" Uses the {Textos.Reliquia(j)} relic.")));
                 }
                 break;
             default:
-                p.P(T("Reforzar un arma", "Reinforcing a weapon"), string.Join("   ", Enumerable.Range(1, Motor.Refuerzos).Select(n => T($"Nivel {n}: +{(Motor.Refuerzo(n) - 1) * 100:0} % de daño por {Motor.CuestaRefuerzo(n)} almas.", $"Level {n}: +{(Motor.Refuerzo(n) - 1) * 100:0}% damage for {Motor.CuestaRefuerzo(n)} souls."))) + " " + T("Solo gasta almas y se suma al encanto. Se hace en la hoja «Armas», junto al altar.", "It only uses souls and stacks with the enchantment. Do it on the Weapons page, next to the altar."), 0, k);
-                p.P(T("Cambiar almas por reliquias", "Trading souls for relics"), T($"En la hoja «Tienda», {Motor.PrecioReliquia} almas dan la reliquia que elijas.", $"On the Shop page, {Motor.PrecioReliquia} souls buy the relic you choose."), 0, k);
+                p.P(T("Reforzar un arma", "Reinforcing a weapon"), string.Join("   ", Enumerable.Range(1, Motor.Refuerzos).Select(n => (Comun.Idioma.Chino
+                    ? $"{n} 级：花费 {Motor.CuestaRefuerzo(n)} 灵魂，伤害 +{(Motor.Refuerzo(n) - 1) * 100:0}%。"
+                    : T($"Nivel {n}: +{(Motor.Refuerzo(n) - 1) * 100:0} % de daño por {Motor.CuestaRefuerzo(n)} almas.", $"Level {n}: +{(Motor.Refuerzo(n) - 1) * 100:0}% damage for {Motor.CuestaRefuerzo(n)} souls.")))) + " " + T("Solo gasta almas y se suma al encanto. Se hace en la hoja «Armas», junto al altar.", "It only uses souls and stacks with the enchantment. Do it on the Weapons page, next to the altar."), 0, k);
+                p.P(T("Cambiar almas por reliquias", "Trading souls for relics"), (Comun.Idioma.Chino
+                    ? $"在商店页，{Motor.PrecioReliquia} 灵魂可购买你选择的圣物。"
+                    : T($"En la hoja «Tienda», {Motor.PrecioReliquia} almas dan la reliquia que elijas.", $"On the Shop page, {Motor.PrecioReliquia} souls buy the relic you choose.")), 0, k);
                 p.P(T("Comprar cosas", "Buying supplies"), T("Hay munición, medicinas, explosivos y materiales. Solo se vende lo que te cabe en la mochila.", "Ammo, medicine, explosives and materials. It only sells what fits in your backpack."));
                 foreach (var a in Motor.Tienda)
                     if (Juego.Existe(a.Id))
-                        p.P($"{Modelos.Nombre(a.Id)} ×{a.N}", T($"{a.Precio} almas.", $"{a.Precio} souls."), a.Id);
+                        p.P($"{Modelos.Nombre(a.Id)} ×{a.N}", (Comun.Idioma.Chino ? $"{a.Precio} 灵魂。" : T($"{a.Precio} almas.", $"{a.Precio} souls.")), a.Id);
                 break;
         }
     }

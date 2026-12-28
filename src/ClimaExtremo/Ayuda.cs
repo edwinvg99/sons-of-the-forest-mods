@@ -41,7 +41,9 @@ internal static class Ayuda
         var e = Clima.Ahora;
         double h = Clima.Hora();
         if (e != null)
-            return T($"Ahora: {Textos.Nombre(e.Tipo)}, {Textos.Fuerza(e.Fuerza)}. Le quedan {Textos.Dura(e.Fin - h)}.", $"Now: {Textos.Nombre(e.Tipo)}, {Textos.Fuerza(e.Fuerza)}, {Textos.Dura(e.Fin - h)} left.");
+            return (Comun.Idioma.Chino
+            ? $"当前：{Textos.Nombre(e.Tipo)}，{Textos.Fuerza(e.Fuerza)}，剩余 {Textos.Dura(e.Fin - h)}。"
+            : T($"Ahora: {Textos.Nombre(e.Tipo)}, {Textos.Fuerza(e.Fuerza)}. Le quedan {Textos.Dura(e.Fin - h)}.", $"Now: {Textos.Nombre(e.Tipo)}, {Textos.Fuerza(e.Fuerza)}, {Textos.Dura(e.Fin - h)} left."));
         return T("Empieza al cerrar el panel y lo ven todos los jugadores.", "It starts when the panel closes, and every player sees it.");
     }
 

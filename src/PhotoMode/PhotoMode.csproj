@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>PhotoMode</AssemblyName>
     <RootNamespace>PhotoMode</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="zh.txt" LogicalName="zh.mod" />
+    <EmbeddedResource Include="..\Common\zh.txt" LogicalName="zh.comun" />
     <EmbeddedResource Include="..\Common\fotos\PhotoMode.jpg" LogicalName="tarjeta.jpg" />
   </ItemGroup>
 

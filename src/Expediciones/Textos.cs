@@ -62,8 +62,12 @@ internal static class Textos
         {
             case Que.Ir:
                 return a.Texto == 1
-                ? T($"Ve a la entrada: {donde}", $"Go to the entrance: {donde}")
-                : T($"Ve a {donde}".Replace(" a el ", " al ").Replace(" a cerca ", " cerca "), $"Go to {donde}");
+                ? (Comun.Idioma.Chino
+                ? $"前往入口：{donde}"
+                : T($"Ve a la entrada: {donde}", $"Go to the entrance: {donde}"))
+                : (Comun.Idioma.Chino
+                ? $"前往 {donde}"
+                : T($"Ve a {donde}".Replace(" a el ", " al ").Replace(" a cerca ", " cerca "), $"Go to {donde}"));
             case Que.Buscar:
                 if (a.Pista > 0 && a.Puntos.Count > 1)
                 {
@@ -72,8 +76,12 @@ internal static class Textos
                     int d = (int)Math.Round(p.Dist(q.X, q.Z) / 5) * 5;
                     string r = Rumbo(q.X - p.X, q.Z - p.Z);
                     return a.Pista == 1
-                    ? T($"Pista 1: desde el punto marcado, camina {d} metros {r}", $"Clue 1: from the marked point, walk {d} meters {r}")
-                    : T($"Pista {a.Pista}: desde donde estaba la anterior, camina {d} metros {r}", $"Clue {a.Pista}: from the last one, walk {d} meters {r}");
+                    ? (Comun.Idioma.Chino
+                    ? $"线索 1：从标记点向{r}走 {d} 米"
+                    : T($"Pista 1: desde el punto marcado, camina {d} metros {r}", $"Clue 1: from the marked point, walk {d} meters {r}"))
+                    : (Comun.Idioma.Chino
+                    ? $"线索 {a.Pista}：从上一处向{r}走 {d} 米"
+                    : T($"Pista {a.Pista}: desde donde estaba la anterior, camina {d} metros {r}", $"Clue {a.Pista}: from the last one, walk {d} meters {r}"));
                 }
                 return a.Cosa == Cosa.Radio
                 ? T("Busca el radio en la zona marcada", "Search the marked area for the radio")
@@ -81,15 +89,34 @@ internal static class Textos
             case Que.Usar:
                 return a.Texto switch { 1 => T("Tumba el tótem", "Tear the totem down"), 2 => T("Enciende la baliza", "Light the beacon"), 3 => T("Abre el suministro", "Open the supply crate"), 4 => T("Cava donde está la marca", "Dig at the mark"), 5 => T("Recupera la grabación del radio", "Recover the recording from the radio"), 6 => T("Sube la potencia del radio", "Boost the radio"), _ => T("Abre la caja", "Open the crate") };
             case Que.Matar:
-                return a.Texto switch { 2 => T($"Acaba con la presa (faltan {f})", $"Take down the target ({f} left)"), 3 => T($"Saca a los que cuidan el tótem (faltan {f})", $"Clear out the totem guards ({f} left)"), _ => T($"Acaba con los que cuidan el lugar (faltan {f})", $"Clear out the guards ({f} left)") };
+                return a.Texto switch
+                {
+                    2 => (Comun.Idioma.Chino
+                ? $"干掉目标（剩余 {f}）"
+                : T($"Acaba con la presa (faltan {f})", $"Take down the target ({f} left)")),
+                    3 => (Comun.Idioma.Chino
+                ? $"清除图腾守卫（剩余 {f}）"
+                : T($"Saca a los que cuidan el tótem (faltan {f})", $"Clear out the totem guards ({f} left)")),
+                    _ => (Comun.Idioma.Chino
+                ? $"清除守卫（剩余 {f}）"
+                : T($"Acaba con los que cuidan el lugar (faltan {f})", $"Clear out the guards ({f} left)"))
+                };
             case Que.Defender:
-                return T($"Defiende la señal: oleada {Math.Min(a.Lleva + 1, a.Meta)} de {a.Meta}", $"Defend the signal: wave {Math.Min(a.Lleva + 1, a.Meta)} of {a.Meta}");
+                return (Comun.Idioma.Chino
+                ? $"防守信号：第 {Math.Min(a.Lleva + 1, a.Meta)} / {a.Meta} 波"
+                : T($"Defiende la señal: oleada {Math.Min(a.Lleva + 1, a.Meta)} de {a.Meta}", $"Defend the signal: wave {Math.Min(a.Lleva + 1, a.Meta)} of {a.Meta}"));
             case Que.Juntar:
                 return a.Texto == 1
-                ? T($"Pon las banderas ({Etapa.Cuantos(a.Hechos)} de {a.Puntos.Count})", $"Plant the flags ({Etapa.Cuantos(a.Hechos)} of {a.Puntos.Count})")
-                : T($"Encuentra las placas ({Etapa.Cuantos(a.Hechos)} de {a.Puntos.Count})", $"Find the tags ({Etapa.Cuantos(a.Hechos)} of {a.Puntos.Count})");
+                ? (Comun.Idioma.Chino
+                ? $"插上旗帜（{Etapa.Cuantos(a.Hechos)} / {a.Puntos.Count}）"
+                : T($"Pon las banderas ({Etapa.Cuantos(a.Hechos)} de {a.Puntos.Count})", $"Plant the flags ({Etapa.Cuantos(a.Hechos)} of {a.Puntos.Count})"))
+                : (Comun.Idioma.Chino
+                ? $"寻找身份牌（{Etapa.Cuantos(a.Hechos)} / {a.Puntos.Count}）"
+                : T($"Encuentra las placas ({Etapa.Cuantos(a.Hechos)} de {a.Puntos.Count})", $"Find the tags ({Etapa.Cuantos(a.Hechos)} of {a.Puntos.Count})"));
             case Que.Entregar:
-                return T($"Lleva al tablero: {Objeto(a.Item)} ({a.Lleva} de {a.Meta})", $"Bring to the board: {Objeto(a.Item)} ({a.Lleva} of {a.Meta})");
+                return (Comun.Idioma.Chino
+                ? $"带到任务板：{Objeto(a.Item)}（{a.Lleva} / {a.Meta}）"
+                : T($"Lleva al tablero: {Objeto(a.Item)} ({a.Lleva} de {a.Meta})", $"Bring to the board: {Objeto(a.Item)} ({a.Lleva} of {a.Meta})"));
             default: return T("Vuelve al tablero", "Return to the board");
         }
     }

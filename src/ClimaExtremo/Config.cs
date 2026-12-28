@@ -31,17 +31,18 @@ public static class Config
     {
         string manda = T(" En cooperativo manda el del anfitrión.", " In co-op the host's value is used.");
         Category = ConfigSystem.CreateFileCategory("ClimaExtremo", T("Clima extremo", "Extreme Weather"), "ClimaExtremo.cfg");
-        ConfigEntry<bool> B(string id, string es, string en, string des, string den, bool v = true) => Category.CreateEntry(id, v, T(es, en), T(des, den));
+        const string M = "|";
+        ConfigEntry<bool> B(string id, string es, string en, string des, string den, bool v = true) => Category.CreateEntry(id, v, T(es, en), T(des.TrimEnd('|'), den.TrimEnd('|')) + (den.EndsWith(M) ? manda : ""));
         Cada = Category.CreateEntry("cada", Frecuencia.Normal, T("Cada cuánto", "How often"), T("Poco: cada 4 a 8 días del juego. Normal: cada 2 a 4. Seguido: cada día, más o menos.", "Rare: every 4 to 8 game days. Normal: every 2 to 4. Often: about every day.") + manda);
-        Tormentas = B("tormentas", "Tormentas eléctricas", "Thunderstorms", "Rayos que caen en árboles y en quien esté cerca." + manda, "Lightning that hits trees and whoever is close." + manda);
-        Huracanes = B("huracanes", "Huracanes", "Hurricanes", "Viento que tumba árboles y empuja, con un ojo de calma en el medio." + manda, "Wind that fells trees and pushes you, with a calm eye in the middle." + manda);
-        Inundaciones = B("inundaciones", "Inundaciones", "Floods", "Sube el mar y se mete en las playas y las partes bajas." + manda, "The sea rises over the beaches and low ground." + manda);
-        Sequias = B("sequias", "Sequías", "Droughts", "Días sin lluvia, con más sed y riesgo de incendio." + manda, "Days without rain, with more thirst and fire risk." + manda);
-        Ventiscas = B("ventiscas", "Nevadas extremas", "Blizzards", "Nieve hasta abajo, mucho frío y casi no se ve." + manda, "Snow down to the coast, bitter cold and almost no visibility." + manda);
-        Nieblas = B("nieblas", "Niebla densa", "Dense fog", "Se ve a pocos metros." + manda, "You can only see a few metres." + manda);
-        Vendavales = B("vendavales", "Vientos fuertes", "Gales", "Ráfagas que empujan y tumban algún árbol." + manda, "Gusts that push you and bring down a tree or two." + manda);
-        Arboles = B("arboles", "Tumbar árboles", "Trees can fall", "El viento y los rayos tumban árboles de verdad; queda la madera." + manda, "Wind and lightning really fell trees; you keep the wood." + manda);
-        SobreLaBase = B("sobre_la_base", "También junto a la base", "Also next to your base", "Si lo prendes, los árboles pueden caer cerca de lo construido y dañarlo." + manda, "When on, trees can fall near your buildings and damage them." + manda, false);
+        Tormentas = B("tormentas", "Tormentas eléctricas", "Thunderstorms", "Rayos que caen en árboles y en quien esté cerca." + M, "Lightning that hits trees and whoever is close." + M);
+        Huracanes = B("huracanes", "Huracanes", "Hurricanes", "Viento que tumba árboles y empuja, con un ojo de calma en el medio." + M, "Wind that fells trees and pushes you, with a calm eye in the middle." + M);
+        Inundaciones = B("inundaciones", "Inundaciones", "Floods", "Sube el mar y se mete en las playas y las partes bajas." + M, "The sea rises over the beaches and low ground." + M);
+        Sequias = B("sequias", "Sequías", "Droughts", "Días sin lluvia, con más sed y riesgo de incendio." + M, "Days without rain, with more thirst and fire risk." + M);
+        Ventiscas = B("ventiscas", "Nevadas extremas", "Blizzards", "Nieve hasta abajo, mucho frío y casi no se ve." + M, "Snow down to the coast, bitter cold and almost no visibility." + M);
+        Nieblas = B("nieblas", "Niebla densa", "Dense fog", "Se ve a pocos metros." + M, "You can only see a few metres." + M);
+        Vendavales = B("vendavales", "Vientos fuertes", "Gales", "Ráfagas que empujan y tumban algún árbol." + M, "Gusts that push you and bring down a tree or two." + M);
+        Arboles = B("arboles", "Tumbar árboles", "Trees can fall", "El viento y los rayos tumban árboles de verdad; queda la madera." + M, "Wind and lightning really fell trees; you keep the wood." + M);
+        SobreLaBase = B("sobre_la_base", "También junto a la base", "Also next to your base", "Si lo prendes, los árboles pueden caer cerca de lo construido y dañarlo." + M, "When on, trees can fall near your buildings and damage them." + M, false);
         MarMaximo = Category.CreateEntry("mar_maximo", 3.5f, T("Subida máxima del mar", "Highest sea rise"), T("En metros. 0 lo apaga. Bájalo si tu base está en la playa.", "In metres. 0 turns it off. Lower it if your base is on the beach.") + manda);
         MarMaximo.SetRange(0f, 6f);
         Empuja = B("empuja", "El viento empuja", "Wind pushes you", "Se siente al aire libre; bajo techo no.", "Felt outdoors; not under a roof.");

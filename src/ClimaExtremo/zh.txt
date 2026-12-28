@@ -1,0 +1,138 @@
+Extreme Weather	极端天气
+How it works	工作原理
+What each one does	各种天气的作用
+Signs before it comes	来临前的征兆
+What to build	建造什么
+Use the weather station	使用气象站
+Start weather now	立即开始天气
+Strength	强度
+Mild	轻微
+Strong	强烈
+Extreme	极端
+Bring back the calm	恢复平静
+In co-op, only the host can start them.	在合作模式中，只有主机可以启动。
+It starts when the panel closes, and every player sees it.	面板关闭时开始，所有玩家都能看到。
+It comes on its own	它会自然来临
+Every few days there is severe weather. It starts mild, peaks and passes.	每隔几天会有恶劣天气。开始时轻微，达到顶峰后过去。
+How to know what is coming	如何知道会来什么
+Build the weather station: it tells you what is coming, when, and what to do. Without it, watch for the signs.	建造气象站：它告诉你会来什么、何时来以及该怎么做。没有气象站时，请留意征兆。
+Using the station	使用气象站
+Look at it and press the key.	看向它并按下按键。
+Your base	你的基地
+The lightning rod protects it from lightning. If it is on the beach, a flood may cover it for a while.	避雷针保护基地免受雷击。如果基地在海滩上，洪水可能会淹没一段时间。
+Trying them without waiting	无需等待即可体验
+On the first page of this mod, right here, there is a button for each one and another to stop it. Host only.	在此模组的第一页，就在这里，每种天气都有一个按钮，还有一个停止按钮。仅限主机。
+With friends	与朋友一起
+It is the same weather for everyone. How much and how often is up to the host.	所有人的天气相同。强度和频率由主机决定。
+What to do: 	该怎么做：
+Weather station	气象站
+The forecast, what is happening now and what to do.	预报、当前情况和应对方法。
+Lightning rod	避雷针
+Protects everything within 45 metres.	保护 45 米范围内的一切。
+Warning siren	警报器
+Sounds when severe weather is close.	恶劣天气临近时响起。
+Where to find them	在哪里找到
+Blueprint book, blue and purple tabs at the end, “Extreme Weather” pages.	蓝图书末尾的蓝紫色标签，“极端天气”页。
+The host has a different version of Extreme Weather. Use the same one.	主机的极端天气版本不同。请使用相同版本。
+The host does not have Extreme Weather.	主机没有安装极端天气。
+ In co-op the host's value is used.	 合作模式使用主机的设置。
+How often	频率
+Rare: every 4 to 8 game days. Normal: every 2 to 4. Often: about every day.	稀少：每 4 到 8 个游戏日。正常：每 2 到 4 天。经常：大约每天。
+Highest sea rise	海面最大上升高度
+In metres. 0 turns it off. Lower it if your base is on the beach.	以米为单位。0 为关闭。如果基地在海滩上，请调低。
+Volume	音量
+Of this mod's wind, thunder and siren.	此模组的风声、雷声和警报声。
+Tension ambience	紧张氛围
+Deep hits, storm tension and whispers in the fog. 0 turns it off.	低沉的重击、暴风雨的紧张感和雾中的低语。0 为关闭。
+Use station key	使用气象站按键
+While looking at the station.	看向气象站时使用。
+Tells what bad weather comes, when, what to do.	告诉你将有什么坏天气、何时到来、如何应对。
+Draws lightning and protects what is around it.	吸引闪电并保护周围的一切。
+Sounds at your base before bad weather arrives.	坏天气到来前在基地响起。
+You were struck by lightning	你被闪电击中了
+Get under a roof or build a lightning rod.	躲到屋顶下，或建造避雷针。
+Thunderstorm	雷暴
+Hurricane	飓风
+Flood	洪水
+Drought	干旱
+Blizzard	暴风雪
+Dense fog	浓雾
+Gale	大风
+Calm	平静
+mild	轻微
+strong	强烈
+extreme	极端
+Real lightning: it fells trees, burns brush and hurts anyone within six metres.	真正的闪电：击倒树木、点燃灌木，并伤害六米内的任何人。
+The wind fells trees, puts out open fires and pushes you around. The sea rises. Halfway through comes the eye: a short calm before the worst.	狂风吹倒树木、熄灭露天火堆并把你推来推去。海面上升。中途会出现风眼：最猛烈阶段前的短暂平静。
+It rains non-stop and the sea rises several metres. Whatever is on the beach stays under water until it recedes.	雨下个不停，海面上升数米。海滩上的一切都会被淹没，直到水退去。
+Not a drop of rain. You get thirstier, crops dry out faster and brush catches fire on its own.	一滴雨都没有。你更容易口渴，作物干得更快，灌木会自燃。
+Snow reaches the coast. It is bitterly cold, walking is slow and you can barely see.	雪一直下到海岸。天气极冷，行走缓慢，几乎看不见。
+You can only see a few metres. Easy to get lost, and very easy to run into someone.	只能看到几米远。很容易迷路，也很容易撞上什么人。
+Gusts that push you, bring down a tree or two and put out open fires.	阵风会推动你、吹倒一两棵树并熄灭露天火堆。
+Get under a roof. A lightning rod covers 45 metres around it.	躲到屋顶下。避雷针覆盖周围 45 米。
+Get inside or into a cave, away from trees. Do not go out during the eye: it comes back.	进入室内或洞穴，远离树木。风眼期间不要出去：它还会回来。
+Move your things off the beach and stay on high ground.	把东西搬离海滩，待在高处。
+Store water and irrigate more. Do not leave tall brush next to the house.	储存水并多浇灌。房子旁边不要留高灌木。
+Fire, a roof and warm clothes. Do not stray from the base.	准备火、屋顶和保暖衣物。不要远离基地。
+Use the GPS and carry a light.	使用 GPS 并携带照明。
+Walk away from trees and light your fire under a roof.	远离树木，在屋顶下生火。
+The air feels charged.	空气中充满电荷。
+The birds have gone quiet.	鸟儿都安静了。
+The sea sounds different.	大海的声音变了。
+The ground has been cracking for days.	地面已经开裂好几天了。
+The cold is coming down the mountain.	寒气正从山上下来。
+Everything is damp and very still.	一切都潮湿而静止。
+The treetops have started to move.	树梢开始摇动。
+It is starting	正在开始
+At its strongest	最强阶段
+This is the eye: it is not over	这是风眼：还没结束
+It is passing	正在过去
+It is over	已经结束
+in under an hour	不到一小时后
+in a day	一天后
+Check the station	查看气象站
+Forecast	预报
+Trigger	触发
+Wind	风力
+Temperature	温度
+Snow	下雪
+Rain	雨水
+None	无
+Light	小
+Medium	中等
+Heavy	大
+Sea rise	海面上升
+Now	现在
+A good time to go out, build, and store wood and water.	适合外出、建造以及储存木材和水的好时机。
+ · ends 	 · 结束于
+Coming up	即将到来
+Still far away: it may change.	还很远：可能会改变。
+The weather is fixed by another mod: nothing is coming.	天气被其他模组固定：不会有新的天气。
+Nothing in sight.	暂无动静。
+lived through 1	经历过 1 次
+What you can build	可以建造什么
+A station warns you three hours ahead. The rod takes every strike within 45 metres. The siren sounds at the base when something starts.	气象站提前三小时提醒你。避雷针吸收 45 米内的所有雷击。警报器会在天气开始时在基地响起。
+Starts now, for every player. Whatever was forecast is pushed back.	立即对所有玩家开始。已预报的天气会推迟。
+Thunderstorms	雷暴
+Lightning that hits trees and whoever is close.	闪电会击中树木和附近的人。
+Hurricanes	飓风
+Wind that fells trees and pushes you, with a calm eye in the middle.	狂风吹倒树木并推动你，中间有平静的风眼。
+Floods	洪水
+The sea rises over the beaches and low ground.	海面上升，淹没海滩和低地。
+Droughts	干旱
+Days without rain, with more thirst and fire risk.	连续无雨，更容易口渴并有火灾风险。
+Blizzards	暴风雪
+Snow down to the coast, bitter cold and almost no visibility.	雪一直下到海岸，极度寒冷，几乎看不见。
+You can only see a few metres.	只能看到几米远。
+Gales	大风
+Gusts that push you and bring down a tree or two.	阵风会推动你并吹倒一两棵树。
+Trees can fall	树木会倒下
+Wind and lightning really fell trees; you keep the wood.	风和闪电会真正击倒树木；木材归你。
+Also next to your base	基地旁边也会倒下
+When on, trees can fall near your buildings and damage them.	开启后，树木可能倒在建筑附近并造成损坏。
+Wind pushes you	风会推动你
+Felt outdoors; not under a roof.	仅在户外有效；屋顶下不会。
+On-screen notices	屏幕通知
+When something starts, gets strong or ends. A weather station warns you earlier.	天气开始、增强或结束时。气象站会更早提醒你。
+Trigger it from the station	从气象站触发
+Adds a page to the station window to start or stop any of them. Host only.	在气象站窗口中增加一页，可开始或停止任意天气。仅限主机。

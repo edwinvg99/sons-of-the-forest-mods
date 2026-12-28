@@ -236,7 +236,9 @@ public partial class Montura : MonoBehaviour
         if (_volver.Count > 0 && Plano(donde - _pos).magnitude > 6f)
         {
             _volver.Clear();
-            Avisar(T($"{Config.Nombre.Value} dejó los trineos donde estaban.", $"{Config.Nombre.Value} left the sleds where they were."), 5f);
+            Avisar((Comun.Idioma.Chino
+            ? $"{Config.Nombre.Value} 把雪橇留在了原地。"
+            : T($"{Config.Nombre.Value} dejó los trineos donde estaban.", $"{Config.Nombre.Value} left the sleds where they were.")), 5f);
         }
         _pos = donde;
         _yaw = yaw;
@@ -517,7 +519,9 @@ public partial class Montura : MonoBehaviour
             }
             _hogar = p;
             Aparecer(p, yo.eulerAngles.y + 90f);
-            Avisar(T($"¡{Config.Nombre.Value} es tu caballo! Acércate y pulsa {Comun.Manual.Tecla(Config.Tecla.Value)} para montar.", $"{Config.Nombre.Value} is your horse! Get close and press {Comun.Manual.Tecla(Config.Tecla.Value)} to ride."), 6f);
+            Avisar((Comun.Idioma.Chino
+                ? $"{Config.Nombre.Value} 是你的马了！靠近并按 {Comun.Manual.Tecla(Config.Tecla.Value)} 骑乘。"
+                : T($"¡{Config.Nombre.Value} es tu caballo! Acércate y pulsa {Comun.Manual.Tecla(Config.Tecla.Value)} para montar.", $"{Config.Nombre.Value} is your horse! Get close and press {Comun.Manual.Tecla(Config.Tecla.Value)} to ride.")), 6f);
             return;
         }
         if (Vivo && Plano(_pos - yo.position).magnitude < 4f && Mathf.Abs(_pos.y - yo.position.y) < 3f)
@@ -526,7 +530,9 @@ public partial class Montura : MonoBehaviour
             return;
         }
         // silbido
-        Avisar(T($"Llamas a {Config.Nombre.Value}...", $"You whistle for {Config.Nombre.Value}..."), 2.5f);
+        Avisar((Comun.Idioma.Chino
+            ? $"你吹口哨呼唤 {Config.Nombre.Value}……"
+            : T($"Llamas a {Config.Nombre.Value}...", $"You whistle for {Config.Nombre.Value}...")), 2.5f);
         if (!Vivo || Plano(_pos - yo.position).magnitude > 60f)
         {
             if (!LugarLibre(yo.position, 14f, 20f, out Vector3 l) && !LugarLibre(yo.position, 5f, 9f, out l))

@@ -1,0 +1,155 @@
+Weapon Skins	武器皮肤
+Weapon panel enabled	启用武器面板
+Panel with your weapons, their skins and attachments.	显示你的武器及其皮肤和配件的面板。
+Panel key	面板按键
+Opens and closes the weapon panel.	打开和关闭武器面板。
+Show only my weapons	只显示我的武器
+Hides the weapons you have not found yet.	隐藏你还没找到的武器。
+Paints your weapons with the skin you pick in the panel (Skins tab).	用你在面板（皮肤页）中选择的皮肤装饰武器。
+See other players' skins	显示其他玩家的皮肤
+Shows other players' weapons with the skin they picked.	按其他玩家选择的皮肤显示他们的武器。
+Animated skins	动态皮肤
+Magma, galaxy, neon and others move while you hold the weapon. Off: they glow but stay still.	岩浆、银河、霓虹等皮肤会在手持武器时流动。关闭后仍会发光，但保持静止。
+Skin glow	皮肤亮度
+How much magma, galaxy, neon and the other glowing skins shine. 1 = normal, 0 = no light.	岩浆、银河、霓虹等发光皮肤的亮度。1 = 正常，0 = 不发光。
+Reactive skins	反应式皮肤
+Glowing skins shine brighter with kill streaks and, on bows, as you draw the string.	连续击杀时发光皮肤会更亮；弓则随拉弦变亮。
+Kill notice	击杀提示
+Briefly shows your kills with that weapon and tells you when you earn a mastery skin.	短暂显示该武器的击杀数，并在获得精通皮肤时提醒你。
+Inspect weapon	检视武器
+One key to take a close look at the weapon in your hand.	按一个键即可近看手中的武器。
+Inspect key	检视按键
+Take a close look at the weapon in your hand. Press again, shoot or aim to stop.	近看手中的武器。再次按键、射击或瞄准即可停止。
+★ Main	★ 主要
+Ranged	远程
+Melee	近战
+Throwables	投掷物
+All	全部
+weapons	武器
+attachments	配件
+✓ Only mine	✓ 只看我的
+Only mine	只看我的
+<color=#6d727b>Nothing here yet.</color>	<color=#6d727b>这里还没有东西。</color>
+OWNED	已拥有
+NOT FOUND	未找到
+Attachments	配件
+✦ Solafite	✦ 太阳石
+  <color=#9aa0aa>preview</color>	  <color=#9aa0aa>预览</color>
+ATTACHMENTS	配件
+Use on all my weapons	用于我的所有武器
+Surprise me	给我惊喜
+kill	次击杀
+kills	次击杀
+Complete	完成
+1 more for	还差 1 次：
+All weapons together	所有武器合计
+RAIL	导轨
+ATTACHED	已安装
+IN BACKPACK	在背包中
+MISSING	缺少
+Keys	按键
+Skins	皮肤
+Weapon panel	武器面板
+Pick a weapon and a skin. It also shows ammo, attachments and where to find what you are missing.	选择武器和皮肤。还会显示弹药、配件以及缺少的物品在哪里。
+Inspect	检视
+Take a close look at the weapon in your hand.	近看手中的武器。
+65, all free	65 款，全部免费
+Change them any time. Looks only: damage stays the same.	随时可以更换。只改变外观：伤害不变。
+Mastery	精通
+Five are earned with kills: 5, 15 and 30 with one weapon, or 50 and 120 across all of them.	其中五款通过击杀获得：单把武器 5、15 和 30 次，或所有武器合计 50 和 120 次。
+Glowing ones	发光皮肤
+They glow brighter with kill streaks and, on bows, as you draw.	连续击杀时会更亮；弓则随拉弦变亮。
+Inspect the weapon	检视武器
+in total	总计
+Weapon	武器
+<color=#ffbd38>MASTERY SKIN UNLOCKED</color>	<color=#ffbd38>精通皮肤已解锁</color>
+Pistol rail	手枪导轨
+Shotgun rail	散弹枪导轨
+Laser sight	激光瞄准器
+Weapon flashlight	武器手电筒
+Silencer	消音器
+Red dot sight	红点瞄准镜
+Holographic sight	全息瞄准镜
+Precision scope 2×	2× 精准瞄准镜
+Variable scope 2.5–5×	2.5–5× 可变倍瞄准镜
+Maintenance A · shovel	维护地堡 A · 铲子
+Food bunker	食物地堡
+Shovel cave	铲子洞穴
+Maintenance B	维护地堡 B
+Maintenance C	维护地堡 C
+Jianyu · north beach	Jianyu · 北部海滩
+Jianyu camps	Jianyu 营地
+Jianyu (there are 2)	Jianyu（有 2 个）
+Metals	金属
+Camo	迷彩
+Patterns	图案
+Glowing	发光
+Glowing & moving	发光与动态
+★ Mastery	★ 精通
+Turquoise	绿松石
+Snow camo	雪地迷彩
+Desert camo	沙漠迷彩
+Damascus steel	大马士革钢
+Black marble	黑色大理石
+Leopard	豹纹
+Zebra	斑马纹
+Snakeskin	蛇皮
+Urban camo	城市迷彩
+Digital camo	数码迷彩
+Leather	皮革
+Paint splatter	泼墨
+Japanese waves	日式海浪
+Skulls	骷髅
+Butterflies	蝴蝶
+Ancient runes	古代符文
+Honeycomb	蜂巢
+Constellations	星座
+Radioactive	放射性
+Neon hearts	霓虹爱心
+Amethyst	紫水晶
+Retro grid	复古网格
+Fireflies	萤火虫
+Glowing paws	发光爪印
+Embers	余烬
+Northern lights	北极光
+Ocean	海洋
+Venom	毒液
+Blue fire	蓝色火焰
+Liquid gold	液态黄金
+Blood veins	血脉
+Meteor shower	流星雨
+Hologram	全息
+Drifting petals	飘落花瓣
+Koi fish	锦鲤
+Claws	利爪
+Guardian	守护者
+Dark matter	暗物质
+Specter	幽灵
+Eclipse	日蚀
+Iridescent	虹彩
+Gold	黄金
+Chrome	铬银
+Polished black	亮黑
+Racing red	赛车红
+Electric blue	电光蓝
+Purple	紫色
+Rose gold	玫瑰金
+Copper	铜
+Emerald	祖母绿
+Pearl white	珍珠白
+Forest camo	森林迷彩
+Dark wood	深色木纹
+Rust	铁锈
+Carbon fiber	碳纤维
+Tiger	虎纹
+Magma	岩浆
+Galaxy	银河
+Ice	冰霜
+Dragon scales	龙鳞
+Neon circuit	霓虹电路
+Digital rain	数字雨
+Thunderstorm	雷暴
+Candy's paws	Candy 的爪印
+Cherry blossom	樱花
+SKINS	皮肤
+Original	原版

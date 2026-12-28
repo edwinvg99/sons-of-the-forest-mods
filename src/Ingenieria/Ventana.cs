@@ -297,20 +297,32 @@ internal static partial class Ventana
 
     /// <summary>En una línea, cómo está.</summary>
     internal static string Como(Aparato a) =>
-        Cortado(a) ? T("Cortado: falta corriente", "Cut: not enough power") : !a.Activo && a.Tipo is (Tipo.Eolico or Tipo.Transformador or Tipo.Sensor) ? T("Apagado", "Off") : a.Tipo == Tipo.Bateria && !a.Activo ? T($"Apagada · carga {a.Nivel * 100:F0} %", $"Off · charge {a.Nivel * 100:F0}%") : a.Tipo switch
+        Cortado(a) ? T("Cortado: falta corriente", "Cut: not enough power") : !a.Activo && a.Tipo is (Tipo.Eolico or Tipo.Transformador or Tipo.Sensor) ? T("Apagado", "Off") : a.Tipo == Tipo.Bateria && !a.Activo ? (Comun.Idioma.Chino
+        ? $"关闭 · 电量 {a.Nivel * 100:F0}%"
+        : T($"Apagada · carga {a.Nivel * 100:F0} %", $"Off · charge {a.Nivel * 100:F0}%")) : a.Tipo switch
 {
-    Tipo.Bateria => T($"Carga {a.Nivel * 100:F0} %", $"Charge {a.Nivel * 100:F0}%"),
+    Tipo.Bateria => (Comun.Idioma.Chino
+        ? $"电量 {a.Nivel * 100:F0}%"
+        : T($"Carga {a.Nivel * 100:F0} %", $"Charge {a.Nivel * 100:F0}%")),
     Tipo.Generador => (a.Activo
         ? a.Nivel > 0 ? T("Prendido", "On") : T("Sin leña", "Out of fuel")
-        : T("Apagado", "Off")) + T($" · leña {a.Nivel * 100:F0} %", $" · fuel {a.Nivel * 100:F0}%"),
-    Tipo.Eolico => T($"Da {Motor.Eol * Planta.Viento:F0} W", $"Gives {Motor.Eol * Planta.Viento:F0} W"),
+        : T("Apagado", "Off")) + (Comun.Idioma.Chino
+        ? $" · 燃料 {a.Nivel * 100:F0}%"
+        : T($" · leña {a.Nivel * 100:F0} %", $" · fuel {a.Nivel * 100:F0}%")),
+    Tipo.Eolico => (Comun.Idioma.Chino
+        ? $"产生 {Motor.Eol * Planta.Viento:F0} W"
+        : T($"Da {Motor.Eol * Planta.Viento:F0} W", $"Gives {Motor.Eol * Planta.Viento:F0} W")),
     Tipo.Interruptor => (a.Prende ? T("Prendido", "On") : T("Apagado", "Off")) + " · " + Textos.De(a.A),
     Tipo.Fusibles => a.Corte == 0
         ? T("Todo conectado", "Everything connected")
-        : T($"Cortó: {string.Join(", ", Motor.Cortes.Take(a.Corte).Select(Textos.De))}", $"Cut: {string.Join(", ", Motor.Cortes.Take(a.Corte).Select(Textos.De))}"),
+        : (Comun.Idioma.Chino
+        ? $"已切断：{string.Join("、", Motor.Cortes.Take(a.Corte).Select(Textos.De))}"
+        : T($"Cortó: {string.Join(", ", Motor.Cortes.Take(a.Corte).Select(Textos.De))}", $"Cut: {string.Join(", ", Motor.Cortes.Take(a.Corte).Select(Textos.De))}")),
     Tipo.Transformador => a.Red == 0 ? T("Sin conectar", "Not connected") : T("Conectado", "Connected"),
     Tipo.Almacen => Inge.Mando
-        ? T($"{Motor.Suma(a.Entra)} de {Motor.CabeAlmacen}", $"{Motor.Suma(a.Entra)} of {Motor.CabeAlmacen}")
+        ? (Comun.Idioma.Chino
+        ? $"{Motor.Suma(a.Entra)} / {Motor.CabeAlmacen}"
+        : T($"{Motor.Suma(a.Entra)} de {Motor.CabeAlmacen}", $"{Motor.Suma(a.Entra)} of {Motor.CabeAlmacen}"))
         : T("Abrir", "Open"),
     Tipo.Sensor when a.Corriente => a.Enemigo ? T("¡Enemigo cerca!", "Enemy near!")
         : a.Jugador ? T("Jugador cerca", "Player near")
@@ -395,13 +407,15 @@ internal static partial class Ventana
         float g = Motor.Gasta(a.Tipo);
         if (g > 0)
         {
-            Di(new Rect(x, y, w, 20), T($"Gasta {g:F0} W", $"Uses {g:F0} W"), Texto, Tenue);
+            Di(new Rect(x, y, w, 20), (Comun.Idioma.Chino ? $"耗电 {g:F0} W" : T($"Gasta {g:F0} W", $"Uses {g:F0} W")), Texto, Tenue);
             y += 22;
         }
         if (a.Tipo is not Tipo.Almacen)
         {
             Di(new Rect(x, y, w, 20), a.Red == 0 ? T("Sin red: ponlo junto a otro aparato o tráele cable.", "No grid: place it next to another device or bring wire.")
-            : Inge.M.Redes.TryGetValue(a.Red, out var red) ? T($"Red: entran {red.Da:F0} W, se usan {red.Pide:F0} W", $"Grid: {red.Da:F0} W in, {red.Pide:F0} W used")
+            : Inge.M.Redes.TryGetValue(a.Red, out var red) ? (Comun.Idioma.Chino
+            ? $"电网：供电 {red.Da:F0} W，用电 {red.Pide:F0} W"
+            : T($"Red: entran {red.Da:F0} W, se usan {red.Pide:F0} W", $"Grid: {red.Da:F0} W in, {red.Pide:F0} W used"))
             : "", Menor, a.Red == 0 ? Ambar : Tenue);
             y += 28;
         }
@@ -414,7 +428,9 @@ internal static partial class Ventana
             {
                 var tx = Cortado(a)
                 ? T("Lo cortaron los fusibles porque la corriente no alcanza. Vuelve solo.", "The fuse box cut it: there is not enough power. It comes back on its own.")
-                : T($"Ahora manda el controlador: {(a.Manda == 1 ? "prendido" : "apagado")}.", $"The controller is in charge now: {(a.Manda == 1 ? "on" : "off")}.");
+                : (Comun.Idioma.Chino
+                ? $"现在由控制器管理：{(a.Manda == 1 ? "开" : "关")}。"
+                : T($"Ahora manda el controlador: {(a.Manda == 1 ? "prendido" : "apagado")}.", $"The controller is in charge now: {(a.Manda == 1 ? "on" : "off")}."));
                 Di(new Rect(x, y, w, 36), tx, Parrafo, Ambar);
                 y += 40;
             }
@@ -552,7 +568,7 @@ internal static partial class Ventana
                 if (Abierta)
                     Dice(r == null ? T("Quien aloja no contestó: te lo devolví.", "The host did not answer: you got it back.")
                     : ok == 0 ? T("No le cabe más de eso.", "It cannot hold more of that.")
-                    : T($"Entraron {ok}.", $"{ok} went in."));
+                    : (Comun.Idioma.Chino ? $"已放入 {ok} 个。" : T($"Entraron {ok}.", $"{ok} went in.")));
             }
             _proxCont = _proxTengo = 0;
         });
@@ -603,7 +619,9 @@ internal static partial class Ventana
     {
         float w = (z.width - 20) / 2;
         int hay = Motor.Suma(a.Entra);
-        Lista(new Rect(z.x, z.y, w, z.height - 28), T($"Guardado · {hay} de {Motor.CabeAlmacen}", $"Stored · {hay} of {Motor.CabeAlmacen}"), De(a.Entra), ref _pag, 2, (id, n) => Sacar(a, false, id, n), null, T("Vacío. Toca algo de tu mochila para guardarlo.", "Empty. Click something from your backpack to store it."));
+        Lista(new Rect(z.x, z.y, w, z.height - 28), (Comun.Idioma.Chino
+        ? $"已存放 · {hay} / {Motor.CabeAlmacen}"
+        : T($"Guardado · {hay} de {Motor.CabeAlmacen}", $"Stored · {hay} of {Motor.CabeAlmacen}")), De(a.Entra), ref _pag, 2, (id, n) => Sacar(a, false, id, n), null, T("Vacío. Toca algo de tu mochila para guardarlo.", "Empty. Click something from your backpack to store it."));
         Lista(new Rect(z.x + w + 20, z.y, w, z.height - 28), T("Tu mochila", "Your backpack"), _llevo, ref _pag2, 2, (id, n) => Meter(a, id, n), null, T("No llevas nada que se pueda guardar.", "You carry nothing that can be stored."));
         Di(new Rect(z.x, z.yMax - 22, w, 22), Ayuda, Menor, Tenue);
         if (Boton(new Rect(z.x + w + 20, z.yMax - 24, 210, 24), T("Guardar lo que ya hay", "Store matching items"), _llevo.Any(x => a.Entra.ContainsKey(x.Id))))
@@ -627,7 +645,9 @@ internal static partial class Ventana
             int n = Tengo(id);
             float da = Motor.Combustible(id);
             var r = new Rect(z.x, y, 420, 50);
-            if (Casilla(r, id, T($"llena {da * 100:F0} % · tienes {n}", $"fills {da * 100:F0}% · you have {n}"), n > 0 && a.Nivel < .99f, Tenue, out bool todo))
+            if (Casilla(r, id, (Comun.Idioma.Chino
+            ? $"填充 {da * 100:F0}% · 你有 {n}"
+            : T($"llena {da * 100:F0} % · tienes {n}", $"fills {da * 100:F0}% · you have {n}")), n > 0 && a.Nivel < .99f, Tenue, out bool todo))
                 Meter(a, id, Math.Min(Cuanto(todo), Mathf.CeilToInt((1.02f - a.Nivel) / da)), Pide.Cargar);
             y += 56;
         }
@@ -644,7 +664,9 @@ internal static partial class Ventana
         if (a.Elige != 0)
         {
             Icono(new Rect(z.x + 320, z.y + 28, 38, 38), Icon(a.Elige), Color.white);
-            Di(new Rect(z.x + 366, z.y + 30, 320, 34), T($"Solo {Modelos.Nombre(a.Elige)}", $"Only {Modelos.Nombre(a.Elige)}"), Texto, Oro);
+            Di(new Rect(z.x + 366, z.y + 30, 320, 34), (Comun.Idioma.Chino
+            ? $"只运送{Modelos.Nombre(a.Elige)}"
+            : T($"Solo {Modelos.Nombre(a.Elige)}", $"Only {Modelos.Nombre(a.Elige)}")), Texto, Oro);
         }
         var l = Conocidos();
         Lista(new Rect(z.x, z.y + 84, z.width, z.height - 150), T("O solo una clase de cosa", "Or just one kind of item"), l.Select(i => (i, Tengo(i))).ToList(), ref _pag, 4, (id, _) => Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)id), null));
@@ -708,7 +730,9 @@ internal static partial class Ventana
         List<Regla> Copia() => l.Select(Copia_).ToList();
         if (_regla >= l.Count)
             _regla = -1;
-        Di(new Rect(z.x, z.y, 300, 22), T($"Reglas · {l.Count} de {Motor.MaxReglas}", $"Rules · {l.Count} of {Motor.MaxReglas}"), Texto, Oro);
+        Di(new Rect(z.x, z.y, 300, 22), (Comun.Idioma.Chino
+            ? $"规则 · {l.Count} / {Motor.MaxReglas}"
+            : T($"Reglas · {l.Count} de {Motor.MaxReglas}", $"Rules · {l.Count} of {Motor.MaxReglas}")), Texto, Oro);
         float y = z.y + 28;
         bool ed = _regla >= 0;
         float alto = ed ? 26 : 38;
@@ -906,14 +930,18 @@ internal static partial class Ventana
 
     internal static string Frase(Regla g)
     {
-        string v = Textos.De(g.Que), q = Regla.SiNo(g.Que) ? g.Mayor ? T($"es cierto: {v}", $"{v}") : T($"no hay {v}", $"no {v}")
-        : g.Que == Var.Cosas ? T($"hay {(g.Mayor ? "más" : "menos")} de {g.Valor} {Modelos.Nombre(g.Item)}", $"there are {(g.Mayor ? "more" : "fewer")} than {g.Valor} {Modelos.Nombre(g.Item)}")
+        string v = Textos.De(g.Que), q = Regla.SiNo(g.Que) ? g.Mayor ? (Comun.Idioma.Chino ? $"{v}" : T($"es cierto: {v}", $"{v}")) : (Comun.Idioma.Chino ? $"没有{v}" : T($"no hay {v}", $"no {v}"))
+        : g.Que == Var.Cosas ? (Comun.Idioma.Chino
+        ? $"{Modelos.Nombre(g.Item)}{(g.Mayor ? "多于" : "少于")} {g.Valor}"
+        : T($"hay {(g.Mayor ? "más" : "menos")} de {g.Valor} {Modelos.Nombre(g.Item)}", $"there are {(g.Mayor ? "more" : "fewer")} than {g.Valor} {Modelos.Nombre(g.Item)}"))
         : $"{v} {(g.Mayor ? ">" : "<")} {g.Valor}{Textos.Unidad(g.Que)}";
         if (Regla.SiNo(g.Que) && g.Mayor)
             q = g.Que switch { Var.Noche => T("es de noche", "it is night"), Var.Lluvia => T("llueve", "it is raining"), Var.Enemigo => T("hay un enemigo cerca", "an enemy is near"), _ => T("hay un jugador cerca", "a player is near") };
         else if (Regla.SiNo(g.Que))
             q = g.Que switch { Var.Noche => T("es de día", "it is day"), Var.Lluvia => T("no llueve", "it is not raining"), Var.Enemigo => T("no hay enemigos cerca", "no enemies are near"), _ => T("no hay jugadores cerca", "no players are near") };
-        return T($"SI {q} → {Textos.Accion(g.A, g.Prender)} {Textos.De(g.A)}", $"IF {q} → {Textos.Accion(g.A, g.Prender)} {Textos.De(g.A)}") + (g.Contrario ? "" : T(" (y nada más)", " (only that)"));
+        return (Comun.Idioma.Chino
+        ? $"如果{q} → {Textos.Accion(g.A, g.Prender)}{Textos.De(g.A)}"
+        : T($"SI {q} → {Textos.Accion(g.A, g.Prender)} {Textos.De(g.A)}", $"IF {q} → {Textos.Accion(g.A, g.Prender)} {Textos.De(g.A)}")) + (g.Contrario ? "" : T(" (y nada más)", " (only that)"));
     }
 
     // ---------- la computadora ----------
@@ -966,7 +994,9 @@ internal static partial class Ventana
         y += 20;
         if (r.Falta)
         {
-            Di(new Rect(z.x, y, z.width, 22), T($"Faltan {r.Pide - r.Da:F0} W. Prende un generador, agrega paneles o apaga algo.", $"{r.Pide - r.Da:F0} W short. Start a generator, add panels or turn something off."), Texto, Lienzo.Rojo);
+            Di(new Rect(z.x, y, z.width, 22), (Comun.Idioma.Chino
+            ? $"缺少 {r.Pide - r.Da:F0} W。启动发电机、增加太阳能板或关闭某些设备。"
+            : T($"Faltan {r.Pide - r.Da:F0} W. Prende un generador, agrega paneles o apaga algo.", $"{r.Pide - r.Da:F0} W short. Start a generator, add panels or turn something off.")), Texto, Lienzo.Rojo);
             y += 26;
         }
         var g = Inge.M.L.Where(q => q.Red == a.Red).GroupBy(q => q.Tipo).OrderBy(q => q.Key).ToList();
@@ -1051,7 +1081,7 @@ internal static partial class Ventana
                         Caja(new Rect(r.x, y, r.width, 1), new Color(0, 0, 0, .13f));
             }
             var s = Inge.M.L.FirstOrDefault(q => q.Tipo == Tipo.Sensor && q.Red == a.Red && q.Enemigo);
-            DiS(new Rect(r.x + 14, r.y + 8, 300, 22), T($"CÁMARA {_cam + 1}", $"CAMERA {_cam + 1}"), Texto, Color.white);
+            DiS(new Rect(r.x + 14, r.y + 8, 300, 22), (Comun.Idioma.Chino ? $"摄像头 {_cam + 1}" : T($"CÁMARA {_cam + 1}", $"CAMERA {_cam + 1}")), Texto, Color.white);
             float hr = Planta.Hora;
             DiS(new Rect(r.xMax - 114, r.y + 8, 100, 22), $"{(int)hr:00}:{(int)(hr % 1 * 60):00}", Derecha, Color.white);
             if (s != null)

@@ -17,7 +17,7 @@ internal static class Ayuda
             {
                 case 0:
                     p.P(T("Llamarlo o montarlo", "Call or ride it"), T("De lejos le silbas y viene. De cerca lo montas o te bajas. Junto al caballo montado de otro jugador, te subes atrás.", "From afar you whistle and it comes. Up close you get on or off. Next to another player on their horse, you sit behind them."), 0, k);
-                    p.P(T("Sígueme o quédate aquí", "Follow me or stay"), "", 0, T($"Mayús + {k}", $"Shift + {k}"));
+                    p.P(T("Sígueme o quédate aquí", "Follow me or stay"), "", 0, (Comun.Idioma.Chino ? $"Shift + {k}" : T($"Mayús + {k}", $"Shift + {k}")));
                     p.P(T("Cambiar el pelaje", "Change its coat"), T("Hay nueve.", "There are nine."), 0, $"Alt + {k}");
                     p.P(T("Cabalgar", "Ride"), T("Va hacia donde miras.", "It goes where you look."), 0, "W A S D");
                     p.P(T("Galopar", "Gallop"), "", 0, T("Mayús", "Shift"));
@@ -25,7 +25,7 @@ internal static class Ayuda
                     break;
                 case 1:
                     p.P(T("Enganchar el trineo", "Hitch the sled"), T("El trineo de troncos del juego, cerca de la cola. Hasta 3 trineos: 24 troncos en un viaje.", "The game's own log sled, close to its tail. Up to 3 sleds: 24 logs per trip."), 0, h);
-                    p.P(T("Soltarlos", "Unhitch them"), "", 0, T($"Mayús + {h}", $"Shift + {h}"));
+                    p.P(T("Soltarlos", "Unhitch them"), "", 0, (Comun.Idioma.Chino ? $"Shift + {h}" : T($"Mayús + {h}", $"Shift + {h}")));
                     p.P(T("Con carga", "When loaded"), T("Galopa más despacio, se cansa antes y no salta.", "It gallops slower, tires sooner and cannot jump."));
                     break;
                 default:

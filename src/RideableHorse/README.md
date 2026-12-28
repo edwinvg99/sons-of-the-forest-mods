@@ -42,7 +42,7 @@ Las teclas, el nombre, el pelaje, las luces, la velocidad y el volumen se cambia
 
 ## Idiomas
 
-Español e inglés. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.5.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

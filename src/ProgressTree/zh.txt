@@ -1,0 +1,117 @@
+How to use it	使用方法
+Open and close the tree	打开和关闭进度树
+It fills itself	自动记录
+Pick up an item or enter a cave and the goal turns gold.	捡起物品或进入洞穴，目标就会变成金色。
+Hints	提示
+Hover over a goal to read where to look for it.	将鼠标移到目标上，查看去哪里寻找。
+White border	白色边框
+That is what comes next on that branch.	表示该分支的下一个目标。
+One tree per world	每个世界一棵树
+In a world you already started, it counts what you carry.	在已经开始的世界中，会计入你携带的物品。
+Progress Tree	进度树
+Progress tree enabled	启用进度树
+Tracks what you find and shows it in a tree.	记录你找到的东西并以树状显示。
+Tree key	进度树按键
+Opens and closes the progress tree.	打开和关闭进度树。
+Notification when you complete one	完成目标时通知
+Shows a card at the top right.	在右上角显示一张卡片。
+Hints about where things are	物品位置提示
+Point at a goal to read where to look for it. Turn it off to avoid spoilers.	指向目标即可查看去哪里寻找。关闭可避免剧透。
+Go inside to complete it.	进入其中即可完成。
+ They are on the snowy mountain.	 位于雪山上。
+Inside: 	里面有：
+Find every blueprint hidden around the island.	找到岛上隐藏的所有蓝图。
+Look 	请查看
+ or 	 或
+It is on the surface of the island.	它在岛屿地表。
+of	/
+goals	个目标
+Sure? Click again	确定吗？再点一次
+Reset this world's progress	重置本世界的进度
+Complete!	完成！
+Done	已完成
+Not yet	尚未完成
+Goal completed!	目标完成！
+on the surface	岛屿地表
+in the Entertainment Bunker	娱乐地堡
+in the Food Bunker	食物地堡
+in the Residential Bunker	住宅地堡
+in the Luxury Bunker	豪华地堡
+in Cave A	洞穴 A
+in Cave B	洞穴 B
+in Cave C	洞穴 C
+in Cave D	洞穴 D
+in Cave F	洞穴 F
+in Cave G	洞穴 G
+in Cave H	洞穴 H
+in Bunker A	地堡 A
+in Bunker B	地堡 B
+in Bunker C	地堡 C
+Caves	洞穴
+Cave A	洞穴 A
+Cave B	洞穴 B
+Cave C	洞穴 C
+Cave D	洞穴 D
+Cave F	洞穴 F
+Cave G	洞穴 G
+Cave H	洞穴 H
+Ice caves	冰洞
+Bunkers	地堡
+Bunker A	地堡 A
+Bunker B	地堡 B
+Bunker C	地堡 C
+Food Bunker	食物地堡
+Entertainment Bunker	娱乐地堡
+Residential Bunker	住宅地堡
+Luxury Bunker	豪华地堡
+Ranged weapons	远程武器
+Slingshot	弹弓
+Crossbow	十字弓弩
+Pistol	手枪
+Shotgun	散弹枪
+Revolver	转轮手枪
+Rifle	步枪
+Compound bow	复合弓
+Stun gun	电击枪
+Melee weapons	近战武器
+Modern axe	现代斧头
+Machete	砍刀
+Firefighter axe	消防斧头
+Katana	武士刀
+Stun baton	电击棍
+Chainsaw	链锯
+Putter	高尔夫推杆
+Guitar	吉他
+Weapon attachments	武器配件
+Pistol rail	手枪导轨
+Pistol suppressor	手枪消音器
+Laser sight	激光瞄准器
+Flashlight attachment	手电筒配件
+Shotgun rail	散弹枪导轨
+Key gear	关键装备
+Shovel	铲子
+Pickaxe	镐
+Rope gun	绳索枪
+Rebreather	水下呼吸器
+Wetsuit	潜水服
+Night vision goggles	夜视镜
+GPS locator	GPS 定位器
+Hang glider	滑翔翼
+Knight V	Knight V
+Solar panel	太阳能板
+Keycards	门禁卡
+Maintenance keycard	维护门禁卡
+VIP keycard	VIP 门禁卡
+Guest keycard	访客门禁卡
+Treasures	宝藏
+Golden armor	黄金护甲
+Golden mask	黄金面具
+Artifact A	神器 A
+Artifact B	神器 B
+Artifact C	神器 C
+Artifact D	神器 D
+Artifact E	神器 E
+Artifact F	神器 F
+Artifact G	神器 G
+Blueprints	蓝图
+All hidden blueprints	所有隐藏蓝图

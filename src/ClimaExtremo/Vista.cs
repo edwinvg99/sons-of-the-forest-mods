@@ -261,9 +261,13 @@ internal static class Vista
             Caja(new Rect(f.x, f.y, 5, f.height), seguro ? De(p.Tipo) : Tenue);
             Di(new Rect(f.x + 22, f.y + 9, 560, 24), seguro
             ? $"{Textos.Nombre(p.Tipo)} · {Textos.Fuerza(p.Fuerza)}"
-            : T($"Posible: {Textos.Nombre(p.Tipo)}", $"Possible: {Textos.Nombre(p.Tipo)}"), Nombre, seguro ? Color.white : Claro);
+            : (Comun.Idioma.Chino
+            ? $"可能：{Textos.Nombre(p.Tipo)}"
+            : T($"Posible: {Textos.Nombre(p.Tipo)}", $"Possible: {Textos.Nombre(p.Tipo)}")), Nombre, seguro ? Color.white : Claro);
             Di(new Rect(f.x + 22, f.y + 36, 600, 20), seguro
-            ? T($"Durará {Textos.Dura(p.Dura)}", $"Will last {Textos.Dura(p.Dura)}")
+            ? (Comun.Idioma.Chino
+            ? $"将持续 {Textos.Dura(p.Dura)}"
+            : T($"Durará {Textos.Dura(p.Dura)}", $"Will last {Textos.Dura(p.Dura)}"))
             : T("Todavía está lejos: puede cambiar.", "Still far away: it may change."), Texto, Tenue);
             Di(new Rect(f.xMax - 260, f.y + 20, 240, 26), Textos.Falta(p.Inicio - h), Derecha, Oro);
         }
@@ -286,7 +290,7 @@ internal static class Vista
             int v = Clima.M.Vividos[i];
             Di(new Rect(r.xMax - 140, r.y + 8, 126, 22), v == 0 ? ""
             : v == 1 ? T("pasaron 1", "lived through 1")
-            : T($"pasaron {v}", $"lived through {v}"), Derecha, Tenue);
+            : (Comun.Idioma.Chino ? $"经历过 {v} 次" : T($"pasaron {v}", $"lived through {v}")), Derecha, Tenue);
             Di(new Rect(r.x + 18, r.y + 34, w - 34, h - 38), Textos.Hace(f), Parrafo, Claro);
         }
         var q = new Rect(z.x + w + 12, z.y + 3 * (h + 12), w, h);

@@ -167,7 +167,9 @@ public class Minero : MonoBehaviour
             if (_mio != null && _mio.Vivo && Encendido)
             {
                 var c = LocalPlayer.MainCamTr;
-                if (c != null)
+                if (AppDomain.CurrentDomain.GetData("edwingg.foto") is true)
+                    _mio.Lampara.Seguir(_mio.T.TransformPoint(Modelo.Lente + new Vector3(0f, 0f, .12f)), _mio.T.rotation, 1f);      // en una foto te ves la cara: desde atrás la luz la atravesaba y salía rosada
+                else if (c != null)
                     _mio.Lampara.Seguir(c.TransformPoint(0f, .2f, -.6f), c.rotation, Time.deltaTime);
             }      // detrás de la cabeza: si no, quema las manos y el arma
             for (int i = 0; i < Otros.Count; i++)

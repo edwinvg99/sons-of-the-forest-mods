@@ -22,7 +22,9 @@ internal static class Vista
 
     internal static void Ayuda()
     {
-        _ayuda = T($"MODO TARZÁN   ·   Espacio: saltar al árbol marcado   ·   W/S trepar   ·   A/D dar la vuelta   ·   {Manual.Tecla(Config.Tecla.Value)}: soltarse o salir", $"TARZAN MODE   ·   Space: leap to the marked tree   ·   W/S climb   ·   A/D go around   ·   {Manual.Tecla(Config.Tecla.Value)}: let go or leave");
+        _ayuda = (Comun.Idioma.Chino
+        ? $"泰山模式   ·   空格：跳到标记的树   ·   W/S 攀爬   ·   A/D 绕行   ·   {Manual.Tecla(Config.Tecla.Value)}：松手或退出"
+        : T($"MODO TARZÁN   ·   Espacio: saltar al árbol marcado   ·   W/S trepar   ·   A/D dar la vuelta   ·   {Manual.Tecla(Config.Tecla.Value)}: soltarse o salir", $"TARZAN MODE   ·   Space: leap to the marked tree   ·   W/S climb   ·   A/D go around   ·   {Manual.Tecla(Config.Tecla.Value)}: let go or leave"));
         _ayudaHasta = Time.unscaledTime + 9;
     }
 

@@ -199,7 +199,7 @@ internal static class Prueba
                 Simula.Empieza(int.Parse(a[1]), Ordenes.F(a[2]), Ordenes.F(a[3]) / 100, Ordenes.F(a[4]));
                 return true;
             case "estado":
-                Ordenes.Dice($"activo {Juego.Activo} mando {Juego.Mando} día {Juego.Hora() / 24:F2} nivel {M.Nivel} próxima {M.Proxima} tumbas {M.Tumbas.Count} cofres {M.Cofres.Count} altares {Juego.Altares.L.Count} almas {Encantos.Almas} reliquias {string.Join(",", Encantos.Reliquias)} vida {LocalPlayer.Vitals.GetHealth():F0} dolió {Zonas.Dolio:F0} golpes {Encantos.Golpes} salvadas {Tropas.Salvadas} vueltas {Tropas.Vueltas} cuerpos {Tropas.Cuerpos} suelen {Tropas.SeSuelen()}");
+                Ordenes.Dice($"activo {Juego.Activo} mando {Juego.Mando} día {Juego.Hora() / 24:F2} nivel {M.Nivel} próxima {M.Proxima} tumbas {M.Tumbas.Count} cofres {M.Cofres.Count} altares {Juego.Altares.L.Count} almas {Encantos.Almas} reliquias {string.Join(",", Encantos.Reliquias)} vida {LocalPlayer.Vitals.GetHealth():F0} dolió {Zonas.Dolio:F0} golpes {Encantos.Golpes} salvadas {Tropas.Salvadas} vueltas {Tropas.Vueltas} cuerpos {Tropas.Cuerpos} negados {Tropas.Negados} suelen {Tropas.SeSuelen()}");
                 Ordenes.Dice("tropas " + Tropas.Estado());
                 return true;
             case "tumbas":
@@ -476,6 +476,7 @@ internal static class Prueba
                     }
                     return true;
                 }
+            case "gancho": Enganche.Cambia(a[1] == "nuevo"); return true;
             case "sondas": Cielo.Sondas(a[1] == "si"); return true;
             case "cielo": Cielo.Prueba_ = Ordenes.F(a[1]); return true;
             case "dios": _dios = a[1] == "si"; return true;

@@ -46,7 +46,7 @@ Solo lo necesitas tú. Sirve en cualquier servidor porque solo cambia lo que tú
 
 ## Idiomas
 
-Español e inglés. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.5.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

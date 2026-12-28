@@ -34,7 +34,7 @@ Solo lo necesitas tú. Cada jugador tiene su propio árbol, y también sirve cua
 
 ## Idiomas
 
-Español e inglés. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.4.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

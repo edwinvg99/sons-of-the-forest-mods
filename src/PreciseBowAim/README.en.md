@@ -42,7 +42,7 @@ Only you need it. So far I have tested it in single player, so if something look
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.4.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

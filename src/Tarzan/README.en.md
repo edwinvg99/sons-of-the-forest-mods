@@ -43,7 +43,7 @@ Only the players who want to climb need it. Those who have the mod see your full
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.1.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

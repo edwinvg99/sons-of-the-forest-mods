@@ -55,7 +55,7 @@ Lo probé en una partida alojada y con 40 jugadores simulados, pero todavía no 
 
 ## Idiomas
 
-Inglés y español. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.4.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

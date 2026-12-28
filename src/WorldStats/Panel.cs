@@ -195,9 +195,13 @@ public class Panel : MonoBehaviour
         if (Datos.EstacionFija)
             Fila(x, ref y, w, T("Estación", "Season"), T("Fijada", "Locked"));
         else if (Datos.FaltaEstacion > 0)
-            Fila(x, ref y, w, T("Termina " + (Datos.Estacion == "Primavera" ? "la primavera" : "el " + Datos.Estacion.ToLowerInvariant()), Datos.Estacion + " ends"), Datos.FaltaEstacion == 1
+            Fila(x, ref y, w, (Comun.Idioma.Chino
+            ? $"{Datos.Estacion}结束"
+            : T("Termina " + (Datos.Estacion == "Primavera" ? "la primavera" : "el " + Datos.Estacion.ToLowerInvariant()), Datos.Estacion + " ends")), Datos.FaltaEstacion == 1
             ? T("en 1 día", "in 1 day")
-            : T($"en {Datos.FaltaEstacion} días", $"in {Datos.FaltaEstacion} days"));
+            : (Comun.Idioma.Chino
+            ? $"{Datos.FaltaEstacion} 天后"
+            : T($"en {Datos.FaltaEstacion} días", $"in {Datos.FaltaEstacion} days")));
         Fila(x, ref y, w, T("Temperatura afuera", "Temperature outside"), Datos.Temperatura);
         Fila(x, ref y, w, T("Clima", "Weather"), Datos.Clima);
         foreach (var (a, b) in Datos.Ajustes) Fila(x, ref y, w, a, b);
@@ -243,8 +247,8 @@ public class Panel : MonoBehaviour
 
     private static string Hace(int h) =>
         h < 1 ? T("hace un momento", "just now")
-        : h < 48 ? T($"hace {h} h", $"{h} h ago")
-        : T($"hace {h / 24} días", $"{h / 24} days ago");
+        : h < 48 ? (Comun.Idioma.Chino ? $"{h} 小时前" : T($"hace {h} h", $"{h} h ago"))
+        : (Comun.Idioma.Chino ? $"{h / 24} 天前" : T($"hace {h / 24} días", $"{h / 24} days ago"));
 
     private static string Mil(int n) =>
         n.ToString("N0", Espanol ? _es : System.Globalization.NumberFormatInfo.InvariantInfo);
@@ -280,8 +284,9 @@ public class Panel : MonoBehaviour
         if (!j.Yo && j.Cuerpo != null && LocalPlayer.Transform != null)
         {
             string d = Mil(Mathf.RoundToInt(Vector3.Distance(j.Cuerpo.position, LocalPlayer.Transform.position)));
-            lejos = T($"a {d} m de ti", $"{d} m away");
+            lejos = (Comun.Idioma.Chino ? $"距离 {d} 米" : T($"a {d} m de ti", $"{d} m away"));
         }
+        ;
         Texto(new Rect(x, y, w - 100, 24), j.Nombre != "" ? j.Nombre : j.Yo ? T("Tú", "You") : T("Jugador", "Player"), _nombre, Color.white);
         Texto(new Rect(x, y, w, 24), j.Yo ? (j.Nombre == "" ? "" : T("tú", "you")) : lejos, _der, new Color(0.6f, 0.63f, 0.67f, 1f));
         y += 26;

@@ -506,7 +506,9 @@ internal static class Inge
             if (p.A == null && !_lleno)
             {
                 _lleno = true;
-                Avisar(T($"No caben más de {Motor.MaxAparatos} aparatos: los nuevos no funcionarán.", $"No more than {Motor.MaxAparatos} devices: new ones will not work."), 6f);
+                Avisar((Comun.Idioma.Chino
+                ? $"最多 {Motor.MaxAparatos} 台设备：新的不会工作。"
+                : T($"No caben más de {Motor.MaxAparatos} aparatos: los nuevos no funcionarán.", $"No more than {Motor.MaxAparatos} devices: new ones will not work.")), 6f);
             }
         }
     }

@@ -1,0 +1,5 @@
+How it works	工作原理
+What it is for	用途
+It makes room in the backpack for items from other mods. It does not let you carry more of the game's own items.	在背包中为其他模组的物品提供空间。不会让你携带更多游戏自带的物品。
+How to see it	如何查看
+With the backpack open, move the cursor to the bottom left and the camera follows.	打开背包，将光标移到左下角，镜头会跟随。

@@ -39,7 +39,7 @@ I tested the co-op part with a simulated connection, with delay and lost packets
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.4.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

@@ -1,0 +1,213 @@
+How it works	工作原理
+Contract types	委托类型
+Shop	商店
+Talents	天赋
+Ranks	等级
+Expeditions logbook	远征日志
+Use crates, signals and the board	使用箱子、信号和任务板
+Logbook	日志
+Opens anywhere: your contracts, the story and extraction.	随处可以打开：你的委托、故事和撤离。
+Expeditions board	远征任务板
+In the blueprint book, blue and purple tabs at the end.	在蓝图书末尾的蓝紫色标签中。
+Five chapters that unlock as your rank goes up.	共五章，随等级提升解锁。
+Cost	花费
+Where the group starts.	队伍的起点。
+Expeditions key	远征按键
+Opens the journal anywhere. You need to be next to the board to accept contracts and buy things.	随处打开日志。接受委托和购买物品需要在任务板旁。
+Use key	使用按键
+Hold it to open crates, dig, light the signal and mark the land.	按住以打开箱子、挖掘、点燃信号和标记土地。
+Show the contract on screen	在屏幕上显示委托
+A small box on the right with what to do next.	右侧的小框，显示下一步该做什么。
+Box height	小框高度
+0 is the top and 1 is the bottom.	0 为顶部，1 为底部。
+World markers	世界标记
+Points to where to go, with the distance.	指出要去的地方和距离。
+Contracts on the board	任务板上的委托
+How many to choose from. In co-op the host's value is used.	可供选择的数量。合作模式使用主机的设置。
+Volume	音量
+Contract drums and hits. 0 turns them off.	委托的鼓声和重击声。0 为关闭。
+Contracts with enemies	有敌人的委托
+When off, only searching, exploring and delivery contracts appear. In co-op the host's value is used.	关闭后，只会出现搜索、探索和交付类委托。合作模式使用主机的设置。
+Contract accepted	委托已接受
+Contract failed	委托失败
+The group ranked up	队伍升级了
+Something followed you here. Watch out!	有东西跟着你来了，小心！
+The host has a different version of Expeditions. Use the same one.	主机的远征版本不同。请使用相同版本。
+The host does not have Expeditions: there are no contracts here.	主机没有安装远征：这里没有委托。
+Take jobs here, hand in what they ask for and trade tokens for items.	在此接受委托、交付物品并用代币兑换物品。
+Lost shipment	丢失的货物
+Hunt	狩猎
+Hostile camp	敌方营地
+Distress signal	求救信号
+Treasure map	藏宝图
+Surveying	勘测
+Base supplies	基地补给
+The fallen	逝者
+Voices underground	地下之声
+The story	故事
+A radio has been repeating the same message somewhere on the island for days. Find it, boost its power and hold on while it transmits: the noise will bring company.	几天来，岛上某处的无线电一直在重复同一条信息。找到它，增强功率并在传输时坚守：噪音会引来敌人。
+The message came from a rescue team that arrived before you. Their tags are still where they fell, and so is the thing that attacked them.	信息来自比你更早到达的救援队。他们的身份牌仍留在倒下的地方，袭击他们的东西也还在。
+One of the backpacks held a notebook with clues. The team buried something before dying and wrote down how to find it.	其中一个背包里有一本写着线索的笔记本。队伍在死前埋下了某样东西，并记录了寻找方法。
+The notebook ends with a cave entrance and one sentence: “the device is still on.” Someone has to go down and shut it off.	笔记本的最后是一个洞穴入口和一句话：“装置仍在运行。”必须有人下去将它关闭。
+With the parts from all four chapters you can build a signal that reaches beyond the island. Clear the site, light it and defend it to the end.	用前四章得到的零件，你可以建造一个能传到岛外的信号。清理场地，点燃它并防守到底。
+A plane dropped a crate and nobody picked it up. Search the marked area and bring back what is inside.	一架飞机投下了箱子，却无人拾取。搜索标记区域，带回里面的东西。
+Something big is roaming that area. Take it down before it reaches the base.	有个大家伙在那片区域游荡。在它到达基地之前干掉它。
+They raised a totem to mark their territory. Clear out the guards and tear the totem down.	他们竖起图腾标记领地。清除守卫并拆毁图腾。
+There is a beacon that still works. Light it and defend it wave after wave: a supply crate drops from the sky at the end.	有一座信标仍能工作。点燃它并一波又一波地防守：最后会有补给箱从天而降。
+Someone hid something and left clues. Each clue leads to the next one, and the last one tells you where to dig.	有人藏了东西并留下线索。每条线索指向下一条，最后一条告诉你在哪里挖掘。
+We need measurements of the land. Plant a flag at each marked point and come back with the data.	我们需要测量这片土地。在每个标记点插上旗帜，然后带回数据。
+The base needs materials. Bring them to the board; you can deliver in parts, and everyone can help.	基地需要材料。把它们带到任务板；可以分批交付，所有人都能帮忙。
+A group got lost out there. Find their tags so someone knows what happened to them.	有一队人在那里失踪了。找到他们的身份牌，让人知道他们的遭遇。
+A radio is transmitting from deep inside a cave. Bring a light, go in and recover the recording.	有无线电从洞穴深处传来信号。带上照明，进去取回录音。
+Fingers	手指怪
+Gold Mask	金面具
+Baby	婴儿
+Twins	双胞胎
+Cannibals	食人族
+Giant cannibal	巨型食人族
+Faceless cannibals	无面食人族
+Painted cannibals	彩绘食人族
+Armsy	Armsy
+Legsy	Legsy
+Holey	Holey
+Mutants	变种人
+Search the marked area for the radio	在标记区域搜索无线电
+Search the marked area for the crate	在标记区域搜索箱子
+Tear the totem down	拆毁图腾
+Light the beacon	点燃信标
+Open the supply crate	打开补给箱
+Dig at the mark	在标记处挖掘
+Recover the recording from the radio	从无线电取回录音
+Boost the radio	增强无线电
+Open the crate	打开箱子
+Return to the board	返回任务板
+Hold to plant the flag	按住以插上旗帜
+Hold to take the tag	按住以拿取身份牌
+Hold to tear it down	按住以拆毁
+Hold to light the beacon	按住以点燃信标
+Hold to open the supply crate	按住以打开补给箱
+Hold to dig	按住以挖掘
+Hold to recover the recording	按住以取回录音
+Hold to boost it	按住以增强
+Hold to open the crate	按住以打开箱子
+timed	限时
+reinforced	增援
+ambush on the way back	返程伏击
+double loot	双倍战利品
+The signal is unattended! Get back within 40 seconds.	信号无人看守！请在 40 秒内返回。
+It could not be done.	无法完成。
+Contracts	委托
+Journal	日志
+Guide	向导
+Top rank	最高等级
+Free extraction	免费撤离
+Build an expeditions board to begin (blueprint book, Expeditions page).	先建造远征任务板（蓝图书，远征页）。
+You need to be next to the board to accept, deliver and buy.	接受、交付和购买需要在任务板旁。
+Enemies are too close.	敌人太近了。
+You need to be on the ground.	你需要站在地面上。
+Back at the base	回到基地
+Extraction complete	撤离完成
+None. Pick one below.	无。请在下方选择一个。
+On the board	在任务板上
+The board is empty for now.	任务板暂时是空的。
+at the base	在基地
+What to do	该做什么
+Abandon contract	放弃委托
+Two already active	已有两个进行中
+Accept	接受
+Accepted. The on-screen marker shows where to go.	已接受。屏幕上的标记会指引你前往。
+I could not take it from the inventory.	无法从背包中取出。
+It could not be delivered; you got it back.	无法交付；物品已归还。
+Maxed out	已达最高
+Talents belong to the group: they help every player who has the mod.	天赋属于整个队伍：对所有安装此模组的玩家有效。
+What you have done	你的成就
+Contracts completed	完成的委托
+Contracts failed	失败的委托
+Starting point	起点
+Tag	身份牌
+Search the area: tags show up when you get close	搜索该区域：靠近时身份牌会显示
+Point	地点
+Board	任务板
+Deliver it from the board	从任务板交付
+Look at the board	看向任务板
+Chapter 1: The frequency	第一章：频率
+Chapter 2: The team that never returned	第二章：未归的队伍
+Chapter 3: What they buried	第三章：他们埋下的东西
+Chapter 4: Beneath the island	第四章：岛屿之下
+Chapter 5: Last transmission	第五章：最后的传输
+Lungs	肺活量
+Running costs less stamina: 15% per level	奔跑消耗更少体力：每级 15%
+Legs	腿力
+Walk and run 4% faster per level	每级行走和奔跑速度提高 4%
+Stomach	胃
+Hunger and thirst drop 12% slower per level	每级饥饿和口渴下降减慢 12%
+Thick skin	厚皮
+Take 6% less damage per level	每级受到的伤害减少 6%
+Loot	战利品
+20% more rewards per level, plus an extra one	每级奖励增加 20%，并额外获得一份
+Search areas are 20% smaller per level	每级搜索区域缩小 20%
+Newcomer	新来者
+Tracker	追踪者
+Scout	侦察员
+Rescuer	救援者
+Hunter	猎人
+Veteran	老兵
+Captain	队长
+Legend	传奇
+Masters of the island	岛屿之主
+The board	任务板
+Build it with the blueprint book (Expeditions page). That is where you accept contracts, deliver materials, buy things and improve talents.	用蓝图书（远征页）建造。在那里接受委托、交付材料、购买物品和提升天赋。
+Up to two at a time, and anyone in the group can do each step. Stars tell you how far and how hard it is. New ones come out every day.	最多同时两个，队伍中任何人都能完成每一步。星级表示距离和难度。每天都有新的委托。
+Fame and tokens	声望与代币
+Fame raises the group's rank, which unlocks harder contracts, the shop and the story. Tokens pay for the shop, talents and extraction.	声望提升队伍等级，解锁更难的委托、商店和故事。代币用于商店、天赋和撤离。
+Rewards	奖励
+When you finish, every connected player gets a full share. Whatever does not fit in the inventory drops to the ground.	完成后，每位在线玩家都获得完整的一份。背包装不下的会掉在地上。
+Extraction	撤离
+From anywhere, an extraction takes you back to the board for 3 tokens. It is free after finishing the story. It does not work with enemies on top of you.	在任何地方都可以花 3 代币返回任务板。完成故事后免费。敌人在身边时无法使用。
+Distress signals	求救信号
+Do not go farther than 60 meters while defending it: if left alone for 40 seconds, it is lost.	防守时不要离开超过 60 米：无人看守 40 秒就会失败。
+the forest in the northwest	西北部的森林
+the hills in the southwest	西南部的丘陵
+the forest in the southwest	西南部的森林
+the coast in the northwest	西北部的海岸
+the forest in the west	西部的森林
+the coast in the southwest	西南部的海岸
+the hills in the southeast	东南部的丘陵
+the forest in the northeast	东北部的森林
+near the food bunker	食物地堡附近
+the forest in the north	北部的森林
+the forest in the east	东部的森林
+the coast in the north	北部的海岸
+the forest in the south	南部的森林
+the coast in the south	南部的海岸
+near the southwest bunker	西南地堡附近
+the forest in the southeast	东南部的森林
+the coast in the west	西部的海岸
+near the north coast cave	北岸洞穴附近
+near the entertainment bunker	娱乐地堡附近
+the west cave	西部洞穴
+the snowfields in the southeast	东南部的雪原
+the shark cave	鲨鱼洞穴
+the north coast cave	北岸洞穴
+the hills in the northeast	东北部的丘陵
+the coast in the east	东部的海岸
+near the maintenance bunker	维护地堡附近
+near the beach cave	海滩洞穴附近
+the snowfields in the south	南部的雪原
+near the west cave	西部洞穴附近
+near the shark cave	鲨鱼洞穴附近
+near the pickaxe cave	镐子洞穴附近
+near the luxury bunker	豪华地堡附近
+the snowfields in the northeast	东北部的雪原
+the hills in the east	东部的丘陵
+the great cave	大洞穴
+the east great cave	东部大洞穴
+the coast in the southeast	东南部的海岸
+near the residential bunker	住宅地堡附近
+near the golf course	高尔夫球场附近
+the hills in the south	南部的丘陵
+the hills in the north	北部的丘陵
+the coast in the northeast	东北部的海岸
+the beach cave	海滩洞穴
+near the ice cave	冰洞附近
+near the great cave	大洞穴附近

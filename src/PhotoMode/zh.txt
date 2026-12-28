@@ -1,0 +1,111 @@
+Keys	按键
+Studio	影棚
+Open the studio	打开影棚
+Inside photo mode. With the panel open, drag to turn the view.	在拍照模式中使用。面板打开时，拖动即可转动视角。
+Filters	滤镜
+Eleven looks, with strength, brightness, colour, dark edges and grain.	十一种风格，可调强度、亮度、色彩、暗角和颗粒。
+Sky	天空
+Time, weather, clouds, fog and snow. Only you see it, and the real sky returns on exit.	时间、天气、云、雾和雪。只有你能看到，退出后恢复真实天空。
+Light	灯光
+A lamp aimed at your character: pick side, height and colour.	一盏照向你角色的灯：可选方向、高度和颜色。
+Camera	镜头
+Blurred background, cinema bars, grid, and freezing the world when you play alone.	背景虚化、电影黑边、网格，以及单人游戏时冻结世界。
+Enter and leave	进入和退出
+The world is not paused: pick a quiet moment.	世界不会暂停：请挑一个安静的时刻。
+Take the photo	拍照
+Saved in Pictures > Sons Of The Forest.	保存在 图片 > Sons Of The Forest。
+Click	点击
+Move the camera	移动镜头
+Hold Shift to go faster.	按住 Shift 加速。
+Down and up	下降和上升
+Zoom	缩放
+Wheel	滚轮
+Tilt	倾斜
+Reset	重置
+Hide the help	隐藏帮助
+Blue	蓝色
+White	白色
+Warm	暖色
+Red	红色
+real, 	真实，
+real	真实
+Photo studio	照相影棚
+Tab hides it	Tab 隐藏
+Real	真实
+Clear	晴朗
+Cloudy	多云
+Drizzle	毛毛雨
+Rain	下雨
+Downpour	大雨
+Snow	下雪
+Blizzard	暴风雪
+Only what you see changes. The real sky returns on exit.	只改变你看到的画面。退出后恢复真实天空。
+The studio light points at your character.	影棚灯照向你的角色。
+Focus on my character	对焦我的角色
+Maximum graphics	最高画质
+Only for the photo. Lowers FPS; yours return on exit.	仅用于拍照。会降低帧数；退出后恢复你的设置。
+Freeze the world	冻结世界
+Everything stays still while you shoot.	拍摄时一切静止。
+Only when you play alone.	仅限单人游戏。
+Cinema bars	电影黑边
+They appear in the photo.	会出现在照片中。
+Grid	网格
+To frame the shot. Not in the photo.	用于构图，不会出现在照片中。
+Repeat last look	重复上次风格
+Clear all	全部清除
+Photo Mode	拍照模式
+Photo mode enabled	启用拍照模式
+Lets you use the free camera.	让你使用自由镜头。
+Photo mode key	拍照模式按键
+Hides the interface and frees the camera. Press again, or Esc, to go back.	隐藏界面并释放镜头。再按一次或按 Esc 返回。
+Camera speed (m/s)	镜头速度（米/秒）
+Hold Shift to go three times faster.	按住 Shift 速度变为三倍。
+Mouse sensitivity	鼠标灵敏度
+How fast the camera turns in photo mode.	拍照模式中镜头转动的速度。
+Show my character	显示我的角色
+Your whole character appears in the photo. Off: only the scenery.	照片中会出现你的完整角色。关闭：只有风景。
+Exit when hurt	受伤时退出
+The game keeps running while you take photos: if you get attacked, you go back at once.	拍照时游戏仍在运行：如果你受到攻击，会立即返回。
+Photo saved in Pictures › Sons Of The Forest	照片已保存到 图片 › Sons Of The Forest
+The photo could not be saved	无法保存照片
+Filter strength	滤镜强度
+Brightness	亮度
+Contrast	对比度
+Colour vividness	色彩鲜艳度
+Cool or warm	冷暖色调
+Dark edges	暗角
+Film grain	胶片颗粒
+Glow	光晕
+Time	时间
+Turn the sun and moon	转动太阳和月亮
+Clouds	云
+Fog	雾
+Snow on the ground	地面积雪
+Studio light	影棚灯
+Side	方向
+Height	高度
+Light colour	灯光颜色
+Ambient light	环境光
+Blur the background	背景虚化
+Focus distance	对焦距离
+None	无
+Cinema	电影
+Golden hour	黄金时刻
+Ice	冰霜
+Black & white	黑白
+Noir	黑色电影
+Sepia	复古棕
+Old photo	老照片
+Horror	恐怖
+Blood	血色
+Dream	梦境
+Vivid	鲜艳
+down and up	下降 / 上升
+exit	退出
+filters, sky and light	滤镜、天空和灯光
+hide this help	隐藏此帮助
+move	移动
+reset	重置
+take photo	拍照
+tilt	倾斜
+zoom	缩放

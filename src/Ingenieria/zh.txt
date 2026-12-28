@@ -1,0 +1,277 @@
+First steps	第一步
+Power	电力
+Control and defence	控制与防御
+Factory	工厂
+What machines make	机器的产出
+Rules	规则
+Machine: 	机器：
+Generator fuel	发电机燃料
+Use a device	使用设备
+Find the pages in the book	在蓝图书中查找页面
+Everything is built with the blueprint book, blue and purple tabs at the end, “Engineering” pages.	所有设备都用蓝图书建造：末尾的蓝紫色标签，“工程”页。
+Build something that gives power	建造发电设备
+Build another device next to it	在旁边建造另一台设备
+Within 3 metres they connect by themselves with a visible wire.	3 米内的设备会自动用可见的电线连接。
+Farther away, with wire	更远时使用电线
+With the wire in hand, click the small grey box with copper on one device, then the one on the other.	手持电线，点击一台设备上带铜的灰色小盒，再点击另一台的。
+Open any device	打开任意设备
+Turning on and off	开启和关闭
+Materials	材料
+Almost everything needs wire and circuits. Get them from camps and bunkers, by crushing old devices, or from copper and gold if you have the ores mod.	几乎所有东西都需要电线和电路板。可从营地和地堡获取、粉碎旧设备，或在安装矿物模组时用铜和金制作。
+How to set up a line	如何搭建生产线
+Drill → belt → furnace or crusher → belt → storage. The belt moves things from what is behind it to what is in front of it.	钻机 → 传送带 → 熔炉或粉碎机 → 传送带 → 仓库。传送带把后方的物品送到前方。
+This mod is off in this save	此模组在本存档中已关闭
+What a rule is	什么是规则
+The controller checks something and acts: IF this happens, THEN switch that on or off. It works across the whole connected network.	控制器检查情况并行动：如果发生这个，就开启或关闭那个。对整个相连的电网有效。
+Lights at night	夜间照明
+IF it is night → switch floodlights on.	如果是夜晚 → 开启泛光灯。
+Alarm	警报
+IF an enemy is near → sound the sirens. It needs a sensor on the same network.	如果敌人靠近 → 鸣响警报器。同一电网需要有传感器。
+Saving power	节省电力
+IF battery < 20% → switch floodlights off.	如果电池 < 20% → 关闭泛光灯。
+If two rules disagree	如果两条规则冲突
+The lower one on the list wins.	列表中靠下的一条优先。
+Use key	使用按键
+Opens the machine you are looking at.	打开你看着的机器。
+Floodlights lit at once	同时点亮的泛光灯
+The closest ones. The others look lit but cast no light. Lower means more FPS.	最近的几盏。其余看起来亮着，但不会照明。数值越低帧数越高。
+Show items on belts	显示传送带上的物品
+When off, belts keep working the same.	关闭后，传送带照常工作。
+Notices	通知
+When power runs short, fuel runs out or an alarm goes off.	电力不足、燃料耗尽或警报响起时。
+Siren volume	警报器音量
+Only for you.	仅对你有效。
+Machine volume	机器音量
+The sound of nearby running machines and the progress and done chimes. Only for you.	附近运行中的机器声、进度声和完成提示音。仅对你有效。
+Generator fuel use (host decides)	发电机燃料消耗（由主机决定）
+1 is normal: 6 logs give 15 minutes at full load. Lower lasts longer.	1 为正常：6 根原木满负荷可用 15 分钟。越低越耐用。
+Cutting	切割
+Crushing	粉碎
+Smelting	冶炼
+Drilling	钻探
+Building	建造
+ (from 	（来自
+It is in your backpack now.	已放入你的背包。
+No power: the fuse box cut it	没有电力：被保险丝盒切断
+There is not enough power for everything. It comes back on its own.	电力不够所有设备使用。会自动恢复。
+It is off	已关闭
+The network controller turned it off.	被电网控制器关闭。
+Turn it on with the button below.	用下方的按钮开启。
+It is full	已满
+Move what it made to your backpack and it goes on.	把产物移到背包，它就会继续。
+stone	石头
+Works on its own while it has power.	有电时自动工作。
+It has no power	没有电力
+Pick what to build	选择要制作的物品
+Click something in the list on the left.	点击左侧列表中的一项。
+  ·  last one with what it has	  ·  现有材料的最后一个
+Add 	加入
+You still need 	你还需要
+Place it next to another electric device or bring wire from a generator.	把它放在其他电力设备旁，或从发电机拉电线过来。
+The network falls short: start a generator or turn something off.	电网电力不足：启动发电机或关闭某些设备。
+What to build?	要制作什么？
+green: you have the materials	绿色：你有材料
+What it does	产出什么
+Where it digs	挖掘位置
+Add the materials	加入材料
+It drills	钻探
+It gets made	制作
+Collect	收取
+A vein of 	矿脉：
+Plain ground: only stone	普通地面：只有石头
+Half the time it brings up ore; the rest is stone.	一半时间挖出矿石；其余为石头。
+Place it over a vein to bring up ore.	放在矿脉上即可挖出矿石。
+The materials for what you pick show up here.	所选物品的材料会显示在这里。
+What will you add?	你要加入什么？
+green: you have what it needs	绿色：你有所需的材料
+complete	已足够
+none on you: find some	身上没有：去找一些
+Ready	就绪
+Missing	缺少
+Also inside (click to take it):	里面还有（点击拿取）：
+You lack the materials	你缺少材料
+It has everything	材料齐全
+Add what is missing	加入缺少的材料
+Add for one more	再加入一份材料
+and also	还有
+What it makes shows here	产物显示在这里
+your backpack	你的背包
+Take it	取出
+Nothing yet	暂无
+On	开
+Off	关
+   ·   not connected to any network	   ·   未连接到任何电网
+Group to control it apart	分组，以便单独控制
+Not enough power: something is going dark.	电力不足：有设备即将断电。
+A generator ran out of fuel.	一台发电机燃料耗尽。
+Alarm! There are enemies at the base.	警报！基地里有敌人。
+The host has a different version of Engineering. Use the same one.	主机的工程版本不同。请使用相同版本。
+The host does not have Engineering.	主机没有安装工程。
+Generator	发电机
+Wind turbine	风力涡轮机
+Battery bank	电池组
+Transformer	变压器
+Fuse box	保险丝盒
+Switch	开关
+Controller	控制器
+Computer	电脑
+Floodlight	泛光灯
+Sensor	传感器
+Siren	警报器
+Camera	摄像头
+Automatic door	自动门
+Conveyor belt	传送带
+Storage	仓库
+Crusher	粉碎机
+Sawmill	锯木机
+Electric furnace	电熔炉
+Assembler	组装机
+Tesla coil	特斯拉线圈
+Mining drill	采矿钻机
+Running	运行中
+No power	没有电力
+Waiting for material	等待材料
+Output full	产出已满
+Out of fuel	燃料耗尽
+Pick what to make	选择要制作的物品
+lights	灯
+floodlights	泛光灯
+pumps	水泵
+sprinklers	洒水器
+sirens	警报器
+doors	门
+belts	传送带
+machines	机器
+generators	发电机
+coils	线圈
+other devices	其他设备
+group 	分组
+open	打开
+close	关闭
+sound	鸣响
+silence	静音
+turn on	开启
+turn off	关闭
+battery	电池
+night	夜晚
+hour	时间
+enemy near	敌人靠近
+player near	玩家靠近
+rain	下雨
+wind	风力
+temperature	温度
+power in	供电
+power used	用电
+water tank	水箱
+amount of	数量：
+|Stores spare power for when it runs short.	|储存多余电力，供不足时使用。
+Your generators and turbines give 15% more.	发电机和涡轮机多产出 15%。
+When power is short, cuts what matters least.	电力不足时，切断最不重要的设备。
+Turns a group of devices on or off at once.	一次开启或关闭一组设备。
+Turns things on and off, following your rules.	按照你的规则开关设备。
+Shows the power network and the cameras.	显示电网和摄像头画面。
+Lights up far ahead.	照亮远处。
+Warns when an enemy or a player comes near.	敌人或玩家靠近时发出信号。
+Alarm: sounds when the controller says so.	警报：由控制器决定何时鸣响。
+Watches a spot. View it from the computer.	监视一处地点。从电脑查看。
+Opens for players, never for enemies.	为玩家打开，绝不为敌人打开。
+Carries items between machines and storage.	在机器和仓库之间运送物品。
+Breaks rocks and scraps old devices for parts.	破碎岩石，拆解旧设备获取零件。
+|Cuts logs into planks and planks into sticks.	|把原木切成木板，把木板切成木棍。
+Smelts ores, coins and tarps using power.	用电力冶炼矿石、硬币和防水布。
+|Makes arrows, rope, tape, circuits and more.	|制作箭、绳子、胶带、电路板等。
+Defends your base: zaps enemies within 7 m.	保卫基地：电击 7 米内的敌人。
+Digs up stone nonstop, or ore on a vein.	不断挖出石头，在矿脉上则挖出矿石。
+Generators and turbines on the network give 15% more. One is enough.	电网中的发电机和涡轮机多产出 15%。一台就够。
+When power runs short, it cuts the least important things first instead of blacking everything out, then restores them.	电力不足时，先切断最不重要的设备，避免全部断电，之后再恢复。
+Cuts everything of one kind or group on this network at once.	一次切断此电网中某一类或某一组的所有设备。
+Runs rules: IF something happens, THEN turn on or off. When two disagree, the lower one wins.	执行规则：如果发生某事，就开启或关闭。两条冲突时，靠下的优先。
+Shows the whole network and what the cameras see.	显示整个电网和摄像头看到的画面。
+Lights far ahead.	照亮远处。
+Tells the controller when enemies are within 22 metres or players within 6.	敌人在 22 米内或玩家在 6 米内时通知控制器。
+Sounds when the controller says so.	由控制器决定何时鸣响。
+Watched from a computer on the same network.	从同一电网的电脑上查看。
+Opens by itself when a player comes near, never for enemies. Without power it opens by hand.	玩家靠近时自动打开，绝不为敌人打开。没有电力时可手动打开。
+Carries things from what is behind it to what is ahead. It can carry just one kind.	把后方的物品运到前方。可以只运送一种。
+Breaks stones and scraps old devices.	破碎石头，拆解旧设备。
+Turns logs into planks and planks into sticks.	把原木变成木板，把木板变成木棍。
+Smelts ores and coins.	冶炼矿石和硬币。
+Builds whatever you pick when it has the materials.	材料足够时制作你选择的物品。
+Shocks enemies within 7 metres.	电击 7 米内的敌人。
+Pulls stone out of the ground nonstop. On a vein it brings up its ore.	不断从地下挖出石头。在矿脉上则挖出对应矿石。
+Cut: not enough power	已切断：电力不足
+Everything connected	所有设备已连接
+Not connected	未连接
+Connected	已连接
+Open	已打开
+Enemy near!	敌人靠近！
+Player near	玩家靠近
+Watching	监视中
+hold: choose what it cuts	按住：选择要切断的设备
+run by the network	由电网控制
+hold: turn off	按住：关闭
+hold: turn on	按住：开启
+No grid: place it next to another device or bring wire.	没有电网：放在其他设备旁或拉电线过来。
+Turn off	关闭
+Turn on	开启
+The fuse box cut it: there is not enough power. It comes back on its own.	被保险丝盒切断：电力不足。会自动恢复。
+Group, to control it separately	分组，以便单独控制
+Nothing.	无。
+It cannot hold more of that.	装不下更多了。
+Could not take it from your backpack.	无法从你的背包中取出。
+The host did not answer: you got it back.	主机没有响应：物品已归还。
+Your backpack cannot hold more of that.	你的背包装不下更多了。
+Click: one · Shift: ten · right click: all	点击：一个 · Shift：十个 · 右键：全部
+Empty. Click something from your backpack to store it.	空的。点击背包中的物品即可存放。
+Your backpack	你的背包
+You carry nothing that can be stored.	你没有可以存放的物品。
+Store matching items	存放同类物品
+What it burns	可燃烧的物品
+What it carries	运送什么
+Whatever fits where it ends	终点能接收的任何物品
+Or just one kind of item	或只运送一种物品
+It takes from whatever touches its back end (storage, machine or belt) and drops into whatever is ahead. The yellow arrows show the way. To turn, point the end of one at the side of another.	它从接触后端的设备（仓库、机器或传送带）取物，放入前方的设备。黄色箭头表示方向。要转弯，把一条的末端对准另一条的侧面。
+What it cuts when it is off	关闭时切断什么
+Applies to everything on the same wire network, including the game's own lamps. When on, everything goes back to how it was.	对同一电线网络中的所有设备有效，包括游戏自带的灯。开启后一切恢复原状。
+Remove	移除
+Add rule	添加规则
+Or start from one of these	或从以下示例开始
+IF	如果
+Done	已完成
+Yes	是
+No	否
+less than	少于
+more than	多于
+THEN	那么
+Otherwise, the opposite	否则执行相反操作
+Power in	供电
+Power used	用电
+Water tank	水箱
+Enemy	敌人
+Player	玩家
+it is night	是夜晚
+it is raining	正在下雨
+an enemy is near	敌人靠近
+a player is near	玩家靠近
+it is day	是白天
+it is not raining	没有下雨
+no enemies are near	附近没有敌人
+no players are near	附近没有玩家
+ (only that)	（仅此项）
+It is off.	已关闭。
+It needs power to start.	需要电力才能启动。
+Grid	电网
+Devices	设备
+Cameras	摄像头
+Not connected. Devices next to each other (within 3 metres) share power by themselves. For longer distances, hold the wire: click this device's small grey box with copper, then click another device's.	未连接。相邻（3 米内）的设备会自动共享电力。距离更远时，手持电线：点击此设备带铜的灰色小盒，再点击另一台设备的。
+The wire network	电线网络
+In	供电
+Used	用电
+Batteries	电池
+none	无
+Panels and others	太阳能板及其他
+There are no cameras on this network.	此电网中没有摄像头。
+ENEMY DETECTED!	发现敌人！
+No signal	无信号
+Previous	上一个
+Next	下一个

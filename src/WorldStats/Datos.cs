@@ -135,7 +135,7 @@ internal static class Datos
             : w.CurrentRainType switch { WeatherSystem.RainType.Light => T("Llovizna", "Light rain"), WeatherSystem.RainType.Heavy => T("Aguacero", "Heavy rain"), _ => T("Lloviendo", "Raining") };
         Temperatura = Grados(TemperatureManager.Instance.GetAmbientTemperature(LocalPlayer.Transform.position, false));
         var m = GameSetupManager.GetMode(Mode.Normal);
-        Modo = m switch { Mode.Normal => "Normal", Mode.Hard => T("Difícil", "Hard"), Mode.HardSurvival => T("Supervivencia difícil", "Hard Survival"), Mode.Peaceful => T("Pacífico", "Peaceful"), Mode.Creative => T("Creativo", "Creative"), _ => T("Personalizada", "Custom") };
+        Modo = m switch { Mode.Normal => T("Normal", "Normal"), Mode.Hard => T("Difícil", "Hard"), Mode.HardSurvival => T("Supervivencia difícil", "Hard Survival"), Mode.Peaceful => T("Pacífico", "Peaceful"), Mode.Creative => T("Creativo", "Creative"), _ => T("Personalizada", "Custom") };
         Ajustes.Clear();
         if (!GameSetupManager.GetSetting(GameSetupManager.VailEnemySpawnKey, true))
             Ajustes.Add((T("Enemigos", "Enemies"), T("No hay", "None")));
@@ -146,11 +146,14 @@ internal static class Datos
             Ajustes.Add((T("Agresividad", "Enemy aggression"), Nivel(GameSetupManager.VailEnemyAggressionKey, T("Baja", "Low"), T("Alta", "High"))));
         }
         string dia = GameSetupManager.GetSetting(GameSetupManager.DayLengthKey, "Default").ToLowerInvariant();
-        Ajustes.Add((T("Duración del día", "Day length"), dia switch { "short" => T("Corto", "Short"), "long" => T("Largo", "Long"), "realistic" => T("Tiempo real", "Realistic"), _ => "Normal" }));
+        Ajustes.Add((T("Duración del día", "Day length"), dia switch { "short" => T("Corto", "Short"), "long" => T("Largo", "Long"), "realistic" => T("Tiempo real", "Realistic"), _ => T("Normal", "Normal") }));
     }
 
     private static string Grados(float c) =>
-        T($"{Mathf.RoundToInt(c)} °C", $"{Mathf.RoundToInt(c)} °C / {Mathf.RoundToInt(c * 1.8f + 32f)} °F");
+        (Comun.Idioma.Chino
+        ? $"{Mathf.RoundToInt(c)} °C / {Mathf.RoundToInt(c * 1.8f + 32f)} °F"
+        : T($"{Mathf.RoundToInt(c)} °C", $"{Mathf.RoundToInt(c)} °C / {Mathf.RoundToInt(c * 1.8f + 32f)} °F"));
+
     internal static int FaltaEstacion = -1;
     internal static bool EstacionFija;
     internal static string CuentaEstacion = "";
@@ -175,7 +178,7 @@ internal static class Datos
     }
 
     private static string Nivel(string k, string bajo, string alto) =>
-        GameSetupManager.GetSetting(k, "Normal").ToLowerInvariant() switch { "low" => bajo, "high" => alto, _ => "Normal" };
+        GameSetupManager.GetSetting(k, "Normal").ToLowerInvariant() switch { "low" => bajo, "high" => alto, _ => T("Normal", "Normal") };
 
     // ------------------------------------------------------------ mundo (solo el anfitrión)
     internal static void LeerMundo()

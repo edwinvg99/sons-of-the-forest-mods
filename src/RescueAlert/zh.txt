@@ -1,0 +1,72 @@
+See what it looks like	查看效果
+Show a sample notice	显示示例提醒
+This is the notice you get when someone goes down	有人倒下时你会看到这个提醒
+How it works	工作原理
+When someone goes down	有人倒下时
+It tells you who, why, how far and how long you have to revive them. A column of red light marks the spot.	告诉你是谁、原因、距离以及还剩多少时间救援。红色光柱标出位置。
+After a revive	被救起之后
+Thirst and hunger	口渴与饥饿
+It warns you before they kill you or another player.	在它们害死你或其他玩家之前提醒你。
+You went down	你倒下了
+FOOD	食物
+STARVING	正在挨饿
+WATER	水分
+DYING OF THIRST	快要渴死
+out of water and food	没有水分和食物
+out of water	没有水分
+out of food	没有食物
+, dying	，濒死
+Protected	受保护
+left:	剩余：
+: down	：倒下
+: down 	：倒下
+A teammate	一位队友
+{0} died and will respawn	{0} 已死亡，即将重生
+{0} is back up	{0} 重新站起来了
+{0} respawned	{0} 已重生
+{0} went down	{0} 倒下了
+: go help	：快去救援
+{0} is dying of thirst and hunger	{0} 快要渴死饿死了
+{0} is dying of thirst	{0} 快要渴死了
+{0} is starving to death	{0} 快要饿死了
+Alert when someone goes down	有人倒下时提醒
+Shows who went down, why, and a marker to reach them.	显示谁倒下、原因以及指引位置的标记。
+Light beam over the downed player	倒下玩家上方的光柱
+A red beam you can see above the trees.	在树顶之上也能看到的红色光柱。
+Warn about my thirst and hunger	提醒我的口渴和饥饿
+Warns you before they kill you, above the health display.	在它们害死你之前提醒，显示在生命值上方。
+Warn about teammates' thirst and hunger	提醒队友的口渴和饥饿
+Warns you when a teammate is about to die from it.	当队友快要因此死亡时提醒你。
+Warn from (%)	开始提醒的比例（%）
+How much water or food is left when the warning starts.	剩余多少水分或食物时开始提醒。
+Protection after revive (seconds)	救起后的保护（秒）
+Time without taking damage once you can move again. 0 = off.	恢复行动后不受伤害的时间。0 = 关闭。
+Minimum stamina after revive (%)	救起后的最低体力（%）
+So you can run as soon as you get up. 0 = same as the game.	让你起身后立刻能奔跑。0 = 与游戏相同。
+Water and food after dying of thirst or hunger (%)	因口渴或饥饿倒下后的水分与食物（%）
+The least you get up with, so you don't go down again right away. 0 = same as the game.	起身时至少拥有的量，避免马上再次倒下。0 = 与游戏相同。
+Alert size	提醒大小
+1 = normal.	1 = 正常。
+YOU ARE DYING OF THIRST! Drink now	你快要渴死了！立刻喝水
+YOU ARE STARVING TO DEATH! Eat now	你快要饿死了！立刻进食
+You are almost out of water: drink soon	水分快没了：尽快喝水
+You are almost out of food: eat soon	食物快没了：尽快进食
+from thirst	因口渴
+from hunger	因饥饿
+from thirst and hunger	因口渴和饥饿
+from a cannibal attack	因食人族攻击
+from a mutant attack	因变种人攻击
+from an animal attack	因动物攻击
+from another player's hit	因其他玩家的攻击
+from a fall	因坠落
+from fire	因火焰
+from an explosion	因爆炸
+from drowning	因溺水
+from poison	因中毒
+from a hit	因受到攻击
+You will get up with very little water: drink soon.	起身时水分很少：尽快喝水。
+You will get up with very little food: eat soon.	起身时食物很少：尽快进食。
+You will get up with very little water and food: drink and eat soon.	起身时水分和食物都很少：尽快喝水和进食。
+You will still be out of water when you get up: drink right away.	起身时仍然没有水分：马上喝水。
+You will still be out of food when you get up: eat right away.	起身时仍然没有食物：马上进食。
+You will still be out of water and food when you get up: drink and eat right away.	起身时仍然没有水分和食物：马上喝水和进食。

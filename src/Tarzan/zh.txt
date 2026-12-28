@@ -1,0 +1,49 @@
+Tarzan mode	泰山模式
+How it works	工作原理
+On the tree	在树上
+Leaping	跳跃中
+Enter and leave	进入和退出
+Tap the key to put away what you hold and start the mode. Tap again to leave and get it back.	轻按按键收起手中的物品并开始此模式。再按一次退出并取回物品。
+Run	奔跑
+Hold Shift to run on all fours, faster than on foot.	按住 Shift 四肢着地奔跑，比步行更快。
+Get on a tree	爬上树
+Look at a nearby tree and press Space, or tap the key next to it. You can also catch a trunk while falling with Space.	看向附近的树并按空格，或在树旁轻按按键。坠落时也可以用空格抓住树干。
+When you can't	何时不能使用
+In caves, in water, while gliding, or while carrying logs, large stones or a body.	在洞穴或水中、滑翔时，或携带原木、大石头或尸体时。
+Climb	攀爬
+W and S go up and down. Hold Shift to climb faster, or to slide down.	W 和 S 上下移动。按住 Shift 爬得更快或滑下。
+Go around	绕树移动
+A and D move around the trunk. Look anywhere with the mouse.	A 和 D 绕树干移动。用鼠标可以看向任何方向。
+Branches	树枝
+The ones on your tree move away, only for you, so you can see.	你所在树的树枝会移开，只对你有效，方便观察。
+Let go	松手
+Tap the key. A long fall hurts, as usual.	轻按按键。从高处落下仍会受伤。
+Which ones not	哪些树不行
+Saplings and trees already hit with an axe won't hold you. If your tree is felled, you fall.	小树苗和已被斧头砍过的树承受不住你。如果你的树被砍倒，你会掉下来。
+Tree to tree	从树到树
+Look at another trunk: a handprint appears. Press Space to leap to it. Look higher to land higher.	看向另一根树干：会出现手印。按空格跳过去。看得越高，落点越高。
+Chain	连续跳跃
+Hold Space and look at the next one: leaps chain together, each one faster, up to five.	按住空格并看向下一棵树：跳跃会连在一起，一次比一次快，最多五次。
+Stamina	体力
+Each leap uses a little. When exhausted you only reach half as far. You can turn this off in the settings.	每次跳跃消耗少量体力。筋疲力尽时只能跳一半距离。可在设置中关闭。
+No tree in sight	前方没有树
+Facing away from the trunk, Space throws you forward.	背对树干时，空格会让你向前跃出。
+With friends	与朋友一起
+Players with the mod see you climb and leap. The rest see you move without the pose.	安装此模组的玩家能看到你攀爬和跳跃。其他人只会看到你移动，没有动作。
+Tarzan key	泰山按键
+Turns Tarzan mode on and off. On a tree, lets go.	开启和关闭泰山模式。在树上时松手。
+Leap range	跳跃距离
+How many metres away the other tree can be.	另一棵树最远可以有多少米。
+Speed on all fours	四肢奔跑速度
+How much faster than running on foot. 1 is the same.	比步行奔跑快多少。1 为相同。
+Leaping is tiring	跳跃会疲劳
+Each leap uses stamina. It comes back while you hang on a tree.	每次跳跃消耗体力。挂在树上时恢复。
+Mark the tree you will leap to	标出要跳往的树
+A hand on the trunk you are looking at.	在你看着的树干上显示手印。
+Volume	音量
+Grabs and leaps.	抓握和跳跃的声音。
+No trees in caves.	洞穴里没有树。
+Not right now.	现在不行。
+Drop what you carry to free your hands.	放下携带的东西，腾出双手。
+Tarzan mode off: you are holding something.	泰山模式已关闭：你手里拿着东西。
+That tree won't hold.	那棵树承受不住。

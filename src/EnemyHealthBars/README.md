@@ -39,7 +39,7 @@ La parte del cooperativo la probé con una conexión simulada, con retraso y paq
 
 ## Idiomas
 
-Español e inglés. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.4.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

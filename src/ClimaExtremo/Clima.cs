@@ -212,7 +212,9 @@ internal static class Clima
                         var t = (Fenomeno)r.ReadByte();
                         float h = r.ReadSingle();
                         if (Config.Avisos.Value)
-                            Vista.Cartel(T($"Se acerca: {Textos.Nombre(t)}", $"Incoming: {Textos.Nombre(t)}"), Textos.Falta(h) + " · " + Textos.Consejo(t), true);
+                            Vista.Cartel((Comun.Idioma.Chino
+                            ? $"即将来临：{Textos.Nombre(t)}"
+                            : T($"Se acerca: {Textos.Nombre(t)}", $"Incoming: {Textos.Nombre(t)}")), Textos.Falta(h) + " · " + Textos.Consejo(t), true);
                         Rayos.Sirena();
                         Tension.Aviso(true);
                         break;

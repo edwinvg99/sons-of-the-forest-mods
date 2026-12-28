@@ -41,7 +41,7 @@ Las mantas solo son visuales y no se envía nada por la red. Cada jugador que qu
 
 ## Idiomas
 
-No tiene textos dentro del juego. La guía está en inglés y en español.
+Su página en el panel de F4 está en inglés, español y, desde la 1.4.0, chino (中文). La guía para quien hace mods está en inglés y en español.
 
 ## Panel de los mods (F4)
 

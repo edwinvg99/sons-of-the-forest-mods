@@ -484,12 +484,16 @@ internal static class Vista
                 Juego.SonarLejos(Sonidos.Lejos, lado, 1f);
                 break;
             case Suceso.Empieza:
-                Cartel(T($"Noche roja {d}", $"Blood moon {d}"), T($"{oleadas} oleadas. En la última viene {Textos.De(j)}.", $"{oleadas} waves. {Textos.De(j)} comes in the last one."), true);
+                Cartel((Comun.Idioma.Chino ? $"第 {d} 次血月" : T($"Noche roja {d}", $"Blood moon {d}")), (Comun.Idioma.Chino
+                ? $"共 {oleadas} 波。最后一波会出现{Textos.De(j)}。"
+                : T($"{oleadas} oleadas. En la última viene {Textos.De(j)}.", $"{oleadas} waves. {Textos.De(j)} comes in the last one.")), true);
                 Juego.SonarLejos(Sonidos.Trueno, lado, 1f);
                 Juego.SonarLejos(Sonidos.Grito, p + Vector3.right * 30, 1f);
                 break;
             case Suceso.Oleada:
-                Cartel(T($"Oleada {d} de {oleadas}", $"Wave {d} of {oleadas}"), noche
+                Cartel((Comun.Idioma.Chino
+                ? $"第 {d} / {oleadas} 波"
+                : T($"Oleada {d} de {oleadas}", $"Wave {d} of {oleadas}")), noche
                 ? T("Salen de las tumbas", "They rise from the graves")
                 : T("La tierra se mueve", "The ground is moving"), true, 3f);
                 if (d > 1)
@@ -499,16 +503,24 @@ internal static class Vista
                 Cartel(Textos.De(j), Textos.Poder(j), true, 7f);
                 break;
             case Suceso.CaeJefe:
-                Cartel(T($"{Textos.De((Jefe)d)} cayó", $"{Textos.De((Jefe)d)} is down"), T($"{Textos.Reliquia((Jefe)d)}: estará en el cofre. Acaben con los que quedan.", $"{Textos.Reliquia((Jefe)d)}: it will be in the chest. Finish off the rest."), false, 6f);
+                Cartel((Comun.Idioma.Chino
+                ? $"{Textos.De((Jefe)d)}倒下了"
+                : T($"{Textos.De((Jefe)d)} cayó", $"{Textos.De((Jefe)d)} is down")), (Comun.Idioma.Chino
+                ? $"{Textos.Reliquia((Jefe)d)}：会在宝箱中。解决剩下的敌人。"
+                : T($"{Textos.Reliquia((Jefe)d)}: estará en el cofre. Acaben con los que quedan.", $"{Textos.Reliquia((Jefe)d)}: it will be in the chest. Finish off the rest.")), false, 6f);
                 break;
             case Suceso.Ganada:
-                Triunfo(T($"¡Noche roja {d} superada!", $"Blood moon {d} survived!"), j, true);
+                Triunfo((Comun.Idioma.Chino
+                ? $"熬过了第 {d} 次血月！"
+                : T($"¡Noche roja {d} superada!", $"Blood moon {d} survived!")), j, true);
                 break;
             case Suceso.Amanecio:
                 Cartel(T("Amaneció", "Dawn has come"), T("La luz los consume, pero no hay cofre.", "The light burns them away, but there is no chest."), true);
                 break;
             case Suceso.TumbaAbre:
-                Cartel(Textos.Tumba(d), T($"{oleadas} oleadas. No se alejen: si se van, se cierra.", $"{oleadas} waves. Stay close: it closes if you leave."), true);
+                Cartel(Textos.Tumba(d), (Comun.Idioma.Chino
+                ? $"共 {oleadas} 波。不要走远：离开后坟墓会关闭。"
+                : T($"{oleadas} oleadas. No se alejen: si se van, se cierra.", $"{oleadas} waves. Stay close: it closes if you leave.")), true);
                 Juego.SonarLejos(Sonidos.Grito, p + Vector3.right * 20, 1f);
                 break;
             case Suceso.TumbaGanada:
@@ -563,21 +575,27 @@ internal static class Vista
             Di(new Rect(c0 + 56, y + 94, cw - 60, 18), s2, Menor, K(Claro));
             c0 += cw + 10;
         }
-        Dato("ic_alma", new Color(1f, .45f, .38f), T($"+{_pelea} almas", $"+{_pelea} souls"), T("ganadas en esta pelea", "earned in this fight"));
+        Dato("ic_alma", new Color(1f, .45f, .38f), (Comun.Idioma.Chino ? $"+{_pelea} 灵魂" : T($"+{_pelea} almas", $"+{_pelea} souls")), T("ganadas en esta pelea", "earned in this fight"));
         if (jefe)
             Dato("ic_jefe", Textos.Color_((byte)_triunfoJefe), Textos.De(_triunfoJefe), T("jefe vencido", "boss defeated"));
         if (_triunfoNoche && Juego.M.Proxima >= 0)
-            Dato("ic_luna", Sangre, T($"En {Math.Max(1, Juego.Faltan)} noches", $"In {Math.Max(1, Juego.Faltan)} nights"), T("vuelve la luna roja", "the red moon returns"));
+            Dato("ic_luna", Sangre, (Comun.Idioma.Chino
+            ? $"{Math.Max(1, Juego.Faltan)} 个夜晚后"
+            : T($"En {Math.Max(1, Juego.Faltan)} noches", $"In {Math.Max(1, Juego.Faltan)} nights")), T("vuelve la luna roja", "the red moon returns"));
         if (_mio is not { } m)
         {
             Di(new Rect(x, y + 134, w, 44), T("Ya abriste tu cofre.", "You already opened your chest."), Centro, K(Claro));
             return;
         }
         string que = m.J != 0
-        ? T($"Trae la reliquia {Textos.Reliquia(m.J)}, almas, munición y más.", $"It holds the {Textos.Reliquia(m.J)} relic, souls, ammo and more.")
+        ? (Comun.Idioma.Chino
+        ? $"里面有{Textos.Reliquia(m.J)}圣物、灵魂、弹药等。"
+        : T($"Trae la reliquia {Textos.Reliquia(m.J)}, almas, munición y más.", $"It holds the {Textos.Reliquia(m.J)} relic, souls, ammo and more."))
         : T("Trae almas, munición y más.", "It holds souls, ammo and more.");
         Icono(new Rect(x + 28, y + 136, 42, 42), Tex("ic_cofre", false), K(Oro));
-        Di(new Rect(x + 86, y + 132, w - 100, 26), T($"Tu cofre está a {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))}: ábrelo con la {Comun.Manual.Tecla(Config.TeclaUsar.Value)}", $"Your chest is {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))} away: open it with {Comun.Manual.Tecla(Config.TeclaUsar.Value)}"), Lienzo.Nombre, K(Color.white));
+        Di(new Rect(x + 86, y + 132, w - 100, 26), (Comun.Idioma.Chino
+        ? $"你的宝箱在 {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))} 外：按 {Comun.Manual.Tecla(Config.TeclaUsar.Value)} 打开"
+        : T($"Tu cofre está a {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))}: ábrelo con la {Comun.Manual.Tecla(Config.TeclaUsar.Value)}", $"Your chest is {Textos.Metros(Vector3.Distance(m.P, LocalPlayer.Transform.position))} away: open it with {Comun.Manual.Tecla(Config.TeclaUsar.Value)}")), Lienzo.Nombre, K(Color.white));
         Di(new Rect(x + 86, y + 158, w - 100, 20), que, Texto, K(Claro));
     }
 
@@ -615,8 +633,12 @@ internal static class Vista
         if (Zonas.Dentro != 0)
         {
             string s = Zonas.Ya
-            ? T($"¡{Zona_(Zonas.Dentro)}! Sal de ahí", $"{Zona_(Zonas.Dentro)}! Get out of there")
-            : T($"¡Sal del círculo! Viene: {Zona_(Zonas.Dentro).ToLower()}", $"Get out of the circle! Incoming: {Zona_(Zonas.Dentro).ToLower()}");
+            ? (Comun.Idioma.Chino
+            ? $"{Zona_(Zonas.Dentro)}！快离开那里"
+            : T($"¡{Zona_(Zonas.Dentro)}! Sal de ahí", $"{Zona_(Zonas.Dentro)}! Get out of there"))
+            : (Comun.Idioma.Chino
+            ? $"离开圆圈！即将来袭：{Zona_(Zonas.Dentro)}"
+            : T($"¡Sal del círculo! Viene: {Zona_(Zonas.Dentro).ToLower()}", $"Get out of the circle! Incoming: {Zona_(Zonas.Dentro).ToLower()}"));
             float w = Lienzo.Nombre.CalcSize(new GUIContent(s)).x + 74, x = an / 2 - w / 2, y = al * .70f;
             ocupa = w / 2 + 46;
             Caja(new Rect(x, y, w, 44), new Color(.30f, .01f, .01f, .86f));
@@ -743,12 +765,18 @@ internal static class Vista
         _premio = new();
         foreach (var c in l)
             _premio.Add((Ventana.Icon(c.Id) ?? Tex("ic_cofre", false), $"{Textos.Cosa(c.Id)} x{c.N}", Color.white));
-        _premio.Add((Tex("ic_alma", false), T($"{almas} almas", $"{almas} souls"), new Color(1f, .45f, .38f)));
+        _premio.Add((Tex("ic_alma", false), (Comun.Idioma.Chino ? $"{almas} 灵魂" : T($"{almas} almas", $"{almas} souls")), new Color(1f, .45f, .38f)));
         if (j != 0)
-            _premio.Add((Tex("ic_r" + (byte)j, false), T($"Reliquia: {Textos.Reliquia(j)}", $"Relic: {Textos.Reliquia(j)}"), Textos.Color_((byte)j)));
+            _premio.Add((Tex("ic_r" + (byte)j, false), (Comun.Idioma.Chino
+            ? $"圣物：{Textos.Reliquia(j)}"
+            : T($"Reliquia: {Textos.Reliquia(j)}", $"Relic: {Textos.Reliquia(j)}")), Textos.Color_((byte)j)));
         _premioPie = j == 0 ? null
-        : Juego.Altares.L.Count == 0 ? T($"{Textos.Reliquia(j)}: construye un altar de sangre para encantar un arma con {Textos.De(Motor.De(j)).ToLower()}.", $"{Textos.Reliquia(j)}: build a blood altar to enchant a weapon with {Textos.De(Motor.De(j)).ToLower()}.")
-        : T($"{Textos.Reliquia(j)}: llévala a tu altar de sangre para encantar un arma con {Textos.De(Motor.De(j)).ToLower()}.", $"{Textos.Reliquia(j)}: take it to your blood altar to enchant a weapon with {Textos.De(Motor.De(j)).ToLower()}.");
+        : Juego.Altares.L.Count == 0 ? (Comun.Idioma.Chino
+        ? $"{Textos.Reliquia(j)}：建造鲜血祭坛，为武器附上{Textos.De(Motor.De(j))}。"
+        : T($"{Textos.Reliquia(j)}: construye un altar de sangre para encantar un arma con {Textos.De(Motor.De(j)).ToLower()}.", $"{Textos.Reliquia(j)}: build a blood altar to enchant a weapon with {Textos.De(Motor.De(j)).ToLower()}."))
+        : (Comun.Idioma.Chino
+        ? $"{Textos.Reliquia(j)}：带到你的鲜血祭坛，为武器附上{Textos.De(Motor.De(j))}。"
+        : T($"{Textos.Reliquia(j)}: llévala a tu altar de sangre para encantar un arma con {Textos.De(Motor.De(j)).ToLower()}.", $"{Textos.Reliquia(j)}: take it to your blood altar to enchant a weapon with {Textos.De(Motor.De(j)).ToLower()}."));
         _premioHasta = Time.unscaledTime + 14f;
         _triunfoHasta = 0;
     }
@@ -842,7 +870,9 @@ internal static class Vista
             {
                 float a = Mathf.Clamp01(_sumaHasta - t), y = al * .60f;
                 Icono(new Rect(an / 2 - 44, y, 24, 24), Tex("ic_alma", false), new Color(1f, .40f, .34f, a));
-                DiS(new Rect(an / 2 - 14, y, 160, 24), T($"+{_suma} {(_suma == 1 ? "alma" : "almas")}", $"+{_suma} {(_suma == 1 ? "soul" : "souls")}"), Texto, new Color(1f, .75f, .70f, a));
+                DiS(new Rect(an / 2 - 14, y, 160, 24), (Comun.Idioma.Chino
+                ? $"+{_suma} 灵魂"
+                : T($"+{_suma} {(_suma == 1 ? "alma" : "almas")}", $"+{_suma} {(_suma == 1 ? "soul" : "souls")}")), Texto, new Color(1f, .75f, .70f, a));
             }
         }
         catch (Exception ex)
@@ -1006,13 +1036,19 @@ internal static class Vista
         Caja(new Rect(x0, y, w, 2), Sangre);
         Icono(new Rect(x0 + 8, y + 9, 34, 34), Tex(b.EsNoche ? "ic_luna" : "ic_tumba", false), Sangre);
         DiS(new Rect(x0 + 52, y + 6, 240, 20), b.EsNoche
-            ? T($"Noche roja {b.Nivel + 1}", $"Blood moon {b.Nivel + 1}")
+            ? (Comun.Idioma.Chino
+            ? $"第 {b.Nivel + 1} 次血月"
+            : T($"Noche roja {b.Nivel + 1}", $"Blood moon {b.Nivel + 1}"))
             : Textos.Tumba(b.Nivel), Izq, Hueso);
         int va = Mathf.Clamp(b.Oleada, 0, b.Oleadas);
         bool guia = t < _ultHasta && Config.Ultimos.Value && b.Quedan > 0;
         string s = b.Paso == global::NocheRoja.Paso.Espera
-        ? T($"Oleada {va + 1} de {b.Oleadas} en {Mathf.Max(0, b.Reloj):F0} s", $"Wave {va + 1} of {b.Oleadas} in {Mathf.Max(0, b.Reloj):F0} s")
-        : T($"Oleada {va} de {b.Oleadas} · {(b.Quedan == 1 ? "queda 1" : $"quedan {b.Quedan}")}{(guia ? ": sigue la calavera" : "")}", $"Wave {va} of {b.Oleadas} · {b.Quedan} left{(guia ? ": follow the skull" : "")}");
+        ? (Comun.Idioma.Chino
+        ? $"第 {va + 1} / {b.Oleadas} 波将在 {Mathf.Max(0, b.Reloj):F0} 秒后开始"
+        : T($"Oleada {va + 1} de {b.Oleadas} en {Mathf.Max(0, b.Reloj):F0} s", $"Wave {va + 1} of {b.Oleadas} in {Mathf.Max(0, b.Reloj):F0} s"))
+        : (Comun.Idioma.Chino
+        ? $"第 {va} / {b.Oleadas} 波 · 剩余 {b.Quedan}{(guia ? "：跟随骷髅标记" : "")}"
+        : T($"Oleada {va} de {b.Oleadas} · {(b.Quedan == 1 ? "queda 1" : $"quedan {b.Quedan}")}{(guia ? ": sigue la calavera" : "")}", $"Wave {va} of {b.Oleadas} · {b.Quedan} left{(guia ? ": follow the skull" : "")}"));
         DiS(new Rect(x0 + 52, y + 26, 316, 18), s, Menor, Claro);
         for (int i = 0; i < b.Oleadas; i++)
             Caja(new Rect(x0 + w - 14 - (b.Oleadas - i) * 15, y + 13, 11, 11), i < va - (b.Paso == global::NocheRoja.Paso.Pelea ? 1 : 0) ? Sangre
@@ -1035,7 +1071,9 @@ internal static class Vista
         {
             case 1:
                 a = T("Profanar: ", "Defile: ") + Textos.Tumba(_cala);
-                b = T($"{_cala + 1} oleadas · ", $"{_cala + 1} waves · ") + Textos.Botin(_cala);
+                b = (Comun.Idioma.Chino
+                ? $"{_cala + 1} 波 · "
+                : T($"{_cala + 1} oleadas · ", $"{_cala + 1} waves · ")) + Textos.Botin(_cala);
                 c = Sangre;
                 break;
             case 2:

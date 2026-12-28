@@ -17,10 +17,10 @@ internal static class Ayuda
             {
                 case 0:
                     p.P(T("Llamarla o acariciarla", "Call or pet her"), "", 0, k);
-                    p.P(T("Sígueme o quédate aquí", "Follow me or stay"), "", 0, T($"Mayús + {k}", $"Shift + {k}"));
+                    p.P(T("Sígueme o quédate aquí", "Follow me or stay"), "", 0, (Comun.Idioma.Chino ? $"Shift + {k}" : T($"Mayús + {k}", $"Shift + {k}")));
                     p.P(T("Que traiga algo", "Fetch"), T("Trae el objeto que miras. Si no miras nada, recoge tus flechas.", "She brings the item you look at. If you look at nothing, she collects your arrows."), 0, $"Alt + {k}");
                     p.P(T("Cambiar el pelaje", "Change her coat"), T("Hay ocho.", "There are eight."), 0, $"Ctrl + {k}");
-                    p.P(T("Mandarla a descansar", "Send her to rest"), "", 0, T($"Sostener {k}", $"Hold {k}"));
+                    p.P(T("Mandarla a descansar", "Send her to rest"), "", 0, (Comun.Idioma.Chino ? $"按住 {k}" : T($"Sostener {k}", $"Hold {k}")));
                     break;
                 default:
                     p.P(T("Avisa", "She warns you"), T("Gruñe y mira hacia los enemigos que se acercan.", "She growls and looks at approaching enemies."));

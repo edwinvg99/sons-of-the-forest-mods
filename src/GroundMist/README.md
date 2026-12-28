@@ -59,7 +59,7 @@ La probé con dos copias del juego en el mismo PC; todavía no con tres o más j
 
 ## Idiomas
 
-Inglés y español. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.4.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

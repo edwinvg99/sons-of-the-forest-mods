@@ -58,7 +58,7 @@ Lo probé en cooperativo con dos jugadores reales. Todavía no lo he probado con
 
 ## Idiomas
 
-Inglés y español. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.7.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

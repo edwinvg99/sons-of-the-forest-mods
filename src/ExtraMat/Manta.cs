@@ -303,8 +303,8 @@ public class Manta : MonoBehaviour
                             t.Encapsulate(q);
                     }
                     float encima = Mathf.Min(t.max.x, Reparto.X + Ancho / 2) - Mathf.Max(t.min.x, Reparto.X - Ancho / 2);
-                    if (t.max.y < 0 || encima <= 0 || (t.max.y < .1f && encima < t.size.x * .25f))
-                        continue;    // lo que no asoma, o es bajo y apenas roza, no estorba
+                    if (t.max.y < -.045f || encima <= 0 || (t.max.y < .1f && encima < t.size.x * .25f))
+                        continue;    // lo que queda bajo la tela (a -0,03), o es bajo y apenas roza, no estorba. Las conchas de la playa miden 0 de alto pero su dibujo sí asoma
                     _matas.Add((r, r.transform.localPosition, t.min.x, t.max.x, t.min.z, t.max.z));
                 }
             }

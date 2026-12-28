@@ -1,0 +1,30 @@
+How it works	工作原理
+Only what you see	只显示你能看到的
+Nothing shows through walls, rocks or terrain.	不会透过墙壁、岩石或地形显示。
+The light section	浅色部分
+The damage you just dealt.	你刚刚造成的伤害。
+Green, yellow and red	绿色、黄色和红色
+Red means it is about to fall.	红色表示它快要倒下。
+If you join someone	加入他人游戏时
+You and the host both need it. Otherwise you see no bars.	你和主机都需要安装。否则不会显示血条。
+Enemy Health Bars	敌人血条
+Show health bars	显示血条
+Turns the whole mod on or off.	开启或关闭整个模组。
+Always on enemies I can see	始终显示我能看到的敌人
+Shows the bar of every enemy you can see (no walls in between), even if you have not hit them. Off: only after someone hits them.	显示所有你能看到（中间没有墙）的敌人的血条，即使你还没打过它们。关闭：仅在有人击中后显示。
+Distance for 'always' (meters)	“始终”的距离（米）
+How far you see the bars of enemies that have not been hit.	多远能看到未被击中敌人的血条。
+Animals too	动物也显示
+Shows the bar on animals as well.	动物也会显示血条。
+Keep nearby wounded visible	附近受伤者保持显示
+A wounded enemy keeps its bar while it is very close to you.	受伤的敌人离你很近时会一直显示血条。
+Show the health number	显示生命数值
+Shows the remaining health as a number next to the bar.	在血条旁以数字显示剩余生命。
+Seconds visible after a hit	命中后显示秒数
+How long the bar stays after the last hit.	最后一次命中后血条保留多久。
+Bar size	血条大小
+1 = normal. Higher = bigger.	1 = 正常。数值越高越大。
+Opacity	不透明度
+How solid the bar looks (1 = fully opaque).	血条的清晰程度（1 = 完全不透明）。
+Maximum distance (meters)	最大距离（米）
+No bars are drawn farther than this.	超过此距离不显示血条。

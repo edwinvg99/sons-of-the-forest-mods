@@ -1,0 +1,44 @@
+How it works	工作原理
+The curve and the dot	曲线与落点
+Draw the bow or the slingshot: the curve is the path of the shot and the dot is where it hits.	拉开弓或弹弓：曲线是射击轨迹，圆点是命中位置。
+Zoom and side view	放大与侧视
+They start at full draw, so the bow does not cover the drop.	完全拉满时启动，这样弓就不会挡住下坠轨迹。
+Moving targets	移动目标
+The curve cannot guess: aim a little ahead.	曲线无法预判：请稍微瞄准前方。
+Which weapons	适用武器
+Bows and slingshot. Not the crossbow, the spear or firearms.	弓和弹弓。不适用于弩、长矛和枪械。
+Change thickness, color or zoom	更改粗细、颜色或放大
+On the first page of this mod, right here.	在此模组的第一页，就在这里。
+Precise Bow Aim	精准弓箭瞄准
+Aim helper enabled	启用瞄准辅助
+Turns everything on or off: curve, zoom and side view.	开启或关闭全部功能：曲线、放大和侧视。
+Shot curve	射击曲线
+Shows where the arrow or stone will fly.	显示箭或石子的飞行路线。
+Bows and slingshot	弓和弹弓
+Curve for	显示曲线的武器
+Which weapons show the curve.	哪些武器显示曲线。
+Bows only	仅弓
+Slingshot only	仅弹弓
+Curve thickness	曲线粗细
+1 is the game's own thickness.	1 为游戏自带的粗细。
+Red	红色
+Dot color	圆点颜色
+The dot marks where the shot will hit.	圆点标出命中位置。
+Green	绿色
+Blue	蓝色
+Yellow	黄色
+White	白色
+Dot size	圆点大小
+It looks the same size near and far.	远近看起来一样大。
+Zoom at full draw	拉满时放大
+Zooms in once the bow is fully drawn.	弓完全拉满后放大画面。
+Zoom amount	放大倍数
+1 is no zoom, 2 looks twice as close.	1 为不放大，2 看起来近一倍。
+Side view of the curve	曲线侧视
+At full draw, shifts the view so the bow does not cover the drop.	拉满时移动视角，避免弓挡住下坠轨迹。
+View height (cm)	视角高度（厘米）
+Higher shows the drop better.	越高越能看清下坠。
+View shift to the right (cm)	视角右移（厘米）
+Negative values shift it to the left.	负值向左移动。
+Zoom and view time (seconds)	放大与视角时间（秒）
+Lower is snappier, higher is smoother.	越低越干脆，越高越平滑。

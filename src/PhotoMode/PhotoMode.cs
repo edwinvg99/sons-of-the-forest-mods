@@ -62,7 +62,7 @@ public class ModoFotoMod : SonsMod
         go.AddComponent<Camarografo>();
         SdkEvents.OnGameActivated.Subscribe(() => Estudio.Recuperar());
         SdkEvents.OnWorldExited.Subscribe(() => Camarografo.Instancia?.SalirDelMundo());
-        RLog.Msg("Photo Mode 1.4.0 loaded.");
+        RLog.Msg("Photo Mode 1.5.0 loaded.");
     }
 }
 
@@ -320,7 +320,13 @@ public class Camarografo : MonoBehaviour
     // Los paneles de los demás mods (barras de vida, radar, marcadores...) se dibujan cada uno por su cuenta: mientras
     // dura el modo foto se saltan. Se enganchan la primera vez que se usa.
     private static bool _callados;
-    private static bool Dejar() => !Activo;
+
+    private static bool Dejar(MethodBase __originalMethod) =>
+    !Activo
+    || Paneles != null
+    && Array.IndexOf(Paneles, __originalMethod.DeclaringType.Assembly.GetName().Name) >= 0;
+
+    internal static string[] Paneles;
 
     private static void CallarPaneles()
     {
@@ -359,6 +365,7 @@ public class Camarografo : MonoBehaviour
             {
                 continue;
             }
+            if (a.GetName().Name == "ScopeWorks") SoltarMira(h, ts);
             foreach (var t in ts)
             {
                 MethodInfo m;
@@ -388,6 +395,46 @@ public class Camarografo : MonoBehaviour
 #if PRUEBA
         RLog.Msg($"[F] paneles enganchados {n}");
 #endif
+    }
+
+    // ScopeWorks vuelve a colocar el arma y los brazos frente a la cámara en cada dibujo: visto desde fuera, el cuerpo
+    // quedaba partido al apuntar. Mientras dura el modo foto se queda quieto y el arma sale donde de verdad está.
+    private static MethodInfo _sueltaMira;
+    private static bool _miraSuelta;
+
+    private static void SoltarMira(HarmonyLib.Harmony h, Type[] ts)
+    {
+        try
+        {
+            const BindingFlags B = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var t = Array.Find(ts, x => x.Name == "WeaponryScreenSpaceOptics");
+            var m = t?.GetMethod("PrepareCamera", B);
+            if (m == null)
+                return;
+            _sueltaMira = t.GetMethod("RestoreWindow", B);
+            h.Patch(m, prefix: new HarmonyLib.HarmonyMethod(typeof(Camarografo).GetMethod(nameof(DejarMira), BindingFlags.NonPublic | BindingFlags.Static)));
+        }
+        catch (Exception ex) { RLog.Warning("[Photo] ScopeWorks: " + ex.Message); }
+    }
+
+    private static bool DejarMira(object __instance)
+    {
+        if (!Activo)
+        {
+            _miraSuelta = false;
+            return true;
+        }
+        if (!_miraSuelta)
+        {
+            _miraSuelta = true;
+            try
+            {
+                if (_sueltaMira != null)
+                    _sueltaMira.Invoke(__instance, Array.ConvertAll(_sueltaMira.GetParameters(), p => p.ParameterType == typeof(bool) ? (object)true : p.HasDefaultValue ? p.DefaultValue : null));
+            }
+            catch { }
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------- tu personaje
@@ -622,6 +669,7 @@ public class Camarografo : MonoBehaviour
                 case "foco":
                     Estudio.FocoMax = F(1);
                     break;
+                case "paneles": Paneles = a; break;
                 case "pon":
                     {
                         var q = Quaternion.Euler(0f, _camT.eulerAngles.y, 0f);

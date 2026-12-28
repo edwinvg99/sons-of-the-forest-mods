@@ -462,23 +462,31 @@ internal static class Tropas
     }
 
     /// <summary>El juego elige qué hace cada enemigo; a estos se les niega lo que los aleja, y elige otra cosa.</summary>
-    public static bool AntesDeElegir(Group __instance, VailActor actor, ref bool __result)
+    internal static bool Niega(IntPtr grupo, IntPtr actor)
     {
         try
         {
-            if (_bravos.Count == 0 || actor == null || !_bravos.TryGetValue(actor.Pointer, out bool va))
-                return true;
-            byte q = Tipo(__instance);
+            if (_bravos.Count == 0 || !_bravos.TryGetValue(actor, out bool va))
+                return false;
+            if (!_tipo.TryGetValue(grupo, out byte q))
+                q = Tipo(grupo == IntPtr.Zero ? null : new Group(grupo));
             if (q == 2 || q == 3 && !va)
-                return true;
-            __result = false;
+                return false;
             Negados++;
-            return false;
+            return true;
         }
         catch
         {
-            return true;
+            return false;
         }
+    }
+
+    public static bool AntesDeElegir(Group __instance, VailActor actor, ref bool __result)
+    {
+        if (actor == null || !Niega(__instance.Pointer, actor.Pointer))
+            return true;
+        __result = false;
+        return false;
     }
 
     internal static int Negados;

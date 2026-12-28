@@ -838,7 +838,7 @@ public partial class Montura
             _proxTrineo = 0f;
             Avisar(n == 1
             ? T("Trineo suelto.", "Sled released.")
-            : T($"{n} trineos sueltos.", $"{n} sleds released."), 3f);
+            : (Comun.Idioma.Chino ? $"已解开 {n} 个雪橇。" : T($"{n} trineos sueltos.", $"{n} sleds released.")), 3f);
             return;
         }
         if (_trineoCerca == null && _carga.L.Count > 0)
@@ -847,7 +847,9 @@ public partial class Montura
             bool lleno = _carga.L.Count >= Convoy.Max;
             Avisar((lleno
                 ? T("Ya lleva los tres trineos.", "It already pulls three sleds.")
-                : T("No hay otro trineo cerca.", "There is no other sled nearby.")) + T($" Mayús + {q} para soltar.", $" Shift + {q} to release."), 4f);
+                : T("No hay otro trineo cerca.", "There is no other sled nearby.")) + (Comun.Idioma.Chino
+                ? $" Shift + {q} 解开。"
+                : T($" Mayús + {q} para soltar.", $" Shift + {q} to release.")), 4f);
             return;
         }
         if (_trineoCerca == null)
@@ -864,7 +866,9 @@ public partial class Montura
         _trineoCerca = null;
         string k = Comun.Manual.Tecla(Config.TeclaTrineo.Value);
         int c = _carga.L.Count;
-        Avisar(T($"Trineo enganchado ({c}/{Convoy.Max}) · {_carga.Troncos} troncos · Mayús + {k} para soltar", $"Sled hitched ({c}/{Convoy.Max}) · {_carga.Troncos} logs · Shift + {k} to release"), 5f);
+        Avisar((Comun.Idioma.Chino
+            ? $"雪橇已挂上（{c}/{Convoy.Max}）· {_carga.Troncos} 根原木 · Shift + {k} 解开"
+            : T($"Trineo enganchado ({c}/{Convoy.Max}) · {_carga.Troncos} troncos · Mayús + {k} para soltar", $"Sled hitched ({c}/{Convoy.Max}) · {_carga.Troncos} logs · Shift + {k} to release")), 5f);
     }
 
     private void Enganchar(LogSledController c)

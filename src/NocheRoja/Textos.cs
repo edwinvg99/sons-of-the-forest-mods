@@ -29,11 +29,21 @@ internal static class Textos
         var h = Motor.Hace(e, n);
         return e switch
         {
-            Encanto.Veneno => T($"{h.Dano:F0} de daño en {h.Dura:F0} segundos", $"{h.Dano:F0} damage over {h.Dura:F0} seconds"),
-            Encanto.Rayo => T($"{h.Dano:F0} de daño y salta a {h.Saltos} más", $"{h.Dano:F0} damage, jumps to {h.Saltos} more"),
-            Encanto.Segador => T($"Remata al que baje del {h.Vida * 100:F0} % de vida", $"Finishes anyone below {h.Vida * 100:F0}% health"),
-            Encanto.Fuego => T($"{h.Dano:F0} de daño y arde {h.Dura:F0} segundos", $"{h.Dano:F0} damage, burns for {h.Dura:F0} seconds"),
-            Encanto.Sangre => T($"Recuperas {h.Vida:0.#} de vida por golpe", $"Restores {h.Vida:0.#} health per hit"),
+            Encanto.Veneno => (Comun.Idioma.Chino
+                ? $"{h.Dura:F0} 秒内造成 {h.Dano:F0} 伤害"
+                : T($"{h.Dano:F0} de daño en {h.Dura:F0} segundos", $"{h.Dano:F0} damage over {h.Dura:F0} seconds")),
+            Encanto.Rayo => (Comun.Idioma.Chino
+                ? $"{h.Dano:F0} 伤害，再跳跃到 {h.Saltos} 个敌人"
+                : T($"{h.Dano:F0} de daño y salta a {h.Saltos} más", $"{h.Dano:F0} damage, jumps to {h.Saltos} more")),
+            Encanto.Segador => (Comun.Idioma.Chino
+                ? $"直接解决生命低于 {h.Vida * 100:F0}% 的敌人"
+                : T($"Remata al que baje del {h.Vida * 100:F0} % de vida", $"Finishes anyone below {h.Vida * 100:F0}% health")),
+            Encanto.Fuego => (Comun.Idioma.Chino
+                ? $"{h.Dano:F0} 伤害，燃烧 {h.Dura:F0} 秒"
+                : T($"{h.Dano:F0} de daño y arde {h.Dura:F0} segundos", $"{h.Dano:F0} damage, burns for {h.Dura:F0} seconds")),
+            Encanto.Sangre => (Comun.Idioma.Chino
+                ? $"每次命中恢复 {h.Vida:0.#} 生命"
+                : T($"Recuperas {h.Vida:0.#} de vida por golpe", $"Restores {h.Vida:0.#} health per hit")),
             _ => ""
         };
     }

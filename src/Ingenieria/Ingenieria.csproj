@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Ingenieria</AssemblyName>
     <RootNamespace>Ingenieria</RootNamespace>
-    <Version>1.6.1</Version>
+    <Version>1.7.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\Common\fotos\Ingenieria.jpg" LogicalName="tarjeta.jpg" />
+    <EmbeddedResource Include="zh.txt" LogicalName="zh.mod" />
+    <EmbeddedResource Include="..\Common\zh.txt" LogicalName="zh.comun" />
   </ItemGroup>
 
   <!-- Modelo, texturas y sonidos: los crean las herramientas de tools/. No vienen en el repositorio -->

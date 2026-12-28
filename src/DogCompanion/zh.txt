@@ -1,0 +1,62 @@
+Keys	按键
+What she does	它会做什么
+Call or pet her	呼唤或抚摸
+Follow me or stay	跟随或停留
+Fetch	取物
+She brings the item you look at. If you look at nothing, she collects your arrows.	它会取来你看着的物品。如果没看着任何东西，它会收集你的箭。
+Change her coat	更换毛色
+There are eight.	共有八种。
+Send her to rest	让它去休息
+She warns you	它会警告你
+She growls and looks at approaching enemies.	它会低吼并看向靠近的敌人。
+She tracks	它会追踪
+When an animal falls nearby, follow her to it.	附近有动物倒下时，跟着它就能找到。
+Caves	洞穴
+She does not go in: she waits outside.	它不进去：会在外面等待。
+Fetch what you look at	取来你看着的物品
+Follow or stay	跟随或停留
+Change the dog coat	更换狗的毛色
+Dog Companion	狗狗伙伴
+Dog enabled	启用狗
+Lets you have your dog.	让你拥有自己的狗。
+Dog key	狗的按键
+Call or pet. With Shift: follow or stay. With Alt: fetch what you look at, or your arrows. With Ctrl: change the coat. Hold: send the dog to rest.	呼唤或抚摸。配合 Shift：跟随或停留。配合 Alt：取来你看着的物品或你的箭。配合 Ctrl：更换毛色。按住：让狗去休息。
+Name	名字
+Your dog's name. Everyone sees it.	你的狗的名字，所有人可见。
+Coat	毛色
+What your dog looks like. Everyone sees it. In game: Ctrl and the dog key.	狗的外观，所有人可见。游戏中：Ctrl 加狗的按键。
+Glowing collar	发光项圈
+The color of the glowing collar, so you can see your dog at night. Everyone sees it.	发光项圈的颜色，让你在夜里也能看到狗。所有人可见。
+Dog volume	狗的音量
+Barks, growls and panting. 0 is silent.	吠叫、低吼和喘气声。0 为静音。
+Warns about enemies	敌人警告
+Growls and looks toward enemies that get close.	对靠近的敌人低吼并看向它们。
+Warning distance (m)	警告距离（米）
+How far away enemies are noticed.	多远能察觉敌人。
+Leads you to your prey	带你找到猎物
+When an animal dies nearby, your dog guides you to it.	附近有动物死亡时，狗会带你过去。
+Show the name	显示名字
+The name above the dog when it is close.	狗靠近时在它上方显示名字。
+Your dog could not be loaded. Check that the DogCompanion folder is complete.	无法加载你的狗。请检查 DogCompanion 文件夹是否完整。
+The dog's files are missing from the DogCompanion folder.	DogCompanion 文件夹中缺少狗的文件。
+ · another player's	 · 其他玩家的狗
+Pet	抚摸
+nearby	附近
+ahead	前方
+behind you	身后
+to your right	右侧
+to your left	左侧
+that	那个
+fetch	取来
+find the arrows	找箭
+Nothing to fetch. Look at an item on the ground, or use it when there are arrows lying around.	没有可取的东西。看向地上的物品，或在周围有散落的箭时使用。
+ You can't carry more.	 你带不下更多了。
+ Something was out of reach.	 有东西够不着。
+White	白色
+Black	黑色
+Golden	金色
+Chocolate	巧克力色
+German shepherd	德国牧羊犬
+Husky	哈士奇
+Bernese	伯恩山犬
+Border collie	边境牧羊犬

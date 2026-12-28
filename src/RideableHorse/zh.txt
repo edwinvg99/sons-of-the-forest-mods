@@ -1,0 +1,74 @@
+Rideable Horse	可骑乘的马
+Horse enabled	启用马匹
+Lets you own and ride your horse.	让你拥有并骑乘自己的马。
+Horse key	马匹按键
+Whistle, mount and dismount. With Shift: follow me or stay here. With Alt: change the coat.	吹口哨、上马和下马。配合 Shift：跟随或留在原地。配合 Alt：更换毛色。
+Sled key	雪橇按键
+Hitches the log sled near your horse's tail (up to 3). With Shift: releases them.	把原木雪橇挂在马尾附近（最多 3 个）。配合 Shift：解开雪橇。
+Thunder	雷霆
+Name	名字
+Your horse's name.	你的马的名字。
+Coat	毛色
+What your horse looks like. Everyone sees it. In game: Alt and the horse key.	马的外观，所有人可见。游戏中：Alt 加马匹按键。
+Glowing collar and leg bands	发光项圈与腿环
+The color of the bands that glow, so you can see it at night. Everyone sees it.	发光带的颜色，让你在夜里也能看到它。所有人可见。
+Gallop speed (m/s)	疾驰速度（米/秒）
+How fast it runs.	奔跑的速度。
+Horse volume	马匹音量
+Hooves, neighs and breathing. 0 is silent.	马蹄声、嘶鸣和呼吸声。0 为静音。
+The horse could not be loaded. Check that the mod folder is complete.	无法加载马匹。请检查模组文件夹是否完整。
+Get closer to your horse to change its coat.	请靠近你的马再更换毛色。
+The horse files are missing from the mod folder.	模组文件夹中缺少马匹文件。
+Your horse won't go into caves.	你的马不会进入洞穴。
+There is no room for a horse here. Go somewhere open.	这里没有足够的空间放马。请到开阔处。
+There is no room for your horse here. Go somewhere open.	这里没有足够的空间放你的马。请到开阔处。
+ follows you.	 跟随你。
+ stays around here.	 留在附近。
+Ride behind	坐在后面
+ · another player's	 · 其他玩家的马
+Hitch to	挂到
+Ride	骑乘
+Keys	按键
+Log sled	原木雪橇
+Good to know	小提示
+Call or ride it	呼唤或骑乘
+From afar you whistle and it comes. Up close you get on or off. Next to another player on their horse, you sit behind them.	在远处吹口哨，它会过来。靠近时上马或下马。在骑着马的其他玩家旁边，你会坐在他们身后。
+Follow me or stay	跟随或停留
+Change its coat	更换毛色
+There are nine.	共有九种。
+It goes where you look.	它朝你看的方向走。
+Gallop	疾驰
+Shift	Shift
+Jump	跳跃
+Space	空格
+Hitch the sled	挂上雪橇
+The game's own log sled, close to its tail. Up to 3 sleds: 24 logs per trip.	使用游戏自带的原木雪橇，放在马尾附近。最多 3 个雪橇：每趟 24 根原木。
+Unhitch them	解开雪橇
+When loaded	负重时
+It gallops slower, tires sooner and cannot jump.	跑得更慢、更容易累，而且不能跳跃。
+Fighting on horseback	马上战斗
+Hold right click: it keeps its course while you aim sideways.	按住右键：瞄准侧面时马会保持方向。
+Where it will not go	它不去的地方
+Deep water and caves.	深水和洞穴。
+Saved with your game	随存档保存
+Every world and every player has their own horse.	每个世界、每位玩家都有自己的马。
+Follow or stay	跟随或停留
+Your horse waits outside.	你的马在外面等你。
+It can't back up with more than one sled.	拖着多个雪橇时无法后退。
+Straighten the sled to back up.	把雪橇摆正才能后退。
+It can't jump while pulling sleds.	拖着雪橇时无法跳跃。
+Too deep for your horse.	水太深，马过不去。
+Sled released.	雪橇已解开。
+It already pulls three sleds.	它已经拖着三个雪橇了。
+There is no other sled nearby.	附近没有其他雪橇。
+There is no log sled near your horse's tail.	马尾附近没有原木雪橇。
+To pull sleds, the host needs this mod too.	要拖雪橇，主机也需要安装此模组。
+Pinto bay	棕白花马
+Black pinto	黑白花马
+Black	黑色
+Bay	骝色
+Chestnut	栗色
+Palomino	帕洛米诺金色
+White	白色
+Dapple gray	斑点灰
+Appaloosa	阿帕卢萨斑点

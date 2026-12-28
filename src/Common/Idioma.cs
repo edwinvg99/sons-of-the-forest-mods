@@ -63,10 +63,21 @@ internal static class Idioma
         catch { }
     }
 #endif
+    /// <summary>Solo en pruebas: avisa una vez de cada texto que no tenga su línea en chino.</summary>
+    [System.Diagnostics.Conditional("PRUEBA")]
+    private static void Falta(string en)
+    {
+        if (Chino && !string.IsNullOrWhiteSpace(en) && !EnChino.ContainsKey(en) && _faltan.Add(en))
+            RedLoader.RLog.Msg("[ZH falta] " + typeof(Idioma).Assembly.GetName().Name + ": " + en);
+    }
+
+    private static readonly System.Collections.Generic.HashSet<string> _faltan = new();
+
     /// <summary>El texto en el idioma del juego.</summary>
     internal static string T(string es, string en)
     {
         var s = Chino && en != null && EnChino.TryGetValue(en, out var z) ? z : Espanol ? es : en;
+        Falta(en);
         if (Apunta && s != null)
             _par[s] = (es, en);
         return s;
@@ -143,6 +154,8 @@ internal static class Idioma
                 return T("Poco", s);
             case "Often":
                 return T("Seguido", s);
+            case "Normal":
+                return T("Normal", s);
         }
         var b = new System.Text.StringBuilder();
         for (int i = 0; i < s.Length; i++)

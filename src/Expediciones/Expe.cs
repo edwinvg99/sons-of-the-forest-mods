@@ -419,22 +419,28 @@ internal static class Expe
                     Vista.Cartel(q, T("Encargo aceptado", "Contract accepted"));
                     break;
                 case Suceso.Dejado:
-                    Avisar(T($"Dejaron «{q}».", $"“{q}” was abandoned."));
+                    Avisar((Comun.Idioma.Chino ? $"已放弃“{q}”。" : T($"Dejaron «{q}».", $"“{q}” was abandoned.")));
                     break;
                 case Suceso.Fallo:
                     Vista.Cartel(q, T("Encargo perdido", "Contract failed"), true);
                     break;
                 case Suceso.Completo:
-                    Vista.Cartel(q, T($"Encargo cumplido · +{d} fichas", $"Contract complete · +{d} tokens"));
+                    Vista.Cartel(q, (Comun.Idioma.Chino
+                    ? $"委托完成 · +{d} 代币"
+                    : T($"Encargo cumplido · +{d} fichas", $"Contract complete · +{d} tokens")));
                     break;
                 case Suceso.Rango:
-                    Vista.Cartel(T($"Rango {d}: {Textos.Rango(d)}", $"Rank {d}: {Textos.Rango(d)}"), T("El grupo subió de rango", "The group ranked up"));
+                    Vista.Cartel((Comun.Idioma.Chino
+                    ? $"{d} 级：{Textos.Rango(d)}"
+                    : T($"Rango {d}: {Textos.Rango(d)}", $"Rank {d}: {Textos.Rango(d)}")), T("El grupo subió de rango", "The group ranked up"));
                     break;
                 case Suceso.Oleada:
-                    Avisar(T($"Aguantaron la oleada {d}.", $"Wave {d} held."));
+                    Avisar((Comun.Idioma.Chino ? $"第 {d} 波已守住。" : T($"Aguantaron la oleada {d}.", $"Wave {d} held.")));
                     break;
                 case Suceso.Talento:
-                    Avisar(T($"El grupo mejoró un talento: {Textos.Talento(d)}.", $"The group improved a talent: {Textos.Talento(d)}."));
+                    Avisar((Comun.Idioma.Chino
+                    ? $"队伍提升了一项天赋：{Textos.Talento(d)}。"
+                    : T($"El grupo mejoró un talento: {Textos.Talento(d)}.", $"The group improved a talent: {Textos.Talento(d)}.")));
                     break;
                 case Suceso.Emboscada:
                     Avisar(T("Algo los siguió hasta aquí. ¡Cuidado!", "Something followed you here. Watch out!"), 5f);

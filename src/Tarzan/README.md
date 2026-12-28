@@ -43,7 +43,7 @@ Solo lo necesita quien quiera trepar. Quienes tengan el mod ven tu postura compl
 
 ## Idiomas
 
-Español e inglés. Sigue el idioma de tu juego.
+Inglés, español y, desde la 1.1.0, chino (中文). Sigue el idioma de tu juego.
 
 ## Panel de los mods (F4)
 

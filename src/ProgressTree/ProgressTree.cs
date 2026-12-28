@@ -724,7 +724,9 @@ public class Arbol : MonoBehaviour
             var n = bajoRaton;
             bool hecho = _logrados.Contains(n.Clave);
             string extra = n.Clase == Clase.Planos && _planosTotal > 0
-                ? $"\n<color=#9aa0aa>{T($"Te faltan {_planosFaltan} de {_planosTotal} planos.", $"{_planosFaltan} of {_planosTotal} blueprints left.")}</color>"
+                ? $"\n<color=#9aa0aa>{(Comun.Idioma.Chino
+                ? $"还剩 {_planosFaltan} / {_planosTotal} 张蓝图。"
+                : T($"Te faltan {_planosFaltan} de {_planosTotal} planos.", $"{_planosFaltan} of {_planosTotal} blueprints left."))}</color>"
                 : "";
             string txt = $"<b>{n.Titulo}</b>\n{(hecho
                 ? $"<color=#{Hex(Oro)}>{T("Conseguido", "Done")}</color>"

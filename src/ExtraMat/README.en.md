@@ -41,7 +41,7 @@ The mats are only visual and nothing is sent over the network. Each player who w
 
 ## Languages
 
-It has no text in game. The guide is in English and Spanish.
+The F4 panel page is in English, Spanish and, since 1.4.0, Chinese (中文). The guide for modders is in English and Spanish.
 
 ## Mod panel (F4)
 

@@ -42,7 +42,7 @@ You can change the keys, name, coat, lights, gallop speed and volume in the `F4`
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.5.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

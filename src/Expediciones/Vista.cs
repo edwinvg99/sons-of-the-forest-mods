@@ -249,7 +249,9 @@ internal static class Vista
                     float da = a.Dist(q.x, q.z);
                     Marca(new Vector3(a.X, Expe.Alto(a.X, a.Z), a.Z), T("Punto de partida", "Starting point"));
                     if (da < 400f)
-                        li.Nota = T($"Estás a {da:F0} m del punto, {Textos.Rumbo(q.x - a.X, q.z - a.Z)}", $"You are {da:F0} m from the point, to the {Textos.Rumbo(q.x - a.X, q.z - a.Z)}");
+                        li.Nota = (Comun.Idioma.Chino
+                        ? $"目标点在{Textos.Rumbo(q.x - a.X, q.z - a.Z)}方向 {da:F0} 米处"
+                        : T($"Estás a {da:F0} m del punto, {Textos.Rumbo(q.x - a.X, q.z - a.Z)}", $"You are {da:F0} m from the point, to the {Textos.Rumbo(q.x - a.X, q.z - a.Z)}"));
                 }
                 else
                 {
@@ -258,7 +260,9 @@ internal static class Vista
                     if (e.Puntos[0].Dist(q.x, q.z) < 9f)
                         Punto(o, 0, t);
                     else if (d < z.R)
-                        li.Nota = T($"Está por aquí: busca a menos de {z.R:F0} m a la redonda", $"It is around here: search within {z.R:F0} m");
+                        li.Nota = (Comun.Idioma.Chino
+                        ? $"就在附近：在 {z.R:F0} 米范围内搜索"
+                        : T($"Está por aquí: busca a menos de {z.R:F0} m a la redonda", $"It is around here: search within {z.R:F0} m"));
                     else
                         Marca(new Vector3(z.X, Expe.Alto(z.X, z.Z), z.Z), li.Titulo);
                 }

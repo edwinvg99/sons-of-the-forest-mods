@@ -303,8 +303,12 @@ internal static class Maestria
             GUI.Label(new Rect(r.x + 142, r.y + 12, 270, 20), T("<color=#ffbd38>CAMUFLAJE DE MAESTRÍA</color>", "<color=#ffbd38>MASTERY SKIN UNLOCKED</color>"), _peq);
             GUI.Label(new Rect(r.x + 142, r.y + 29, 270, 28), v.S.Nombre, _grande);
             GUI.Label(new Rect(r.x + 142, r.y + 60, 270, 20), $"<color=#b4b8bf>{(v.S.BajasArma > 0
-                ? T($"Para {Nombre(v.Arma)} · {v.S.BajasArma} bajas", $"For {Nombre(v.Arma)} · {v.S.BajasArma} kills")
-                : T($"Para todas tus armas · {v.S.BajasTotal} bajas", $"For all your weapons · {v.S.BajasTotal} kills"))}</color>", _peq);
+                ? (Comun.Idioma.Chino
+                ? $"用于 {Nombre(v.Arma)} · {v.S.BajasArma} 次击杀"
+                : T($"Para {Nombre(v.Arma)} · {v.S.BajasArma} bajas", $"For {Nombre(v.Arma)} · {v.S.BajasArma} kills"))
+                : (Comun.Idioma.Chino
+                ? $"用于你的所有武器 · {v.S.BajasTotal} 次击杀"
+                : T($"Para todas tus armas · {v.S.BajasTotal} bajas", $"For all your weapons · {v.S.BajasTotal} kills")))}</color>", _peq);
         }
         GUI.color = gc;
     }

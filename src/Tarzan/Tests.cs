@@ -221,6 +221,9 @@ internal static partial class Prueba
                         Ordenes.Dice($"{v.Key} n {v.Value.N} de {v.Value.C:F0} a {v.Value.D:F0} m, escala {v.Value.E0:F2}-{v.Value.E1:F2} inclina {v.Value.R:F1}");
                     return true;
                 }
+            case "mapa":
+                System.IO.File.WriteAllLines(System.IO.Path.Combine(Application.dataPath, "..", "UserData", "mapa_arboles.txt"), UnityEngine.Object.FindObjectsOfType<TreeSwapper>().Select(t => FormattableString.Invariant($"{t.name.Split('(')[0]};{t.transform.position.x:F2};{t.transform.position.y:F2};{t.transform.position.z:F2};{t.transform.lossyScale.x:F2}")));
+                return true;
             case "anillos":
                 foreach (var d in Resources.FindObjectsOfTypeAll<Sons.Ai.Vail.StimuliTypes.TreeStimuliData>())
                 {

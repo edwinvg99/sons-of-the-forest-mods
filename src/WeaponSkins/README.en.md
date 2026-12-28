@@ -39,7 +39,7 @@ You can change the keys and the glow, stop the movement, or hide other players' 
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.4.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

@@ -1,0 +1,203 @@
+Blood altar	鲜血祭坛
+Trade souls for weapon enchantments, upgrades and supplies.	用灵魂兑换武器附魔、强化和补给。
+Blood Moon	血月
+The blood moon	血月
+Graves	坟墓
+Bosses	首领
+Enchanting weapons	武器附魔
+Spending souls	花费灵魂
+Blood Moon journal	血月日志
+Bring it tonight	让它今晚到来
+Start it now	立即开始
+Sure? It becomes night	确定吗？将变为夜晚
+Bring the dawn	让黎明到来
+Sure? You lose the chest	确定吗？你会失去宝箱
+Use graves, chests and the altar	使用坟墓、宝箱和祭坛
+The moon is red right now.	现在正是血月。
+This world has no enemies, so there are no blood moons.	本世界没有敌人，因此不会有血月。
+They are off: turn them on below, under “Blood moons”.	已关闭：请在下方“血月”中开启。
+It rises tonight, at 8:30 PM.	今晚 8:30 升起。
+It rises tomorrow night.	明晚升起。
+ Only the host can start it right away.	 只有主机可以立即开始。
+Journal	日志
+The next moon, the graves and your enchanted weapons.	下次血月、坟墓和你的附魔武器。
+What happens	会发生什么
+Every few days a blood moon rises and waves attack wherever you are gathered. A boss comes in the last one.	每隔几天血月升起，敌人会一波波攻击你们聚集的地方。最后一波会出现首领。
+If you win	如果你赢了
+A chest appears next to you, with a share for each player. Every night you win makes the next one harder and its chest better.	你身边会出现一个宝箱，每位玩家各有一份。每赢一晚，下一次就更难，宝箱也更好。
+The last ones in a wave	每波最后的敌人
+When few are left, a red skull shows where each one is, and they come faster. One that cannot reach you leaves on its own.	剩下不多时，红色骷髅会标出它们的位置，它们也会来得更快。无法到达你身边的会自行离开。
+The giant moon	巨大月亮
+It rises red and huge over the trees while the blood moon lasts. Turn it off in the settings, with "Giant moon".	血月期间，它会在树林上方升起，又大又红。可在设置的“巨大月亮”中关闭。
+If the sun rises first	如果太阳先升起
+The enemies burn, but there is no chest.	敌人会燃烧，但不会有宝箱。
+Calling it early	提前召唤
+In the journal, on the moon page, you can call it for tonight.	在日志的月亮页，你可以让它今晚到来。
+It needs enemies	需要敌人
+In games without enemies there are no moons or graves.	没有敌人的游戏中不会有血月和坟墓。
+Raiding it	掠夺坟墓
+Hold the key next to the grave. Enemies come out and, if you beat them, so does the chest.	在坟墓旁按住按键。敌人会出现，击败他们后宝箱也会出现。
+If you leave	如果你离开
+The fight is cancelled and the grave goes back to sleep.	战斗取消，坟墓重新沉睡。
+Finding them	寻找坟墓
+The journal tells you where each one is and can mark it.	日志会告诉你每座坟墓的位置，并可以标记。
+Circles on the ground	地上的圆圈
+The striped red ring is a warning: get out before it fills. When you are burned or poisoned, the edges of the screen turn red.	红色条纹圆环是警告：在填满之前离开。燃烧或中毒时，屏幕边缘会变红。
+This is where weapons are enchanted. In the blueprint book, blue and purple tabs at the end.	在这里为武器附魔。位于蓝图书末尾的蓝紫色标签中。
+What it costs	花费
+Souls come from the enemies in these fights, and relics from the bosses.	灵魂来自这些战斗中的敌人，圣物来自首领。
+Reinforcing a weapon	强化武器
+It only uses souls and stacks with the enchantment. Do it on the Weapons page, next to the altar.	只消耗灵魂，可与附魔叠加。在祭坛旁的武器页进行。
+Trading souls for relics	用灵魂兑换圣物
+Buying supplies	购买补给
+Ammo, medicine, explosives and materials. It only sells what fits in your backpack.	弹药、药品、炸药和材料。只出售背包装得下的物品。
+ Host decides.	 由主机决定。
+Blood moons	血月
+Every few days the red moon rises and the dead attack in waves.	每隔几天红月升起，死者会一波波来袭。
+Days between blood moons	血月间隔天数
+How many in-game days between them.	两次血月之间的游戏天数。
+Difficulty	难度
+How many enemies come and how much health bosses have. 1 is normal.	敌人的数量和首领的生命值。1 为正常。
+Enemies at once	同时出现的敌人
+The rest wait their turn. Lower it if the game runs slowly.	其余敌人会等待。如果游戏变慢，请调低。
+They damage buildings	敌人会破坏建筑
+When off, they cannot break your buildings during these fights.	关闭后，他们在这些战斗中无法破坏你的建筑。
+Protect Kelvin and Virginia	保护凯尔文和弗吉尼亚
+They cannot die during a fight from this mod.	他们不会在此模组的战斗中死亡。
+Cursed graves	诅咒坟墓
+Graves across the island with great loot, if you survive what comes out.	岛上各处的坟墓藏有丰厚战利品，前提是你能活下来。
+How many graves	坟墓数量
+How many exist at once across the island.	岛上同时存在的数量。
+Days until a new grave	新坟墓出现的天数
+A looted grave appears somewhere else after this many days.	被掠夺的坟墓会在这些天后出现在别处。
+Red sky strength	红色天空强度
+0 leaves it as usual.	0 为保持原样。
+Giant moon	巨大月亮
+The moon rises huge and red behind the trees.	月亮在树林后升起，又大又红。
+Show the fight on screen	在屏幕上显示战斗
+Wave, enemies left and boss health.	波次、剩余敌人和首领生命值。
+World markers	世界标记
+Points to the chest and the grave you are tracking.	指向宝箱和你追踪的坟墓。
+Point to the last enemies	指向最后的敌人
+When few are left, a red skull shows where each one is.	剩下不多时，红色骷髅会标出每个敌人的位置。
+Effects volume	音效音量
+Screams, lightning and impacts from this mod.	此模组的尖叫、闪电和撞击声。
+Horror music and ambience	恐怖音乐与氛围
+Drums, boss music, heartbeats and whispers. 0 turns it off.	鼓声、首领音乐、心跳和低语。0 为关闭。
+Journal key	日志按键
+Opens the journal anywhere: next blood moon, graves and your weapons. You need to be at the altar to enchant.	随处打开日志：下次血月、坟墓和你的武器。附魔需要在祭坛旁。
+Use key	使用按键
+Hold it to defile a grave and to open the chest.	按住以亵渎坟墓和打开宝箱。
+The host has a different version of Blood Moon. Use the same one.	主机的血月版本不同。请使用相同版本。
+The host does not have Blood Moon: there will not be any here.	主机没有安装血月：这里不会出现。
+Venom	毒液
+Lightning	闪电
+The Caller	召唤者
+Ember	余烬
+The Devourer	吞噬者
+Leaves poison clouds where you stand. Keep moving.	在你站立处留下毒云。不要停下。
+Faster than anyone. It marks the ground, and lightning strikes there.	比任何人都快。它标记地面，闪电会击中那里。
+Calls reinforcements from the graves while it lives.	只要活着，就会从坟墓中召唤援军。
+Sets the ground around you on fire. Get out of the circle.	点燃你周围的地面。离开圆圈。
+Heals with every bite and slams the ground with all its weight.	每次撕咬都会恢复生命，并用全身重量猛砸地面。
+Fang	毒牙
+Spark	火花
+Bell	钟
+Live coal	炽炭
+Heart	心脏
+Poison	剧毒
+Chain lightning	连锁闪电
+Reaper	收割者
+Fire	火焰
+Blood	鲜血
+Not enchanted	未附魔
+Red dot sight	红点瞄准镜
+Holographic sight	全息瞄准镜
+Precision scope	精准瞄准镜
+Restless grave	不安之墓
+Cursed grave	诅咒之墓
+Crypt of the damned	亡者墓穴
+Ammo and medicine	弹药和药品
+Lots of ammo, explosives and maybe an attachment	大量弹药、炸药，还可能有配件
+A guaranteed weapon attachment, explosives and a relic	必得武器配件、炸药和圣物
+north	北
+northeast	东北
+east	东
+southeast	东南
+south	南
+southwest	西南
+west	西
+northwest	西北
+You need a blood altar	你需要一座鲜血祭坛
+Without it you cannot enchant or buy. Build it from the blueprint book, “Blood moon” page, and open it with 	没有它就无法附魔或购买。用蓝图书的“血月”页建造，打开按键：
+You can look from here, but you enchant and buy next to it.	在这里可以查看，但附魔和购买要在祭坛旁。
+Tracking	追踪中
+Mark the altar	标记祭坛
+Build a blood altar first: it is in the blueprint book, “Blood moon” page.	先建造鲜血祭坛：在蓝图书的“血月”页。
+Get next to your blood altar to do this.	请到你的鲜血祭坛旁进行。
+Weapons	武器
+The moon	月亮
+Shop	商店
+You are not carrying any weapon that can be enchanted.	你没有携带可以附魔的武器。
+Not reinforced	未强化
+Maxed out	已达最高
+Relic from 	圣物来自
+Upgrade	升级
+Sure?	确定吗？
+Replace	替换
+Enchant	附魔
+For: 	用于：
+No room	没有空间
+The moon is red	红月当空
+Hold out until the last wave to earn the chest.	坚持到最后一波即可获得宝箱。
+This world has no enemies	本世界没有敌人
+Blood moons are turned off	血月已关闭
+Without them there are no blood moons or graves. Turn them on in the world's difficulty.	没有敌人就没有血月和坟墓。请在世界难度中开启。
+Turn them on in the mod panel (F4), under Blood Moon.	在模组面板（F4）的血月中开启。
+It is tonight	就在今晚
+It starts at 8:30 PM, wherever you are gathered.	晚上 8:30 开始，在你们聚集的地方。
+It is tomorrow night	就在明晚
+You get a warning that morning.	当天早上会提醒你。
+Sure? It will be tonight	确定吗？将在今晚
+Bring it to tonight	提前到今晚
+It could not be done.	无法完成。
+Done: the blood moon rises tonight.	完成：血月今晚升起。
+Nights survived	存活的夜晚
+Got away	逃脱
+Graves looted	掠夺的坟墓
+Bosses slain	击杀的首领
+Every blood moon you survive makes the next one harder, and its chest better.	每熬过一次血月，下一次就更难，宝箱也更好。
+They rise from graves around wherever you are gathered. If an altar is near, they go for it.	他们从你们聚集处周围的坟墓中升起。如果附近有祭坛，他们会冲向它。
+You get a few seconds to reload between waves. A boss with a power comes in the last one.	波次之间有几秒钟装填弹药。最后一波会出现拥有力量的首领。
+If dawn comes before you finish, they burn away but leave no chest.	如果在你结束前天亮，他们会被烧尽，但不会留下宝箱。
+Every enemy in these fights gives souls to everyone. Relics come from boss chests, or from trading souls at the altar.	这些战斗中的每个敌人都会给所有人灵魂。圣物来自首领宝箱，或在祭坛用灵魂兑换。
+This world has no enemies, so there are no cursed graves either.	本世界没有敌人，因此也没有诅咒坟墓。
+Cursed graves are turned off in the settings.	诅咒坟墓已在设置中关闭。
+No graves for now. They keep appearing across the island.	暂时没有坟墓。它们会不断出现在岛上各处。
+Fighting	战斗中
+Track	追踪
+Used for: 	用于：
+Chest	宝箱
+Too many fights at once already.	同时进行的战斗太多了。
+It could not be defiled.	无法亵渎。
+Tonight is a blood moon	今晚是血月
+Get your base ready: at nightfall they will rise from their graves.	准备好你的基地：入夜后他们会从坟墓中爬出。
+The sky is turning red	天空正在变红
+Not long now. Gather up and load your weapons.	时间不多了。集合并给武器装弹。
+They rise from the graves	他们从坟墓中升起
+The ground is moving	大地在颤动
+Dawn has come	黎明已至
+The light burns them away, but there is no chest.	阳光将他们烧尽，但没有宝箱。
+The grave is yours!	坟墓归你了！
+The grave has closed	坟墓已关闭
+You can try again.	你可以再试一次。
+earned in this fight	在本次战斗中获得
+boss defeated	击败了首领
+the red moon returns	红月将再次降临
+You already opened your chest.	你已经打开过你的宝箱。
+It holds souls, ammo and more.	里面有灵魂、弹药等。
+Slam	猛砸
+Defile: 	亵渎：
+Open the chest	打开宝箱
+Your share is yours alone	你的那份只属于你
+Enchant weapons	为武器附魔

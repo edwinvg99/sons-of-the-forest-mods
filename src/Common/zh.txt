@@ -127,3 +127,18 @@ Performance	性能
 More FPS when you need it	需要时提高帧数
 Nebula and others	Nebula 与其他
 Settings for other mods	其他模组的设置
+Warm	暖色
+Neutral	中性
+Cool	冷色
+Rare	稀少
+Normal	正常
+Often	经常
+Amber	琥珀色
+Blue	蓝色
+Green	绿色
+Off	关闭
+Pink	粉色
+Purple	紫色
+Rainbow	彩虹
+Red	红色
+Turquoise	青绿色

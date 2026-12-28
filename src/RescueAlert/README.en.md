@@ -47,7 +47,7 @@ I tested falling, reviving and respawning in a hosted game, and groups of eight 
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.5.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

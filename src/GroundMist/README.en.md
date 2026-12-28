@@ -59,7 +59,7 @@ I tested it with two copies of the game on the same PC, not yet with three or mo
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.4.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

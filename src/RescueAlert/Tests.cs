@@ -136,6 +136,7 @@ internal static class Prueba
         RLog.Msg($"[R] menú '{l}': {bs.Count} botones, sin pulsar");
     }
 
+    internal static bool VerEnFoto;
     internal static Camera Fuera;
     private static float _fueraHasta;
     private static string _fueraFoto;
@@ -220,6 +221,7 @@ internal static class Prueba
                     _fueraHasta = Time.time + 1.2f;
                     break;
                 }
+            case "enfoto": VerEnFoto = a[1] == "1"; break;
             case "nadie": _f.Clear(); break;
             case "paquete":
                 Red.Llego(byte.Parse(a[2]), byte.Parse(a[3]), byte.Parse(a[4]), ulong.Parse(a[1]), null, false);

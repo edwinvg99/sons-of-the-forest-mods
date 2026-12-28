@@ -77,7 +77,7 @@ I tested it in co-op with two real players. I also tested it with larger simulat
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.9.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

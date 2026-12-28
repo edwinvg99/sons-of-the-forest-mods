@@ -127,7 +127,9 @@ public partial class Montura
         PrepararPiernas();
         _asientoAntes = LocalPlayer.Transform.position;
         IrDetras();
-        Avisar(Comun.Idioma.T($"Vas atrás en {a.Nombre} · {Comun.Manual.Tecla(Config.Tecla.Value)} bajarse", $"Riding behind on {a.Nombre} · {Comun.Manual.Tecla(Config.Tecla.Value)} get off"), 5f);
+        Avisar((Comun.Idioma.Chino
+            ? $"坐在 {a.Nombre} 身后 · {Comun.Manual.Tecla(Config.Tecla.Value)} 下马"
+            : Comun.Idioma.T($"Vas atrás en {a.Nombre} · {Comun.Manual.Tecla(Config.Tecla.Value)} bajarse", $"Riding behind on {a.Nombre} · {Comun.Manual.Tecla(Config.Tecla.Value)} get off")), 5f);
         return true;
     }
 

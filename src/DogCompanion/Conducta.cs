@@ -63,7 +63,9 @@ public partial class Compania
             if (!_avisoCueva)
             {
                 _avisoCueva = true;
-                Avisar(T($"{Config.Nombre.Value} te espera afuera.", $"{Config.Nombre.Value} waits outside."), 3f);
+                Avisar((Comun.Idioma.Chino
+                ? $"{Config.Nombre.Value} 在外面等你。"
+                : T($"{Config.Nombre.Value} te espera afuera.", $"{Config.Nombre.Value} waits outside.")), 3f);
             }
             if (!_seguir)
                 _hogar = _pos;
@@ -361,7 +363,9 @@ public partial class Compania
                         _presaHasta = ya + 75f;
                         _proxLadridoPresa = ya + 6f;
                         _son.Ladrar(2, 0.2f);
-                        Avisar(T($"¡{Config.Nombre.Value} sabe dónde cayó! Síguela ({dy:0} m).", $"{Config.Nombre.Value} knows where it fell! Follow ({dy:0} m)."), 5f);
+                        Avisar((Comun.Idioma.Chino
+                        ? $"{Config.Nombre.Value} 知道它倒在哪里！跟上（{dy:0} 米）。"
+                        : T($"¡{Config.Nombre.Value} sabe dónde cayó! Síguela ({dy:0} m).", $"{Config.Nombre.Value} knows where it fell! Follow ({dy:0} m).")), 5f);
                     }
                     _vivos[id] = false;
                 }
@@ -406,7 +410,9 @@ public partial class Compania
         if (ya > _proxTexto)
         {
             _proxTexto = ya + 25f;
-            Avisar(T($"¡{Config.Nombre.Value} gruñe! {(n == 1 ? "Un enemigo" : n + " enemigos")} {Lado(_enemigo)}, a {md:0} m.", $"{Config.Nombre.Value} growls! {(n == 1 ? "An enemy" : n + " enemies")} {Lado(_enemigo)}, {md:0} m away."), 5f);
+            Avisar((Comun.Idioma.Chino
+            ? $"{Config.Nombre.Value} 在低吼！{Lado(_enemigo)} {md:0} 米处有 {n} 个敌人。"
+            : T($"¡{Config.Nombre.Value} gruñe! {(n == 1 ? "Un enemigo" : n + " enemigos")} {Lado(_enemigo)}, a {md:0} m.", $"{Config.Nombre.Value} growls! {(n == 1 ? "An enemy" : n + " enemies")} {Lado(_enemigo)}, {md:0} m away.")), 5f);
         }
     }
 

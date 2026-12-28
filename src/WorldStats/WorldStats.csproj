@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>WorldStats</AssemblyName>
     <RootNamespace>WorldStats</RootNamespace>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);anterior_*\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -20,6 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="zh.txt" LogicalName="zh.mod" />
+    <EmbeddedResource Include="..\Common\zh.txt" LogicalName="zh.comun" />
     <EmbeddedResource Include="..\Common\fotos\WorldStats.jpg" LogicalName="tarjeta.jpg" />
   </ItemGroup>
 

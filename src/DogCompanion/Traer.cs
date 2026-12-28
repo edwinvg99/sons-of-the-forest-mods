@@ -307,12 +307,16 @@ public partial class Compania
         string n = Config.Nombre.Value;
         if (EnCueva)
         {
-            Avisar(T($"{n} no entra a las cuevas.", $"{n} won't go into caves."), 3f);
+            Avisar((Comun.Idioma.Chino
+            ? $"{n} 不会进入洞穴。"
+            : T($"{n} no entra a las cuevas.", $"{n} won't go into caves.")), 3f);
             return;
         }
         if (!_tiene || !Viva)
         {
-            Avisar(T($"Primero llama a {n} con [{Comun.Manual.Tecla(Config.Tecla.Value)}].", $"Call {n} first with [{Comun.Manual.Tecla(Config.Tecla.Value)}]."), 3f);
+            Avisar((Comun.Idioma.Chino
+            ? $"先用 [{Comun.Manual.Tecla(Config.Tecla.Value)}] 呼唤 {n}。"
+            : T($"Primero llama a {n} con [{Comun.Manual.Tecla(Config.Tecla.Value)}].", $"Call {n} first with [{Comun.Manual.Tecla(Config.Tecla.Value)}].")), 3f);
             return;
         }
         DejarEncargo();
@@ -339,8 +343,12 @@ public partial class Compania
         _nombreCosa = Cosas.Nombre(_porTraer[0]);
         _son.Ladrar(1, 0.2f);
         Avisar(mejor != null
-            ? T($"¡{n}, trae {_nombreCosa}!", $"{n}, fetch: {_nombreCosa}!")
-            : T($"¡{n}, busca las flechas! ({_porTraer.Count})", $"{n}, find the arrows! ({_porTraer.Count})"), 3f);
+            ? (Comun.Idioma.Chino
+            ? $"{n}，取来：{_nombreCosa}！"
+            : T($"¡{n}, trae {_nombreCosa}!", $"{n}, fetch: {_nombreCosa}!"))
+            : (Comun.Idioma.Chino
+            ? $"{n}，去找箭！（{_porTraer.Count}）"
+            : T($"¡{n}, busca las flechas! ({_porTraer.Count})", $"{n}, find the arrows! ({_porTraer.Count})")), 3f);
         Siguiente();
     }
 
@@ -477,10 +485,16 @@ public partial class Compania
                 _son.Ladrar(1, 0.3f);
             }
             string x = _traidos > 1 ? $" ×{_traidos}" : "";
-            Avisar(_traidos > 0 ? T($"{n} te trajo {_nombreCosa}{x}.", $"{n} brought you {_nombreCosa}{x}.") + (_lleno ? T(" No te cabe más.", " You can't carry more.")
+            Avisar(_traidos > 0 ? (Comun.Idioma.Chino
+                ? $"{n} 给你带来了 {_nombreCosa}{x}。"
+                : T($"{n} te trajo {_nombreCosa}{x}.", $"{n} brought you {_nombreCosa}{x}.")) + (_lleno ? T(" No te cabe más.", " You can't carry more.")
                 : _noAlcanza > 0 ? T(" Algo quedó donde no alcanza.", " Something was out of reach.")
                 : "")
-                : _lleno ? T($"No te cabe más: {_nombreCosa}.", $"You can't carry more: {_nombreCosa}.") : T($"{n} no pudo alcanzarlo.", $"{n} couldn't reach it."), 4f);
+                : _lleno ? (Comun.Idioma.Chino
+                ? $"你带不下更多了：{_nombreCosa}。"
+                : T($"No te cabe más: {_nombreCosa}.", $"You can't carry more: {_nombreCosa}.")) : (Comun.Idioma.Chino
+                ? $"{n} 够不着。"
+                : T($"{n} no pudo alcanzarlo.", $"{n} couldn't reach it.")), 4f);
         }
     }
 }

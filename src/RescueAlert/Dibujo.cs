@@ -86,6 +86,9 @@ public class Dibujo : MonoBehaviour
     {
         get
         {
+#if PRUEBA
+            if (Prueba.VerEnFoto) return false;
+#endif
             if (!_buscado)
             {
                 _buscado = true;

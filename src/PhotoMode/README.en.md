@@ -46,7 +46,7 @@ Only you need it. It works on any server because it only changes what you see.
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.5.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

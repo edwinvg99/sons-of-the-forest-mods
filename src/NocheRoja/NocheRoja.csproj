@@ -3,7 +3,8 @@
   <PropertyGroup>
     <AssemblyName>NocheRoja</AssemblyName>
     <RootNamespace>NocheRoja</RootNamespace>
-    <Version>1.8.3</Version>
+    <Version>1.9.0</Version>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -15,6 +16,8 @@
   <ItemGroup>
     <EmbeddedResource Include="..\Common\fotos\NocheRoja.jpg" LogicalName="tarjeta.jpg" />
     <EmbeddedResource Include="modelos\luna.jpg" LogicalName="luna.jpg" />
+    <EmbeddedResource Include="zh.txt" LogicalName="zh.mod" />
+    <EmbeddedResource Include="..\Common\zh.txt" LogicalName="zh.comun" />
   </ItemGroup>
 
   <!-- Modelo, texturas y sonidos: los crean las herramientas de tools/. No vienen en el repositorio -->
@@ -27,6 +30,7 @@
     <Reference Include="$(RL)\net6\0Harmony.dll" Private="false" />
     <Reference Include="$(RL)\net6\Il2CppInterop.Common.dll" Private="false" />
     <Reference Include="$(RL)\net6\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(RL)\net6\MonoMod.RuntimeDetour.dll" Private="false" />
     <Reference Include="$(RL)\net6\RedLoader.dll" Private="false" />
     <Reference Include="$(RL)\net6\SonsSdk.dll" Private="false" />
     <Reference Include="$(RL)\Game\AdvancedTerrainGrass.dll" Private="false" />

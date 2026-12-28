@@ -372,6 +372,13 @@ internal static partial class CurvaTiro
     public static void AntesDeSimular(RangedWeapon __instance, ref Vector3 position, ref Vector3 direction)
     {
         if (!_visible || __instance is null || __instance.Pointer != _punteroArma) return;
+        // Con el modo foto la cámara se va por su lado y el juego apuntaría hacia donde ella mira: se queda el último tiro.
+        if (_cuando > 0f && EnFoto())
+        {
+            position = _origen;
+            direction = _direccion;
+            return;
+        }
         try
         {
             Transform t = __instance._useModifiedScreenPostion || __instance.HasLaserSight()

@@ -55,7 +55,7 @@ I tested it in a hosted game and with 40 simulated players, but not yet with man
 
 ## Languages
 
-English and Spanish. It follows the language of your game.
+English, Spanish and, since 1.4.0, Chinese (中文). It follows the language of your game.
 
 ## Mod panel (F4)
 

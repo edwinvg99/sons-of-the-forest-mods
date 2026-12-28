@@ -151,7 +151,9 @@ internal static class Ventana
             return;
         }
         var yo = LocalPlayer.Transform.position;
-        Di(new Rect(c.x + 82, c.y + 10, 640, 28), T($"Tu altar está a {Textos.Metros(_altarA)} al {Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}", $"Your altar is {Textos.Metros(_altarA)} {Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}"), Nombre, Color.white);
+        Di(new Rect(c.x + 82, c.y + 10, 640, 28), (Comun.Idioma.Chino
+        ? $"你的祭坛在{Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}方向 {Textos.Metros(_altarA)}"
+        : T($"Tu altar está a {Textos.Metros(_altarA)} al {Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}", $"Your altar is {Textos.Metros(_altarA)} {Textos.Rumbo(_altar.Value.x - yo.x, _altar.Value.z - yo.z)}")), Nombre, Color.white);
         Di(new Rect(c.x + 82, c.y + 38, 640, 22), T("Aquí puedes mirar, pero se encanta y se compra junto a él.", "You can look from here, but you enchant and buy next to it."), Texto, Claro);
         if (Boton(new Rect(c.xMax - 190, c.y + 21, 174, 34), Vista.SigueAltar ? T("Siguiendo", "Tracking") : T("Marcar el altar", "Mark the altar"), true, Vista.SigueAltar))
             Vista.SigueAltar = !Vista.SigueAltar;
@@ -170,9 +172,13 @@ internal static class Ventana
             : T("Acércate a tu altar de sangre para hacerlo.", "Get next to your blood altar to do this.");
         int f = almas - Encantos.Almas, r = rel == 0 ? 0 : cuantas - Encantos.Reliquias[rel];
         if (r > 0)
-            return T($"Te falta: {Textos.Reliquia((Jefe)rel)} ×{r}. La deja {Textos.De((Jefe)rel)} en su cofre, o la cambias por {Motor.PrecioReliquia} almas en la Tienda.", $"Missing: {Textos.Reliquia((Jefe)rel)} ×{r}. {Textos.De((Jefe)rel)} leaves it in the chest, or trade {Motor.PrecioReliquia} souls for it in the Shop.");
+            return (Comun.Idioma.Chino
+            ? $"缺少：{Textos.Reliquia((Jefe)rel)} ×{r}。{Textos.De((Jefe)rel)}会把它留在宝箱中，或在商店用 {Motor.PrecioReliquia} 灵魂兑换。"
+            : T($"Te falta: {Textos.Reliquia((Jefe)rel)} ×{r}. La deja {Textos.De((Jefe)rel)} en su cofre, o la cambias por {Motor.PrecioReliquia} almas en la Tienda.", $"Missing: {Textos.Reliquia((Jefe)rel)} ×{r}. {Textos.De((Jefe)rel)} leaves it in the chest, or trade {Motor.PrecioReliquia} souls for it in the Shop."));
         return f > 0
-        ? T($"Te faltan {f} almas. Salen de los enemigos de la noche roja y de las tumbas.", $"You are {f} souls short. Enemies from blood moons and graves give them.")
+        ? (Comun.Idioma.Chino
+        ? $"还差 {f} 灵魂。血月和坟墓的敌人会提供灵魂。"
+        : T($"Te faltan {f} almas. Salen de los enemigos de la noche roja y de las tumbas.", $"You are {f} souls short. Enemies from blood moons and graves give them."))
         : null;
     }
 
@@ -192,8 +198,10 @@ internal static class Ventana
 
     private static string Precio(int n) =>
         _junto && Encantos.Almas < n
-        ? T($"{n} almas · faltan {n - Encantos.Almas}", $"{n} souls · {n - Encantos.Almas} short")
-        : T($"{n} almas", $"{n} souls");
+        ? (Comun.Idioma.Chino
+        ? $"{n} 灵魂 · 还差 {n - Encantos.Almas}"
+        : T($"{n} almas · faltan {n - Encantos.Almas}", $"{n} souls · {n - Encantos.Almas} short"))
+        : (Comun.Idioma.Chino ? $"{n} 灵魂" : T($"{n} almas", $"{n} souls"));
 
     internal static void Dibujar(float an, float al)
     {
@@ -215,7 +223,9 @@ internal static class Ventana
         float y = r.y + 60;
         Caja(new Rect(r.x + 20, y, W - 40, 44), Carta);
         Icono(new Rect(r.x + 32, y + 8, 28, 28), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
-        Di(new Rect(r.x + 68, y + 8, 200, 28), T($"{Encantos.Almas} almas", $"{Encantos.Almas} souls"), Nombre, Color.white);
+        Di(new Rect(r.x + 68, y + 8, 200, 28), (Comun.Idioma.Chino
+        ? $"{Encantos.Almas} 灵魂"
+        : T($"{Encantos.Almas} almas", $"{Encantos.Almas} souls")), Nombre, Color.white);
         for (byte i = 1; i <= 5; i++)
         {
             float x = r.x + 250 + (i - 1) * 152;
@@ -298,16 +308,22 @@ internal static class Ventana
             Caja(new Rect(x + 14 + i * 11, y + 74, 8, 12), i < re ? Metal : new Color(1, 1, 1, .12f));
         Di(new Rect(x + 80, y + 69, 330, 20), re == 0
         ? T("Sin reforzar", "Not reinforced")
-        : T($"Refuerzo {re}: +{Mas(re)} % de daño", $"Reinforced {re}: +{Mas(re)}% damage"), Texto, re == 0 ? Tenue : Metal);
+        : (Comun.Idioma.Chino
+        ? $"强化 {re} 级：伤害 +{Mas(re)}%"
+        : T($"Refuerzo {re}: +{Mas(re)} % de daño", $"Reinforced {re}: +{Mas(re)}% damage")), Texto, re == 0 ? Tenue : Metal);
         if (lleno)
             Di(new Rect(x + an - 236, y + 62, 220, 30), T("Al máximo", "Maxed out"), Derecha, Metal);
         else
         {
             Icono(new Rect(x + an - 276, y + 66, 20, 20), Modelos.Tex("ic_alma", false), new Color(1f, .45f, .38f));
             Di(new Rect(x + an - 252, y + 65, 78, 22), $"{Encantos.Almas} / {cu}", Texto, Encantos.Almas >= cu ? Color.white : Rojo);
-            if (Si(new Rect(x + an - 170, y + 60, 154, 32), T($"Reforzar: +{Mas(re + 1)} %", $"Reinforce: +{Mas(re + 1)}%"), Por(cu))
+            if (Si(new Rect(x + an - 170, y + 60, 154, 32), (Comun.Idioma.Chino
+            ? $"强化：+{Mas(re + 1)}%"
+            : T($"Reforzar: +{Mas(re + 1)} %", $"Reinforce: +{Mas(re + 1)}%")), Por(cu))
             && Encantos.Reforzar(_sel))
-                Dice(T($"{Modelos.Nombre(_sel)}: +{Mas(re + 1)} % de daño", $"{Modelos.Nombre(_sel)}: +{Mas(re + 1)}% damage"), Metal);
+                Dice((Comun.Idioma.Chino
+                ? $"{Modelos.Nombre(_sel)}：伤害 +{Mas(re + 1)}%"
+                : T($"{Modelos.Nombre(_sel)}: +{Mas(re + 1)} % de daño", $"{Modelos.Nombre(_sel)}: +{Mas(re + 1)}% damage")), Metal);
         }
         y += 104;
         for (byte i = 1; i <= 5; i++)
@@ -341,10 +357,14 @@ internal static class Ventana
                     {
                         _seguro = (_sel, i);
                         _seguroHasta = Time.unscaledTime + 4f;
-                        Dice(T($"Se pierde {Textos.De(ya.E)} {Textos.Romano(ya.N)}. Pulsa otra vez para cambiarlo.", $"You lose {Textos.De(ya.E)} {Textos.Romano(ya.N)}. Click again to change it."), Rojo);
+                        Dice((Comun.Idioma.Chino
+                        ? $"你会失去{Textos.De(ya.E)} {Textos.Romano(ya.N)}。再点一次以更换。"
+                        : T($"Se pierde {Textos.De(ya.E)} {Textos.Romano(ya.N)}. Pulsa otra vez para cambiarlo.", $"You lose {Textos.De(ya.E)} {Textos.Romano(ya.N)}. Click again to change it.")), Rojo);
                     }
                     else if (Encantos.Encantar(_sel, e))
-                        Dice(T($"{Modelos.Nombre(_sel)}: {Textos.De(e)} {Textos.Romano(n)}", $"{Modelos.Nombre(_sel)}: {Textos.De(e)} {Textos.Romano(n)}"), col);
+                        Dice((Comun.Idioma.Chino
+                        ? $"{Modelos.Nombre(_sel)}：{Textos.De(e)} {Textos.Romano(n)}"
+                        : T($"{Modelos.Nombre(_sel)}: {Textos.De(e)} {Textos.Romano(n)}", $"{Modelos.Nombre(_sel)}: {Textos.De(e)} {Textos.Romano(n)}")), col);
             }
             y += 78;
         }
@@ -368,7 +388,9 @@ internal static class Ventana
             Di(new Rect(c.x + 58, c.y + 28, w - 62, 18), T("Para: ", "For: ") + Textos.De((Encanto)i), Menor, Tenue);
             if (Si(new Rect(c.x + 14, c.y + 54, w - 26, 28), Precio(Motor.PrecioReliquia), Por(Motor.PrecioReliquia))
                 && Encantos.Canjear((Jefe)i))
-                Dice(T($"Reliquia: {Textos.Reliquia((Jefe)i)}", $"Relic: {Textos.Reliquia((Jefe)i)}"), col);
+                Dice((Comun.Idioma.Chino
+                ? $"圣物：{Textos.Reliquia((Jefe)i)}"
+                : T($"Reliquia: {Textos.Reliquia((Jefe)i)}", $"Relic: {Textos.Reliquia((Jefe)i)}")), col);
         }
         float y0 = z.y + 102, h = 72, a4 = (z.width - 24) / 4;
         int k = 0;
@@ -387,8 +409,14 @@ internal static class Ventana
             Di(new Rect(c.x + 62, c.y + 5, a4 - 66, 20), $"{n} ×{a.N}", n.Length > 26 ? _chica ??= new GUIStyle(Menor) { fontSize = Menor.fontSize - 2 }
             : n.Length > 18 ? Menor
             : Texto, Color.white);
-            Di(new Rect(c.x + 62, c.y + 23, a4 - 66, 17), T($"Llevas {t} de {cabe}", $"You have {t} of {cabe}"), Menor, Tenue);
-            if (Si(new Rect(c.x + 62, c.y + 42, a4 - 72, 24), si ? Precio(a.Precio) : T("No te cabe", "No room"), si ? Por(a.Precio) : T($"No te cabe más: {n}.", $"You cannot carry more: {n}."))
+            Di(new Rect(c.x + 62, c.y + 23, a4 - 66, 17), (Comun.Idioma.Chino
+            ? $"你有 {t} / {cabe}"
+            : T($"Llevas {t} de {cabe}", $"You have {t} of {cabe}")), Menor, Tenue);
+            if (Si(new Rect(c.x + 62, c.y + 42, a4 - 72, 24), si ? Precio(a.Precio) : T("No te cabe", "No room"), si
+                ? Por(a.Precio)
+                : (Comun.Idioma.Chino
+                ? $"你带不下更多：{n}。"
+                : T($"No te cabe más: {n}.", $"You cannot carry more: {n}.")))
                 && Encantos.Comprar(i))
             {
                 _proxCuenta = 0;
@@ -431,7 +459,7 @@ internal static class Ventana
         {
             s = q == 1
             ? T("Es mañana en la noche", "It is tomorrow night")
-            : T($"Faltan {q} noches", $"{q} nights to go");
+            : (Comun.Idioma.Chino ? $"还有 {q} 个夜晚" : T($"Faltan {q} noches", $"{q} nights to go"));
             s2 = T("La mañana de ese día sale un aviso.", "You get a warning that morning.");
         }
         Caja(new Rect(z.x, z.y, z.width, 116), Carta);
@@ -505,7 +533,9 @@ internal static class Ventana
             Di(new Rect(c.x + 104, c.y + 6, 260, 22), Textos.Tumba(t.Calaveras), Nombre, Color.white);
             Di(new Rect(c.x + 104, c.y + 28, 420, 18), Textos.Botin(t.Calaveras), Menor, Claro);
             float d = (float)Motor.Lejos(t.X, t.Z, yo.x, yo.z);
-            Di(new Rect(c.x + 540, c.y + 14, 260, 24), T($"{Textos.Metros(d)} al {Textos.Rumbo(t.X - yo.x, t.Z - yo.z)}", $"{Textos.Metros(d)} {Textos.Rumbo(t.X - yo.x, t.Z - yo.z)}"), Texto, Hueso_);
+            Di(new Rect(c.x + 540, c.y + 14, 260, 24), (Comun.Idioma.Chino
+            ? $"{Textos.Rumbo(t.X - yo.x, t.Z - yo.z)}方向 {Textos.Metros(d)}"
+            : T($"{Textos.Metros(d)} al {Textos.Rumbo(t.X - yo.x, t.Z - yo.z)}", $"{Textos.Metros(d)} {Textos.Rumbo(t.X - yo.x, t.Z - yo.z)}")), Texto, Hueso_);
             if (t.Estado == Estado.Peleando)
                 Di(new Rect(c.xMax - 180, c.y + 11, 164, 30), T("En pelea", "Fighting"), Derecha, Rojo_);
             else if (Boton(new Rect(c.xMax - 146, c.y + 11, 130, 30), t.Num == Vista.Rastro ? T("Siguiendo", "Tracking") : T("Seguir", "Track"), true, t.Num == Vista.Rastro))

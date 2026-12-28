@@ -172,17 +172,23 @@ internal static class Ventana
         int ra = M.Rango;
         float y = r.y + 60;
         Caja(new Rect(r.x + 20, y, W - 40, 46), Tarjeta);
-        Di(new Rect(r.x + 34, y + 4, 420, 22), T($"Rango {ra} · {Textos.Rango(ra)}", $"Rank {ra} · {Textos.Rango(ra)}"), Nombre, Oro);
+        Di(new Rect(r.x + 34, y + 4, 420, 22), (Comun.Idioma.Chino
+        ? $"{ra} 级 · {Textos.Rango(ra)}"
+        : T($"Rango {ra} · {Textos.Rango(ra)}", $"Rank {ra} · {Textos.Rango(ra)}")), Nombre, Oro);
         int de = Motor.Pide(ra), a = ra >= Motor.Rangos ? de : Motor.Pide(ra + 1);
         Barra(new Rect(r.x + 34, y + 32, 420, 5), ra >= Motor.Rangos ? 1 : (M.Fama - de) / (float)(a - de), Oro);
         Di(new Rect(r.x + 466, y + 22, 200, 20), ra >= Motor.Rangos
         ? T("Rango máximo", "Top rank")
-        : T($"{M.Fama} de {a} de fama", $"{M.Fama} of {a} fame"), Menor, Tenue);
-        Di(new Rect(r.xMax - 420, y + 10, 150, 26), T($"{M.Fichas} fichas", $"{M.Fichas} tokens"), Nombre, Color.white);
+        : (Comun.Idioma.Chino
+        ? $"{M.Fama} / {a} 声望"
+        : T($"{M.Fama} de {a} de fama", $"{M.Fama} of {a} fame")), Menor, Tenue);
+        Di(new Rect(r.xMax - 420, y + 10, 150, 26), (Comun.Idioma.Chino ? $"{M.Fichas} 代币" : T($"{M.Fichas} fichas", $"{M.Fichas} tokens")), Nombre, Color.white);
         int cu = M.CuestaExtraer;
         if (Boton(new Rect(r.xMax - 250, y + 8, 216, 30), cu == 0
         ? T("Extracción gratis", "Free extraction")
-        : T($"Extracción · {cu} fichas", $"Extraction · {cu} tokens"), M.Fichas >= cu && Expe.Tableros.Count > 0 && !_junto))
+        : (Comun.Idioma.Chino
+        ? $"撤离 · {cu} 代币"
+        : T($"Extracción · {cu} fichas", $"Extraction · {cu} tokens")), M.Fichas >= cu && Expe.Tableros.Count > 0 && !_junto))
             Extraer();
         y += 58;
         var z = new Rect(r.x + 20, y, W - 40, r.yMax - y - 46);
@@ -244,7 +250,9 @@ internal static class Ventana
     {
         var M = Expe.M;
         float y = z.y, w = 400;
-        Di(new Rect(z.x, y, w, 20), T($"En curso ({M.Activas.Count} de {Motor.MaxActivas})", $"Active ({M.Activas.Count} of {Motor.MaxActivas})"), Texto, Tenue);
+        Di(new Rect(z.x, y, w, 20), (Comun.Idioma.Chino
+        ? $"进行中（{M.Activas.Count} / {Motor.MaxActivas}）"
+        : T($"En curso ({M.Activas.Count} de {Motor.MaxActivas})", $"Active ({M.Activas.Count} of {Motor.MaxActivas})")), Texto, Tenue);
         y += 24;
         foreach (var e in M.Activas)
         {
@@ -258,7 +266,9 @@ internal static class Ventana
         }
         y += 8;
         Di(new Rect(z.x, y, w, 20), T("En el tablero", "On the board"), Texto, Tenue);
-        if (Boton(new Rect(z.x + w - 170, y - 4, 170, 25), T($"Cambiarlos · {Motor.CuestaRenovar} fichas", $"Replace · {Motor.CuestaRenovar} tokens"), _junto && M.Fichas >= Motor.CuestaRenovar))
+        if (Boton(new Rect(z.x + w - 170, y - 4, 170, 25), (Comun.Idioma.Chino
+        ? $"更换 · {Motor.CuestaRenovar} 代币"
+        : T($"Cambiarlos · {Motor.CuestaRenovar} fichas", $"Replace · {Motor.CuestaRenovar} tokens")), _junto && M.Fichas >= Motor.CuestaRenovar))
             Pide_(Pide.Renovar, 0, 0, 0, null);
         y += 26;
         foreach (var e in M.Ofertas)
@@ -337,7 +347,9 @@ internal static class Ventana
             bool ya = activa && i < e.Etapa, es = activa && i == e.Etapa;
             Di(new Rect(x, y, 18, 20), ya ? "✓" : "•", Texto, ya ? Verde : es ? Oro : Tenue);
             string q = a.Pista > 0 && !es && !ya
-            ? T($"Seguir la pista {a.Pista}", $"Follow clue {a.Pista}")
+            ? (Comun.Idioma.Chino
+            ? $"跟随线索 {a.Pista}"
+            : T($"Seguir la pista {a.Pista}", $"Follow clue {a.Pista}"))
             : Textos.Paso(e, a);
             if (a.Bandos.Count > 0 && y < d.yMax - 200)
                 q += "  ·  " + string.Join(", ", a.Bandos.Select(b => Textos.Enemigo(b.Quien)).Distinct());
@@ -347,14 +359,22 @@ internal static class Ventana
             y += 24;
         }
         y = d.yMax - 132;
-        Di(new Rect(x, y, w, 20), T($"Pago: {Motor.Paga(e)} fichas · {Motor.DaFama(e)} de fama · objetos para cada jugador", $"Pays: {Motor.Paga(e)} tokens · {Motor.DaFama(e)} fame · items for every player"), Texto, Oro);
+        Di(new Rect(x, y, w, 20), (Comun.Idioma.Chino
+        ? $"报酬：{Motor.Paga(e)} 代币 · {Motor.DaFama(e)} 声望 · 每位玩家获得物品"
+        : T($"Pago: {Motor.Paga(e)} fichas · {Motor.DaFama(e)} de fama · objetos para cada jugador", $"Pays: {Motor.Paga(e)} tokens · {Motor.DaFama(e)} fame · items for every player")), Texto, Oro);
         y += 24;
         if (activa && e.Quedan > 0)
-            Di(new Rect(x, y, w, 20), T($"Quedan {Vista.Reloj(e.Quedan)}", $"{Vista.Reloj(e.Quedan)} left"), Texto, e.Quedan < 60 ? Rojo : Ambar);
+            Di(new Rect(x, y, w, 20), (Comun.Idioma.Chino
+            ? $"剩余 {Vista.Reloj(e.Quedan)}"
+            : T($"Quedan {Vista.Reloj(e.Quedan)}", $"{Vista.Reloj(e.Quedan)} left")), Texto, e.Quedan < 60 ? Rojo : Ambar);
         else if (!activa && (e.Extras & Extra.Reloj) != 0)
-            Di(new Rect(x, y, w, 20), T($"Tendrán {8 + 3 * e.Estrellas} minutos desde que lo acepten", $"You get {8 + 3 * e.Estrellas} minutes once you accept"), Texto, Ambar);
+            Di(new Rect(x, y, w, 20), (Comun.Idioma.Chino
+            ? $"接受后你有 {8 + 3 * e.Estrellas} 分钟"
+            : T($"Tendrán {8 + 3 * e.Estrellas} minutos desde que lo acepten", $"You get {8 + 3 * e.Estrellas} minutes once you accept")), Texto, Ambar);
         else if (!activa && e.Capitulo == 0)
-            Di(new Rect(x, y, w, 20), T($"Sale del tablero en {Math.Max(1, (int)Math.Round(e.Vence - Expe.Hora()))} horas del juego", $"Leaves the board in {Math.Max(1, (int)Math.Round(e.Vence - Expe.Hora()))} game hours"), Texto, Tenue);
+            Di(new Rect(x, y, w, 20), (Comun.Idioma.Chino
+            ? $"{Math.Max(1, (int)Math.Round(e.Vence - Expe.Hora()))} 游戏小时后从任务板移除"
+            : T($"Sale del tablero en {Math.Max(1, (int)Math.Round(e.Vence - Expe.Hora()))} horas del juego", $"Leaves the board in {Math.Max(1, (int)Math.Round(e.Vence - Expe.Hora()))} game hours")), Texto, Tenue);
         var b = new Rect(x, d.yMax - 60, 220, 38);
         if (activa)
         {
@@ -374,7 +394,7 @@ internal static class Ventana
     private static void Entrega(Rect r, Encargo e, Etapa a)
     {
         int hay = Tengo(a.Item), n = Math.Min(hay, a.Meta - a.Lleva);
-        if (!Boton(r, T($"Entregar {n}", $"Deliver {n}"), _junto && n > 0))
+        if (!Boton(r, (Comun.Idioma.Chino ? $"交付 {n}" : T($"Entregar {n}", $"Deliver {n}")), _junto && n > 0))
             return;
         int id = a.Item;
         byte et = e.Etapa;
@@ -403,7 +423,7 @@ internal static class Ventana
             if (s < van)
                 Expe.Dar(id, van - s);
             Dice(s > 0
-            ? T($"Entregaste {s}.", $"You delivered {s}.")
+            ? (Comun.Idioma.Chino ? $"你交付了 {s}。" : T($"Entregaste {s}.", $"You delivered {s}."))
             : T("No se pudo entregar; te lo devolví.", "It could not be delivered; you got it back."), s > 0 ? Verde : Rojo);
             _proxCuenta = 0;
         });
@@ -426,15 +446,21 @@ internal static class Ventana
             Caja(r, Tarjeta);
             Icono(new Rect(r.x + 10, r.y + 11, 52, 52), Icon(a.Id), ab ? Color.white : new Color(1, 1, 1, .3f));
             Di(new Rect(r.x + 74, r.y + 8, w - 78, 22), Textos.Objeto(a.Id), Textos.Objeto(a.Id).Length > 21 ? Menor : Texto, ab ? Color.white : Tenue);
-            Di(new Rect(r.x + 74, r.y + 27, w - 80, 18), T($"son {a.N} · tienes {Tengo(a.Id)}", $"{a.N} units · you have {Tengo(a.Id)}"), Menor, Tenue);
+            Di(new Rect(r.x + 74, r.y + 27, w - 80, 18), (Comun.Idioma.Chino
+            ? $"{a.N} 个 · 你有 {Tengo(a.Id)}"
+            : T($"son {a.N} · tienes {Tengo(a.Id)}", $"{a.N} units · you have {Tengo(a.Id)}")), Menor, Tenue);
             int kk = k;
             if (Boton(new Rect(r.x + 74, r.y + 45, 150, 23), ab
-            ? T($"{a.Precio} fichas", $"{a.Precio} tokens")
-            : T($"desde el rango {a.Rango}", $"from rank {a.Rango}"), _junto && ab && al))
+            ? (Comun.Idioma.Chino ? $"{a.Precio} 代币" : T($"{a.Precio} fichas", $"{a.Precio} tokens"))
+            : (Comun.Idioma.Chino
+            ? $"{a.Rango} 级起"
+            : T($"desde el rango {a.Rango}", $"from rank {a.Rango}")), _junto && ab && al))
                 Pide_(Pide.Comprar, 0, kk, 0, n =>
                 {
                     Expe.Dar(a.Id, n);
-                    Dice(T($"Compraste {Textos.Objeto(a.Id)} x{n}.", $"You bought {Textos.Objeto(a.Id)} x{n}."), Verde);
+                    Dice((Comun.Idioma.Chino
+    ? $"你购买了 {Textos.Objeto(a.Id)} x{n}。"
+    : T($"Compraste {Textos.Objeto(a.Id)} x{n}.", $"You bought {Textos.Objeto(a.Id)} x{n}.")), Verde);
                 });
         }
     }
@@ -474,8 +500,8 @@ internal static class Ventana
             int c = Motor.CuestaTalento(n), ra = Motor.RangoTalento(n);
             int ii = i;
             if (Boton(new Rect(r.xMax - 236, r.y + 20, 216, 34), max ? T("Al máximo", "Maxed out")
-            : M.Rango < ra ? T($"desde el rango {ra}", $"from rank {ra}")
-            : T($"Mejorar · {c} fichas", $"Improve · {c} tokens"), !max && _junto && M.Rango >= ra && M.Fichas >= c))
+            : M.Rango < ra ? (Comun.Idioma.Chino ? $"{ra} 级起" : T($"desde el rango {ra}", $"from rank {ra}"))
+            : (Comun.Idioma.Chino ? $"升级 · {c} 代币" : T($"Mejorar · {c} fichas", $"Improve · {c} tokens")), !max && _junto && M.Rango >= ra && M.Fichas >= c))
                 Pide_(Pide.Talento, 0, ii, 0, null);
         }
         Di(new Rect(z.x, y + 2, z.width, 20), T("Los talentos son del grupo: le sirven a cada jugador que tenga el mod.", "Talents belong to the group: they help every player who has the mod."), Texto, Tenue);
@@ -507,11 +533,15 @@ internal static class Ventana
         for (int i = 1; i <= Motor.Capitulos; i++)
         {
             bool ya = M.Capitulo >= i, sig = M.Capitulo == i - 1;
-            Di(new Rect(b.x + 20, y, w - 40, 22), (ya ? "✓ " : "") + (ya || sig ? Textos.Titulo(Tipo.Historia, i) : T($"Capítulo {i}", $"Chapter {i}")), Texto, ya ? Verde : sig ? Color.white : Tenue);
+            Di(new Rect(b.x + 20, y, w - 40, 22), (ya ? "✓ " : "") + (ya || sig
+            ? Textos.Titulo(Tipo.Historia, i)
+            : (Comun.Idioma.Chino ? $"第 {i} 章" : T($"Capítulo {i}", $"Chapter {i}"))), Texto, ya ? Verde : sig ? Color.white : Tenue);
             y += 22;
             string s = ya || sig && M.Rango >= i * 2 - 1
             ? Textos.Resumen(new Encargo { Tipo = Tipo.Historia, Capitulo = (byte)i })
-            : T($"Se abre en el rango {i * 2 - 1}.", $"Unlocks at rank {i * 2 - 1}.");
+            : (Comun.Idioma.Chino
+            ? $"{i * 2 - 1} 级时解锁。"
+            : T($"Se abre en el rango {i * 2 - 1}.", $"Unlocks at rank {i * 2 - 1}."));
             float al = Parrafo.CalcHeight(new GUIContent(s), w - 56);
             Di(new Rect(b.x + 36, y, w - 56, al), s, Parrafo, Tenue);
             y += al + 12;

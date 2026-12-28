@@ -42,12 +42,20 @@ internal static class Textos
 
     internal static string Falta(double h) =>
         h < 1 ? T("en menos de una hora", "in under an hour")
-        : h < 24 ? T($"en {Math.Round(h)} {(Math.Round(h) == 1 ? "hora" : "horas")}", $"in {Math.Round(h)} {(Math.Round(h) == 1 ? "hour" : "hours")}")
+        : h < 24 ? (Comun.Idioma.Chino
+        ? $"{Math.Round(h)} 小时后"
+        : T($"en {Math.Round(h)} {(Math.Round(h) == 1 ? "hora" : "horas")}", $"in {Math.Round(h)} {(Math.Round(h) == 1 ? "hour" : "hours")}"))
         : h < 36 ? T("en un día", "in a day")
-        : T($"en {Math.Round(h / 24)} días", $"in {Math.Round(h / 24)} days");
+        : (Comun.Idioma.Chino
+        ? $"{Math.Round(h / 24)} 天后"
+        : T($"en {Math.Round(h / 24)} días", $"in {Math.Round(h / 24)} days"));
 
     internal static string Dura(double h) =>
         h < 24
-        ? T($"unas {Math.Round(h)} horas", $"about {Math.Round(h)} hours")
-        : T($"unos {Math.Round(h / 24)} días", $"about {Math.Round(h / 24)} days");
+        ? (Comun.Idioma.Chino
+        ? $"约 {Math.Round(h)} 小时"
+        : T($"unas {Math.Round(h)} horas", $"about {Math.Round(h)} hours"))
+        : (Comun.Idioma.Chino
+        ? $"约 {Math.Round(h / 24)} 天"
+        : T($"unos {Math.Round(h / 24)} días", $"about {Math.Round(h / 24)} days"));
 }

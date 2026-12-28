@@ -269,7 +269,9 @@ public partial class Compania : MonoBehaviour
     {
         if (!Viva || Plano(_pos - LocalPlayer.Transform.position).magnitude > 15f)
         {
-            Avisar(T($"Acércate a {Config.Nombre.Value} para cambiarle el pelaje.", $"Get closer to {Config.Nombre.Value} to change the coat."), 3f);
+            Avisar((Comun.Idioma.Chino
+            ? $"请靠近 {Config.Nombre.Value} 再更换毛色。"
+            : T($"Acércate a {Config.Nombre.Value} para cambiarle el pelaje.", $"Get closer to {Config.Nombre.Value} to change the coat.")), 3f);
             return;
         }
         int i = (Perra.Cual(Config.Pelaje.Value) + 1) % Perra.Pelajes.Length;
@@ -427,7 +429,9 @@ public partial class Compania : MonoBehaviour
         var k = Config.Tecla.Value;
         if (EnCueva)
         {
-            Avisar(T($"{n} no entra a las cuevas: te espera afuera.", $"{n} won't go into caves and waits outside."), 3f);
+            Avisar((Comun.Idioma.Chino
+            ? $"{n} 不会进入洞穴，在外面等你。"
+            : T($"{n} no entra a las cuevas: te espera afuera.", $"{n} won't go into caves and waits outside.")), 3f);
             return;
         }
         if (Viva && Plano(_pos - yo.position).magnitude < 2.6f && Mathf.Abs(_pos.y - yo.position.y) < 2f)
@@ -444,7 +448,9 @@ public partial class Compania : MonoBehaviour
             {
                 if (nueva)
                     _tiene = false;
-                Avisar(T($"{n} no tiene por dónde llegar. Sal a un lugar abierto.", $"{n} can't reach you here. Go to an open place."), 3f);
+                Avisar((Comun.Idioma.Chino
+                ? $"{n} 到不了这里。请到开阔处。"
+                : T($"{n} no tiene por dónde llegar. Sal a un lugar abierto.", $"{n} can't reach you here. Go to an open place.")), 3f);
                 return;
             }
             Ocultar();
@@ -457,8 +463,10 @@ public partial class Compania : MonoBehaviour
         _atascadaDesde = -1f;
         _son.Ladrar(nueva ? 2 : 1, 0.35f);
         Avisar(nueva
-            ? T($"¡{n} vino contigo! [{k}] a su lado: acariciarla. [Mayús+{k}]: que se quede. [Alt+{k}]: que traiga algo.", $"{n} is now with you! [{k}] up close: pet. [Shift+{k}]: stay. [Alt+{k}]: fetch something.")
-            : T($"Llamas a {n}...", $"You call {n}..."), nueva ? 7f : 2.5f);
+            ? (Comun.Idioma.Chino
+            ? $"{n} 现在陪着你了！靠近时 [{k}]：抚摸。[Shift+{k}]：停留。[Alt+{k}]：取物。"
+            : T($"¡{n} vino contigo! [{k}] a su lado: acariciarla. [Mayús+{k}]: que se quede. [Alt+{k}]: que traiga algo.", $"{n} is now with you! [{k}] up close: pet. [Shift+{k}]: stay. [Alt+{k}]: fetch something."))
+            : (Comun.Idioma.Chino ? $"你呼唤 {n}……" : T($"Llamas a {n}...", $"You call {n}...")), nueva ? 7f : 2.5f);
     }
 
     private void Acariciar()
@@ -470,7 +478,9 @@ public partial class Compania : MonoBehaviour
         if (Random.value < 0.5f)
             _son.Ladrar(1, 0.5f);
         else _son.Decir(Voz.Quejido, 0.3f);
-        Avisar(T($"Acaricias a {Config.Nombre.Value}. ¡Está feliz!", $"You pet {Config.Nombre.Value}. Happy dog!"), 3f);
+        Avisar((Comun.Idioma.Chino
+            ? $"你抚摸了 {Config.Nombre.Value}，它真开心！"
+            : T($"Acaricias a {Config.Nombre.Value}. ¡Está feliz!", $"You pet {Config.Nombre.Value}. Happy dog!")), 3f);
     }
 
     internal void CambiarModo()
@@ -482,7 +492,9 @@ public partial class Compania : MonoBehaviour
         string n = Config.Nombre.Value;
         if (!_seguir) CambiarPostura(Postura.Sentada, 12f);
         if (Viva) _son.Ladrar(1, 0.2f);
-        Avisar(_seguir ? T($"{n} te sigue.", $"{n} follows you.") : T($"{n} se queda aquí.", $"{n} stays here."), 3f);
+        Avisar(_seguir
+            ? (Comun.Idioma.Chino ? $"{n} 跟随你。" : T($"{n} te sigue.", $"{n} follows you."))
+            : (Comun.Idioma.Chino ? $"{n} 留在这里。" : T($"{n} se queda aquí.", $"{n} stays here.")), 3f);
     }
 
     internal void Descansar()
@@ -492,7 +504,9 @@ public partial class Compania : MonoBehaviour
         _tiene = false;
         Ocultar();
         OlvidarTodo();
-        Avisar(T($"{Config.Nombre.Value} se va a descansar. Llámala con [{Comun.Manual.Tecla(Config.Tecla.Value)}].", $"{Config.Nombre.Value} goes to rest. Call with [{Comun.Manual.Tecla(Config.Tecla.Value)}]."), 3.5f);
+        Avisar((Comun.Idioma.Chino
+        ? $"{Config.Nombre.Value} 去休息了。用 [{Comun.Manual.Tecla(Config.Tecla.Value)}] 呼唤。"
+        : T($"{Config.Nombre.Value} se va a descansar. Llámala con [{Comun.Manual.Tecla(Config.Tecla.Value)}].", $"{Config.Nombre.Value} goes to rest. Call with [{Comun.Manual.Tecla(Config.Tecla.Value)}].")), 3.5f);
     }
 
     private void Avisar(string s, float seg)

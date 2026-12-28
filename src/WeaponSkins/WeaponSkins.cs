@@ -934,7 +934,7 @@ public class Panel : MonoBehaviour
             if (hayAcc
                 && BotonVista(ref bx, y - 4, $"{T("ACCESORIOS", "ATTACHMENTS")}  {Puestos(a)}/{a.Compatibles.Count}", !_verSkins))
                 _verSkins = false;
-            if (BotonVista(ref bx, y - 4, "✦ SKINS", _verSkins || !hayAcc)) _verSkins = true;
+            if (BotonVista(ref bx, y - 4, "✦ " + T("SKINS", "SKINS"), _verSkins || !hayAcc)) _verSkins = true;
             if (_verSkins || !hayAcc)
             {
                 DibujarSkins(new Rect(r.x, y + 30, r.width, r.yMax - y - 30), a, r.xMax, y - 4);
@@ -1058,7 +1058,7 @@ public class Panel : MonoBehaviour
             if (s != null && s.Alumbra)
                 Chip(new Rect(c.x + 4, c.y + 4, 18, 16), s.SeMueve ? "▶" : "☀", new Color(0f, 0f, 0f, 0.65f), s.SeMueve ? Cian : Ambar, _chipMini);
             if (on) Chip(new Rect(c.xMax - 22, c.y + 4, 18, 18), "✓", Verde, Color.black, _chip);
-            GUI.Label(new Rect(c.x + 1, c.yMax - 19, c.width - 2, 18), s == null ? "Original" : s.Nombre, _chipMini);
+            GUI.Label(new Rect(c.x + 1, c.yMax - 19, c.width - 2, 18), s == null ? T("Original", "Original") : s.Nombre, _chipMini);
             if (GUI.Button(c, GUIContent.none, Invisible) && !on && !cerrada) Skins.Elegir(a.Id, cod);
         }
         if (_grupo == (int)Skins.Grupo.Maestria)
@@ -1091,7 +1091,9 @@ public class Panel : MonoBehaviour
                 ? $"<color=#{Hex(Verde)}>{T("Completo", "Complete")}</color>"
                 : $"<color=#9aa0aa>{(meta(s) - van == 1
                 ? T("Falta 1 para", "1 more for")
-                : T($"Faltan {meta(s) - van} para", $"{meta(s) - van} more for"))}</color> {s.Nombre}", _peq);
+                : (Comun.Idioma.Chino
+                ? $"还差 {meta(s) - van} 次："
+                : T($"Faltan {meta(s) - van} para", $"{meta(s) - van} more for")))}</color> {s.Nombre}", _peq);
         }
         var g = Skins.Grupos[(int)Skins.Grupo.Maestria].Skins;
         Barra(r.x, a.Nombre, de, g.Where(z => z.BajasArma > 0).ToArray(), z => z.BajasArma);

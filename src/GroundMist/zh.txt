@@ -1,0 +1,23 @@
+How it works	工作原理
+When it shows up	何时出现
+From dusk until late morning. Rain, winter, a blood moon or an attack bring it at any hour.	从黄昏到上午晚些时候。下雨、冬季、血月或袭击时，任何时间都会出现。
+It reacts	它会反应
+It parts when you, an animal or an enemy walk through it, and when you swing a weapon.	你、动物或敌人穿过时，以及挥动武器时，雾会散开。
+Where there is none	哪里没有
+Under a roof and in caves.	屋顶下和洞穴中。
+If the game is slow	如果游戏变慢
+Lower the quality on the first page of this mod: 1 and 2 cost about 1 FPS.	在此模组的第一页降低质量：1 和 2 大约只降低 1 帧。
+Ground Mist	地面薄雾
+A low mist that covers the ground.	覆盖地面的低矮薄雾。
+Thickness	浓度
+1 is normal.	1 为正常。
+Height	高度
+1 sits just above the grass, following your grass quality.	1 时刚好在草的上方，跟随你的草地质量。
+Also on sunny afternoons	晴朗的下午也出现
+When off, the afternoon sun burns it away and it returns at dusk. Rain, snow, an attack or a red moon bring it back at any hour.	关闭时，下午的阳光会驱散薄雾，黄昏时重新出现。下雨、下雪、袭击或红月会在任何时间带来薄雾。
+Moves as you pass	随你经过而流动
+It parts and swirls around players, animals and enemies.	在玩家、动物和敌人周围散开并旋转。
+Quality	质量
+1 low, 2 medium, 3 advanced: more detail, relief in the light, wind gusts and fine swirls.	1 低，2 中，3 高：更多细节、光照立体感、阵风和细小漩涡。
+Reach (metres)	范围（米）
+It fades out beyond this.	超出此范围逐渐消失。

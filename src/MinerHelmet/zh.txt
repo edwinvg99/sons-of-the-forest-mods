@@ -1,0 +1,26 @@
+How to use it	使用方法
+Put it on, and switch the light	戴上头盔并开关灯
+Take it off	取下
+No requirements	没有要求
+No need to find or craft it, and it uses no batteries. Both hands stay free.	不需要寻找或制作，也不消耗电池。双手保持空闲。
+Automatic in caves	在洞穴中自动开启
+Turn it on on the first page of this mod: with the helmet on, it lights up as you enter and goes off as you leave.	在此模组的第一页开启：戴着头盔进入洞穴时自动亮灯，离开时熄灭。
+Wear it, lamp on/off	佩戴，开关灯
+Take the helmet off	取下头盔
+Miner Helmet	矿工头盔
+Helmet enabled	启用头盔
+Off: the key does nothing and no helmet is drawn.	关闭：按键无效，也不会显示头盔。
+Helmet key	头盔按键
+Tap: put it on, then turn the lamp on or off. Hold: take it off.	轻按：戴上，然后开关灯。按住：取下。
+Light strength (%)	灯光强度（%）
+How bright your lamp is.	你的灯有多亮。
+Light range (meters)	灯光距离（米）
+How far it reaches.	能照多远。
+Light width (degrees)	灯光宽度（度）
+More degrees light up more to the sides.	度数越大，两侧照得越多。
+Light color	灯光颜色
+Warm, neutral or cool.	暖色、中性或冷色。
+While you wear the helmet, the lamp turns on when you enter a cave and off when you leave.	戴着头盔时，进入洞穴自动开灯，离开时关灯。
+Show other players' helmets	显示其他玩家的头盔
+Draws the helmet and light of teammates who have the mod.	显示安装此模组的队友的头盔和灯光。
+Helmet on. {0}: lamp on or off. Hold {0}: take it off.	头盔已戴上。{0}：开关灯。按住 {0}：取下。
