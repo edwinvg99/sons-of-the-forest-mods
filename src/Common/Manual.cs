@@ -26,8 +26,11 @@ internal static class Manual
     private const string Lista = "edwingg.manual", Dueno = "edwingg.manual.dueno", Llave = "edwingg.panel.tecla", Edad_ = "edwingg.manual.edad";
     private const float W = 1240, H = 884, Izq = 236;
     /// <summary>Súbela cada vez que el panel gane algo: con mods de fechas distintas lo dibuja siempre el más nuevo, no el primero que cargó.</summary>
-    private const int Edad = 3;
-
+#if PRUEBA
+    private const int Edad = 99;      // en pruebas manda el panel del mod que se está probando
+#else
+    private const int Edad = 4;
+#endif
     private static void Relevar()
     {
         foreach (var a in AppDomain.CurrentDomain.GetAssemblies())
@@ -566,6 +569,27 @@ internal static class Manual
         }
     }
 
+    /// <summary>Al lado, el que calla los avisos, letreros y marcas de todos los mods.</summary>
+    private static void Textos_(Rect r)
+    {
+        bool si = EnPantalla.Alguno;
+        var e = Event.current;
+        bool enc = r.Contains(e.mousePosition);
+        Interruptor_(new Rect(r.x, r.y + 4, 44, 24), si, enc);
+        Di(new Rect(r.x + 54, r.y, r.width - 54, r.height), si ? T("Con textos", "Text on") : T("Sin textos", "Text off"), Fuerte, enc ? Color.white : Claro);
+        if (!enc)
+            return;
+        _dice = si
+            ? T("Clic para quitar de la pantalla los avisos, letreros y marcas de todos los mods. También hay uno en la hoja de cada mod.", "Click to remove every mod's notices, labels and markers from the screen. Each mod's page has its own switch too.")
+            : T("Clic para volver a ver los avisos, letreros y marcas de todos los mods.", "Click to show every mod's notices, labels and markers again.");
+        if (e.type == EventType.MouseDown && e.button == 0)
+        {
+            e.Use();
+            EnPantalla.Poner(!si);
+            Ajustes.Olvidar();
+        }
+    }
+
     private static string _dice;
 
     private static void Mostrar(bool si)
@@ -780,15 +804,15 @@ internal static class Manual
             Raya(new Rect(r.x + 12, r.y, W - 24, 3));
             Di(new Rect(r.x + 24, r.y + 14, 160, 34), T("Mis mods", "My mods"), Titulo, Color.white);
             _dice = null;
-            var bu = new Rect(r.x + 180, r.y + 15, 380, 32);
+            var bu = new Rect(r.x + 180, r.y + 15, 222, 32);
             Redonda(bu, new Color(.110f, .125f, .205f));
             Icono(new Rect(bu.x + 9, bu.y + 7, 18, 18), Iconos.De("_lupa"), Oro);
             bool pinta = _enBusca || _busca.Length > 0;
             if (e.type == EventType.MouseDown && e.button == 0)
                 _enBusca = bu.Contains(e.mousePosition);
-            Di(new Rect(bu.x + 36, bu.y, 288, 32), pinta
+            Di(new Rect(bu.x + 36, bu.y, 156, 32), pinta
             ? _busca + (Time.unscaledTime % 1f < .5f ? "|" : "")
-            : T("Escribe para buscar un mod o un ajuste", "Type to search mods and settings"), Texto, pinta ? Color.white : Tenue);
+            : T("Buscar un mod o ajuste", "Search mods, settings"), Texto, pinta ? Color.white : Tenue);
             if (pinta && Boton(new Rect(bu.xMax - 30, bu.y + 4, 24, 24), "×", true))
             {
                 _enBusca = false;
@@ -797,6 +821,7 @@ internal static class Manual
                 Ordenar();
             }
             Llave_(new Rect(r.xMax - 610, r.y + 15, 176, 32));
+            Textos_(new Rect(r.x + 416, r.y + 15, 150, 32));
             if (Boton(new Rect(r.xMax - 398, r.y + 15, 210, 32), _escoge == _yo
                 ? T("Pulsa una tecla…", "Press a key…")
                 : (Chino
@@ -1292,6 +1317,10 @@ internal static class Manual
                         break;
                     case "cierra":
                         Cerrar();
+                        break;
+                    case "textos":
+                        EnPantalla.Poner(a[1] == "si");
+                        Di_("textos " + EnPantalla.Alguno);
                         break;
                     case "apaga":
                         Cambiar(false);

@@ -68,7 +68,10 @@ internal static class Vista
 
     internal static void Dibujar()
     {
-        if (Event.current.type != EventType.Repaint || LocalPlayer.MainCam == null || Mono.Foto)
+        if (Event.current.type != EventType.Repaint
+            || LocalPlayer.MainCam == null
+            || Mono.Foto
+            || !Comun.EnPantalla.Si)
             return;
         float t = Time.unscaledTime;
         bool letra = t < _hasta || t < _ayudaHasta && Mono.E != Estado.Fuera;

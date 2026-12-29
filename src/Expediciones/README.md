@@ -63,7 +63,7 @@ Inglés, español y, desde la 1.7.0, chino (中文). Sigue el idioma de tu juego
 
 ## Panel de los mods (F4)
 
-Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y salen agrupados según para qué sirven, cada uno en su tarjeta con foto. Haz clic en la tarjeta para usar el mod, o en su engranaje para ver sus ajustes, sus teclas y su guía. Los ajustes son interruptores, barras y botones que se aplican al momento y se guardan solos. Puedes buscar, ponerle a cada mod su propia tecla y cambiar la del panel, que lo abre y lo cierra. Las teclas que chocan con el juego salen con borde rojo. Un interruptor arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado.
+Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y salen agrupados según para qué sirven, cada uno en su tarjeta con foto. Haz clic en la tarjeta para usar el mod, o en su engranaje para ver sus ajustes, sus teclas y su guía. Los ajustes son interruptores, barras y botones que se aplican al momento y se guardan solos. Puedes buscar, ponerle a cada mod su propia tecla y cambiar la del panel, que lo abre y lo cierra. Las teclas que chocan con el juego salen con borde rojo. Un interruptor arriba apaga o prende todos mis mods sin salir de la partida: lo que construiste y lo que llevas sigue guardado. Solo afecta a mis mods y en tu lado. Desde la versión 1.8.0, otro interruptor quita los textos en pantalla (avisos, letreros, teclas y marcas) para jugar más realista, en un mod o en todos.
 
 ## Créditos
 

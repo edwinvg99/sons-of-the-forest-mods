@@ -31,6 +31,8 @@ internal static class ParaQue
             l.RemoveAll(x => (string)x[0] == id);
             l.Add(new object[] { id, (Func<int, object[]>)(i =>
             {
+            if (!EnPantalla.Si)
+            return null;
             var (t, r) = de(i);
             return r == null || r.Count == 0
                 ? null

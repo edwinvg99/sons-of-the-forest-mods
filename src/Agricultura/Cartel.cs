@@ -408,7 +408,7 @@ public class Cartel : MonoBehaviour
 
     private void OnGUI()     // siempre en el mismo sitio, un poco debajo de la mira
     {
-        if (Event.current.type != EventType.Repaint || _a == null) return;
+        if (Event.current.type != EventType.Repaint || _a == null || !Comun.EnPantalla.Si) return;
         float k = Screen.height / 1080f;
         if (_barras)
         {

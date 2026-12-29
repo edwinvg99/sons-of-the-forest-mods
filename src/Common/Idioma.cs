@@ -152,6 +152,12 @@ internal static class Idioma
                 return T("Fría", s);
             case "Rare":
                 return T("Poco", s);
+            case "Off":
+                return T("Nada", s);
+            case "Light":
+                return T("Leve", s);
+            case "Severe":
+                return T("Fuerte", s);
             case "Often":
                 return T("Seguido", s);
             case "Normal":

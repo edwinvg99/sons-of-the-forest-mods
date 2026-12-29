@@ -9,8 +9,8 @@ La isla deja de ser tranquila. Los rayos tumban árboles, el mar inunda las play
 ## Qué hace
 
 - **Tormenta eléctrica.** Rayos de verdad: tumban árboles, queman la maleza y hieren a quien esté a menos de seis metros.
-- **Huracán.** El viento tumba árboles, apaga los fuegos al aire libre y te empuja. A la mitad llega el ojo: una calma corta antes de lo peor.
-- **Inundación.** El mar sube varios metros sobre las playas y las partes bajas, y luego se retira.
+- **Huracán.** El viento tumba árboles, tuerce y rompe partes de la base, apaga los fuegos al aire libre y te arrastra a ti, a los animales pequeños, y a palos y piedras. A la mitad llega el ojo: una calma corta antes de lo peor.
+- **Inundación.** El mar sube varios metros sobre las playas y las partes bajas, y los lagos se desbordan (desde 1.8.0). Luego el agua se retira.
 - **Sequía.** Nada de lluvia, más sed, y maleza que se prende sola.
 - **Ventisca.** Nieve hasta la costa, mucho frío y casi no se ve.
 - **Niebla densa.** Solo se ve a unos metros.
@@ -33,13 +33,21 @@ En el panel de `F4` o en **Mods > Extreme Weather > Settings**:
 
 | Ajuste | Por defecto |
 |---|---|
-| Cada cuánto | Normal: cada 2 a 4 días del juego (Rare, Normal, Often) |
+| Cada cuánto | Normal: cada 2 o 3 días del juego (Rare, Normal, Often) |
 | Cada uno de los siete eventos | Sí |
 | Tumbar árboles | Sí |
-| También junto a la base | No |
+| También junto a la base | Sí |
+| Cuántos árboles caen | 1 (0.25 a 3) |
+| Daño a la base | Normal (Nada, Leve, Normal, Fuerte) |
+| También muebles y máquinas | No |
+| Cuánto duran | 1 (0.5 a 2) |
+| Subida máxima de los lagos | 3 metros (0 a 4) |
+| Fuerza del viento | 1 (0.25 a 2) |
+| Arrastra animales y objetos | Sí |
 | Subida máxima del mar | 3.5 metros (0 a 6) |
 | El viento empuja | Sí |
 | Avisos en pantalla | Sí |
+| Textos en pantalla | Sí |
 | Volumen | 0.8 |
 | Ambiente de tensión | 0.8 (en 0 se apaga) |
 | Provocarlo desde la estación | No |
@@ -54,12 +62,12 @@ En cooperativo los valores de quien aloja deciden cómo funciona el juego; las t
 - No está limitado a una cantidad de jugadores.
 - Los servidores dedicados todavía no son compatibles.
 
-Lo probé en cooperativo con dos jugadores reales. En cooperativo probé la tormenta, la ventisca y la inundación. Los otros cuatro solo los he probado en un jugador. Todavía no lo he probado con tres o más jugadores reales. Si algo se ve raro, cuéntame.
+Lo probé en cooperativo con dos jugadores reales. En cooperativo probé la tormenta, la ventisca y la inundación. Los otros cuatro solo los he probado en un jugador. Todavía no lo he probado con tres o más jugadores reales. Los lagos, el daño a la base y el arrastre de 1.8.0 están probados solo en un jugador. Si algo se ve raro, cuéntame.
 
 ## Bueno saberlo
 
-- De fábrica los árboles no caen junto a tu base, así que está a salvo.
-- Si tu base está en la playa, baja «Subida máxima del mar», o déjala en 0.
+- Desde 1.8.0 el huracán puede dañar la base. En normal caen pocas piezas en cada uno, y lo torcido se repara. Para que no le pase nada, pon «Daño a la base» en Nada y apaga «También junto a la base».
+- Si tu base está en la playa, baja «Subida máxima del mar». Si está junto a un lago, baja «Subida máxima de los lagos». En 0 se apagan.
 - Desde la versión 1.3.0, el panel de `F4` tiene un botón para cada evento: escoge la fuerza, púlsalo y se nota en unos segundos. Otro botón devuelve la calma. En cooperativo solo los usa quien aloja. Sirve mucho para fotos.
 - Con «Provocarlo desde la estación» encendido, quien aloja también puede hacerlo desde la estación del clima.
 - Haz una copia de tu partida antes de poner o quitar un mod tan grande. Lo que construyas con él necesita el mod para existir.

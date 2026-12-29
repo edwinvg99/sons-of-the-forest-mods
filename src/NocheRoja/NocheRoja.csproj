@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>NocheRoja</AssemblyName>
     <RootNamespace>NocheRoja</RootNamespace>
-    <Version>1.9.0</Version>
+    <Version>1.10.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>

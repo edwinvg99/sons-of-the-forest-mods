@@ -429,6 +429,7 @@ internal static class Vista
                 return;
             }
             if (Event.current.type != EventType.Repaint
+            || !Comun.EnPantalla.Si
             || LocalPlayer.IsInInventory
             || Comun.Escena.Hay
             || Cursor.lockState != CursorLockMode.Locked)

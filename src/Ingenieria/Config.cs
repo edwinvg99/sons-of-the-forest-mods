@@ -26,10 +26,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> Letrero { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Brillo { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Tapa { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("Ingenieria", T("Ingeniería", "Engineering"), "Ingenieria.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Tecla = Category.CreateEntry("tecla", KeyCode.E, T("Tecla para usar", "Use key"), T("Abre la máquina que se está mirando.", "Opens the machine you are looking at."));
         Luces = Category.CreateEntry("luces", 4, T("Reflectores que alumbran a la vez", "Floodlights lit at once"), T("Los más cercanos. Los demás se ven prendidos pero no alumbran. Bajarlo da más FPS.", "The closest ones. The others look lit but cast no light. Lower means more FPS."));
         Luces.SetRange(0, 10);

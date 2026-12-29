@@ -14,10 +14,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> Cansa { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Mira { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("Tarzan", "Tarzan", "Tarzan.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Tecla = Category.CreateEntry("tecla", KeyCode.LeftAlt, T("Tecla de Tarzán", "Tarzan key"), T("Activa y quita el modo Tarzán. En un árbol, te suelta.", "Turns Tarzan mode on and off. On a tree, lets go."));
         Alcance = Category.CreateEntry("alcance", 13f, T("Alcance del salto", "Leap range"), T("Hasta cuántos metros puede estar el otro árbol.", "How many metres away the other tree can be."));
         Alcance.SetRange(6f, 20f);

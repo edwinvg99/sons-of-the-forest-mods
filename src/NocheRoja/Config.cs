@@ -26,11 +26,13 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> Ambiente { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> Tecla { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaUsar { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         string manda = T(" Manda quien aloja.", " Host decides.");
         Category = ConfigSystem.CreateFileCategory("NocheRoja", T("Noche Roja", "Blood Moon"), "NocheRoja.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Noches = Category.CreateEntry("noches", true, T("Noches rojas", "Blood moons"), T("Cada tantos días sale la luna roja y los muertos atacan en oleadas.", "Every few days the red moon rises and the dead attack in waves.") + manda);
         Cada = Category.CreateEntry("cada", 5, T("Días entre noches rojas", "Days between blood moons"), T("Cuántos días de juego pasan de una a otra.", "How many in-game days between them.") + manda);
         Cada.SetRange(1, 20);

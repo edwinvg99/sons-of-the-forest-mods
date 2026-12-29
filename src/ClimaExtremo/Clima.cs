@@ -28,7 +28,7 @@ public class GuardadoClima : ICustomSaveable<DatosClima>
 }
 internal static class Clima
 {
-    internal const byte Protocolo = 1;
+    internal const byte Protocolo = 2;
     internal static Motor M;
     internal static bool Activo;
     private static readonly GuardadoClima _g = new();
@@ -39,7 +39,7 @@ internal static class Clima
     internal static bool Mando =>
     Red.Mando != null;
     internal static readonly List<Vector3> Gente = new();
-    internal static float MarMaximo = 3.5f;
+    internal static float MarMaximo = 3.5f, LagoMaximo = 3f;
     internal static bool Tumba = true;
 
     internal static double Hora()
@@ -76,6 +76,8 @@ internal static class Clima
         Efectos.Olvidar();
         Rayos.Olvidar();
         Tension.Olvidar();
+        Danos.Olvidar();
+        Lagos.Olvidar();
         Red.Cerrar();
         Estaciones.Vaciar();
         Pararrayos.Vaciar();
@@ -130,9 +132,24 @@ internal static class Clima
                 }
         }
         _porCargar = null;
+        if (Mando)
+        {
+            Ritmo();
+            if (M.Ajustar(Hora(), true))
+                _sucio = true;
+        }
         Activo = true;
         _entro = Time.unscaledTime;
         _dicho = false;
+        try
+        {
+            Lagos.Buscar();
+            Danos.Preparar();
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning("[Clima] lagos: " + ex.Message);
+        }
         RLog.Msg($"[Clima] partida {como}: {M.Plan.Count} en camino, {Estaciones.L.Count} estaciones");
     }
 
@@ -146,7 +163,17 @@ internal static class Clima
         Pararrayos.Escribir(w);
         Sirenas.Escribir(w);
         M.Escribir(w);
+        w.Write(Marca);
+        w.Write(Config.LagoMaximo.Value);
         return m.ToArray();
+    }
+
+    private const int Marca = 0x4F47414C;
+
+    private static void Ritmo()
+    {
+        (M.CalmaMin, M.CalmaMax) = Config.Cada.Value switch { Frecuencia.Rare => (96f, 168f), Frecuencia.Often => (22f, 36f), _ => (48f, 72f) };
+        M.Largura = Config.Largura.Value;
     }
 
     private static bool Leer(byte[] b)
@@ -159,6 +186,8 @@ internal static class Clima
             Estaciones.Leer(r);
             Pararrayos.Leer(r);
             Sirenas.Leer(r);
+            if (b.Length > 8 && BitConverter.ToInt32(b, b.Length - 8) == Marca)
+                LagoMaximo = Mathf.Clamp(BitConverter.ToSingle(b, b.Length - 4), 0, 4);
             return M.Leer(r.ReadBytes(b.Length));
         }
         catch (Exception ex)
@@ -239,6 +268,26 @@ internal static class Clima
                         Rayos.Prende(p, r.ReadSingle());
                         break;
                     }
+                case 6:
+                    {
+                        var p = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                        byte q = r.ReadByte();
+                        bool cayo = q == 2;
+                        float dd = (p - LocalPlayer.Transform.position).magnitude;
+                        if (dd > 90f)
+                            break;
+                        Musica.Golpe((cayo ? "rompe" : "cruje") + UnityEngine.Random.Range(1, cayo ? 3 : 4), cayo ? 1f : .75f, p, UnityEngine.Random.Range(.65f, .95f));
+                        if (q == 0)
+                            break;
+                        if (Config.Avisos.Value && Time.unscaledTime > _proxGrieta)
+                        {
+                            _proxGrieta = Time.unscaledTime + 45f;
+                            Vista.Cartel(cayo
+                            ? T("El viento tumbó una parte de la base", "The wind tore down part of your base")
+                            : T("El viento está aflojando la base", "The wind is loosening your base"), T("Lo torcido se puede reparar con el martillo de reparar.", "Bent pieces can be fixed with the repair tool."), true);
+                        }
+                        break;
+                    }
             }
         }
         catch (Exception ex) { RLog.Warning("[Clima] suceso: " + ex.Message); }
@@ -246,7 +295,12 @@ internal static class Clima
 
     internal static void Avisar(string s, float d = 3.5f)
     {
-        try { SonsTools.ShowMessage(s, d); } catch { }
+        try
+        {
+            if (Comun.EnPantalla.Si)
+                SonsTools.ShowMessage(s, d);
+        }
+        catch { }
     }
 
     /// <summary>Con una estación se avisa tres horas antes y con nombre; sin ella, solo una señal poco antes.</summary>
@@ -283,7 +337,10 @@ internal static class Clima
     }
 
     // ---------- el pulso ----------
-    private static float _prox, _proxPublica, _entro;
+#if PRUEBA
+    internal static double Corre;
+#endif
+    private static float _prox, _proxPublica, _entro, _proxGrieta;
     private static double _antes = -1;
     private static bool _dicho;
     private static string _roto;
@@ -304,6 +361,15 @@ internal static class Clima
                 Red.Paso();
                 Vista.Paso(t);
                 Efectos.Cuadro();
+                Lagos.Cuadro();
+#if PRUEBA
+                if (Corre > 0)
+                {
+                    Corre -= .01;
+                    Rayos.Turno(.01);
+                    Danos.Turno(.01);
+                }
+#endif
                 Rayos.Paso(t);
                 Tension.Paso(t);
 #if PRUEBA
@@ -316,7 +382,7 @@ internal static class Clima
             double h = Hora();
             if (Mando)
             {
-                (M.CalmaMin, M.CalmaMax) = Config.Cada.Value switch { Frecuencia.Rare => (96f, 190f), Frecuencia.Often => (12f, 34f), _ => (42f, 96f) };
+                Ritmo();
                 var p = M.Permite;
                 p[1] = Config.Tormentas.Value;
                 p[2] = Config.Huracanes.Value;
@@ -325,6 +391,12 @@ internal static class Clima
                 p[5] = Config.Ventiscas.Value;
                 p[6] = Config.Nieblas.Value;
                 p[7] = Config.Vendavales.Value;
+                if (LagoMaximo != Config.LagoMaximo.Value)
+                {
+                    LagoMaximo = Config.LagoMaximo.Value;
+                    Lagos.Turno(0);
+                    _sucio = true;
+                }
                 if (MarMaximo != Config.MarMaximo.Value || Tumba != Config.Arboles.Value)
                 {
                     MarMaximo = Config.MarMaximo.Value;
@@ -350,6 +422,7 @@ internal static class Clima
             else Vigilar(t);
             Quiere = Motor.Medir(M.Actual(h), h);
             Quiere.Mar = Mathf.Min(Quiere.Mar, MarMaximo);
+            Quiere.Lago *= LagoMaximo;
             double dh = _antes < 0 ? 0 : Math.Clamp(h - _antes, 0, .25);
             _antes = h;
 #if PRUEBA
@@ -359,7 +432,11 @@ internal static class Clima
 #if PRUEBA
             Medir.GastoTurno = Medir.R.Elapsed.TotalMilliseconds;
 #endif
-            if (Mando) Rayos.Turno(dh);
+            if (Mando)
+            {
+                Rayos.Turno(dh);
+                Danos.Turno(dh);
+            }
             Compartir();
         }
         catch (Exception ex)

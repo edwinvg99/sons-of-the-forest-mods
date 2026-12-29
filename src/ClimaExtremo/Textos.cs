@@ -13,8 +13,8 @@ internal static class Textos
     internal static string Hace(Fenomeno f) => f switch
     {
         Fenomeno.Tormenta => T("Caen rayos de verdad: tumban árboles, queman hierba y hieren a quien esté a menos de seis metros.", "Real lightning: it fells trees, burns brush and hurts anyone within six metres."),
-        Fenomeno.Huracan => T("El viento tumba árboles, apaga fogatas al aire libre y te empuja. Sube el mar. A la mitad pasa el ojo: una calma corta antes de lo peor.", "The wind fells trees, puts out open fires and pushes you around. The sea rises. Halfway through comes the eye: a short calm before the worst."),
-        Fenomeno.Inundacion => T("Llueve sin parar y el mar sube varios metros. Lo que esté en la playa queda bajo el agua hasta que baje.", "It rains non-stop and the sea rises several metres. Whatever is on the beach stays under water until it recedes."),
+        Fenomeno.Huracan => T("El viento tumba árboles, daña la base, arrastra lo que está suelto y te empuja. Sube el mar. A la mitad pasa el ojo: una calma corta antes de lo peor.", "The wind fells trees, damages your base, drags loose things and pushes you around. The sea rises. Halfway through comes the eye: a short calm before the worst."),
+        Fenomeno.Inundacion => T("Llueve sin parar. El mar sube varios metros y los lagos se desbordan. Lo que esté en la orilla queda bajo el agua hasta que baje.", "It rains non-stop. The sea rises several metres and lakes overflow. Whatever is on the shore stays under water until it recedes."),
         Fenomeno.Sequia => T("No cae una gota. Da más sed, los cultivos se secan más rápido y la hierba se prende sola.", "Not a drop of rain. You get thirstier, crops dry out faster and brush catches fire on its own."),
         Fenomeno.Ventisca => T("La nieve baja hasta la costa. Hace muchísimo frío, se camina despacio y no se ve casi nada.", "Snow reaches the coast. It is bitterly cold, walking is slow and you can barely see."),
         Fenomeno.Niebla => T("Se ve a pocos metros. Es fácil perderse y muy fácil toparse con alguien.", "You can only see a few metres. Easy to get lost, and very easy to run into someone."),
@@ -25,8 +25,8 @@ internal static class Textos
     internal static string Consejo(Fenomeno f) => f switch
     {
         Fenomeno.Tormenta => T("Métete bajo techo. Un pararrayos cuida 45 metros a la redonda.", "Get under a roof. A lightning rod covers 45 metres around it."),
-        Fenomeno.Huracan => T("Entra a la casa o a una cueva y aléjate de los árboles. No salgas en el ojo: vuelve.", "Get inside or into a cave, away from trees. Do not go out during the eye: it comes back."),
-        Fenomeno.Inundacion => T("Sube lo que tengas en la playa y quédate en lo alto.", "Move your things off the beach and stay on high ground."),
+        Fenomeno.Huracan => T("Entra a la casa o a una cueva, o agáchate para resistir. Aléjate de los árboles. No salgas en el ojo: vuelve.", "Get inside or into a cave, or crouch to resist. Stay away from trees. Do not go out during the eye: it comes back."),
+        Fenomeno.Inundacion => T("Sube lo que tengas en la orilla y quédate en lo alto.", "Move your things off the shore and stay on high ground."),
         Fenomeno.Sequia => T("Guarda agua y riega más. No dejes hierba alta junto a la casa.", "Store water and irrigate more. Do not leave tall brush next to the house."),
         Fenomeno.Ventisca => T("Fuego, techo y ropa abrigada. No te alejes de la base.", "Fire, a roof and warm clothes. Do not stray from the base."),
         Fenomeno.Niebla => T("Muévete con el GPS y lleva luz.", "Use the GPS and carry a light."),

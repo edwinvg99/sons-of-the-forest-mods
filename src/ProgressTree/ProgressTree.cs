@@ -40,10 +40,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<KeyCode> Tecla { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Avisos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Pistas { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("ProgressTree", T("Árbol de progreso", "Progress Tree"), "ProgressTree.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Activado = Category.CreateEntry("activado", true, T("Árbol de progreso activado", "Progress tree enabled"), T("Registra tus logros y los muestra en un árbol.", "Tracks what you find and shows it in a tree."));
         Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del árbol", "Tree key"), T("Abre y cierra el árbol de progreso.", "Opens and closes the progress tree."));
         Avisos = Category.CreateEntry("avisos", true, T("Aviso al conseguir un logro", "Notification when you complete one"), T("Muestra una tarjeta arriba a la derecha.", "Shows a card at the top right."));
@@ -586,7 +588,15 @@ public class Arbol : MonoBehaviour
     private void OnGUI()
     {
         if (!Config.Activado.Value || !_listo || LocalPlayer.Transform == null) return;
-        if (!_abierto && _avisoActual == null && _avisos.Count == 0) return;
+        if (!_abierto && _avisoActual == null && _avisos.Count == 0)
+            return;
+        if (!Comun.EnPantalla.Si)
+        {
+            _avisos.Clear();
+            _avisoActual = null;
+            if (!_abierto)
+                return;
+        }
         Estilos();
         GUI.matrix = Matrix4x4.Scale(new Vector3(K, K, 1f));
         try

@@ -48,10 +48,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> AvisoBajas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Inspeccionar { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaInspeccion { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("WeaponSkins", T("Camuflajes de armas", "Weapon Skins"), "WeaponSkins.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Activado = Category.CreateEntry("activado", true, T("Panel de armas activado", "Weapon panel enabled"), T("Panel con las armas, sus camuflajes y sus accesorios.", "Panel with your weapons, their skins and attachments."));
         Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del panel", "Panel key"), T("Abre y cierra el panel de armas.", "Opens and closes the weapon panel."));
         SoloMias = Category.CreateEntry("solo_mias", false, T("Mostrar solo mis armas", "Show only my weapons"), T("Oculta las armas que aún no has encontrado.", "Hides the weapons you have not found yet."));
@@ -763,7 +765,7 @@ public class Panel : MonoBehaviour
     {
         if (!_abierto)
         {
-            if (Maestria.HayAviso)
+            if (Maestria.HayAviso && Comun.EnPantalla.Si)
                 try
                 {
                     Maestria.Dibujar();

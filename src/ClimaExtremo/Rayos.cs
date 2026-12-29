@@ -26,6 +26,7 @@ internal static class Rayos
     internal static void Olvidar()
     {
         _luego.Clear();
+        _libre = 0;
         _van = _caen = _arden = 0;
         _evento = 0;
         _apaga = 0;
@@ -84,7 +85,7 @@ internal static class Rayos
         if (e != null && e.Num != _evento)
         {
             _evento = e.Num;
-            _tope = 3 + 4 * e.Fuerza;
+            _tope = Mathf.RoundToInt((5 + 5 * e.Fuerza) * Config.CuantosArboles.Value);
         }
         if (e == null || dh <= 0)
             return;
@@ -101,7 +102,7 @@ internal static class Rayos
         }
         if (a.Viento > .72f && Clima.Tumba)
         {
-            _caen += dh * (a.Viento - .6f) * 7;
+            _caen += dh * (a.Viento - .6f) * 9 * Config.CuantosArboles.Value;
             if (_caen >= 1)
             {
                 _caen = UnityEngine.Random.value * .4;
@@ -120,7 +121,7 @@ internal static class Rayos
         }
     }
 
-    private static Vector3 Alguien()
+    internal static Vector3 Alguien()
     {
         RedMod.Jugadores(Clima.Gente);
         return Clima.Gente.Count == 0
@@ -287,14 +288,44 @@ internal static class Rayos
         return true;
     }
 
+    private static float _libre;
+
+    /// <summary>De a uno: partirse en troncos cuesta unos 45 ms, y varios juntos tumban los cuadros por segundo.</summary>
     internal static void Cae(TreeSwapper t, Vector3 d)
     {
-        if (t == null || t._isSwapped)
-            return;
+        float y = Time.unscaledTime, w = _libre - y;
+        _libre = Mathf.Max(y, _libre) + 6f;
+        if (w > 0)
+        {
+            if (w < 60f)
+                Luego(w, () => Tirar(t, d));
+            else
+                _libre -= 6f;
+        }
+        else
+            Tirar(t, d);
+    }
+
+    private static void Tirar(TreeSwapper t, Vector3 d)
+    {
+        if (t == null || t._isSwapped) return;
         d.y = 0;
+#if PRUEBA
+        Comun.Reloj.Mide("cortar", () => t.InstantCutForceFall(d.sqrMagnitude < .01f ? Vector3.right : d.normalized));
+#else
         t.InstantCutForceFall(d.sqrMagnitude < .01f ? Vector3.right : d.normalized);
+#endif
         Tumbados++;
-        Ultimo = t.transform.position;
+        var p = Ultimo = t.transform.position;
+        if (Clima.Mando && Config.SobreLaBase.Value)
+            Luego(3.6f, () =>
+            {
+#if PRUEBA
+                Comun.Reloj.Mide("arbol encima", () => Danos.Arbol(p, d));
+#else
+        Danos.Arbol(p, d);
+#endif
+            });
     }
 
     // ---------- fuego ----------

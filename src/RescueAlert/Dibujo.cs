@@ -100,7 +100,7 @@ public class Dibujo : MonoBehaviour
 
     private void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint) return;
+        if (Event.current.type != EventType.Repaint || !Comun.EnPantalla.Si) return;
 #if PRUEBA
         long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif

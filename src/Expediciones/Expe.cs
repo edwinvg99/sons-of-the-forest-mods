@@ -481,7 +481,8 @@ internal static class Expe
     {
         try
         {
-            SonsTools.ShowMessage(s, d);
+            if (Comun.EnPantalla.Si)
+                SonsTools.ShowMessage(s, d);
         }
         catch { }
     }

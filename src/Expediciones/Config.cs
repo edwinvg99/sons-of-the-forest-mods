@@ -16,10 +16,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<int> Ofertas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Enemigos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("Expediciones", T("Expediciones", "Expeditions"), "Expediciones.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla de las expediciones", "Expeditions key"), T("Abre la bitácora en cualquier parte. Para aceptar encargos y comprar hay que estar junto al tablero.", "Opens the journal anywhere. You need to be next to the board to accept contracts and buy things."));
         TeclaUsar = Category.CreateEntry("tecla_usar", KeyCode.E, T("Tecla para usar", "Use key"), T("Se sostiene para abrir cajas, cavar, encender la señal y marcar el terreno.", "Hold it to open crates, dig, light the signal and mark the land."));
         Panel = Category.CreateEntry("panel", true, T("Mostrar el encargo en pantalla", "Show the contract on screen"), T("Un cuadro pequeño a la derecha con lo que toca hacer.", "A small box on the right with what to do next."));

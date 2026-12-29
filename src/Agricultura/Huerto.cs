@@ -1082,7 +1082,8 @@ internal static class Huerto
         _proxAviso = Time.unscaledTime + 1.5f;
         try
         {
-            SonsTools.ShowMessage(s, dura);
+            if (Comun.EnPantalla.Si)
+                SonsTools.ShowMessage(s, dura);
         }
         catch { }
     }

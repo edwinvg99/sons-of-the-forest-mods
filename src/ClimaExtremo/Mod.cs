@@ -345,6 +345,28 @@ internal static class Prueba
                     Ordenes.Dice($"playa {q} hacia {an}");
                     return true;
                 }
+            case "danos":
+                Ordenes.Dice($"golpes {Danos.Golpes} torcidas {Danos.Torcidas} caídas {Danos.Caidas} muebles {Danos.Muebles} | bichos {Danos.Llevados} sueltos {Danos.Sueltos} | lagos {Lagos.Vivos}/{Lagos.Cuantos} {Lagos.Dicho} sube {Efectos.A.Lago:F2} peor {Lagos.Peor:F1} ms | en agua {LocalPlayer.WaterLevelSensor.InWater} hondo {LocalPlayer.WaterLevelSensor._cachedWaterDepth:F2}");
+                Lagos.Peor = 0;
+                return true;
+            case "cuales":
+                foreach (var x in Lagos.Lista(y.position, int.Parse(a[1]))) Ordenes.Dice(x);
+                return true;
+            case "corre": Clima.Corre = Ordenes.F(a[1]); return true;
+            case "tumbados": Ordenes.Dice($"árboles {Rayos.Tumbados} faltan {Clima.Corre:F1}"); return true;
+            case "pega":
+                {
+                    int n = 0;
+                    for (int i = 0; i < int.Parse(a[1]); i++)
+                        if (Danos.Golpear())
+                            n++;
+                    Ordenes.Dice($"pegó {n}");
+                    return true;
+                }
+            case "tono":
+                Lagos.Tono = new Color(Ordenes.F(a[1]), Ordenes.F(a[2]), Ordenes.F(a[3]), Ordenes.F(a[4]));
+                Lagos.Turno(0);
+                return true;
             case "pos":
                 Ordenes.Dice($"{y.position} rb {LocalPlayer.Rigidbody.velocity} suelo {LocalPlayer.FpCharacter.Grounded}");
                 return true;

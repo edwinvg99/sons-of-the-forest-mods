@@ -302,7 +302,12 @@ internal static class Inge
 
     internal static void Avisar(string s, float d = 3.5f)
     {
-        try { SonsTools.ShowMessage(s, d); } catch { }
+        try
+        {
+            if (Comun.EnPantalla.Si)
+                SonsTools.ShowMessage(s, d);
+        }
+        catch { }
     }
 
     private static readonly Dictionary<(byte, int), float> _dichos = new();

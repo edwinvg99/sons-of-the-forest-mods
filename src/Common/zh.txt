@@ -142,3 +142,12 @@ Purple	紫色
 Rainbow	彩虹
 Red	红色
 Turquoise	青绿色
+On-screen text	屏幕文字
+Notices, labels, keys and markers. Turn it off for a more realistic game: everything keeps working the same.	提示、标签、按键和标记。关闭后更真实，所有功能照常运作。
+Search mods, settings	搜索模组或设置
+Text on	显示文字
+Text off	隐藏文字
+Click to remove every mod's notices, labels and markers from the screen. Each mod's page has its own switch too.	点击隐藏所有模组的提示、标签和标记。每个模组页面也有单独开关。
+Click to show every mod's notices, labels and markers again.	点击重新显示所有模组的提示、标签和标记。
+Light	轻微
+Severe	严重

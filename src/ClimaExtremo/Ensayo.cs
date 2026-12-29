@@ -230,6 +230,164 @@ internal static class Ensayo
                     Ordenes.Dice($"cae en {t.GetLightningStrikeEndPosition()} desde {t.GetLightningStrikeStartPosition()}");
                     return true;
                 }
+            case "lagos":
+                {
+                    foreach (var x in UnityEngine.Object.FindObjectsOfType<LakePolygon>(true).OrderBy(x => (x.transform.position - y.position).sqrMagnitude))
+                    {
+                        var b = x.GetComponent<Renderer>()?.bounds ?? default;
+                        Ordenes.Dice($"{x.name} centro {b.center} tam {b.size} activo {x.gameObject.activeInHierarchy} capa {LayerMask.LayerToName(x.gameObject.layer)} col {x.GetComponent<Collider>()?.GetIl2CppType().Name} estático {x.gameObject.isStatic} raíz {x.transform.root.name}");
+                    }
+                    return true;
+                }
+            case "aguas":
+                {
+                    var ya = new HashSet<string>();
+                    foreach (var x in Resources.FindObjectsOfTypeAll<Transform>())
+                    {
+                        if (x.gameObject.scene.name == null
+                        || x.parent != null
+                        || !(x.name.Contains("Lake")
+                        || x.name.Contains("Water")
+                        || x.name.Contains("River")
+                        || x.name.Contains("Stream")))
+                            continue;
+                        Ver(x, 0);
+                    }
+                    int wl = LayerMask.NameToLayer("Water");
+                    foreach (var x in Resources.FindObjectsOfTypeAll<Renderer>())
+                        if (x.gameObject.scene.name != null
+                        && x.gameObject.layer == wl
+                        && x.gameObject.activeInHierarchy
+                        && x.bounds.size.x > 15f)
+                            Ordenes.Dice($"AGUA {x.transform.parent?.name}/{x.name} c {x.bounds.center} t {x.bounds.size} [{string.Join(" ", x.GetComponents<Component>().Select(c => c.GetIl2CppType().Name))}] mat {x.sharedMaterial?.shader?.name}");
+                    return true;
+                    void Ver(Transform t, int d)
+                    {
+                        Ordenes.Dice(new string('.', d * 2) + $"{t.name} {t.gameObject.activeInHierarchy} {t.position} h{t.childCount} [{string.Join(" ", t.GetComponents<Component>().Select(c => c.GetIl2CppType().Name))}]");
+                        for (int i = 0; i < t.childCount && i < 25 && d < 3; i++)
+                            Ver(t.GetChild(i), d + 1);
+                    }
+                }
+            case "lago":
+                {
+                    foreach (var x in Resources.FindObjectsOfTypeAll<Renderer>())
+                    {
+                        if (x.gameObject.scene.name == null
+                        || !x.name.Contains("Lake")
+                        || (x.bounds.center - y.position).magnitude > F(1))
+                            continue;
+                        var q = x.transform;
+                        while (q.parent != null && q.parent.childCount < 12)
+                            q = q.parent;
+                        Ordenes.Dice("RAIZ " + (q.parent?.name));
+                        Arb(q, 0);
+                        break;
+                    }
+                    foreach (var c in Physics.OverlapSphere(y.position, F(1), 1 << LayerMask.NameToLayer("Water"), QueryTriggerInteraction.Collide))
+                        Ordenes.Dice($"COL {c.transform.parent?.name}/{c.name} {c.GetIl2CppType().Name} trig {c.isTrigger} tag {c.tag} {c.bounds.center} {c.bounds.size} [{string.Join(" ", c.GetComponents<Component>().Select(z => z.GetIl2CppType().Name))}]");
+                    return true;
+                    void Arb(Transform t, int d)
+                    {
+                        var mf = t.GetComponent<MeshFilter>();
+                        Ordenes.Dice(new string('.', d * 2) + $"{t.name} {t.gameObject.activeInHierarchy} capa {LayerMask.LayerToName(t.gameObject.layer)} est {t.gameObject.isStatic} {t.position} esc {t.lossyScale} [{string.Join(" ", t.GetComponents<Component>().Select(c => c.GetIl2CppType().Name))}] {(mf != null && mf.sharedMesh != null
+                        ? mf.sharedMesh.vertexCount + "v lee " + mf.sharedMesh.isReadable
+                        : "")} {t.GetComponent<Renderer>()?.sharedMaterial?.name} lote {t.GetComponent<Renderer>()?.isPartOfStaticBatch}");
+                        for (int i = 0; i < t.childCount && d < 5; i++)
+                            Arb(t.GetChild(i), d + 1);
+                    }
+                }
+            case "guardacopia":
+                if (!Environment.CommandLine.Contains("999000112") || BoltNetwork.isRunning)
+                {
+                    Ordenes.Dice("no es la copia");
+                    return true;
+                }
+                Sons.Save.SaveGameManager.Save(Sons.Save.SaveGameManager.GetSaveFolderForId(Sons.Save.SaveGameType.SinglePlayer, 999000112), "COPIA CERDITOS PRUEBA", false);
+                Ordenes.Dice("guardada la copia");
+                return true;
+            case "apunta":
+            case "difiere":
+                {
+                    var ll2 = new Dictionary<int, (string N, Vector3 P)>();
+                    foreach (var x in UnityEngine.Object.FindObjectsOfType<Construction.Structure>())
+                        if (x.transform.childCount > 0)
+                            ll2[x.GetInstanceID()] = (x.name, x.transform.position);
+                    int q = ll2.Count;
+                    foreach (var x in UnityEngine.Object.FindObjectsOfType<Sons.Crafting.Structures.ScrewStructureDestruction>())
+                        ll2[x.GetInstanceID()] = ("MUEBLE " + x.name, x.transform.position);
+                    if (a[0] == "apunta")
+                        _nota = ll2;
+                    else
+                        foreach (var x in _nota)
+                            if (!ll2.ContainsKey(x.Key))
+                                Ordenes.Dice($"ya no está: {x.Value.N} en {x.Value.P}");
+                    int tor = 0;
+                    foreach (var x in UnityEngine.Object.FindObjectsOfType<Construction.Structure>())
+                        if (Construction.StructureDestructionManager.IsDistorted(x))
+                        {
+                            tor++;
+                            if (a[0] == "difiere")
+                                Ordenes.Dice($"torcida {x.name}");
+                        }
+                    Ordenes.Dice($"piezas {q} muebles {ll2.Count - q} torcidas {tor}");
+                    return true;
+                }
+            case "estru":
+                {
+                    float rr = F(1);
+                    var man = UnityEngine.Object.FindObjectOfType<Construction.StructureDestructionManager>();
+                    int n = 0;
+                    foreach (var x in Rayos.Cerca<Construction.Structure>(y.position, rr))
+                    {
+                        bool h = Construction.StructureDestructionManager.TryGetStructureHealth(x, out var vv, out var mx);
+                        if (n++ < 12)
+                            Ordenes.Dice($"{x.name} [{x.gameObject.GetIl2CppType().Name}] vida {h} {vv}/{mx} torcida {Construction.StructureDestructionManager.IsDistorted(x)} a {(x.transform.position - y.position).magnitude:F1}");
+                    }
+                    int k = 0;
+                    foreach (var x in Rayos.Cerca<Sons.Crafting.Structures.ScrewStructureDestruction>(y.position, rr))
+                        if (k++ < 12)
+                            Ordenes.Dice($"mueble {x.name} vida {x._currentHp}/{x._structureHp} puede {Sons.Crafting.Structures.ScrewStructureDestruction.StructureDestruction}");
+                    Ordenes.Dice($"estructuras {n} muebles {k}; explosión {man._explosionDamageRatio} resist {man._resistanceFactor} validadores {string.Join(" ", man._validators.ToArray().Select(v => v.Cast<Il2CppSystem.Object>().GetIl2CppType().Name))}");
+                    return true;
+                }
+            case "golpea":
+                {
+                    var man = UnityEngine.Object.FindObjectOfType<Construction.StructureDestructionManager>();
+                    var ll = Rayos.Cerca<Construction.Structure>(y.position, F(1));
+                    foreach (var x in ll.OrderBy(q => (q.transform.position - y.position).sqrMagnitude).Skip(a.Length > 5 ? int.Parse(a[5]) : 0).Take(int.Parse(a[3])))
+                    {
+                        Construction.StructureDestructionManager.TryGetStructureHealth(x, out var v0, out _);
+                        string nom = x.name;
+                        try
+                        {
+                            var dat = new Construction.StructureImpactProcessingData();
+                            dat.Structure = x;
+                            dat.StructureInfo = man.GetStructureInfo(x, true);
+                            dat.ImpactData = a.Length > 4 && a[4] == "nulo"
+                            ? new MeleeImpactData(null, default, F(2), x.transform.position, Efectos.Sopla, null).Cast<IImpactData>()
+                            : Golpe(F(2));
+                            dat.Damage = F(2);
+                            float h0 = dat.StructureInfo.Health;
+                            man.TryPassAllProcessors(dat);
+                            Ordenes.Dice($"  dentro {h0} -> {dat.StructureInfo.Health} daño {dat.Damage} dic {man._structureHealth.ContainsKey(x)}");
+                            if (x != null && dat.StructureInfo.Health > 0)
+                                man._structureHealth[x] = dat.StructureInfo;
+                        }
+                        catch (Exception ex)
+                        {
+                            Ordenes.Dice(ex.ToString());
+                            break;
+                        }
+                        if (x == null || x.transform.childCount == 0)
+                        {
+                            Ordenes.Dice($"{nom} {v0} -> cayó");
+                            continue;
+                        }
+                        Construction.StructureDestructionManager.TryGetStructureHealth(x, out var v1, out var mx);
+                        Ordenes.Dice($"{nom} {v0} -> {v1} de {mx} torcida {Construction.StructureDestructionManager.IsDistorted(x)}");
+                    }
+                    return true;
+                }
             case "arboles":
                 {
                     var h = new Dictionary<string, int>();
@@ -245,6 +403,16 @@ internal static class Ensayo
                 }
         }
         return false;
+    }
+
+    private static Dictionary<int, (string N, Vector3 P)> _nota = new();
+
+    private static IImpactData Golpe(float d)
+    {
+        var arma = UnityEngine.Object.FindObjectsOfType<Sons.Gameplay.MeleeWeapon>(true).First();
+        var g = new MeleeImpactData(arma.Cast<IImpactSender>(), default, d, Vector3.forward, Vector3.forward, null);
+        g.SetIsPlayer(false);
+        return g.Cast<IImpactData>();
     }
 
     private static void Sube(Transform t, float d, ref int n)

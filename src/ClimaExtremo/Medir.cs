@@ -2,6 +2,7 @@
 // Solo de prueba: graba cada cuadro (cuánto duró, dónde quedó la cámara, cuánto gastó el mod y si se limpió la memoria).
 using System;
 using System.Diagnostics;
+using System.Linq;
 using System.Globalization;
 using System.IO;
 using System.Text;
@@ -55,6 +56,60 @@ internal static class Medir
         {
             case "mide":
                 Empezar(a[1], Ordenes.F(a[2]));
+                return true;
+            case "pinta":
+                Lagos.Pinta(new Color(Ordenes.F(a[1]), Ordenes.F(a[2]), Ordenes.F(a[3]), Ordenes.F(a[4])), int.Parse(a[5]));
+                return true;
+            case "capa":
+                Lagos.Capa(a[1] == "si", a[2] == "si", a.Length > 3 ? a[3] : null);
+                return true;
+            case "topelago":
+                Config.LagoMaximo.Value = Ordenes.F(a[1]);
+                return true;
+            case "listalagos":
+                foreach (var s in Lagos.Lista(LocalPlayer.Transform.position, 3))
+                    Ordenes.Dice(s);
+                return true;
+            case "palos":
+                {
+                    int n = 0;
+                    foreach (var id in new[] { 392, 393, 640 })
+                    {
+                        var pf = Sons.Items.Core.ItemDatabaseManager.ItemById(id)?.PickupPrefab;
+                        if (pf == null)
+                            continue;
+                        for (int i = 0; i < 2; i++)
+                        {
+                            UnityEngine.Object.Instantiate(pf.gameObject, LocalPlayer.Transform.position + LocalPlayer.Transform.forward * (3 + i) + LocalPlayer.Transform.right * (n - 2) + Vector3.up, Quaternion.identity);
+                            n++;
+                        }
+                    }
+                    Ordenes.Dice("sueltos " + n);
+                    return true;
+                }
+            case "cuerpos":
+                {
+                    foreach (var r in UnityEngine.Object.FindObjectsOfType<Rigidbody>())
+                        if ((r.position - LocalPlayer.Transform.position).magnitude < 7)
+                            Ordenes.Dice($"{r.transform.root.name}/{r.name} capa {LayerMask.LayerToName(r.gameObject.layer)} kin {r.isKinematic} {r.mass}kg dorm {r.IsSleeping()} col {string.Join(",", r.GetComponentsInChildren<Collider>().Select(c => LayerMask.LayerToName(c.gameObject.layer) + (c.isTrigger ? "*" : "")))} comp {string.Join(",", r.GetComponents<Component>().Select(c => c.GetIl2CppType().Name))}");
+                    return true;
+                }
+            case "donde":
+                Ordenes.Dice(Danos.Donde());
+                return true;
+            case "tinta":
+                foreach (var s in Lagos.Tinta(LocalPlayer.Transform.position))
+                    Ordenes.Dice(s);
+                return true;
+            case "vivos":
+                Ordenes.Dice(Danos.Vivos());
+                return true;
+            case "relojes":
+                Ordenes.Dice(Reloj.Cuenta());
+                return true;
+            case "arrastra":
+                Config.Arrastra.Value = a[1] == "si";
+                Danos.Rafaga();
                 return true;
             case "sinnieve":
                 SinNieve = a[1] == "si";

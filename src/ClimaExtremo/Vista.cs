@@ -130,7 +130,10 @@ internal static class Vista
                 Ventana(an, al);
                 return;
             }
-            if (Event.current.type != EventType.Repaint || LocalPlayer.IsInInventory || Comun.Escena.Hay)
+            if (Event.current.type != EventType.Repaint
+            || LocalPlayer.IsInInventory
+            || Comun.Escena.Hay
+            || !Comun.EnPantalla.Si)
                 return;
             if (_cerca)
             {

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>DogCompanion</AssemblyName>
     <RootNamespace>DogCompanion</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <DefaultItemExcludes Condition="'$(Prueba)' != 'si'">$(DefaultItemExcludes);Tests.cs</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -12,6 +12,7 @@
     <Compile Include="..\Common\Ajustes.cs" />
     <Compile Include="..\Common\AjustesPropios.cs" />
     <Compile Include="..\Common\Aro.cs" />
+    <Compile Include="..\Common\EnPantalla.cs" />
     <Compile Include="..\Common\Iconos.cs" />
     <Compile Include="..\Common\Idioma.cs" />
     <Compile Include="..\Common\Interruptor.cs" />

@@ -34,12 +34,14 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<Tono> Color { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Cuevas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> VerOtros { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
     public static ConfigEntry<bool> Puesto { get; private set; }
 
     public static void Init()
     {
         static string T(string es, string en) => Comun.Idioma.T(es, en);
         Category = ConfigSystem.CreateFileCategory("MinerHelmet", T("Casco minero", "Miner Helmet"), "MinerHelmet.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Activado = Category.CreateEntry("activado", true, T("Casco activado", "Helmet enabled"), T("Apagado, la tecla no hace nada y no se dibuja ningún casco.", "Off: the key does nothing and no helmet is drawn."));
         Tecla = Category.CreateEntry("tecla", KeyCode.N, T("Tecla del casco", "Helmet key"), T("Un toque: ponérselo, y encender o apagar la lámpara. Sostenida: quitárselo.", "Tap: put it on, then turn the lamp on or off. Hold: take it off."));
         Fuerza = Category.CreateEntry("fuerza", 100f, T("Fuerza de la luz (%)", "Light strength (%)"), T("Qué tan fuerte alumbra tu lámpara.", "How bright your lamp is."));
@@ -235,11 +237,12 @@ public class Minero : MonoBehaviour
         Refrescar();
         if (!si) return;
         string t = Comun.Manual.Tecla(Config.Tecla.Value);
-        try
-        {
-            SonsTools.ShowMessage(string.Format(Comun.Idioma.T("Casco puesto. {0}: encender o apagar. Sostén {0}: quitártelo.", "Helmet on. {0}: lamp on or off. Hold {0}: take it off."), t), 4f);
-        }
-        catch { }
+        if (Comun.EnPantalla.Si)
+            try
+            {
+                SonsTools.ShowMessage(string.Format(Comun.Idioma.T("Casco puesto. {0}: encender o apagar. Sostén {0}: quitártelo.", "Helmet on. {0}: lamp on or off. Hold {0}: take it off."), t), 4f);
+            }
+            catch { }
     }
 
     private static void Sonar(string ev)

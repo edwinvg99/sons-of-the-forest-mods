@@ -136,3 +136,30 @@ On-screen notices	屏幕通知
 When something starts, gets strong or ends. A weather station warns you earlier.	天气开始、增强或结束时。气象站会更早提醒你。
 Trigger it from the station	从气象站触发
 Adds a page to the station window to start or stop any of them. Host only.	在气象站窗口中增加一页，可开始或停止任意天气。仅限主机。
+Rare: every 4 to 7 game days. Normal: every 2 or 3. Often: about every day.	少：每 4 至 7 个游戏日一次。普通：每 2 至 3 天。频繁：大约每天。
+How long they last	持续时间
+1 is normal: 3 to 10 game hours. 0.5 is half and 2 is double.	1 为正常：3 至 10 个游戏小时。0.5 为一半，2 为两倍。
+Trees can fall next to your buildings and hit them. Turn it off to keep them away.	树木可能倒在建筑旁并砸到它们。关闭后只会倒在远处。
+How many trees fall	倒下的树木数量
+1 is normal. 0.5 is half and 3 is triple.	1 为正常。0.5 为一半，3 为三倍。
+Damage to your base	对基地的破坏
+Off: never. Light: bends pieces but none fall. Normal: a few may fall. Severe: many may fall. Bent pieces can be repaired.	关闭：不破坏。轻微：构件弯曲但不会倒塌。普通：少量可能倒塌。严重：大量可能倒塌。弯曲的构件可以修复。
+Furniture and machines too	也破坏家具和机器
+Wind can break furniture, storage and machines left in the open. Stored items may be lost.	强风可能损坏露天的家具、储物和机器，里面的物品可能丢失。
+Highest lake rise	湖水最高上涨
+In metres. 0 turns it off. Lower it if your base is by a lake.	单位为米。0 为关闭。如果基地在湖边，请调低。
+Felt outdoors; not under a roof. Crouch to resist it.	只在室外有效，屋顶下不受影响。蹲下可以抵抗。
+Wind strength	风力
+How hard it drags. 1 is normal, 2 is double.	风的拖拽力度。1 为正常，2 为两倍。
+Drags animals and objects	吹走动物和物品
+In hurricanes, small animals and loose items are carried by the gusts.	飓风中，小动物和散落物品会被阵风吹走。
+The wind tore down part of your base	大风吹倒了基地的一部分
+The wind is loosening your base	大风正在松动你的基地
+Bent pieces can be fixed with the repair tool.	弯曲的构件可以用修理工具修复。
+The wind fells trees, damages your base, drags loose things and pushes you around. The sea rises. Halfway through comes the eye: a short calm before the worst.	大风会吹倒树木、破坏基地、卷走散落的物品并把你推来推去。海面上升。中途会经过风眼：最猛烈之前的短暂平静。
+It rains non-stop. The sea rises several metres and lakes overflow. Whatever is on the shore stays under water until it recedes.	大雨不停。海面上升数米，湖水泛滥。岸边的一切都会被淹没，直到水退去。
+Get inside or into a cave, or crouch to resist. Stay away from trees. Do not go out during the eye: it comes back.	躲进屋里或山洞，或蹲下抵抗。远离树木。风眼期间不要外出：风还会回来。
+Move your things off the shore and stay on high ground.	把东西搬离岸边，待在高处。
+The sea, lakes and ponds rise over the land.	海水、湖泊和池塘上涨，淹没陆地。
+Every two or three days there is severe weather. It starts mild, peaks and passes.	每两到三天会有一次极端天气。它从轻微开始，达到顶峰后离去。
+The lightning rod protects it from lightning. A hurricane can bend pieces and bring down a few; bent ones can be repaired. By the sea or a lake, a flood may cover it for a while. You can adjust it all in this panel.	避雷针可防雷击。飓风可能使构件弯曲并吹倒少数；弯曲的可以修复。靠海或靠湖时，洪水可能暂时淹没它。这些都可在此面板中调整。

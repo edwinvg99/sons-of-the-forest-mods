@@ -385,7 +385,8 @@ internal static partial class Ventana
             if (Event.current.type != EventType.Repaint
             || _mira == null
             || _mira.A == null
-            || LocalPlayer.IsInInventory)
+            || LocalPlayer.IsInInventory
+            || !Comun.EnPantalla.Si)
                 return;
             Letrero(_mira, an, al);
         }

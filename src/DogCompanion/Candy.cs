@@ -41,10 +41,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> DistanciaAviso { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Rastrea { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> MostrarNombre { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("DogCompanion", T("Perra compañera", "Dog Companion"), "DogCompanion.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Activado = Category.CreateEntry("activado", true, T("Perrita activada", "Dog enabled"), T("Permite tener a tu perrita.", "Lets you have your dog."));
         Tecla = Category.CreateEntry("tecla", KeyCode.K, T("Tecla de la perrita", "Dog key"), T("Llamarla o acariciarla. Con Mayús: sígueme o quédate. Con Alt: trae lo que miras, o las flechas. Con Ctrl: cambiar el pelaje. Sostenida: se va a descansar.", "Call or pet. With Shift: follow or stay. With Alt: fetch what you look at, or your arrows. With Ctrl: change the coat. Hold: send the dog to rest."));
         Nombre = Category.CreateEntry("nombre", "Candy", T("Nombre", "Name"), T("El nombre de tu perrita. Los demás lo ven igual.", "Your dog's name. Everyone sees it."));
@@ -518,7 +520,8 @@ public partial class Compania : MonoBehaviour
     // ------------------------------------------------------------ interfaz
     private void OnGUI()
     {
-        if (UnityEngine.Event.current.type != EventType.Repaint || !Config.Activado.Value) return;
+        if (UnityEngine.Event.current.type != EventType.Repaint || !Config.Activado.Value || !Comun.EnPantalla.Si)
+            return;
         if (_est == null)
         {
             _est = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };

@@ -32,10 +32,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> Sensibilidad { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> VerPersonaje { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> SalirSiTePegan { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("PhotoMode", T("Modo foto", "Photo Mode"), "PhotoMode.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Activado = Category.CreateEntry("activado", true, T("Modo foto activado", "Photo mode enabled"), T("Permite usar la cámara libre.", "Lets you use the free camera."));
         Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del modo foto", "Photo mode key"), T("Esconde los menús y suelta la cámara. Otra vez, o Esc, para volver.", "Hides the interface and frees the camera. Press again, or Esc, to go back."));
         Velocidad = Category.CreateEntry("velocidad", 3f, T("Velocidad de la cámara (m/s)", "Camera speed (m/s)"), T("Con Mayús va tres veces más rápido.", "Hold Shift to go three times faster."));
@@ -587,6 +589,7 @@ public class Camarografo : MonoBehaviour
         float t = Time.unscaledTime - _aviso;
         if (t < .12f)
             Caja(new Rect(0, 0, Screen.width, Screen.height), new Color(1f, 1f, 1f, .7f * (1f - t / .12f)));
+        if (!Comun.EnPantalla.Si) return;
         if (t < 2.5f) Cartel(_texto, Screen.height * .1f, Mathf.Clamp01((2.5f - t) / .5f));
         if (!_ayuda || Mesa.Abierta) return;
         if (_ayudaDe != Espanol || _ayudaTecla != Config.Tecla.Value || _ayudaTxt == null)

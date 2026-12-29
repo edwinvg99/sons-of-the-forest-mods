@@ -194,7 +194,7 @@ internal static partial class Ventana
                     Yunque(an, al);
                 return;
             }
-            if (Event.current.type != EventType.Repaint || LocalPlayer.IsInInventory)
+            if (Event.current.type != EventType.Repaint || LocalPlayer.IsInInventory || !Comun.EnPantalla.Si)
                 return;
             if (_mira != null)
             {

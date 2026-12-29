@@ -18,6 +18,7 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaBolsa { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Kelvin { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Ruido { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
     private static ConfigEntry<int> _pista;
 
     /// <summary>A quien empieza se le dice tres veces cómo abrir la guía; después, nunca más.</summary>
@@ -40,6 +41,7 @@ public static class Config
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("Agricultura", T("Agricultura", "Farming"), "Agricultura.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Ritmo = Category.CreateEntry("ritmo", 1f, T("Rapidez de los cultivos", "Crop growth speed"), T("1 es lo normal: el maíz tarda unos 3 días. En cooperativo manda la del anfitrión.", "1 is normal: corn takes about 3 days. In co-op the host's value is used."));
         Ritmo.SetRange(.25f, 5f);
         Sed = Category.CreateEntry("sed", true, T("Los cultivos necesitan agua", "Crops need water"), T("Si lo apagas, la tierra nunca se seca. En cooperativo manda el del anfitrión.", "When off, the soil never dries out. In co-op the host's value is used."));

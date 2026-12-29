@@ -38,10 +38,12 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> Tamano { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Opacidad { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> DistanciaMaxima { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("EnemyHealthBars", T("Barras de vida", "Enemy Health Bars"), "EnemyHealthBars.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
 
         Activado = Category.CreateEntry("activado", true, T("Mostrar barras de vida", "Show health bars"),
             T("Activa o desactiva todo el mod.", "Turns the whole mod on or off."));
@@ -272,7 +274,7 @@ public class DibujanteBarras : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!Config.Activado.Value || Event.current.type != EventType.Repaint) return;
+        if (!Config.Activado.Value || !Comun.EnPantalla.Si || Event.current.type != EventType.Repaint) return;
         try
         {
             if (_cam == null || _activos.Count == 0) return;

@@ -803,7 +803,10 @@ internal static class Vista
                 return;
             if (Zonas.Destello > 0)
                 Caja(new Rect(0, 0, an, al), new Color(.75f, .85f, 1f, Zonas.Destello * .28f));
-            if (LocalPlayer.IsInInventory || Comun.Escena.Hay || Cursor.lockState != CursorLockMode.Locked)
+            if (!Comun.EnPantalla.Si
+            || LocalPlayer.IsInInventory
+            || Comun.Escena.Hay
+            || Cursor.lockState != CursorLockMode.Locked)
                 return;
             float t = Time.unscaledTime;
             if (Config.Marcas.Value)

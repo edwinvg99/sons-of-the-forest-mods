@@ -31,11 +31,13 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> Energia { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Reponer { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Tamano { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
     {
         static string T(string es, string en) => Comun.Idioma.T(es, en);
         Category = ConfigSystem.CreateFileCategory("RescueAlert", "Rescue Alert", "RescueAlert.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Avisos = Category.CreateEntry("avisos", true, T("Avisar cuando alguien cae", "Alert when someone goes down"),
             T("Muestra quién cayó, de qué y una marca para llegar.", "Shows who went down, why, and a marker to reach them."));
         Luz = Category.CreateEntry("luz", true, T("Columna de luz sobre el caído", "Light beam over the downed player"),

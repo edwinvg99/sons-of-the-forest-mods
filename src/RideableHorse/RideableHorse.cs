@@ -42,12 +42,14 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<string> Aros { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> VelGalope { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     internal static string[] Pelajes;      // en el idioma con el que arrancó el juego
 
     public static void Init()
     {
         Category = ConfigSystem.CreateFileCategory("RideableHorse", T("Caballo montable", "Rideable Horse"), "RideableHorse.cfg");
+        Textos = Comun.EnPantalla.Crear(Category);
         Activado = Category.CreateEntry("activado", true, T("Montura activada", "Horse enabled"), T("Permite tener y montar tu caballo.", "Lets you own and ride your horse."));
         Tecla = Category.CreateEntry("tecla", KeyCode.J, T("Tecla del caballo", "Horse key"), T("Silbar, montar y bajarse. Con Mayús: sígueme o quédate aquí. Con Alt: cambiar el pelaje.", "Whistle, mount and dismount. With Shift: follow me or stay here. With Alt: change the coat."));
         TeclaTrineo = Category.CreateEntry("tecla_trineo", KeyCode.H, T("Tecla del trineo", "Sled key"), T("Engancha el trineo de troncos que esté cerca de la cola del caballo (hasta 3). Con Mayús: los suelta.", "Hitches the log sled near your horse's tail (up to 3). With Shift: releases them."));
@@ -572,7 +574,8 @@ public partial class Montura : MonoBehaviour
     // ------------------------------------------------------------ interfaz
     private void OnGUI()
     {
-        if (UnityEngine.Event.current.type != EventType.Repaint || !Config.Activado.Value) return;
+        if (UnityEngine.Event.current.type != EventType.Repaint || !Config.Activado.Value || !Comun.EnPantalla.Si)
+            return;
         if (_est == null)
         {
             _est = new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };

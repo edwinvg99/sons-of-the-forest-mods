@@ -10,7 +10,7 @@ public enum Fase : byte { Lejos, Empieza, Fuerte, Ojo, Termina, Paso }
 /// <summary>Cuánto hay de cada cosa. Todo va de 0 a 1, menos el mar, que va en metros, la visibilidad y los rayos por hora del juego.</summary>
 public struct Aire
 {
-    public float Viento, Nube, Nieve, Calor, Frio, Mar, Ver, Rayos;
+    public float Viento, Nube, Nieve, Calor, Frio, Mar, Lago, Ver, Rayos;
     public byte Lluvia;
     public bool Seco;
     public const float VeLejos = 3000f;
@@ -75,14 +75,14 @@ public sealed class Motor
     public Action Cambio;
     private ushort _numFase;
     private Fase _fase;
-    /// <summary>Horas de calma entre uno y otro, y cuáles se permiten.</summary>
-    public float CalmaMin = 40, CalmaMax = 90;
+    /// <summary>Horas entre el comienzo de uno y el del siguiente, y cuáles se permiten.</summary>
+    public float CalmaMin = 48, CalmaMax = 72, Largura = 1;
     public readonly bool[] Permite = { false, true, true, true, true, true, true, true };
     public bool Pausa;
     public Motor(Random az) { _az = az; }
     //                                                 primavera verano otoño invierno
-    private static readonly byte[][] Peso = { new byte[4], new byte[] { 3, 3, 3, 0 }, new byte[] { 0, 2, 3, 0 }, new byte[] { 3, 1, 2, 0 }, new byte[] { 1, 4, 0, 0 }, new byte[] { 0, 0, 1, 5 }, new byte[] { 2, 0, 3, 2 }, new byte[] { 2, 1, 3, 3 } };
-    private static readonly (float Min, float Max)[] Largo = { (0, 0), (4, 7), (8, 11), (12, 18), (48, 84), (8, 14), (5, 9), (5, 8) };
+    private static readonly byte[][] Peso = { new byte[4], new byte[] { 3, 3, 3, 0 }, new byte[] { 1, 3, 3, 0 }, new byte[] { 3, 2, 2, 0 }, new byte[] { 1, 2, 0, 0 }, new byte[] { 0, 0, 1, 5 }, new byte[] { 2, 0, 3, 2 }, new byte[] { 2, 2, 3, 3 } };
+    private static readonly (float Min, float Max)[] Largo = { (0, 0), (3, 5), (5, 7), (7, 10), (18, 28), (5, 8), (3, 5), (3, 5) };
     public static double Sube(Fenomeno f) =>
         f switch { Fenomeno.Inundacion => .35, Fenomeno.Sequia => .15, Fenomeno.Niebla => .25, _ => .2 };
     public static double Baja(Fenomeno f) =>
@@ -140,7 +140,55 @@ public sealed class Motor
         var (a, b) = Largo[(int)f];
         if (++_num == 0)
             _num = 1;
-        return new Evento { Num = _num, Tipo = f, Fuerza = (byte)Math.Clamp(fuerza, 1, 3), Inicio = inicio, Dura = (float)(a + _az.NextDouble() * (b - a)) };
+        return new Evento { Num = _num, Tipo = f, Fuerza = (byte)Math.Clamp(fuerza, 1, 3), Inicio = inicio, Dura = (float)(a + _az.NextDouble() * (b - a)) * Largura };
+    }
+
+    /// <summary>Con planes viejos o si cambian los ajustes: nada dura más de la cuenta ni deja un hueco más largo que el permitido.</summary>
+    public bool Ajustar(double h, bool actual = false)
+    {
+        bool toco = false;
+        for (int i = 0; i < Plan.Count; i++)
+        {
+            var e = Plan[i];
+            var (a, b) = Largo[(int)e.Tipo];
+            float lo = a * Largura, hi = b * Largura;
+            if ((actual || e.Inicio > h) && e.Dura > hi + .01f)
+            {
+                e.Dura = hi;
+                toco = true;
+            }
+            else if (e.Inicio > h && e.Dura < lo - .01f)
+            {
+                e.Dura = lo;
+                toco = true;
+            }
+            if (e.Inicio < h + 3.5)
+                continue;
+            double tope = i == 0 ? h + CalmaMax
+            : Plan[i - 1].Tipo == Fenomeno.Sequia ? Math.Max(Plan[i - 1].Fin + 12, h + 4)
+            : Math.Max(Math.Max(Plan[i - 1].Inicio + CalmaMax, Plan[i - 1].Fin + 6), h + 4);
+            if (e.Inicio > tope + .01)
+            {
+                e.Inicio = tope - _az.NextDouble() * (i == 0 ? CalmaMax - CalmaMin : 0);
+                toco = true;
+            }
+        }
+        for (int i = 1; i < Plan.Count; i++)
+            if (Plan[i].Inicio < Plan[i - 1].Fin + 4)
+            {
+                Plan[i].Inicio = Plan[i - 1].Fin + 4;
+                toco = true;
+            }
+        return toco;
+    }
+
+    private double Cuando(double h)
+    {
+        double r = _az.NextDouble(), hueco = CalmaMin + r * Math.Max(0, CalmaMax - CalmaMin);
+        if (Plan.Count == 0)
+            return h + CalmaMin * .4 + r * Math.Max(1, CalmaMax - CalmaMin * .4);
+        var u = Plan[^1];
+        return Math.Max(h + 2, u.Tipo == Fenomeno.Sequia ? u.Fin + 5 + r * 6 : Math.Max(u.Inicio + hueco, u.Fin + 6));
     }
 
     /// <summary>Lo que va pasando. La estación dice qué puede venir después; si cambia, lo que todavía no se ha anunciado se vuelve a escoger.</summary>
@@ -189,19 +237,17 @@ public sealed class Motor
             }
             while (Plan.Count < Cuantos)
             {
-                double desde = h;
-                foreach (var e in Plan)
-                    desde = Math.Max(desde, e.Fin);
                 if (Plan.Count > 0)
                     _ultimo = Plan[^1].Tipo;
                 var f = Escoger(estacion);
                 if (f == 0)
                     break;
                 double a = _az.NextDouble();
-                Plan.Add(Nuevo(f, a < .45 ? 1 : a < .83 ? 2 : 3, desde + CalmaMin + _az.NextDouble() * Math.Max(0, CalmaMax - CalmaMin)));
+                Plan.Add(Nuevo(f, a < .45 ? 1 : a < .83 ? 2 : 3, Cuando(h)));
                 _ultimo = f;
                 toco = true;
             }
+            toco |= Ajustar(h);
         }
         var x = Actual(h);
         if (x != null)
@@ -314,6 +360,7 @@ public sealed class Motor
                     a.Lluvia = c > .5f ? (byte)0 : Cae(3);
                     a.Rayos = q < .5f ? 0 : 6 * q;
                     a.Mar = n * (.6f + 1.2f * f);
+                    a.Lago = n * (.15f + .25f * f);
                     a.Ver = Entre(Ve(160 - 60 * f), 900, c);
                     a.Frio = .2f * q;
                     break;
@@ -322,6 +369,7 @@ public sealed class Motor
                 a.Nube = Math.Min(1, n * 2f);
                 a.Lluvia = Cae(2 + e.Fuerza / 2);
                 a.Mar = n * (.6f + 2.9f * f);
+                a.Lago = n * (.4f + .6f * f);
                 a.Viento = .25f * n;
                 a.Ver = Ve(500);
                 break;

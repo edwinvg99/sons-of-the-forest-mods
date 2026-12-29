@@ -604,7 +604,12 @@ internal static class Juego
 
     internal static void Avisar(string s, float d = 4f)
     {
-        try { SonsTools.ShowMessage(s, d); } catch { }
+        try
+        {
+            if (Comun.EnPantalla.Si)
+                SonsTools.ShowMessage(s, d);
+        }
+        catch { }
     }
 
     internal static void Sonar(string ev, Vector3 p, float v = 1f)

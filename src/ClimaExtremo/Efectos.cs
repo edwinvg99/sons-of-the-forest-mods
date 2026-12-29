@@ -29,6 +29,7 @@ internal static class Efectos
             Lluvia(0, true);
             Nieve(0);
             Mar(0);
+            Lagos.Turno(0);
             Templa(0, true);
             Niebla(Aire.VeLejos);
             if (_v != null)
@@ -62,6 +63,7 @@ internal static class Efectos
         A.Calor = I(A.Calor, q.Calor);
         A.Frio = I(A.Frio, q.Frio);
         A.Mar = I(A.Mar, q.Mar);
+        A.Lago = I(A.Lago, q.Lago);
         A.Ver = Mathf.Exp(I(Mathf.Log(A.Ver), Mathf.Log(q.Ver)));
         A.Lluvia = q.Lluvia;
         A.Rayos = q.Rayos;
@@ -89,7 +91,7 @@ internal static class Efectos
         }
         else if (A.Nieve > .15f)
         _nevaba = true;
-        }, () => Mar(A.Mar), () =>
+        }, () => Mar(A.Mar), () => Lagos.Turno(A.Lago), () =>
         {
         if (Clima.Mando)
         Templa(A.Calor * 13f - A.Frio * 26f);
@@ -128,7 +130,14 @@ internal static class Efectos
         if (Clima.Activo && LocalPlayer.Transform != null && (A.Viento > .45f || A.Nieve > .3f))
             try
             {
+                Soplar();
                 Empujon();
+                if (Clima.Mando)
+#if PRUEBA
+                    Comun.Reloj.Mide("arrastre", () => Danos.Fisico(_sopla, Time.fixedDeltaTime));
+#else
+            Danos.Fisico(_sopla, Time.fixedDeltaTime);
+#endif
             }
             catch (Exception ex)
             {
@@ -140,7 +149,11 @@ internal static class Efectos
                 }
             }
         else
+        {
+            if (_sopla > 0)
+                Danos.Posar();
             _sopla = 0;
+        }
     }
 
     // ---------- techo ----------
@@ -192,6 +205,21 @@ internal static class Efectos
     }
 
     /// <summary>Las ráfagas empujan al aire libre; con nieve honda se camina más despacio.</summary>
+    private static void Soplar()
+    {
+        float t = Time.time;
+        if (Time.timeScale <= 0)
+            return;
+        if (t > _proxRafaga)
+        {
+            bool h = A.Viento > .85f;
+            _proxRafaga = t + UnityEngine.Random.Range(1.6f, 4.5f) + (h ? .9f : 0);
+            _rafaga = UnityEngine.Random.Range(h ? .5f : .25f, 1f);
+            Danos.Rafaga();
+        }
+        _sopla = Mathf.MoveTowards(_sopla, _rafaga * Mathf.Clamp01((_proxRafaga - t) * .8f), Time.fixedDeltaTime * 1.3f);
+    }
+
     private static void Empujon()
     {
         if (Techo || Time.timeScale <= 0)
@@ -200,20 +228,14 @@ internal static class Efectos
         var f = LocalPlayer.FpCharacter;
         if (rb == null || f == null || rb.isKinematic || LocalPlayer.IsInInventory)
             return;
-        float t = Time.time, dt = Time.fixedDeltaTime;
-        if (t > _proxRafaga)
-        {
-            _proxRafaga = t + UnityEngine.Random.Range(1.6f, 4.5f);
-            _rafaga = UnityEngine.Random.Range(.25f, 1f);
-        }
-        _sopla = Mathf.MoveTowards(_sopla, _rafaga * Mathf.Clamp01((_proxRafaga - t) * .8f), dt * 1.3f);
+        float dt = Time.fixedDeltaTime;
         float r = _sopla;
         var v = rb.velocity;
         v.y = 0;
         bool anda = v.sqrMagnitude > .6f;
         var paso = Vector3.zero;
         if (Config.Empuja.Value && A.Viento > .45f)
-            paso += Sopla * ((A.Viento - .35f) * r * Fuerza * (anda ? 1 : f.IsCrouchActive ? 0 : .45f));
+            paso += Sopla * ((A.Viento - .35f) * r * Fuerza * Config.Fuerza.Value * (A.Viento > .85f ? 1.45f : 1f) * (f.IsCrouchActive ? anda ? .35f : 0 : anda ? 1 : .55f));
         if (A.Nieve > .3f && anda && f.Grounded)
             paso -= v * (A.Nieve * Arrastre);
         if (paso.sqrMagnitude < .0025f)
@@ -491,7 +513,7 @@ internal static class Efectos
             return;
         _proxFogata = t + 9f;
         bool sopla = A.Viento > .7f || A.Nieve > .7f;
-        if (!sopla && _marPuesto < .3f)
+        if (!sopla && _marPuesto < .3f && A.Lago < .2f)
             return;
         float mar = NivelDelMar;
         if (_fuegos == null)
@@ -502,7 +524,9 @@ internal static class Efectos
             if (!f.IsLit || !f.gameObject.activeInHierarchy || f._infinitePutOut)
                 continue;
             var p = f.transform.position;
-            if (p.y < mar - .1f && p.y > mar - 12f || sopla && UnityEngine.Random.value < .5f && !BajoTecho(p))
+            if (p.y < mar - .1f && p.y > mar - 12f
+            || Lagos.Cubre(p)
+            || sopla && UnityEngine.Random.value < .5f && !BajoTecho(p))
             {
                 f.SetLitStatus(false);
                 Apagadas++;
