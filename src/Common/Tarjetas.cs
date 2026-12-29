@@ -29,7 +29,6 @@ internal static class Tarjetas
         ["DogCompanion"] = new object[] { 2, 1, "Perra", "Dog", "Te sigue, avisa y trae cosas", "Follows, warns and fetches" },
         ["Agricultura"] = new object[] { 3, 0, "Huerto", "Farming", "Siembra, riega y cocina", "Plant, water and cook" },
         ["Ingenieria"] = new object[] { 3, 1, "Ingeniería", "Engineering", "Energía, cintas y máquinas", "Power, belts and machines" },
-        ["Minerales"] = new object[] { 3, 2, "Minerales", "Minerals", "Pica, funde y recubre", "Mine, smelt and plate" },
         ["ExtraMat"] = new object[] { 3, 3, "Manta extra", "Extra mat", "Más espacio en la mochila", "More room in the backpack" },
         ["Esquemas"] = new object[] { 3, 4, "Esquemas", "Schematics", "Casas enteras para llenar", "Whole houses to fill in" },
         ["Tarzan"] = new object[] { 4, 5, "Tarzán", "Tarzan", "Trepa y salta entre árboles", "Climb and leap through trees" },

@@ -955,8 +955,6 @@ internal static class Obras
         M(Objetos.Regadera, "Riega las matas. Llénala en un río o un bidón.", "Waters plants. Fill it at a river or barrel.");
         M(Objetos.Rociador, "Cura las matas con hongo o pulgón.", "Cures plants with fungus or aphids.");
         M(Objetos.Medidor, "|Dice qué nutrientes y acidez tiene cada parcela.", "|Shows the nutrients and acidity of a plot.");
-        M(Objetos.Panela, "Azúcar de caña, para comer o hacer aguapanela.", "Cane sugar, to eat or to make aguapanela.");
-        M(Arepa.Id, "Comida de maíz para llevar.", "Corn food to take with you.");
         D(IdAspersor, "Riega solo alrededor, con agua y corriente.", "Waters around it, using water and power.");
         D(IdBomba, "Sube agua del río al depósito, con corriente.", "Pumps river water to the tank, using power.");
         D(IdControl, "Prende el riego solo cuando la tierra está seca.", "Turns watering on only when the soil is dry.");
@@ -986,9 +984,9 @@ internal static class Obras
         Comun.Libro.Poner("Agricultura", l, Textos, i => i < mano ? "~mano" : "");
     }
 
-    // Lo que se fabrica en la manta de la mochila también va en el cuaderno: el mismo orden de las imágenes pagina_mano1..4. No son construcciones, así que al tocarlas dicen qué falta en vez de sacar una silueta.
+    // Lo que se fabrica en la manta de la mochila también va en el cuaderno: las herramientas, en el mismo orden de las imágenes pagina_mano1..3. La panela y la arepa no: se descubren al poner la caña o el maíz en la manta. No son construcciones, así que al tocarlas dicen qué falta en vez de sacar una silueta.
     private static readonly List<(StructureRecipe R, int Id)> _mano = new();
-    private static readonly int[] _aMano = { Azada.Id, Objetos.Bolsa, Objetos.Regadera, Objetos.Rociador, Objetos.Medidor, Objetos.Panela, Arepa.Id };
+    private static readonly int[] _aMano = { Azada.Id, Objetos.Bolsa, Objetos.Regadera, Objetos.Rociador, Objetos.Medidor };
 
     private static void AMano()
     {

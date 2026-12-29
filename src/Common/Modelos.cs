@@ -131,6 +131,100 @@ internal static class Modelos
         return _mat[k] = m;
     }
 
+    /// <summary>Un color con la textura repetible que se diga (hechas con modelos_cc0/texturas.py: casi grises, el tono lo pone el color). Una sola imagen para todos los tonos.</summary>
+    internal static Material Tela(string tex, Color c, float liso = .3f, float metal = 0f)
+    {
+        string k = $"~{tex}{c}{liso}{metal}";
+        if (_mat.TryGetValue(k, out var m) && m != null)
+            return m;
+        var t = Tex(tex, false);
+        if (t == null)
+            return Liso(c, liso, metal);
+        m = new Material(Shader.Find("HDRP/Lit")) { name = k, hideFlags = Queda };
+        var l = c.linear * 1.65f;
+        l.r = Mathf.Min(l.r, 1);
+        l.g = Mathf.Min(l.g, 1);
+        l.b = Mathf.Min(l.b, 1);
+        l.a = 1;
+        m.SetColor("_BaseColor", l.gamma);
+        m.SetTexture("_BaseColorMap", t);
+        var n = Tex(tex + "_n", true);
+        if (n != null)
+        {
+            m.SetTexture("_NormalMap", n);
+            m.EnableKeyword("_NORMALMAP");
+            m.EnableKeyword("_NORMALMAP_TANGENT_SPACE");
+        }
+        m.SetFloat("_Smoothness", liso);
+        m.SetFloat("_Metallic", metal);
+        Valida(m);
+        return _mat[k] = m;
+    }
+#if PRUEBA
+    internal static int Telas(bool si)
+    {
+        int n = 0;
+        foreach (var (k, m) in _mat) if (k.StartsWith("~") && m != null)
+        {
+            string t = k[1..k.IndexOf("RGBA")];
+            n++;
+            m.SetTexture("_BaseColorMap", si ? Tex(t, false) : null);
+            m.SetTexture("_NormalMap", si ? Tex(t + "_n", true) : null);
+            if (si)
+            {
+                m.EnableKeyword("_NORMALMAP");
+                m.EnableKeyword("_NORMALMAP_TANGENT_SPACE");
+            }
+            else
+            {
+                m.DisableKeyword("_NORMALMAP");
+                m.DisableKeyword("_NORMALMAP_TANGENT_SPACE");
+            }
+        }
+        return n;
+    }
+#endif
+    private static readonly Dictionary<(bool, int, int, int, bool), Mesh> _medidas = new();
+
+    /// <summary>El cubo o el tubo con la textura a su tamaño real (una imagen cada medio metro), a lo largo de la pieza. Se comparte entre las piezas de la misma medida.</summary>
+    internal static Mesh Medido(bool cubo, Vector3 e, bool alFrente = false)
+    {
+        int R(float x) => Mathf.RoundToInt(Mathf.Abs(x) * 50);
+        var k = (cubo, R(e.x), R(e.y), R(e.z), alFrente);
+        if (_medidas.TryGetValue(k, out var m) && m != null)
+            return m;
+        var o = cubo ? Cubo : Tubo;
+        Vector3[] v = o.vertices, n = o.normals;
+        Vector2[] u = o.uv;
+        float cx = (k.Item2 * 7 + k.Item3 * 3 + k.Item4 * 5) % 11 / 11f;
+        if (cubo)
+        {
+            int largo = alFrente ? 2 : e.x >= e.y && e.x >= e.z ? 0 : e.y >= e.z ? 1 : 2;
+            for (int i = 0; i < v.Length; i++)
+            {
+                int cara = Mathf.Abs(n[i].x) > .5f ? 0 : Mathf.Abs(n[i].y) > .5f ? 1 : 2;
+                int b = largo != cara ? largo : cara == 1 ? 2 : 1, a = 3 - cara - b;
+                u[i] = new Vector2(v[i][a] * e[a] * 2 + cx, v[i][b] * e[b] * 2 + (alFrente ? 0 : cx));
+            }
+        }
+        else
+        {
+            float vueltas = Mathf.Max(1, Mathf.Round(Mathf.PI * e.x * 2));
+            for (int i = 0; i < v.Length; i++)
+                u[i] = Mathf.Abs(n[i].y) > .5f
+                ? new Vector2(v[i].x * e.x * 2, v[i].z * e.z * 2)
+                : new Vector2(u[i].x * vueltas, u[i].y * e.y * 4 + cx);
+        }
+        m = new Mesh { name = "Medido", hideFlags = Queda };
+        m.vertices = v;
+        m.normals = n;
+        m.uv = u;
+        m.triangles = o.triangles;
+        m.RecalculateTangents();
+        m.RecalculateBounds();
+        return _medidas[k] = m;
+    }
+
     /// <summary>Brilla sola: no es una luz y casi no cuesta.</summary>
     internal static Material Brillo(Color c, float fuerza = 1f)
     {
@@ -283,6 +377,66 @@ internal static class Modelos
         h.transform.localRotation = Quaternion.identity;
         h.SetActive(true);
         return g;
+    }
+
+    /// <summary>Junta en una sola pieza por material todo lo que no se mueve: se ve igual y al juego le cuesta mucho menos dibujarlo. «deja» son los hijos que se mueven o cambian de color.</summary>
+    internal static void Fundir(Transform v, params string[] deja)
+    {
+        var por = new Dictionary<IntPtr, (Material M, List<Vector3> V, List<Vector3> N, List<Vector2> U, List<int> T)>();
+        var fuera = new List<GameObject>();
+        for (int c = v.childCount - 1; c >= 0; c--)
+        {
+            var h = v.GetChild(c);
+            if (Array.IndexOf(deja, h.name) >= 0)
+                continue;
+            bool todo = true;
+            foreach (var r in h.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var f = r.GetComponent<MeshFilter>();
+                var m = f == null ? null : f.sharedMesh;
+                if (m == null || !m.isReadable || m.subMeshCount != 1 || r.sharedMaterial == null)
+                {
+                    todo = false;
+                    continue;
+                }
+                var k = r.sharedMaterial.Pointer;
+                if (!por.TryGetValue(k, out var g))
+                    por[k] = g = (r.sharedMaterial, new(), new(), new(), new());
+                var a = v.worldToLocalMatrix * r.transform.localToWorldMatrix;
+                var na = a.inverse.transpose;
+                int de = g.V.Count;
+                Vector3[] vs = m.vertices, ns = m.normals;
+                Vector2[] us = m.uv;
+                int[] ts = m.triangles;
+                for (int i = 0; i < vs.Length; i++)
+                {
+                    g.V.Add(a.MultiplyPoint3x4(vs[i]));
+                    g.N.Add(ns.Length > i ? na.MultiplyVector(ns[i]).normalized : Vector3.up);
+                    g.U.Add(us.Length > i ? us[i] : Vector2.zero);
+                }
+                foreach (int t in ts)
+                    g.T.Add(de + t);
+                if (todo)
+                    continue;
+                UnityEngine.Object.DestroyImmediate(r);
+            }
+            if (todo) fuera.Add(h.gameObject);
+        }
+        foreach (var g in fuera)
+            UnityEngine.Object.DestroyImmediate(g);
+        foreach (var g in por.Values)
+        {
+            var m = new Mesh { name = "Fundido", hideFlags = Queda };
+            if (g.V.Count > 65000)
+                m.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            m.vertices = g.V.ToArray();
+            m.normals = g.N.ToArray();
+            m.uv = g.U.ToArray();
+            m.triangles = g.T.ToArray();
+            m.RecalculateTangents();
+            m.RecalculateBounds();
+            Pieza(v, "Fijo", m, g.M, Vector3.zero, Quaternion.identity, Vector3.one);
+        }
     }
 
     // ---------- formas sencillas ----------

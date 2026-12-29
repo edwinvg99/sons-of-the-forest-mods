@@ -9,19 +9,33 @@ namespace Ingenieria;
 
 internal static class Ayuda
 {
-    private static readonly Tipo[] _energia = { Tipo.Generador, Tipo.Eolico, Tipo.Bateria, Tipo.Transformador, Tipo.Fusibles }, _control = { Tipo.Interruptor, Tipo.Controlador, Tipo.Computadora, Tipo.Reflector, Tipo.Sensor, Tipo.Sirena, Tipo.Camara, Tipo.Puerta, Tipo.Bobina }, _fabrica = { Tipo.Taladro, Tipo.Cinta, Tipo.Almacen, Tipo.Trituradora, Tipo.Sierra, Tipo.Horno, Tipo.Ensambladora };
+    private static bool Metal => !Minerales.Minas.Doble;
+    private static readonly Tipo[] _energia = { Tipo.Generador, Tipo.Eolico, Tipo.Bateria, Tipo.Transformador, Tipo.Fusibles, Tipo.PosteBajo, Tipo.PosteBajoDoble, Tipo.Poste, Tipo.PosteDoble }, _control = { Tipo.Palanca, Tipo.Boton, Tipo.Interruptor, Tipo.Controlador, Tipo.Computadora, Tipo.Farol, Tipo.FarolBajo, Tipo.Reflector, Tipo.Sensor, Tipo.Sirena, Tipo.Camara, Tipo.Puerta, Tipo.Bobina }, _fabrica = { Tipo.Taladro, Tipo.Cinta, Tipo.CurvaD, Tipo.CurvaI, Tipo.Clasificador, Tipo.Compuerta, Tipo.Almacen, Tipo.Estante, Tipo.Repisa, Tipo.Bodega, Tipo.Trituradora, Tipo.Sierra, Tipo.Horno, Tipo.Ensambladora };
 
     internal static void Crear()
     {
         Accesos_();
-        Manual.Crear("Ingenieria", () => T("Ingeniería", "Engineering"), () => new[] { T("Primeros pasos", "First steps"), T("Energía", "Power"), T("Control y defensa", "Control and defence"), T("Fábrica", "Factory"), T("Qué fabrica cada máquina", "What machines make"), T("Reglas", "Rules") }, Arma, () => Ventana.Mirando is { } t
-        ? Array.IndexOf(_energia, t) >= 0 ? 1 : Array.IndexOf(_control, t) >= 0 ? 2 : 3
+        Manual.Crear("Ingenieria", () => T("Ingeniería", "Engineering"), () => new[] { T("Primeros pasos", "First steps"), T("Energía", "Power"), T("Control y defensa", "Control and defence"), T("Fábrica", "Factory"), T("Qué fabrica cada máquina", "What machines make"), T("Reglas", "Rules") }.Concat(Metal ? Minerales.Ayuda.Hojas : Array.Empty<string>()).ToArray(), Arma, () => Ventana.Mirando is { } t ? Array.IndexOf(_energia, t) >= 0 ? 1 : Array.IndexOf(_control, t) >= 0 ? 2 : 3
+        : Metal && Minerales.Ventana.Mirando is >= 0 and var q ? 6 + q
         : -1);
         ParaQue.Crear("Ingenieria", Cuenta);
     }
 
     /// <summary>Lo que dice el letrero de la mochila: en qué máquina entra cada cosa. Lo de recoger a cada paso (palos, piedras, troncos) no lo muestra.</summary>
     private static (int, List<(string, string)>) Cuenta(int id)
+    {
+        var min = Minerales.Minas.Activo ? Minerales.Ayuda.Cuenta(id).Item2 : null;
+        if (min != null)
+        {
+            var (o, l0) = Maquinas(id);
+            if (l0 != null)
+                min.AddRange(l0);
+            return (0, min);
+        }
+        return Maquinas(id);
+    }
+
+    private static (int, List<(string, string)>) Maquinas(int id)
     {
         if (!Inge.Activo || id is 392 or 640 or 393 or 476 or 78 or 395)
             return (4, null);
@@ -41,6 +55,9 @@ internal static class Ayuda
             l.Add((T("Combustible del generador", "Generator fuel"), (Comun.Idioma.Chino
             ? $"每个可填充燃料箱的 {c * 100:0.#}%。"
             : T($"Cada uno llena el {c * 100:0.#} % del tanque.", $"Each one fills {c * 100:0.#}% of the tank."))));
+        var mejo = new[] { Tipo.Ensambladora, Tipo.Taladro, Tipo.Bateria }.Where(t => Motor.CuestaMejora(t).Any(c => c.Id == id)).ToList();
+        if (mejo.Count > 0)
+            l.Add((T("Mejora de aparatos", "Device upgrades"), string.Join("\n", mejo.Select(t => ParaQue.Suma(Motor.CuestaMejora(t)) + "  →  " + Ventana.Mejora_(t).ToLower()))));
         return (4, l);
     }
 
@@ -51,6 +68,11 @@ internal static class Ayuda
 
     private static void Arma(int i, Hojas p)
     {
+        if (i > 5)
+        {
+            Minerales.Ayuda.Arma(i - 6, p);
+            return;
+        }
         string e = p.E(Config.Tecla.Value);
         void Obras(Tipo[] l)
         {
@@ -63,12 +85,13 @@ internal static class Ayuda
         {
             case 0:
                 bool da = L.Any(a => a.Tipo is Tipo.Generador or Tipo.Eolico), usa = L.Any(a => a.Tipo is not (Tipo.Generador or Tipo.Eolico or Tipo.Bateria) && a.Corriente);
-                p.P(T("Busca las hojas en el libro", "Find the pages in the book"), T("Todo se construye con el libro de planos, pestañas azules y moradas del final, hojas «Ingeniería».", "Everything is built with the blueprint book, blue and purple tabs at the end, “Engineering” pages."), 0, null, H(L.Count > 0));
+                p.P(T("Busca las hojas en el libro", "Find the pages in the book"), T("Todo se construye con el libro de planos, pestañas azules y moradas del final: energía, postes, luces, cintas, almacenes, máquinas y control.", "Everything is built with the blueprint book, blue and purple tabs at the end: power, poles, lights, belts, storage, machines and control."), 0, null, H(L.Count > 0));
                 p.P(T("Pon algo que dé corriente", "Build something that gives power"), (Comun.Idioma.Chino
                     ? $"发电机最简单：看向它，按 [{e}] 并加入木材。风力涡轮机不需要任何东西，但取决于风力。"
                     : T($"El generador es lo más fácil: míralo, pulsa [{e}] y échale leña. El molino no pide nada, pero depende del viento.", $"The generator is the easiest: look at it, press [{e}] and add wood. The wind turbine needs nothing, but it depends on the wind.")), 0, null, H(da));
-                p.P(T("Pon otro aparato a su lado", "Build another device next to it"), T("A menos de 3 metros se conectan solos con un cable que los une.", "Within 3 metres they connect by themselves with a visible wire."), 0, null, H(usa));
-                p.P(T("Más lejos, con cable", "Farther away, with wire"), T("Con el cable en la mano, haz clic en la cajita gris con cobre de un aparato y luego en la del otro.", "With the wire in hand, click the small grey box with copper on one device, then the one on the other."), 418);
+                p.P(T("Pon otro aparato a su lado", "Build another device next to it"), T("A menos de 3 metros se conectan solos. El cable va por el piso; para llevarlo por arriba, usa postes.", "Within 3 metres they connect by themselves. The wire runs along the floor; to take it overhead, use poles."), 0, null, H(usa));
+                p.P(T("Más lejos, con postes", "Farther away, with poles"), T("Un poste se une solo a los aparatos que tenga a 5 metros y a los otros postes. Los hay altos para afuera y bajos para adentro.", "A pole links by itself to devices within 5 metres and to other poles. There are tall ones for outdoors and low ones for indoors."), 0, null, H(L.Any(a => a.EsPoste)));
+                p.P(T("O a mano, con el cable del juego", "Or by hand, with the game's wire"), T("Con el cable en la mano, haz clic en la cajita donde entra el cable de un aparato y luego en la del otro.", "With the wire in hand, click the small box where the wire goes into one device, then the one on the other."), 418);
                 p.P(T("Abre cualquier aparato", "Open any device"), (Comun.Idioma.Chino
                     ? $"看向它并按 [{e}]。它会告诉你是否缺少电力、木材或材料。"
                     : T($"Míralo y pulsa [{e}]. Ahí ves si le falta corriente, leña o material.", $"Look at it and press [{e}]. It tells you if it lacks power, wood or materials.")), 0, e);
@@ -76,7 +99,7 @@ internal static class Ayuda
                     ? $"每台设备都有带绿灯或红灯的开关：看向它并按住 [{e}]。"
                     : T($"Cada aparato tiene su interruptor con una luz verde o roja: míralo y mantén [{e}].", $"Each device has its own switch with a green or red light: look at it and hold [{e}].")), 0, e);
                 p.P(Comun.Mover.Titulo, Comun.Mover.Texto);
-                p.P(T("Los materiales", "Materials"), T("Casi todo pide cable y circuitos. Salen de campamentos y búnkeres, de triturar aparatos viejos, o del cobre y el oro si tienes el mod de minerales.", "Almost everything needs wire and circuits. Get them from camps and bunkers, by crushing old devices, or from copper and gold if you have the ores mod."), 416);
+                p.P(T("Los materiales", "Materials"), T("Casi todo pide cable y circuitos. Salen de campamentos y búnkeres, de triturar aparatos viejos, o de la ensambladora, con cobre y oro.", "Almost everything needs wire and circuits. Get them from camps and bunkers, by crushing old devices, or from the assembler, with copper and gold."), 416);
                 break;
             case 1:
                 Obras(_energia);
@@ -86,9 +109,17 @@ internal static class Ayuda
                 break;
             case 3:
                 Obras(_fabrica);
-                p.P(T("Cómo se arma una línea", "How to set up a line"), T("Taladro → cinta → horno o trituradora → cinta → almacén. La cinta lleva de lo que tenga atrás a lo que tenga adelante.", "Drill → belt → furnace or crusher → belt → storage. The belt moves things from what is behind it to what is in front of it."));
+                p.P(T("Mandos de color", "Colour controls", "颜色控制"), T("Pon una compuerta en la cinta y una palanca o un botón al lado, los tres del mismo color. La palanca abre y cierra; el botón deja pasar unos segundos. Sirve igual para máquinas, cintas y luces: ábrelas y dales la misma letra.", "Put a gate on the belt and a lever or button next to it, all the same colour. The lever opens and closes; the button lets things through for a few seconds. It works for machines, belts and lights too: open them and give them the same letter.", "在传送带上放闸门，旁边放同色的拉杆或按钮。拉杆开关闸门；按钮放行几秒。机器、传送带和灯也一样：打开它们并设置相同字母。"));
+                p.P(T("Señales", "Signals", "信号"), T("Un almacén puede avisar cuando se llena, se vacía o llega a cierta cantidad, y así parar o arrancar lo de su letra. Ábrelo y entra a «Señales». La torre de luces al lado muestra cuál está avisando.", "A storage can tell when it is full, empty or reaches an amount, and so stop or start whatever has its letter. Open it and go to “Signals”. The light tower beside it shows which one is active.", "存储可以在装满、变空或达到一定数量时发出信号，从而停止或启动相同字母的设备。打开它并进入“信号”。旁边的灯塔显示哪个信号已触发。"));
+                p.P(T("Pedidos en orden", "Orders in sequence", "按顺序的订单"), T("En cada máquina, la pestaña «Pedidos» guarda hasta 8 encargos: los hace uno tras otro y, si quieres, vuelve a empezar. Las cintas traen solo lo que pide el encargo de turno.", "In every machine, the “Orders” tab holds up to 8 jobs: it makes them one after another and can start over. Belts bring only what the current job needs.", "每台机器的“订单”标签页最多可存 8 个任务：依次完成，也可循环。传送带只运送当前任务所需的材料。"));
+                p.P(T("Cómo se arma una línea", "How to set up a line"), T("Taladro → cinta → horno o trituradora → cinta → almacén. Cada máquina va montada sobre su pedazo de cinta: el material entra por atrás y el producto sale por el frente, según las flechas.", "Drill → belt → furnace or crusher → belt → storage. Each machine sits on its own piece of belt: material goes in at the back and the product comes out the front, following the arrows."));
+                p.P(T("Las piezas encajan solas", "Pieces snap together"), T("Cintas, máquinas y almacenes: apunta cerca del final de una cinta y el plano se pega en fila y gira solo. Donde una cinta toca un almacén aparece su boca, con luz azul si mete y morada si saca. Si lo quieres suelto, aléjalo un poco o apágalo en los ajustes.", "Belts, machines and storage: aim near the end of a belt and the plan snaps in line and turns by itself. Where a belt meets a storage its hatch appears, with a blue light when it loads and a purple one when it unloads. To place it freely, move it away a little or turn this off in the settings."));
+                p.P(T("Los soportes del juego", "The game's own holders"), T("Una cinta que empieza junto a un soporte de troncos, piedras o palos le saca; una que termina junto a uno lo llena.", "A belt that starts next to a log, stone or stick holder takes from it; one that ends next to a holder fills it."));
+                p.P(T("Separar cosas", "Sorting items"), T("Pon un clasificador en la línea y elige qué sigue derecho. También puedes hacer que un almacén reciba una sola cosa.", "Put a sorter in the line and pick what goes straight. You can also make a storage accept a single item."));
                 break;
             case 4:
+                foreach (var t in new[] { Tipo.Ensambladora, Tipo.Taladro, Tipo.Bateria })
+                    p.P(Ventana.Mejora_(t), t switch { Tipo.Taladro => T("Mejora del taladro: saca más mineral de la veta. Se pone en su pestaña «Mejora».", "Drill upgrade: gets more ore from the vein. Install it in its “Upgrade” tab."), Tipo.Bateria => T("Mejora del banco de baterías: pierde menos al cargar.", "Battery bank upgrade: loses less while charging."), _ => T("Mejora de máquina: trabaja más rápido y gasta más corriente. Se pone en su pestaña «Mejora».", "Machine upgrade: works faster and uses more power. Install it in its “Upgrade” tab.") }, Motor.CuestaMejora(t)[0].Id, null, -1, Motor.CuestaMejora(t));
                 foreach (var g in Inge.M.Recetas.GroupBy(r => r.Maq).OrderBy(g => Array.IndexOf(_fabrica, g.Key)))
                     foreach (var r in g)
                         p.P(Obra.Nombre(r.Maq), (Comun.Idioma.Chino ? $"{r.Seg:F0} 秒" : T($"{r.Seg:F0} segundos", $"{r.Seg:F0} seconds")), r.Sale[0].Id, null, -1, r.Entra, r.Sale);

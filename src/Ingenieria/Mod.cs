@@ -6,11 +6,12 @@ using Comun;
 using Il2CppInterop.Runtime.Injection;
 using RedLoader;
 using SonsSdk;
+using SonsSdk.Attributes;
 using TheForest.Utils;
 using UnityEngine;
 namespace Ingenieria;
 
-public class IngenieriaMod : SonsMod
+public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
 {
     public IngenieriaMod()
     {
@@ -18,10 +19,10 @@ public class IngenieriaMod : SonsMod
         OnUpdateCallback = () =>
         {
             Ordenes.Paso("Ingenieria", Prueba.Orden);
-            Reloj.Mide("paso", Inge.Paso);
+            Reloj.Mide("paso", Paso);
         };
 #else
-        OnUpdateCallback = Inge.Paso;
+        OnUpdateCallback = Paso;
 #endif
     }
 
@@ -29,6 +30,9 @@ public class IngenieriaMod : SonsMod
     {
         ClassInjector.RegisterTypeInIl2Cpp<Pantalla>();
         ClassInjector.RegisterTypeInIl2Cpp<Puesta>();
+        ClassInjector.RegisterTypeInIl2Cpp<Minerales.Pantalla>();
+        ClassInjector.RegisterTypeInIl2Cpp<Minerales.Puesta>();
+        ClassInjector.RegisterTypeInIl2Cpp<Minerales.VistaCosa>();
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
@@ -41,8 +45,22 @@ public class IngenieriaMod : SonsMod
             Puesta.Olvidar();
             Camaras.Olvidar();
             Planta.Olvidar();
-        });
+            Minerales.Ventana.Olvidar();
+            if (!Minerales.Minas.Doble)
+                Minerales.Forja.Interruptor();
+        }, () =>
+        {
+            if (!Minerales.Minas.Doble)
+                Minerales.Forja.Interruptor();
+        }, "Forja.AlEmpunar");
         Inge.Canal.Registrar();
+        if (!Minerales.Minas.Doble)
+        {
+            Minerales.Minas.Canal.Registrar();
+            SdkEvents.OnWorldExited.Subscribe(Minerales.Minas.Olvidar);
+        }
+        else
+            RLog.Warning("[Inge] el mod viejo de Minerales sigue instalado: quítalo, ya viene aquí / remove the old Minerales mod, it is included here");
         SdkEvents.OnWorldExited.Subscribe(Inge.Olvidar);
         RLog.Msg("[Inge] listo");
     }
@@ -54,7 +72,13 @@ public class IngenieriaMod : SonsMod
             if (Mundo.Vale("Ingenieria"))
             {
                 Obra.Entrar();
+                Encaje.Poner();
                 Inge.Entrar();
+                if (!Minerales.Minas.Doble)
+                {
+                    Minerales.Minas.Entrar();
+                    Objetos();
+                }
             }
             else
                 Planos.Fuera();
@@ -62,11 +86,42 @@ public class IngenieriaMod : SonsMod
         else
         {
             Inge.Olvidar();
+            if (!Minerales.Minas.Doble)
+                Minerales.Minas.Olvidar();
             Mundo.Otra();
         }
     }
 
-    protected override void OnGameStart() => Inge.Empezar();
+    private static void Paso()
+    {
+        Inge.Paso();
+        Minerales.Minas.Paso();
+    }
+
+    private static void Objetos()
+    {
+        try
+        {
+            if (!Minerales.Minas.Doble && Mundo.Vale("Ingenieria"))
+                Minerales.Cosas.EnElMundo();
+        }
+        catch (Exception ex)
+        {
+            RLog.Error("[Minas] objetos: " + ex);
+        }
+    }
+
+    public void OnBeforeLoadSave() => Objetos();
+
+    protected override void OnGameStart()
+    {
+        if (!Minerales.Minas.Doble)
+        {
+            Objetos();
+            Minerales.Minas.Empezar();
+        }
+        Inge.Empezar();
+    }     // primero los minerales: de ellos depende qué piden las recetas
 }
 #if PRUEBA
 internal static class Prueba
@@ -96,10 +151,63 @@ internal static class Prueba
 
     internal static bool Orden(string[] a)
     {
+        if (a[0] == "min")
+            return Minerales.Prueba.Orden(a[1..]);
         var y = LocalPlayer.Transform;
         float F(int i, float d = 0) => a.Length > i ? Ordenes.F(a[i]) : d;
         switch (a[0])
         {
+            case "viejo":
+                Inge.Viejo = a[1] == "si";
+                return true;
+            case "fuera":
+                Ordenes.Dice("fuera " + string.Join(",", Inge.M.L.Where(q => q.Fuera).Select(q => q.Num + " " + q.Tipo)) + " en mano " + string.Join(",", Enum.GetValues(typeof(Tipo)).Cast<Tipo>().Where(q => Mover.EnMano(Obra.Id(q)))) + " pegado " + Encaje.Pegado);
+                return true;
+            case "cuenta":
+                foreach (var e in UnityEngine.Object.FindObjectsOfType<BoltEntity>())
+                    if (e.name.Contains(a[1], StringComparison.OrdinalIgnoreCase)
+                    && (e.transform.position - y.position).sqrMagnitude < 900)
+                        Ordenes.Dice($"  {e.name} en {e.transform.position.ToString("F2")} red {(e.isAttached ? e.networkId.ToString() : "no")} mía {(e.isAttached ? e.isOwner : false)} activa {e.gameObject.activeInHierarchy}");
+                return true;
+            case "alumbran":
+                Config.Luces.Value = int.Parse(a[1]);
+                Config.Faroles.Value = int.Parse(a[2]);
+                return true;
+            case "plano?":
+                {
+                    var db = Sons.Crafting.Structures.StructureCraftingSystem._instance._recipeDatabase._recipes;
+                    for (int i = 0; i < db.Count; i++)
+                        if (db[i] != null && db[i].name.Contains(a[1], StringComparison.OrdinalIgnoreCase))
+                            Ordenes.Dice($"{db[i]._id} {db[i].name} {db[i]._category}");
+                    return true;
+                }
+            case "colma":
+                {
+                    var x = A(a[1]);
+                    x.Lleva.Clear();
+                    int c = int.Parse(a[2]);
+                    for (int i = c - 1; i >= 0; i--)
+                        x.Lleva.Add(new Bulto { Item = ushort.Parse(a[3 + (c - 1 - i) % (a.Length - 3)]), En = (i + .5f) / c });
+                    return true;
+                }
+            case "relieve":
+                {
+                    var te = Terrain.activeTerrain;
+                    float g = F(3) * Mathf.Deg2Rad;
+                    for (float v = -8; v <= 24; v += 2)
+                    {
+                        string r = $"{v,4}:";
+                        for (float u = -16; u <= 16; u += 2)
+                        {
+                            float x = F(1) + u * Mathf.Cos(g) + v * Mathf.Sin(g), z = F(2) - u * Mathf.Sin(g) + v * Mathf.Cos(g);
+                            r += $" {te.SampleHeight(new Vector3(x, 0, z)) + te.transform.position.y - 140:F1}";
+                        }
+                        Ordenes.Dice(r);
+                    }
+                    return true;
+                }
+            case "paga": Ventana.PMejorar(A(a[1])); return true;
+            case "mejora": Ordenes.Dice($"mejora {Inge.M.Mejorar(A(a[1]))}"); return true;
             // obra Tipo adelante derecha [giro]
             case "obra":
                 {
@@ -109,7 +217,7 @@ internal static class Prueba
                 }
             case "en":
                 {
-                    Ordenes.Dice(Ponedor.Poner(Obra.Id(Enum.Parse<Tipo>(a[1], true)), new Vector3(F(2), y.position.y, F(3)), F(4)));
+                    Ordenes.Dice(Ponedor.Poner(Obra.Id(Enum.Parse<Tipo>(a[1], true)), new Vector3(F(2), y.position.y, F(3)), F(4), a.Length > 5 ? F(5) : 0));
                     return true;
                 }
             case "conect":
@@ -225,6 +333,109 @@ internal static class Prueba
                     }
                     return true;
                 }
+            case "refresca":
+                {
+                    foreach (var g in UnityEngine.Object.FindObjectsOfType<Sons.Inventory.InWorldLayoutItemGroup>())
+                        if ((g.transform.position - y.position).sqrMagnitude < 100)
+                        {
+                            if (a[1] == "1")
+                                g.RefreshItems();
+                            else if (a[1] == "2")
+                                g.RefreshLayout();
+                            else if (a[1] == "3")
+                                g.TryAddItem(null, g._itemId, 1);
+                            else if (a[1] == "4")
+                                g.AddItem(default);
+                            var li = g._layoutItems;
+                            int on = 0, r = 0;
+                            string q = "";
+                            for (int i = 0; i < li.Count; i++)
+                                if (li[i] != null)
+                                {
+                                    if (li[i].gameObject.activeInHierarchy)
+                                        on++;
+                                    foreach (var z in li[i].GetComponentsInChildren<Renderer>(true))
+                                    {
+                                        if (z.enabled && z.gameObject.activeInHierarchy)
+                                            r++;
+                                        if (i == 0)
+                                            q += $" {z.name}:{z.gameObject.activeSelf}/{z.enabled}/{z.gameObject.layer}/{z.isVisible}";
+                                    }
+                                }
+                            Ordenes.Dice($"{g.transform.root.name}: hay {g.GetCurrentCount()} se ven {g.GetActiveVisualCount()} piezas {li.Count} prendidas {on} dibujan {r} |{q}");
+                        }
+                    return true;
+                }
+            case "soportes":
+                {
+                    foreach (var g in UnityEngine.Object.FindObjectsOfType<Sons.Inventory.InWorldLayoutItemGroup>())
+                        if ((g.transform.position - y.position).sqrMagnitude < 400)
+                            Ordenes.Dice($"{g.transform.root.name} / {g.name}: objeto {g._itemId} hay {g.GetCurrentCount()} cabe {g.GetAvailableSpace()} {g.transform.position:F1} storage {g.Storage?.name}");
+                    foreach (var c in Inge.M.L)
+                        if (c.EsCinta)
+                        {
+                            Ordenes.Dice(Estantes.Cuenta(c, false));
+                            Ordenes.Dice(Estantes.Cuenta(c, true));
+                        }
+                    Ordenes.Dice($"movidos {Estantes.Movio} con {Config.Soportes.Value}");
+                    return true;
+                }
+            case "union":
+                {
+                    foreach (var p in Puesta.Todas)
+                        if (p.A is { EsCinta: true } c)
+                        {
+                            var u = p.transform.Find("Union");
+                            Ordenes.Dice($"{c.Num} {c.Tipo} y {c.Y:F3} viene {c.Viene?.Num} va {c.Hacia[0]?.Num} en {c.EntraEn[0]:F2} ver {p.transform.Find("Renderables").localPosition:F3} {p.transform.Find("Renderables").localEulerAngles:F1} union " + (u == null
+                            ? "no"
+                            : string.Join(", ", u.GetComponentsInChildren<MeshRenderer>(true).Select(r => r.name + r.bounds.center.ToString("F2") + r.bounds.size.ToString("F2") + r.sharedMaterials.Length))));
+                        }
+                    return true;
+                }
+            case "vela":
+                Puesta.Vela = F(1);
+                Puesta.Vidrio = F(2, 1.2f);
+                foreach (var p in Puesta.Todas)
+                    p.Repinta();
+                return true;
+            case "cuadros":
+                Ordenes.Dice($"cuadros {Time.frameCount} {Time.realtimeSinceStartupAsDouble:F3}");
+                return true;
+            case "plano":
+                {
+                    var ac = LocalPlayer.GameObject.GetComponentInChildren<TheForest.Player.Actions.PlayerStructurePlaceAction>(true);
+                    if (ac.InPlacementMode)
+                        ac.ExitPlacementMode();
+                    if (a[1] == "nada")
+                        return true;
+                    var f = y.forward;
+                    ac.EnterPlacementMode(ConstructionTools.GetRecipe(Obra.Id(Enum.Parse<Tipo>(a[1], true))), false, false, new Vector3(-f.x, 0, -f.z).normalized);
+                    return true;
+                }
+            case "pegado": Ordenes.Dice($"pegado {Encaje.Pegado}"); return true;
+            case "partes":
+                {
+                    foreach (var g in UnityEngine.Object.FindObjectsOfType<Sons.Inventory.InWorldLayoutItemGroup>())
+                    {
+                        if ((g.transform.position - y.position).sqrMagnitude > 400)
+                            continue;
+                        var r = g.transform.root;
+                        Ordenes.Dice($"== {r.name} activo {g.isActiveAndEnabled} padreStorage {(g.GetComponentInParent<Sons.Inventory.StructureStorage>() != null)} raizStorage {(r.GetComponentInChildren<Sons.Inventory.StructureStorage>(true) != null)}: " + string.Join(", ", r.GetComponentsInChildren<Component>(true).Where(k => k != null
+                        && k.TryCast<Transform>() == null
+                        && k.TryCast<Renderer>() == null
+                        && k.TryCast<MeshFilter>() == null).Select(k => k.transform.name + ":" + k.GetIl2CppType().Name + (k.TryCast<Collider>() is { } q
+                        ? $"[capa {k.gameObject.layer} {q.bounds.size:F1} {q.bounds.center - r.position:F1} trig {q.isTrigger} en {q.enabled && k.gameObject.activeInHierarchy}]"
+                        : "")).Distinct().Take(45)));
+                    }
+                    return true;
+                }
+            case "busca":
+                {
+                    var q = y.position;
+                    bool b = Encaje.Busca(Enum.Parse<Tipo>(a[1], true), new Vector3(F(2), q.y, F(3)), F(4), out var en, out float gi);
+                    Ordenes.Dice($"{b} {en:F2} {gi:F0}");
+                    return true;
+                }
             case "recetas":
                 foreach (var r in Resources.FindObjectsOfTypeAll<Sons.Crafting.Structures.StructureRecipe>())
                     if (r._category == Sons.Crafting.Structures.StructureRecipe.CategoryType.Utility && r._id < 21000)
@@ -232,7 +443,7 @@ internal static class Prueba
                 return true;
             case "lista":
                 foreach (var x in Inge.M.L)
-                    Ordenes.Dice(FormattableString.Invariant($"{x.Num} {x.Tipo} ({x.X:F1},{x.Y:F1},{x.Z:F1}) giro {x.Giro:F0} red {x.Red} corriente {x.Corriente} prende {x.Prende} manda {x.Manda} {x.Como} nivel {x.Nivel:F2} da {x.Da:F0} avance {x.Avance:F2} [{string.Join(",", x.Entra)}] → [{string.Join(",", x.Sale)}] lleva {x.Lleva.Count} de {x.De?.Num} a {x.Hacia?.Num} grupo {x.Grupo} corte {x.Corte} ve {x.Enemigo}/{x.Jugador}"));
+                    Ordenes.Dice(FormattableString.Invariant($"{x.Num} {x.Tipo} ({x.X:F1},{x.Y:F1},{x.Z:F1}) giro {x.Giro:F0} red {x.Red} corriente {x.Corriente} prende {x.Prende} manda {x.Manda} {x.Como} nivel {x.Nivel:F2} da {x.Da:F0} avance {x.Avance:F2} [{string.Join(",", x.Entra)}] → [{string.Join(",", x.Sale)}] lleva {x.Lleva.Count} de {x.De?.Num}{(x.EstDe != null ? "soporte" : "")} a {string.Join("/", x.Hacia.Select((h, i) => h != null ? h.Num.ToString() : x.EstA[i] != null ? "soporte" : "-"))} grupo {x.Grupo} corte {x.Corte} pedidos {x.Va}/{x.Cola.Count} hechas {x.Hechas} señales {string.Join(",", x.Reglas.Select(g => $"{g.Que}{(g.Cumple ? "!" : "")}"))} ve {x.Enemigo}/{x.Jugador}"));
                 Ordenes.Dice($"puestas {Puesta.Todas.Count} aparatos {Inge.M.L.Count} mandos {string.Join(" ", Inge.M.Mandos.Select(m => m.De + ":" + m.A + "=" + m.Prender))}");
                 return true;
             case "redes":
@@ -250,7 +461,7 @@ internal static class Prueba
             case "todos":
                 {
                     var g = Quaternion.Euler(0, y.eulerAngles.y, 0);
-                    for (int i = 1; i <= 21; i++)
+                    for (int i = 1; i <= 31; i++)
                     {
                         int f = (i - 1) / 7, c = (i - 1) % 7;
                         Ponedor.Poner(Obra.Id((Tipo)i), y.position + g * new Vector3((c - 3) * F(1, 3), 0, 6 + f * F(2, 4)), y.eulerAngles.y + 180);
@@ -594,6 +805,7 @@ internal static class Prueba
                     Ordenes.Dice($"borré {n}");
                     return true;
                 }
+            case "telas": Ordenes.Dice($"telas {Modelos.Telas(a[1] == "si")}"); return true;
             case "prende":
                 Ventana.Alternar(A(a[1]));
                 return true;
@@ -617,6 +829,23 @@ internal static class Prueba
                 }
             case "edita":
                 Ventana.Editar(int.Parse(a[1]));
+                return true;
+            case "senal":
+                {
+                    var c = A(a[1]);
+                    c.Reglas.Add(new Regla { Que = Enum.Parse<Var>(a[2], true), Mayor = a[3] == ">", Valor = short.Parse(a[4]), Item = ushort.Parse(a[5]), A = Enum.Parse<Dest>(a[6], true), Prender = a[7] == "si" });
+                    return true;
+                }
+            case "encarga":
+                {
+                    var c = A(a[1]);
+                    int da = int.Parse(a[2]);
+                    var r = Inge.M.Recetas.First(r => r.Maq == c.Tipo && r.Sale[0].Id == da);
+                    Ordenes.Dice($"encarga {Inge.M.Encargar(c, 0, 0, new Pedido { Da = (ushort)da, De = (ushort)r.Entra[0].Id, N = ushort.Parse(a[3]) })}");
+                    return true;
+                }
+            case "repite":
+                Inge.M.Encargar(A(a[1]), 4, 0, new Pedido { N = 1 });
                 return true;
             case "sinreglas":
                 A("Controlador").Reglas.Clear();
@@ -720,7 +949,10 @@ internal static class Prueba
                         return true;
                     }
                     ac.SetTargetStructure(ss);
-                    ac.OnDismantle(new UnityEngine.InputSystem.InputAction.CallbackContext());
+                    if (BoltNetwork.isRunning)
+                        ac.OnDismantleMP(new UnityEngine.InputSystem.InputAction.CallbackContext());
+                    else
+                        ac.OnDismantle(new UnityEngine.InputSystem.InputAction.CallbackContext());
                     Ordenes.Dice("levanto " + h.name);
                     return true;
                 }

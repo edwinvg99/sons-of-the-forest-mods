@@ -24,6 +24,7 @@ internal static partial class Ventana
     private static Rect _rMochila, _rMaquina, _rSale;
     private static readonly Dictionary<ushort, (Marcha Como, float Av)> _marchas = new();
     private static float _proxOido;
+    private static readonly Dictionary<ushort, int> _avisaba = new();
     private static string Verbo(Tipo t) =>
         t switch { Tipo.Sierra => T("Cortando", "Cutting"), Tipo.Trituradora => T("Triturando", "Crushing"), Tipo.Horno => T("Fundiendo", "Smelting"), Tipo.Taladro => T("Perforando", "Drilling"), _ => T("Armando", "Building") };
     private static string Motor_(Tipo t) =>
@@ -75,7 +76,7 @@ internal static partial class Ventana
                     Ruidos.Golpe("paso", .55f, null, .74f + k * .12f);
         if (_avAntes > .5f
             && a.Avance < _avAntes - .4f
-            && a.Como is (Marcha.Andando or Marcha.SinMaterial or Marcha.Lleno))
+            && a.Como is (Marcha.Andando or Marcha.SinMaterial or Marcha.Lleno or Marcha.Listo))
         {
             Ruidos.Golpe("listo", .9f);
             if (a.Sale.Count > 0 && _rMaquina.width > 0)
@@ -83,6 +84,45 @@ internal static partial class Ventana
         }
         _comoAntes = a.Como;
         _avAntes = a.Avance;
+    }
+
+    private static readonly Dictionary<ushort, int> _habia = new();
+    private static float _golpe;
+
+    /// <summary>Las cintas: el rodar de la más cercana, el golpe de lo que cae en un almacén y el del clasificador cuando manda algo. Sale de lo que se ve, así también suena para los invitados.</summary>
+    private static void Linea(Vector3 y, float t)
+    {
+        Aparato rueda = null;
+        float m = 196f;
+        foreach (var a in Inge.M.L)
+        {
+            if (!a.EsCinta && !a.EsAlmacen)
+                continue;
+            float d = (new Vector3(a.X, a.Y, a.Z) - y).sqrMagnitude;
+            if (d > 256f)
+            {
+                _habia.Remove(a.Num);
+                continue;
+            }
+            if (a.EsCinta && a.Anda && a.Lleva.Count > 0 && d < m)
+            {
+                m = d;
+                rueda = a;
+            }
+            if (a.EsCinta && a.Tipo != Tipo.Clasificador)
+                continue;
+            int n = a.EsAlmacen ? a.Entra.Values.Sum() : a.Lleva.Count;
+            bool tenia = _habia.TryGetValue(a.Num, out var antes);
+            _habia[a.Num] = n;
+            if (!tenia || a == A || t < _golpe)
+                continue;
+            if (a.EsAlmacen ? n > antes : n < antes)
+            {
+                _golpe = t + .5f;
+                Ruidos.Golpe(a.EsAlmacen ? "cae" : "desvia", a.EsAlmacen ? .5f : .4f, new Vector3(a.X, a.Y + .7f, a.Z), .94f + UnityEngine.Random.value * .12f);
+            }
+        }
+        if (rueda != null) Ruidos.Motor("cinta", new Vector3(rueda.X, rueda.Y + .6f, rueda.Z), .38f);
     }
 
     /// <summary>Lo que se oye en el mundo: el motor de las que trabajan cerca y un timbre cuando a una se le acaba la tanda.</summary>
@@ -107,13 +147,29 @@ internal static partial class Ventana
             }
             if (_marchas.TryGetValue(a.Num, out var v)
             && v.Como == Marcha.Andando
-            && a.Como is (Marcha.SinMaterial or Marcha.Lleno)
+            && a.Como is (Marcha.SinMaterial or Marcha.Lleno or Marcha.Listo)
             && a != A)
                 Ruidos.Golpe("listo", .8f, new Vector3(a.X, a.Y + 1, a.Z));
             _marchas[a.Num] = (a.Como, a.Avance);
             if (a.Como == Marcha.Andando && (!cerca.TryGetValue(a.Tipo, out var c) || d < c.D))
                 cerca[a.Tipo] = (d, a);
         }
+        foreach (var a in Inge.M.L)
+            if (a.DaSeñal && a.Reglas.Count > 0)
+            {
+                int v = 0;
+                for (int i = 0; i < a.Reglas.Count; i++)
+                    if (a.Reglas[i].Cumple)
+                        v |= 1 << i;
+                bool tenia = _avisaba.TryGetValue(a.Num, out int an);
+                _avisaba[a.Num] = v;
+                if (tenia && an != v && (new Vector3(a.X, a.Y, a.Z) - y).sqrMagnitude < 400f)
+                {
+                    Ruidos.Golpe("clic", .6f, new Vector3(a.X, a.Y + .8f, a.Z), 1.1f);
+                    Ruidos.Golpe("paso", .5f, new Vector3(a.X, a.Y + .8f, a.Z), (v & ~an) != 0 ? 1.25f : .85f);
+                }
+            }
+        Linea(y, t);
         foreach (var (k, v) in cerca) Ruidos.Motor(Motor_(k), new Vector3(v.A.X, v.A.Y + 1, v.A.Z), v.A == A ? .5f : .55f);
     }
 
@@ -123,13 +179,17 @@ internal static partial class Ventana
         if (_bien != null && Time.unscaledTime < _bienHasta)
             return (_bien, T("Ya está en tu mochila.", "It is in your backpack now."), Tuyo);
         if (_dice != null && Time.unscaledTime < _diceHasta)
-            return (_dice, null, Falta);
+            return (_dice, null, _dice == T("Mejora puesta", "Upgrade installed") ? Tuyo : Falta);
+        if (Hoja == (a.Tipo == Tipo.Taladro ? 2 : 3))
+            return DeMejora(a);
         if (Cortado(a))
             return (T("Sin corriente: la cortaron los fusibles", "No power: the fuse box cut it"), T("La corriente no alcanza para todo. Vuelve sola cuando alcance.", "There is not enough power for everything. It comes back on its own."), Falta);
         if (!a.Activo)
             return (T("Está apagada", "It is off"), a.Manda >= 0
             ? T("La apagó el controlador de la red.", "The network controller turned it off.")
             : T("Préndela con el botón de abajo.", "Turn it on with the button below."), Falta);
+        if (DePedidos(a, l) is { } dp)
+            return dp;
         if (a.Como == Marcha.Lleno)
             return (T("Está llena", "It is full"), T("Pasa a tu mochila lo que ya hizo y sigue sola.", "Move what it made to your backpack and it goes on."), Falta);
         if (a.Tipo == Tipo.Taladro)
@@ -140,10 +200,10 @@ internal static partial class Ventana
             return (T("Elige qué quieres armar", "Pick what to build"), T("Toca algo de la lista de la izquierda.", "Click something in the list on the left."), Pone);
         string n = Nom(r, l);
         bool anda = a.Como == Marcha.Andando && a.Corriente;
-        var en = l.FirstOrDefault(x => (a.Tipo != Tipo.Ensambladora || x == r) && Dentro(a, x));
+        var en = l.FirstOrDefault(x => (a.Tipo != Tipo.Ensambladora && a.Cola.Count == 0 || x == r) && Dentro(a, x));
         if (anda && en != null)
         {
-            int s = Mathf.Max(1, Mathf.CeilToInt((1 - _av) * en.Seg)), mas = en.Entra.Min(e => Hay(a, e.Id) / e.N) - 1;
+            int s = Mathf.Max(1, Mathf.CeilToInt((1 - _av) * Motor.Seg(a, en))), mas = en.Entra.Min(e => Hay(a, e.Id) / e.N) - 1;
             return ($"{Verbo(a.Tipo)}: {(en.Sale[0].N > 1 ? en.Sale[0].N + " × " : "")}{Nom(en, l)}", (Comun.Idioma.Chino ? $"{s} 秒后完成" : T($"Sale en {s} s", $"Done in {s} s")) + (mas > 0
             ? (Comun.Idioma.Chino
             ? $"  ·  之后还有 {mas} 个"
@@ -182,7 +242,12 @@ internal static partial class Ventana
         Di(new Rect(r.xMax - 224, r.y + 12, 200, 34), T("Esc para cerrar", "Esc to close"), Derecha, Tenue);
         var l = De(a.Tipo);
         bool arma = a.Tipo == Tipo.Ensambladora, tal = a.Tipo == Tipo.Taladro;
-        int es = arma ? a.Elige - 1 : _ve;
+        bool ped = a.Cola.Count > 0;
+        var toca = ped && !a.Termino ? Inge.M.De(a, a.Cola[a.Va]) : null;
+        Pestanas(r.x + 330, r.y + 14, Con_(a, tal
+        ? new[] { T("Trabajo", "Work", "工作"), T("Señales", "Signals", "信号") }
+        : new[] { T("Fabricar", "Make", "制作"), T("Pedidos", "Orders", "订单") + (ped ? $" · {a.Cola.Count}" : ""), T("Señales", "Signals", "信号") + (a.Reglas.Count > 0 ? $" · {a.Reglas.Count}" : "") }));
+        int es = ped ? toca == null ? _ve : l.IndexOf(toca) : arma ? a.Elige - 1 : _ve;
         if (!arma && !tal && (es < 0 || es >= l.Count))
         {
             es = l.FindIndex(x => Dentro(a, x));
@@ -193,18 +258,36 @@ internal static partial class Ventana
         }
         var x_ = es >= 0 && es < l.Count ? l[es] : null;
         var marcha = a.Como == Marcha.Andando
-        ? l.FirstOrDefault(x => (!arma || x == x_) && Dentro(a, x))
+        ? l.FirstOrDefault(x => (!arma && !ped || x == x_) && Dentro(a, x))
         : null;
-        _av = Sigue(_av, a.Avance, tal ? Motor.SegTaladro : marcha?.Seg ?? 10, a.Como == Marcha.Andando);
+        _av = Sigue(_av, a.Avance, Motor.Seg(a, marcha), a.Como == Marcha.Andando);
         var (s, sub, c) = Cuenta_(a, x_, l);
         Titular(new Rect(r.x + 20, r.y + 54, FW - 40, 68), s, sub, c);
         float y = r.y + 134, h = FH - 134 - 66;
+        if (Hoja > 0)
+        {
+            var hz = new Rect(r.x + 20, y, FW - 40, h);
+            if (Hoja == (tal ? 2 : 3))
+                Mejoras(hz, a);
+            else if (Hoja == 1 && !tal)
+                Pedidos(hz, a, l);
+            else
+                Senales(hz, a);
+            Pie(new Rect(r.x + 20, r.yMax - 54, FW - 40, 42), a);
+            Vuelos();
+            return;
+        }
         var z = new Rect(r.x + 20, y, 312, h);
         if (arma)
         {
             var o = l.Select(x => (Icon(x.Sale[0].Id), Nom(x, l), Junto_(a, x), x == marcha)).ToList();
             int k = Escoger(z, T("¿Qué quieres armar?", "What to build?"), o, es, ref _pagR, T("en verde: ya te alcanza el material", "green: you have the materials"));
-            if (k >= 0)
+            if (k >= 0 && ped)
+            {
+                Ruidos.Golpe("falta", .7f);
+                Dice(T("Tiene pedidos: cámbialos en la pestaña de al lado", "It has orders: change them in the next tab", "有订单：请在旁边的标签页修改"));
+            }
+            else if (k >= 0)
             {
                 Ruidos.Golpe("clic", .7f);
                 ushort q = (ushort)(k == es ? 0 : k + 1);
@@ -381,11 +464,11 @@ internal static partial class Ventana
         Flecha(new Rect(z.x + 24, y + 44, z.width - 48, 46), anda ? _av : 0, Hace, anda);
         Di(new Rect(z.x, y + 94, z.width, 20), anda
         ? (Comun.Idioma.Chino
-        ? $"{Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} 秒后完成"
-        : T($"sale en {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} s", $"done in {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * (tal ? Motor.SegTaladro : m.Seg)))} s"))
+        ? $"{Mathf.Max(1, Mathf.CeilToInt((1 - _av) * Motor.Seg(a, m)))} 秒后完成"
+        : T($"sale en {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * Motor.Seg(a, m)))} s", $"done in {Mathf.Max(1, Mathf.CeilToInt((1 - _av) * Motor.Seg(a, m)))} s"))
         : (Comun.Idioma.Chino
-        ? $"需要 {(tal ? Motor.SegTaladro : m.Seg):F0} 秒"
-        : T($"tarda {(tal ? Motor.SegTaladro : m.Seg):F0} s", $"takes {(tal ? Motor.SegTaladro : m.Seg):F0} s")), ChicoC, Tenue);
+        ? $"需要 {Motor.Seg(a, m):F0} 秒"
+        : T($"tarda {Motor.Seg(a, m):F0} s", $"takes {Motor.Seg(a, m):F0} s")), ChicoC, Tenue);
     }
 
     private static void Tomar_(Aparato a, int id, int n, Rect de)
@@ -485,20 +568,14 @@ internal static partial class Ventana
             Alternar(a);
         }
         bool red = Inge.M.Redes.TryGetValue(a.Red, out var q) && a.Red != 0;
-        Di(new Rect(r.x + 200, r.y, 560, r.height), (Comun.Idioma.Chino
-        ? $"耗电 {Motor.Gasta(a.Tipo):F0} W"
-        : T($"Gasta {Motor.Gasta(a.Tipo):F0} W", $"Uses {Motor.Gasta(a.Tipo):F0} W")) + (red ? (Comun.Idioma.Chino
+        Di(new Rect(r.x + 200, r.y, 540, r.height), (Comun.Idioma.Chino
+        ? $"耗电 {Motor.Gasta(a):F0} W"
+        : T($"Gasta {Motor.Gasta(a):F0} W", $"Uses {Motor.Gasta(a):F0} W")) + (red ? (Comun.Idioma.Chino
         ? $"   ·   电网供电 {q.Da:F0} W，用电 {q.Pide:F0} W"
         : T($"   ·   la red da {q.Da:F0} W y se usan {q.Pide:F0} W", $"   ·   the network gives {q.Da:F0} W, {q.Pide:F0} W used"))
         : a.Red == 0 ? T("   ·   no está conectada a ninguna red", "   ·   not connected to any network")
         : ""), Texto, a.Red == 0 || red && q.Falta ? Falta : Tenue);
-        float x = r.xMax - 6 - 5 * 36;
-        Di(new Rect(x - 250, r.y, 242, r.height), T("Grupo para mandarla aparte", "Group to control it apart"), Derecha, Tenue);
-        for (int k = 0; k < 5; k++)
-            if (Boton(new Rect(x + k * 36, r.y + 7, 32, 28), k == 0 ? "–" : ((char)('A' + k - 1)).ToString(), true, a.Grupo == k))
-            {
-                byte g = (byte)k;
-                Inge.Pedir(Pide.Grupo, a, w => w.Write(g), null);
-            }
+        Di(new Rect(r.xMax - 400, r.y, 86, r.height), T("Grupo", "Group", "分组"), Derecha, Tenue);
+        Grupos(new Rect(r.xMax - 304, r.y + 6, 296, 30), a);
     }
 }

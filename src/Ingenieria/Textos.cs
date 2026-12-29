@@ -21,7 +21,7 @@ internal static class Textos
     internal static string Unidad(Var v) =>
         v switch { Var.Bateria or Var.Viento or Var.Deposito => "%", Var.Hora => ":00", Var.Temperatura => "°C", Var.Genera or Var.Gasta => " W", _ => "" };
     internal static (int Paso, int Min, int Max) Pasos(Var v) =>
-        v switch { Var.Hora => (1, 0, 23), Var.Temperatura => (1, -30, 45), Var.Genera or Var.Gasta => (10, 0, 5000), Var.Cosas => (5, 0, 600), _ => (5, 0, 100) };
+        v switch { Var.Hora => (1, 0, 23), Var.Temperatura => (1, -30, 45), Var.Genera or Var.Gasta => (10, 0, 5000), Var.Cosas => (5, 0, 2700), _ => (5, 0, 100) };
 
     /// <summary>Lo que se lee en el cuaderno, debajo del dibujo.</summary>
     internal static string Corto(Tipo t) => t switch
@@ -32,7 +32,7 @@ internal static class Textos
         Tipo.Eolico => (Comun.Idioma.Chino
             ? $"利用风力免费发电，最高 {Motor.Eol:F0} W。"
             : T($"Corriente gratis con viento, hasta {Motor.Eol:F0} W.", $"Free power from the wind, up to {Motor.Eol:F0} W.")),
-        Tipo.Bateria => T("|Guarda la corriente que sobra para cuando falte.", "|Stores spare power for when it runs short."),
+        Tipo.Bateria => T("|Guarda la corriente que sobra para después.", "|Stores spare power for when it runs short."),
         Tipo.Transformador => T("Tus generadores y molinos rinden 15 % más.", "Your generators and turbines give 15% more."),
         Tipo.Fusibles => T("Si falta corriente, apaga lo menos importante.", "When power is short, cuts what matters least."),
         Tipo.Interruptor => T("Prende o apaga un grupo de aparatos a la vez.", "Turns a group of devices on or off at once."),
@@ -53,6 +53,21 @@ internal static class Textos
         Tipo.Ensambladora => T("|Fabrica flechas, cuerda, cinta, placas y más.", "|Makes arrows, rope, tape, circuits and more."),
         Tipo.Bobina => T("Lanza rayos a los enemigos a menos de 7 m.", "Defends your base: zaps enemies within 7 m."),
         Tipo.Taladro => T("Saca piedra sin parar, o mineral si hay veta.", "Digs up stone nonstop, or ore on a vein."),
+        Tipo.Poste => T("Lleva la corriente por el aire hasta 14 m.", "Carries power overhead, up to 14 m."),
+        Tipo.PosteDoble => T("Tres pares de líneas, como en la calle. 20 m.", "Three pairs of lines, street style. 20 m."),
+        Tipo.PosteBajo => T("Poste delgado que cabe bajo techo. Llega a 9 m.", "Thin pole that fits indoors. Reaches 9 m."),
+        Tipo.PosteBajoDoble => T("Dos líneas y cabe bajo techo. Llega a 14 m.", "Two lines, fits indoors. Reaches 14 m."),
+        Tipo.Farol => T("Luz de calle. Se prende sola de noche.", "Street light. Turns on by itself at night."),
+        Tipo.FarolBajo => T("Luz suave que cabe en cualquier rincón.", "Soft light that fits in any corner."),
+        Tipo.CurvaD => T("Dobla la línea de cintas hacia la derecha.", "Turns your belt line to the right."),
+        Tipo.CurvaI => T("Dobla la línea de cintas hacia la izquierda.", "Turns your belt line to the left."),
+        Tipo.Clasificador => T("Lo que elijas sigue derecho; lo demás, al lado.", "Your pick goes straight, the rest to the sides."),
+        Tipo.Estante or Tipo.Repisa or Tipo.Bodega => (Comun.Idioma.Chino
+            ? $"可存放 {Motor.Tope(t)} 件物品：原木、石头等。"
+            : T($"Guarda {Motor.Tope(t)} cosas: troncos, rocas y más.", $"Holds {Motor.Tope(t)} items: logs, rocks and more.")),
+        Tipo.Palanca => T("Súbela o bájala: abre o corta lo de su color.", "Up or down: opens or cuts its own colour.", "推上或拉下：开启或切断同色设备。"),
+        Tipo.Boton => T("Púlsalo y da paso unos segundos a su color.", "Press it to run its colour for a few seconds.", "按下后，同色设备运行几秒钟。"),
+        Tipo.Compuerta => T("Sube y baja sobre la cinta para dejar pasar.", "Slides up and down to let belt items through.", "在传送带上升降，控制物品通过。"),
         _ => ""
     };
 
@@ -77,7 +92,7 @@ internal static class Textos
         Tipo.Sirena => T("Suena cuando el controlador lo ordena.", "Sounds when the controller says so."),
         Tipo.Camara => T("Se ve desde la computadora de la misma red.", "Watched from a computer on the same network."),
         Tipo.Puerta => T("Se abre sola cuando se acerca un jugador; a los enemigos no. Sin corriente se abre a mano.", "Opens by itself when a player comes near, never for enemies. Without power it opens by hand."),
-        Tipo.Cinta => T("Lleva cosas de lo que tenga atrás a lo que tenga adelante. Puede llevar solo una clase.", "Carries things from what is behind it to what is ahead. It can carry just one kind."),
+        Tipo.Cinta => T("Lleva cosas de lo que tenga atrás a lo que tenga adelante. También saca y mete en los soportes de troncos, piedras y palos del juego.", "Carries things from what is behind it to what is ahead. It also takes from and fills the game's own log, stone and stick holders."),
         Tipo.Almacen => (Comun.Idioma.Chino
             ? $"最多存放 {Motor.CabeAlmacen} 件物品。传送带可以取出和放入。"
             : T($"Guarda hasta {Motor.CabeAlmacen} objetos. Las cintas sacan y meten.", $"Holds up to {Motor.CabeAlmacen} items. Belts take from it and fill it.")),
@@ -87,6 +102,18 @@ internal static class Textos
         Tipo.Ensambladora => T("Arma lo que se le elija si tiene los materiales.", "Builds whatever you pick when it has the materials."),
         Tipo.Bobina => T("Descarga a los enemigos a 7 metros.", "Shocks enemies within 7 metres."),
         Tipo.Taladro => T("Saca piedra del suelo sin parar. Sobre una veta saca su mineral.", "Pulls stone out of the ground nonstop. On a vein it brings up its ore."),
+        Tipo.Poste or Tipo.PosteDoble or Tipo.PosteBajo or Tipo.PosteBajoDoble => (Comun.Idioma.Chino
+            ? $"自动连接 {Motor.Alcance(t):F0} 米内的其他电线杆和 {Motor.AlPoste:F0} 米内的设备。不耗电。"
+            : T($"Se une solo a otros postes hasta {Motor.Alcance(t):F0} metros y a los aparatos hasta {Motor.AlPoste:F0}. Entre dos distintos vale el que menos llega. No gasta corriente.", $"Links by itself to other poles up to {Motor.Alcance(t):F0} metres away and to devices within {Motor.AlPoste:F0}. Between two different ones, the shorter reach counts. Uses no power.")),
+        Tipo.Farol or Tipo.FarolBajo => T("Luz para el patio y los caminos, con el tono que elijas. De día no gasta. Solo alumbran de verdad las más cercanas, para cuidar los FPS.", "Light for yards and paths, in the tone you pick. It uses nothing by day. Only the closest ones cast real light, to protect your FPS."),
+        Tipo.CurvaD or Tipo.CurvaI => T("Une dos cintas en esquina. Al ponerla cerca del final de otra, encaja sola.", "Joins two belts at a corner. Place it near the end of another belt and it snaps on."),
+        Tipo.Clasificador => T("Elige una cosa: esa sigue derecho y lo demás sale por los lados. Sin elegir nada, reparte por turnos entre las tres salidas.", "Pick one item: it goes straight and the rest leaves by the sides. With nothing picked, it splits evenly between the three exits."),
+        Tipo.Estante or Tipo.Repisa or Tipo.Bodega => (Comun.Idioma.Chino
+            ? $"最多存放 {Motor.Tope(t)} 件物品，可以看到里面的东西。传送带可以取出和放入，也可以设为只接受一种物品。"
+            : T($"Guarda hasta {Motor.Tope(t)} objetos y se ve lo que hay. Las cintas sacan y meten, y puedes hacer que reciba una sola cosa.", $"Holds up to {Motor.Tope(t)} items and shows what is inside. Belts take from it and fill it, and you can make it accept just one item.")),
+        Tipo.Palanca => T("Maneja con la mano todo lo de su color: compuertas, cintas, máquinas o luces. Abajo corta siempre. Arriba da paso, y un almacén lleno todavía puede parar la línea.", "Runs everything of its colour by hand: gates, belts, machines or lights. Down always cuts. Up lets through, and a full storage can still stop the line.", "手动控制所有同色设备：闸门、传送带、机器或灯。向下始终切断；向上放行，但装满的存储仍可停止生产线。"),
+        Tipo.Boton => T("Al pulsarlo da paso unos segundos a todo lo de su color y después corta solo. Las lucecitas muestran cuánto falta.", "Press it to run everything of its colour for a few seconds, then it cuts by itself. The small lights show the time left.", "按下后所有同色设备运行几秒，然后自动切断。小灯显示剩余时间。"),
+        Tipo.Compuerta => T("Un pedazo de cinta con una lámina que sube y baja. Cerrada, las cosas esperan de este lado. La maneja la palanca o el botón de su color, o tu mano si no hay ninguno. También puedes elegir qué cosa deja pasar.", "A piece of belt with a plate that slides up and down. When closed, items wait on this side. The lever or button of its colour runs it, or your hand if there is none. You can also pick which item it lets through.", "带升降闸板的一段传送带。关闭时物品在此侧等待。由同色拉杆或按钮控制，没有则可手动操作。还可以选择放行哪种物品。"),
         _ => ""
     };
 }

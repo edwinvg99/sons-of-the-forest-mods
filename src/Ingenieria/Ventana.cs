@@ -51,6 +51,7 @@ internal static partial class Ventana
             return;
         A = a;
         Hoja = _pag = _pag2 = _pagR = 0;
+        _eligiendo = false;
         _ve = -1;
         _deQuien = 0;
         _bien = null;
@@ -143,9 +144,9 @@ internal static partial class Ventana
 
     // ---------- cuál se está mirando ----------
     private static bool Toca(Tipo t) =>
-        t is Tipo.Interruptor;
+        t is Tipo.Interruptor or Tipo.Palanca or Tipo.Boton or Tipo.Compuerta;
     private static float Alto(Tipo t) =>
-    t switch { Tipo.Cinta => .7f, Tipo.Generador or Tipo.Bateria or Tipo.Almacen => .55f, Tipo.Interruptor or Tipo.Fusibles or Tipo.Puerta => 1.25f, _ => 1f };
+    t switch { Tipo.Cinta or Tipo.CurvaD or Tipo.CurvaI or Tipo.Clasificador => .7f, Tipo.Palanca or Tipo.Boton => .85f, Tipo.Generador or Tipo.Bateria or Tipo.Almacen or Tipo.FarolBajo => .55f, Tipo.Interruptor or Tipo.Fusibles or Tipo.Puerta => 1.25f, _ => 1f };
     private static readonly List<Puesta> _junto = new();
     private static float _proxJunto;
 
@@ -211,7 +212,19 @@ internal static partial class Ventana
                     if (o == null || o.A == null)
                         continue;
                     var d = o.transform.position - cp;
-                    if (d.x * d.x + d.z * d.z > 9f || Mathf.Abs(d.y + 1) > 3f)
+                    if (Mathf.Abs(d.y + 1) > 3f)
+                        continue;
+                    float da = Apunta(o, cp, cf);
+                    if (da >= 0)
+                    {
+                        if (da - 10 < m)
+                        {
+                            m = da - 10;
+                            _mira = o;
+                        }
+                        continue;
+                    }
+                    if (d.x * d.x + d.z * d.z > 9f)
                         continue;
                     float an = Vector3.Angle(cf, d + Vector3.up * Alto(o.Tipo));
                     if (o.Tipo is Tipo.Reflector or Tipo.Sensor or Tipo.Sirena or Tipo.Camara or Tipo.Eolico)
@@ -269,6 +282,18 @@ internal static partial class Ventana
             _pan.SetActive(hace);
     }
 
+    /// <summary>Lo que hace la tecla sobre lo que se maneja con la mano.</summary>
+    private static string Verbo(Aparato a) =>
+        a.Tipo switch
+{
+    Tipo.Palanca => a.Prende
+        ? T("Bajar la palanca", "Pull the lever down", "拉下拉杆")
+        : T("Subir la palanca", "Push the lever up", "推起拉杆"),
+    Tipo.Boton => T("Pulsar", "Press", "按下"),
+    Tipo.Compuerta => a.Prende ? T("Cerrar", "Close") : T("Abrir", "Open"),
+    _ => a.Prende ? T("Apagar", "Turn off") : T("Prender", "Turn on")
+};
+
     internal static void Alternar(Aparato a)
     {
         bool v = !a.Prende;
@@ -319,15 +344,23 @@ internal static partial class Ventana
         ? $"已切断：{string.Join("、", Motor.Cortes.Take(a.Corte).Select(Textos.De))}"
         : T($"Cortó: {string.Join(", ", Motor.Cortes.Take(a.Corte).Select(Textos.De))}", $"Cut: {string.Join(", ", Motor.Cortes.Take(a.Corte).Select(Textos.De))}")),
     Tipo.Transformador => a.Red == 0 ? T("Sin conectar", "Not connected") : T("Conectado", "Connected"),
-    Tipo.Almacen => Inge.Mando
+    Tipo.Almacen or Tipo.Bodega or Tipo.Estante or Tipo.Repisa => Inge.Mando
         ? (Comun.Idioma.Chino
-        ? $"{Motor.Suma(a.Entra)} / {Motor.CabeAlmacen}"
-        : T($"{Motor.Suma(a.Entra)} de {Motor.CabeAlmacen}", $"{Motor.Suma(a.Entra)} of {Motor.CabeAlmacen}"))
+        ? $"{Motor.Suma(a.Entra)} / {Motor.Tope(a.Tipo)}"
+        : T($"{Motor.Suma(a.Entra)} de {Motor.Tope(a.Tipo)}", $"{Motor.Suma(a.Entra)} of {Motor.Tope(a.Tipo)}"))
         : T("Abrir", "Open"),
+    >= Tipo.Poste and <= Tipo.PosteBajoDoble => a.Red == 0 ? T("Sin conectar", "Not connected") : T("Conectado", "Connected"),
+    Tipo.Farol or Tipo.FarolBajo when a.Activo && a.Corriente && (a.Elige & 1) == 0 && !Planta.Oscuro => T("Se prende de noche", "Turns on at night"),
     Tipo.Sensor when a.Corriente => a.Enemigo ? T("¡Enemigo cerca!", "Enemy near!")
         : a.Jugador ? T("Jugador cerca", "Player near")
         : T("Vigilando", "Watching"),
-    _ => a.EsMaquina || a.Tipo == Tipo.Cinta ? Textos.De(a.Como)
+    Tipo.Palanca => (a.Prende
+        ? T("Arriba: deja pasar", "Up: lets through", "向上：放行")
+        : T("Abajo: corta", "Down: cuts", "向下：切断")) + " · " + Tono_(a.A - Dest.GrupoA + 1),
+    Tipo.Boton => (a.Prende ? T("Dando paso", "Active", "已触发") : T("En espera", "Waiting", "等待中")) + " · " + Tono_(a.A - Dest.GrupoA + 1),
+    Tipo.Compuerta when a.Corriente => a.Activo ? T("Abierta", "Open", "已打开") : T("Cerrada", "Closed", "已关闭"),
+    _ => a.EsMaquina && a.Termino && a.Como == Marcha.Listo ? T("Pedidos terminados", "Orders done", "订单已完成")
+        : a.EsMaquina || a.EsCinta ? Textos.De(a.Como)
         : !a.Activo ? T("Apagado", "Off")
         : a.Corriente ? T("Funcionando", "Running")
         : T("Sin corriente", "No power")
@@ -335,6 +368,7 @@ internal static partial class Ventana
 
     internal static void Dibujar()
     {
+        if (AppDomain.CurrentDomain.GetData("edwingg.foto") is true) return;
         if (LocalPlayer.Transform == null) return;
         Estilos();
         Escala(out float an, out float al);
@@ -353,21 +387,7 @@ internal static partial class Ventana
             || _mira.A == null
             || LocalPlayer.IsInInventory)
                 return;
-            var a = _mira.A;
-            string s = Como(a), q = Toca(a.Tipo) ? T("mantener: elegir qué corta", "hold: choose what it cuts")
-            : !a.SeApaga ? ""
-            : a.Manda >= 0 ? T("lo manda la red", "run by the network")
-            : a.Prende ? T("mantener: apagar", "hold: turn off")
-            : T("mantener: prender", "hold: turn on");
-            float w = Mathf.Max(230, Mathf.Max(Texto.CalcSize(new GUIContent(s)).x, Menor.CalcSize(new GUIContent(q)).x) + 66), h = q == "" ? 48 : 64, x = an / 2 - w / 2, y = al * .66f;
-            Caja(new Rect(x, y, w, h), new Color(.035f, .042f, .078f, .76f));
-            Caja(new Rect(x, y, 3, h), De(a));
-            Caja(new Rect(x + 13, y + 11, 26, 26), new Color(.90f, .88f, .82f));
-            Di(new Rect(x + 13, y + 11, 26, 26), Comun.Manual.Tecla(Config.Tecla.Value), Centro, new Color(.1f, .1f, .1f));
-            Di(new Rect(x + 50, y + 5, w - 56, 20), Obra.Nombre(a.Tipo), Texto, Color.white);
-            Di(new Rect(x + 50, y + 25, w - 56, 18), s, Menor, De(a));
-            if (q != "")
-                Di(new Rect(x + 50, y + 43, w - 56, 16), q, Menor, Tenue);
+            Letrero(_mira, an, al);
         }
         catch (Exception ex)
         {
@@ -404,13 +424,13 @@ internal static partial class Ventana
             Barra(new Rect(x, y, w, 8), a.Nivel, a.Nivel < .2f ? Lienzo.Rojo : a.Nivel < .5f ? Ambar : Verde);
             y += 20;
         }
-        float g = Motor.Gasta(a.Tipo);
+        float g = Motor.Gasta(a);
         if (g > 0)
         {
             Di(new Rect(x, y, w, 20), (Comun.Idioma.Chino ? $"耗电 {g:F0} W" : T($"Gasta {g:F0} W", $"Uses {g:F0} W")), Texto, Tenue);
             y += 22;
         }
-        if (a.Tipo is not Tipo.Almacen)
+        if (!a.EsAlmacen)
         {
             Di(new Rect(x, y, w, 20), a.Red == 0 ? T("Sin red: ponlo junto a otro aparato o tráele cable.", "No grid: place it next to another device or bring wire.")
             : Inge.M.Redes.TryGetValue(a.Red, out var red) ? (Comun.Idioma.Chino
@@ -421,7 +441,7 @@ internal static partial class Ventana
         }
         if (a.SeApaga)
         {
-            if (Boton(new Rect(x, y, w, 36), a.Prende ? T("Apagar", "Turn off") : T("Prender", "Turn on"), true, a.Prende))
+            if (Boton(new Rect(x, y, w, 36), Verbo(a), true, a.Prende))
                 Alternar(a);
             y += 44;
             if (a.Manda >= 0)
@@ -439,29 +459,54 @@ internal static partial class Ventana
         {
             Di(new Rect(x, y, w, 18), T("Grupo, para mandarlo aparte", "Group, to control it separately"), Menor, Tenue);
             y += 22;
-            for (int i = 0; i < 5; i++)
-                if (Boton(new Rect(x + i * (w + 6) / 5, y, (w + 6) / 5 - 6, 28), i == 0 ? "–" : ((char)('A' + i - 1)).ToString(), true, a.Grupo == i))
-                {
-                    byte k = (byte)i;
-                    Inge.Pedir(Pide.Grupo, a, q => q.Write(k), null);
-                }
-            y += 40;
+            Grupos(new Rect(x, y, w, 30), a);
+            y += 42;
         }
         if (_dice != null && Time.unscaledTime < _diceHasta) Di(new Rect(x, r.yMax - 62, w, 36), _dice, Parrafo, Ambar);
         var z = new Rect(r.x + 304, r.y + 62, W - 324, H - 82);
+        if (a.EsAlmacen)
+        {
+            Pestanas(z.x, z.y, T("Guardado", "Stored", "已存放"), T("Señales", "Signals", "信号") + (a.Reglas.Count > 0 ? $" · {a.Reglas.Count}" : ""));
+            z.y += 42;
+            z.height -= 42;
+            if (Hoja == 1)
+            {
+                Senales(z, a);
+                return;
+            }
+        }
         switch (a.Tipo)
         {
             case Tipo.Almacen:
+            case Tipo.Estante:
+            case Tipo.Repisa:
+            case Tipo.Bodega:
                 Deposito(z, a);
+                break;
+            case Tipo.Farol:
+            case Tipo.FarolBajo:
+                Cuando(z, a);
                 break;
             case Tipo.Generador:
                 Lena(z, a);
                 break;
+            case Tipo.Bateria:
+                Mejoras(new Rect(z.x, z.y, z.width, 190), a);
+                Red_(new Rect(z.x, z.y + 206, z.width, z.height - 206), a);
+                break;
             case Tipo.Cinta:
+            case Tipo.CurvaD:
+            case Tipo.CurvaI:
+            case Tipo.Clasificador:
+            case Tipo.Compuerta:
                 Filtro(z, a);
                 break;
             case Tipo.Interruptor:
                 Destino(z, a);
+                break;
+            case Tipo.Palanca:
+            case Tipo.Boton:
+                Manda_(z, a);
                 break;
             case Tipo.Controlador:
                 Reglas(z, a);
@@ -615,14 +660,42 @@ internal static partial class Ventana
     T("Clic: uno · Shift: diez · clic derecho: todo", "Click: one · Shift: ten · right click: all");
 
     // ---------- lo de cada uno ----------
+    private static bool _eligiendo;
+
     private static void Deposito(Rect z, Aparato a)
     {
+        int tope = Motor.Tope(a.Tipo), hay = Motor.Suma(a.Entra);
+        var b = new Rect(z.x, z.yMax - 34, z.width, 34);
+        z.height -= 44;
+        Caja(b, Tarjeta);
+        Di(new Rect(b.x + 12, b.y, 120, 34), T("Solo recibe:", "Only accepts:"), Texto, Tenue);
+        if (a.Elige != 0)
+            Icono(new Rect(b.x + 130, b.y + 3, 28, 28), Icon(a.Elige), Color.white);
+        Di(new Rect(b.x + (a.Elige != 0 ? 166 : 130), b.y, 260, 34), a.Elige == 0 ? T("cualquier cosa", "anything") : Modelos.Nombre(a.Elige), Texto, Oro);
+        if (a.Elige != 0
+            && Boton(new Rect(b.xMax - 320, b.y + 4, 150, 26), T("Cualquier cosa", "Anything"), true))
+            Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)0), null);
+        if (Boton(new Rect(b.xMax - 160, b.y + 4, 150, 26), _eligiendo ? T("Volver", "Back") : T("Elegir una cosa", "Pick one item"), true, _eligiendo))
+        {
+            _eligiendo = !_eligiendo;
+            _pag = 0;
+            return;
+        }
+        if (_eligiendo)
+        {
+            Lista(z, T("Qué debe recibir. Lo que ya está adentro se queda.", "What it should accept. What is already inside stays."), Conocidos().Select(i => (i, Tengo(i))).ToList(), ref _pag, 4, (id, _) =>
+            {
+                Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)id), null);
+                _eligiendo = false;
+                _pag = 0;
+            });
+            return;
+        }
         float w = (z.width - 20) / 2;
-        int hay = Motor.Suma(a.Entra);
         Lista(new Rect(z.x, z.y, w, z.height - 28), (Comun.Idioma.Chino
-        ? $"已存放 · {hay} / {Motor.CabeAlmacen}"
-        : T($"Guardado · {hay} de {Motor.CabeAlmacen}", $"Stored · {hay} of {Motor.CabeAlmacen}")), De(a.Entra), ref _pag, 2, (id, n) => Sacar(a, false, id, n), null, T("Vacío. Toca algo de tu mochila para guardarlo.", "Empty. Click something from your backpack to store it."));
-        Lista(new Rect(z.x + w + 20, z.y, w, z.height - 28), T("Tu mochila", "Your backpack"), _llevo, ref _pag2, 2, (id, n) => Meter(a, id, n), null, T("No llevas nada que se pueda guardar.", "You carry nothing that can be stored."));
+        ? $"已存放 · {hay} / {tope}"
+        : T($"Guardado · {hay} de {tope}", $"Stored · {hay} of {tope}")), De(a.Entra), ref _pag, 2, (id, n) => Sacar(a, false, id, n), null, T("Vacío. Toca algo de tu mochila para guardarlo.", "Empty. Click something from your backpack to store it."));
+        Lista(new Rect(z.x + w + 20, z.y, w, z.height - 28), T("Tu mochila", "Your backpack"), _llevo, ref _pag2, 2, (id, n) => Meter(a, id, n), a.Elige == 0 ? null : id => id == a.Elige, T("No llevas nada que se pueda guardar.", "You carry nothing that can be stored."));
         Di(new Rect(z.x, z.yMax - 22, w, 22), Ayuda, Menor, Tenue);
         if (Boton(new Rect(z.x + w + 20, z.yMax - 24, 210, 24), T("Guardar lo que ya hay", "Store matching items"), _llevo.Any(x => a.Entra.ContainsKey(x.Id))))
             foreach (var (id, n) in _llevo.ToList()) if (a.Entra.ContainsKey(id))
@@ -630,6 +703,25 @@ internal static partial class Ventana
                 _espera = 0;
                 Meter(a, id, n);
             }
+    }
+
+    private static void Cuando(Rect z, Aparato a)
+    {
+        Di(new Rect(z.x, z.y, z.width, 22), T("Cuándo alumbra", "When it is lit"), Texto, Oro);
+        for (int i = 0; i < 2; i++)
+        {
+            ushort k = (ushort)(a.Elige & ~1 | i);
+            if (Boton(new Rect(z.x + i * 212, z.y + 34, 200, 36), i == 0 ? T("Solo de noche", "Only at night") : T("Siempre", "Always"), true, (a.Elige & 1) == i))
+                Inge.Pedir(Pide.Elige, a, w => w.Write(k), null);
+        }
+        Di(new Rect(z.x, z.y + 84, z.width, 22), T("Tono de la luz", "Light tone"), Texto, Oro);
+        for (int i = 0; i < Puesta.Tonos.Length; i++)
+        {
+            ushort k = (ushort)(a.Elige & 1 | i << 1);
+            if (Boton(new Rect(z.x + i % 3 * 142, z.y + 116 + i / 3 * 42, 134, 34), i switch { 0 => T("Cálida", "Warm"), 1 => T("Blanca", "White"), 2 => T("Fría", "Cool"), 3 => T("Azul", "Blue"), 4 => T("Violeta", "Violet"), _ => T("Verde", "Green") }, true, a.Elige >> 1 == i))
+                Inge.Pedir(Pide.Elige, a, w => w.Write(k), null);
+        }
+        Red_(new Rect(z.x, z.y + 214, z.width, z.height - 214), a);
     }
 
     private static readonly int[] _fija = { 392, 395, 78, 414 };
@@ -658,8 +750,12 @@ internal static partial class Ventana
 
     private static void Filtro(Rect z, Aparato a)
     {
-        Di(new Rect(z.x, z.y, z.width, 22), T("Qué lleva", "What it carries"), Texto, Oro);
-        if (Boton(new Rect(z.x, z.y + 30, 300, 34), T("Lo que sirva donde llega", "Whatever fits where it ends"), true, a.Elige == 0))
+        Di(new Rect(z.x, z.y, z.width, 22), a.Tipo == Tipo.Clasificador
+            ? T("Qué sigue derecho", "What goes straight")
+            : T("Qué lleva", "What it carries"), Texto, Oro);
+        if (Boton(new Rect(z.x, z.y + 30, 300, 34), a.Tipo == Tipo.Clasificador
+        ? T("Repartir todo por turnos", "Split everything evenly")
+        : T("Lo que sirva donde llega", "Whatever fits where it ends"), true, a.Elige == 0))
             Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)0), null);
         if (a.Elige != 0)
         {
@@ -669,8 +765,12 @@ internal static partial class Ventana
             : T($"Solo {Modelos.Nombre(a.Elige)}", $"Only {Modelos.Nombre(a.Elige)}")), Texto, Oro);
         }
         var l = Conocidos();
-        Lista(new Rect(z.x, z.y + 84, z.width, z.height - 150), T("O solo una clase de cosa", "Or just one kind of item"), l.Select(i => (i, Tengo(i))).ToList(), ref _pag, 4, (id, _) => Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)id), null));
-        Di(new Rect(z.x, z.yMax - 52, z.width, 52), T("Toma de lo que tenga pegado atrás (almacén, máquina o cinta) y deja en lo que tenga adelante. Las flechas amarillas dicen hacia dónde va. Puede doblar: apunta el final de una al costado de otra.", "It takes from whatever touches its back end (storage, machine or belt) and drops into whatever is ahead. The yellow arrows show the way. To turn, point the end of one at the side of another."), Parrafo, Tenue);
+        Lista(new Rect(z.x, z.y + 84, z.width, z.height - 150), a.Tipo == Tipo.Clasificador
+        ? T("O una cosa derecho y el resto a los lados", "Or one item straight and the rest to the sides")
+        : T("O solo una clase de cosa", "Or just one kind of item"), l.Select(i => (i, Tengo(i))).ToList(), ref _pag, 4, (id, _) => Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)id), null));
+        Di(new Rect(z.x, z.yMax - 52, z.width, 52), a.Tipo == Tipo.Clasificador
+        ? T("Tiene tres salidas: al frente y a los dos lados. Pega una cinta, una máquina o un almacén en cada una. Si una salida está llena o vacía, usa las otras cuando puede.", "It has three exits: ahead and on both sides. Put a belt, machine or storage on each. If an exit is full or missing, it uses the others when it can.")
+        : T("Toma de lo que tenga pegado atrás (almacén, máquina, cinta o un soporte del juego) y deja en lo que tenga adelante. Las flechas amarillas dicen hacia dónde va. Para doblar, usa una curva.", "It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve."), Parrafo, Tenue);
     }
 
     private static List<int> _con;
@@ -705,11 +805,11 @@ internal static partial class Ventana
     private static void Destino(Rect z, Aparato a)
     {
         Di(new Rect(z.x, z.y, z.width, 22), T("Qué corta cuando está apagado", "What it cuts when it is off"), Texto, Oro);
-        float w = (z.width - 24) / 3;
-        for (int i = 0; i <= (int)Dest.GrupoD; i++)
+        float w = (z.width - 36) / 4;
+        for (int i = 0; i <= (int)Dest.GrupoH; i++)
         {
             var d = (Dest)i;
-            if (Boton(new Rect(z.x + i % 3 * (w + 12), z.y + 34 + i / 3 * 44, w, 36), Mayus(Textos.De(d)), true, a.A == d))
+            if (Boton(new Rect(z.x + i % 4 * (w + 12), z.y + 34 + i / 4 * 44, w, 36), Mayus(Textos.De(d)), true, a.A == d))
                 Inge.Pedir(Pide.Dest, a, q => q.Write((byte)d), null);
         }
         Di(new Rect(z.x, z.y + 270, z.width, 60), T("Vale para todo lo conectado a la misma red de cables, también las lámparas del juego. Prendido, cada cosa queda como estaba.", "Applies to everything on the same wire network, including the game's own lamps. When on, everything goes back to how it was."), Parrafo, Tenue);
@@ -901,11 +1001,11 @@ internal static partial class Ventana
             toco = true;
         }
         y += 34;
-        w = (z.width - 24) / 5;
-        for (int i = 0; i <= (int)Dest.GrupoD; i++)
+        w = (z.width - 36) / 7;
+        for (int i = 0; i <= (int)Dest.GrupoH; i++)
         {
             var d = (Dest)i;
-            if (Boton(new Rect(z.x + i % 5 * (w + 6), y + i / 5 * 32, w, 28), Mayus(Textos.De(d)), true, k.A == d))
+            if (Boton(new Rect(z.x + i % 7 * (w + 6), y + i / 7 * 32, w, 28), Mayus(Textos.De(d)), true, k.A == d))
             {
                 k.A = d;
                 toco = true;
@@ -954,8 +1054,8 @@ internal static partial class Ventana
             : T("Sin corriente no prende.", "It needs power to start."), Parrafo, Ambar);
             return;
         }
-        string[] h = { T("Red", "Grid"), T("Aparatos", "Devices"), T("Cámaras", "Cameras") };
-        for (int i = 0; i < 3; i++)
+        string[] h = { T("Red", "Grid"), T("Aparatos", "Devices"), T("Cámaras", "Cameras"), T("Almacenes", "Storages") };
+        for (int i = 0; i < 4; i++)
             if (Boton(new Rect(z.x + i * 128, z.y, 120, 30), h[i], true, Hoja == i))
             {
                 Hoja = i;
@@ -966,8 +1066,27 @@ internal static partial class Ventana
             Red_(z, a);
         else if (Hoja == 1)
             Lista_(z, a);
-        else
+        else if (Hoja == 2)
             Camara(z, a);
+        else
+            Total(z, a);
+    }
+
+    private static List<(int, int)> _total = new();
+    private static float _proxTotal;
+
+    private static void Total(Rect z, Aparato a)
+    {
+        float t = Time.unscaledTime;
+        if (t > _proxTotal)
+        {
+            _proxTotal = t + 2f;
+            Inge.Pedir(Pide.Todas, a, null, b => _total = De(Motor.LeerTotal(b)).OrderByDescending(x => x.Item2).ToList());
+        }
+        int n = Inge.M.L.Count(x => x.EsAlmacen && Planta.Cerca(x, a)), s = _total.Sum(x => x.Item2);
+        Lista(z, (Comun.Idioma.Chino
+        ? $"{n} 个存储中共有 {s} 件物品"
+        : T($"{s} objetos en {n} almacenes", $"{s} items in {n} storages")), _total, ref _pag, 4, (_, _) => { }, null, T("No hay nada guardado cerca.", "Nothing is stored nearby."));
     }
 
     private static void Dato(Rect r, string que, string v, Color c)

@@ -42,7 +42,7 @@ internal static class Toma
 
     /// <param name="hecho">El aparato ya construido.</param><param name="ver">Donde van sus dibujos.</param>
     /// <param name="en">Dónde queda la toma, en metros desde el centro del piso.</param><param name="poste">Si lleva su propio palito hasta el piso.</param>
-    internal static void Poner(Transform hecho, Transform ver, Vector3 en, bool poste)
+    internal static void Poner(Transform hecho, Transform ver, Vector3 en, bool poste, bool caja = true)
     {
         var h = hecho.Find("WireHookPoint");
         if (h == null)
@@ -57,6 +57,8 @@ internal static class Toma
             c.height = .34f;
             c.direction = 1;
         }
+        if (!caja)
+            return;
         if (_cubo == null)
         {
             _cubo = De(PrimitiveType.Cube);

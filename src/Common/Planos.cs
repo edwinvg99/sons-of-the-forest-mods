@@ -20,14 +20,18 @@ internal static class Planos
     private static string _pre, _titulo;
     private static bool _pagina;
     private static Func<string> _nombreHoja;
+    private static Func<int, string> _tema;
+    private static Func<(string, string)[]> _temas;
     private static readonly List<Texture2D> _fotos = new();
 
     /// <summary>Al entrar a la partida, antes de que se cargue lo construido.</summary>
-    internal static void Entrar(string prefijo, Func<string> hoja, Action hacer)
+    internal static void Entrar(string prefijo, Func<string> hoja, Action hacer, Func<int, string> tema = null, Func<(string, string)[]> temas = null)
     {
         _pre = prefijo;
         _titulo = Libro.Clave(prefijo);
         _nombreHoja = hoja;
+        _tema = tema;
+        _temas = temas;
         if (_molde == null)
         {
             var g = new GameObject(prefijo + "Obras");
@@ -232,9 +236,10 @@ internal static class Planos
     {
         Textos();
         var l = new List<(StructureRecipe, StructureRecipe, Texture2D)>();
-        for (int i = 0; i < Lista.Count; i += 2)
-            l.Add((Lista[i], i + 1 < Lista.Count ? Lista[i + 1] : null, _fotos[i] ?? Modelos.Tex("hoja" + (i / 2 + 1), false)));
-        Libro.Poner(_pre, l, Textos);
+        int van = Lista.Count;
+        for (int i = 0; i < van; i += 2)
+            l.Add((Lista[i], i + 1 < van ? Lista[i + 1] : null, _fotos[i] ?? Modelos.Tex("hoja" + (i / 2 + 1), false)));
+        Libro.Poner(_pre, l, Textos, _tema);
     }
 
     private static void Textos()
@@ -249,6 +254,9 @@ internal static class Planos
                 t.AddEntry(r._localizationId, Idioma.Pasa(r._displayName));
             }
             t.AddEntry(_titulo, _nombreHoja());
+            if (_temas != null)
+                foreach (var (k, n) in _temas()) if (k != "")
+                    t.AddEntry(_titulo + k, n);
         }
     }
 }

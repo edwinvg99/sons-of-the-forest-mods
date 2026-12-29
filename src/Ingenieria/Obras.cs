@@ -17,7 +17,8 @@ internal static class Obra
     internal const int Primero = 21831;
     internal const string Marca = "Ingenieria_";
     private const int Pila = 527, BatCarro = 661, Bombillo = 635, Plata = 502, Hueso = 405;
-    internal static int Id(Tipo t) => Primero + ((int)t - 1) * 2;
+    internal static int Id(Tipo t) =>
+        t == Tipo.Compuerta ? 21829 : Primero + ((int)t - 1) * 2;     // hasta el botón (21899): desde 21901 son los minerales, y dos con el mismo número no aparecen en multijugador
 
     internal static string Nombre(Tipo t) => t switch
     {
@@ -35,13 +36,28 @@ internal static class Obra
         Tipo.Camara => T("Cámara", "Camera"),
         Tipo.Puerta => T("Puerta automática", "Automatic door"),
         Tipo.Cinta => T("Cinta transportadora", "Conveyor belt"),
-        Tipo.Almacen => T("Almacén", "Storage"),
+        Tipo.Almacen => T("Cofre de almacén", "Storage chest"),
         Tipo.Trituradora => T("Trituradora", "Crusher"),
         Tipo.Sierra => T("Aserradero", "Sawmill"),
         Tipo.Horno => T("Horno eléctrico", "Electric furnace"),
         Tipo.Ensambladora => T("Ensambladora", "Assembler"),
         Tipo.Bobina => T("Bobina Tesla", "Tesla coil"),
         Tipo.Taladro => T("Taladro minero", "Mining drill"),
+        Tipo.Poste => T("Poste alto", "Tall wire pole"),
+        Tipo.PosteDoble => T("Poste alto triple", "Tall triple wire pole"),
+        Tipo.PosteBajo => T("Poste bajo", "Low wire pole"),
+        Tipo.PosteBajoDoble => T("Poste bajo doble", "Low double wire pole"),
+        Tipo.Farol => T("Farol alto", "Street lamp"),
+        Tipo.FarolBajo => T("Farol bajo", "Garden lamp"),
+        Tipo.CurvaD => T("Curva a la derecha", "Right curve belt"),
+        Tipo.CurvaI => T("Curva a la izquierda", "Left curve belt"),
+        Tipo.Clasificador => T("Clasificador", "Sorter"),
+        Tipo.Estante => T("Estantería pequeña", "Small storage rack"),
+        Tipo.Repisa => T("Estantería mediana", "Medium storage rack"),
+        Tipo.Bodega => T("Estantería grande", "Large storage rack"),
+        Tipo.Palanca => T("Palanca de color", "Coloured lever", "彩色拉杆"),
+        Tipo.Boton => T("Botón de color", "Coloured button", "彩色按钮"),
+        Tipo.Compuerta => T("Compuerta", "Belt gate", "传送带闸门"),
         _ => "?"
     };
 
@@ -49,7 +65,7 @@ internal static class Obra
     {
         try
         {
-            Planos.Entrar("Ingenieria", () => T("Ingeniería", "Engineering"), Hacer);
+            Planos.Entrar("Ingenieria", () => T("Energía", "Power"), Hacer, Tema, () => Temas);
         }
         catch (Exception ex)
         {
@@ -58,24 +74,44 @@ internal static class Obra
     }
 
     // ---------- materiales y piezas ----------
+    private static Material Metal(float r, float g, float b, float liso = .42f, float m = .12f) =>
+        Tela("t_metal", new Color(r, g, b), liso, m);
+    private static Material Cemento =>
+    Tela("t_piedra", new Color(.35f, .335f, .32f), .12f);
+
+    internal static Material Pintura(int g)
+    {
+        var c = Ventana.Letra(g);
+        return Metal(c.r * .62f, c.g * .62f, c.b * .62f, .48f, .05f);
+    }
+
     internal static Material Acero =>
-        Liso(new Color(.42f, .44f, .45f), .5f, .12f);
+    Metal(.40f, .42f, .43f);
     internal static Material Oscuro =>
-    Liso(new Color(.12f, .125f, .13f), .45f, .1f);
+    Metal(.13f, .135f, .14f, .38f);
     internal static Material Cobre =>
-    Liso(new Color(.66f, .34f, .17f), .55f, .15f);
+    Metal(.66f, .34f, .17f, .55f, .15f);
     internal static Material Rojo =>
-    Liso(new Color(.62f, .10f, .07f), .4f);
+    Metal(.58f, .11f, .08f, .36f);
     internal static Material Ambar =>
-    Liso(new Color(.85f, .55f, .10f), .4f);
+    Metal(.80f, .53f, .12f, .36f);
     internal static Material Madera =>
-    Liso(new Color(.33f, .22f, .13f), .15f);
+    Tela("t_madera", new Color(.34f, .235f, .145f), .15f);
     internal static Material Goma =>
-    Liso(new Color(.055f, .055f, .06f), .22f);
+    Tela("t_goma", new Color(.082f, .080f, .078f), .26f);
     internal static Material Claro =>
-    Liso(new Color(.78f, .78f, .74f), .35f);
+    Metal(.74f, .74f, .70f, .35f, 0f);
     internal static Material Verde =>
-    Liso(new Color(.16f, .30f, .22f), .4f);
+    Metal(.16f, .30f, .22f, .36f);
+    private static Material Hierro =>
+    Metal(.105f, .098f, .092f, .34f, .1f);
+    private static Material Gris =>
+    Metal(.21f, .22f, .225f, .36f, .1f);
+
+    private static GameObject Pieza(Transform p, string n, Mesh m, Material mat, Vector3 q, Quaternion r, Vector3 e) =>
+        Modelos.Pieza(p, n, mat.name.StartsWith("~") && (m == Cubo || m == Tubo)
+        ? Medido(m == Cubo, e, mat == Goma && Mathf.Abs(e.x - .58f) < .01f)
+        : m, mat, q, r, e);
 
     internal static GameObject Vara(Transform p, Material m, Vector3 a, Vector3 b, float g, string n = "Vara")
     {
@@ -102,22 +138,50 @@ internal static class Obra
     private static void Foco(Transform p, Vector3 q, float t = .035f) =>
         Pieza(p, "Foco", Esfera, Brillo(new Color(.10f, .10f, .10f)), q, Quaternion.identity, Vector3.one * t);
 
-    /// <summary>El interruptor propio, encima de la toma del cable: una cajita con palanca y una luz verde o roja.</summary>
-    private static void Llave(Transform v, Vector3 q)
+    /// <summary>Donde entra el cable y, si se puede apagar, su interruptor: una sola cajita del color del aparato. En los postes es apenas una abrazadera.</summary>
+    private static void Conexion(Transform v, Tipo t, Vector3 en, bool aparte, bool llave)
     {
-        q += new Vector3(0, .25f, 0);
-        Bloque(v, Acero, q, new Vector3(.12f, .17f, .08f), null, "LlaveCaja");
-        Bloque(v, Oscuro, q + new Vector3(0, -.015f, .041f), new Vector3(.045f, .10f, .004f), null, "LlaveRanura");
-        Vara(v, Madera, q - new Vector3(0, .16f, .02f), q - new Vector3(0, .07f, .02f), .03f);
-        Grupo(v, "Llave", q + new Vector3(0, -.015f, .035f), g =>
+        if (t is >= Tipo.Poste and <= Tipo.PosteBajoDoble)
         {
-            Vara(g, Acero, Vector3.zero, new Vector3(0, 0, .075f), .016f);
-            Pieza(g, "Pomo", Esfera, Rojo, new Vector3(0, 0, .08f), Quaternion.identity, Vector3.one * .036f);
+            bool alto = t is Tipo.Poste or Tipo.PosteDoble;
+            float d = alto ? .11f : .045f;
+            var m = alto ? Acero : Oscuro;
+            Disco(v, m, new Vector3(0, en.y, 0), d + .016f, .045f);
+            Vara(v, Oscuro, new Vector3(0, en.y, d / 2), en - new Vector3(0, 0, .010f), .034f);
+            Vara(v, Goma, en - new Vector3(0, 0, .010f), en, .024f);
+            return;
+        }
+        float k = aparte ? 1.2f : 1;
+        var c = t is Tipo.Farol or Tipo.FarolBajo ? Hierro : aparte ? Gris : Oscuro;
+        if (aparte)
+            Vara(v, Oscuro, new Vector3(en.x, -.22f, en.z - .012f), new Vector3(en.x, en.y + .06f, en.z - .012f), .028f);
+        float alta = llave ? .135f : .085f;
+        var q = en + new Vector3(0, (.028f + alta / 2) * k, 0);
+        Vara(v, Goma, en, en + new Vector3(0, .030f * k, 0), .026f * k);
+        Bloque(v, c, q, new Vector3(.072f, alta, .044f) * k, null, "LlaveCaja");
+        Bloque(v, c, q + new Vector3(0, 0, .024f * k), new Vector3(.060f, alta - .014f, .006f) * k);
+        if (!llave)
+            return;
+        Bloque(v, Goma, q + new Vector3(0, -.014f * k, .0275f * k), new Vector3(.020f, .050f, .002f) * k, null, "LlaveRanura");
+        Grupo(v, "Llave", q + new Vector3(0, -.014f * k, .024f * k), g =>
+        {
+            Vara(g, Acero, Vector3.zero, new Vector3(0, 0, .034f * k), .010f * k);
+            Pieza(g, "Pomo", Esfera, Acero, new Vector3(0, 0, .036f * k), Quaternion.identity, Vector3.one * .017f * k);
         });
-        Pieza(v, "LlaveLuz", Esfera, Brillo(new Color(.10f, .10f, .10f)), q + new Vector3(0, .062f, .040f), Quaternion.identity, Vector3.one * .026f);
+        Pieza(v, "LlaveLuz", Esfera, Brillo(new Color(.10f, .10f, .10f)), q + new Vector3(0, .040f * k, .026f * k), Quaternion.identity, Vector3.one * .015f * k);
     }
 
-    private static void Uno(Tipo t, Vector3 caja, Action<Transform, Action<int, GameObject>> forma, int cables = 1, Action<Transform> fin = null)
+    /// <summary>El libro, por temas y de a dos por hoja: corriente, postes y luces, cintas, almacenes, máquinas, y control y defensa.</summary>
+    private static readonly Tipo[] _libro = { Tipo.Generador, Tipo.Eolico, Tipo.Bateria, Tipo.Transformador, Tipo.Fusibles, Tipo.Interruptor, Tipo.PosteBajo, Tipo.PosteBajoDoble, Tipo.Poste, Tipo.PosteDoble, Tipo.FarolBajo, Tipo.Farol, Tipo.Cinta, Tipo.CurvaD, Tipo.CurvaI, Tipo.Clasificador, Tipo.Compuerta, Tipo.Palanca, Tipo.Boton, Tipo.Sensor, Tipo.Almacen, Tipo.Estante, Tipo.Repisa, Tipo.Bodega, Tipo.Taladro, Tipo.Trituradora, Tipo.Sierra, Tipo.Horno, Tipo.Ensambladora, Tipo.Controlador, Tipo.Computadora, Tipo.Camara, Tipo.Sirena, Tipo.Reflector, Tipo.Puerta, Tipo.Bobina };
+    private static readonly Dictionary<Tipo, Action> _cola = new();
+    private static string Tema(int hoja) =>
+    hoja switch { < 3 => "", < 5 => "~postes", 5 => "~luces", < 8 => "~cintas", < 10 => "~mandos", < 12 => "~almacen", < 15 => "~maquinas", < 18 => "~control", _ => "~minerales" };
+    private static (string, string)[] Temas =>
+        new[] { ("", T("Energía", "Power")), ("~postes", T("Postes", "Wire poles")), ("~luces", T("Luces", "Lights")), ("~cintas", T("Cintas", "Belts")), ("~mandos", T("Compuertas y mandos", "Gates and levers", "闸门与操作杆")), ("~almacen", T("Almacenes", "Storage")), ("~maquinas", T("Máquinas", "Machines")), ("~control", T("Control y defensa", "Control and defence")), ("~minerales", T("Minerales y metales", "Ores and Metals")) };
+    private static void Uno(Tipo t, Vector3 caja, Action<Transform, Action<int, GameObject>> forma, int cables = 1, Action<Transform> fin = null) =>
+        _cola[t] = () => Uno_(t, caja, forma, fin);
+
+    private static void Uno_(Tipo t, Vector3 caja, Action<Transform, Action<int, GameObject>> forma, Action<Transform> fin)
     {
         try
         {
@@ -137,19 +201,28 @@ internal static class Obra
             Pide(r, nodo, l.Select(x => (x.Key, x.Value.ToArray())).ToArray());
             Medida(nodo, hecho, caja);
             forma(ver, (_, _) => { });
+            if (t == Tipo.Cinta)
+            {
+                foreach (var x in ver.GetComponentsInChildren<Transform>(true))
+                    if (x.name == "Vara" && x.parent == ver)
+                        x.name = "Pata";
+                Fundir(ver, "Pata");
+                foreach (var x in ver.GetComponentsInChildren<Transform>(true))
+                    if (x.name == "Pata")
+                        x.name = "Vara";
+            }
+            else
+                Fundir(ver, "Cabeza", "Hoja0", "Hoja1", "Foco0", "Foco1", "street_lamp_01", "farol_bajo", "Bombilla");
             fin?.Invoke(ver);
             foreach (var x in ver.GetComponentsInChildren<Renderer>(true))
                 x.shadowCastingMode = x.bounds.size.magnitude > .45f
                 ? UnityEngine.Rendering.ShadowCastingMode.On
                 : UnityEngine.Rendering.ShadowCastingMode.Off;
-            bool solo = t is Tipo.Eolico or Tipo.Fusibles or Tipo.Interruptor or Tipo.Reflector or Tipo.Sensor or Tipo.Sirena or Tipo.Camara;
-            Toma.Poner(hecho, ver, solo
-            ? new Vector3(0, .72f, t == Tipo.Eolico ? .12f : .09f)
-            : new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0), !solo);
-            if (new Aparato { Tipo = t }.SeApaga && t != Tipo.Interruptor)
-                Llave(ver, solo
-                ? new Vector3(0, .72f, t == Tipo.Eolico ? .12f : .09f)
-                : new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0));
+            bool solo = t is Tipo.Palanca or Tipo.Boton or Tipo.Eolico or Tipo.Fusibles or Tipo.Interruptor or Tipo.Reflector or Tipo.Sensor or Tipo.Sirena or Tipo.Camara or Tipo.Farol or Tipo.FarolBajo or >= Tipo.Poste and <= Tipo.PosteBajoDoble;
+            Cajas[t] = caja;
+            var en = t switch { Tipo.Eolico => new Vector3(0, .72f, .12f), Tipo.Poste or Tipo.PosteDoble or Tipo.PosteBajo or Tipo.PosteBajoDoble => new Vector3(0, 1.15f, t is Tipo.Poste or Tipo.PosteDoble ? .085f : .050f), Tipo.Farol => new Vector3(0, .84f, .085f), Tipo.FarolBajo => new Vector3(0, .34f, .095f), Tipo.CurvaD => new Vector3(-.14f, .46f, .14f), Tipo.CurvaI => new Vector3(.14f, .46f, .14f), Tipo.Clasificador => new Vector3(.52f, .46f, -.52f), Tipo.Palanca or Tipo.Boton => new Vector3(0, .16f, .118f), _ when solo => new Vector3(0, .72f, .068f), _ => new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0) };
+            Toma.Poner(hecho, ver, en, !solo, false);
+            Conexion(ver, t, en, !solo, new Aparato { Tipo = t }.SeApaga && t is not (Tipo.Interruptor or Tipo.Palanca or Tipo.Boton));
             hecho.gameObject.AddComponent<Puesta>();
             Agregar(r, () => Textos.Corto(t));
         }
@@ -169,9 +242,249 @@ internal static class Obra
             mas(Palo, Vara(p, Madera, new Vector3(i == 0 ? .36f : -.36f, 0, -.12f), new Vector3(0, .62f, 0), .05f));
     }
 
+    /// <summary>Lo que ocupa cada uno en el piso.</summary>
+    internal static readonly Dictionary<Tipo, Vector3> Cajas = new();
+    /// <summary>De dónde salen los cables de cada poste, visto desde él.</summary>
+    internal static Vector3[] Puntas(Tipo t) =>
+        t switch { Tipo.Poste => _p1, Tipo.PosteDoble => _p3, Tipo.Farol => _pf, Tipo.PosteBajo => new[] { new Vector3(0, 2.14f, 0) }, Tipo.PosteBajoDoble => new[] { new Vector3(-.17f, 2.10f, 0), new Vector3(.17f, 2.10f, 0) }, _ => null };
+
+    // los altos llevan brazos a los dos lados, como los de la calle: un par de líneas el sencillo y tres el grande; de arriba abajo, izquierda y derecha
+    private static Vector3[] Pares(params float[] y)
+    {
+        var r = new Vector3[y.Length * 2];
+        for (int i = 0; i < r.Length; i++)
+            r[i] = new Vector3(i % 2 == 0 ? -.72f : .72f, y[i / 2], 0);
+        return r;
+    }
+
+    private static readonly Vector3[] _p1 = Pares(4.24f), _p3 = Pares(5.24f, 4.62f, 4.0f), _pf = { new Vector3(0, 2.40f, -.17f) };
+    private static Mesh _brazo;
+
+    private static Mesh Brazo()
+    {
+        if (_brazo != null)
+            return _brazo;
+        const int l = 8, an = 9;
+        var pe = new List<(float Y, float R)> { (0, 0), (0, .026f) };
+        for (int i = 0; i < an; i++)
+        {
+            float y = .10f + i * .092f;
+            pe.Add((y, .022f));
+            pe.Add((y + .016f, .050f));
+            pe.Add((y + .036f, .050f));
+            pe.Add((y + .052f, .022f));
+        }
+        pe.Add((1, .020f));
+        pe.Add((1, 0));
+        int n = pe.Count;
+        var v = new Vector3[n * l];
+        var t = new List<int>();
+        for (int i = 0; i < n; i++)
+            for (int k = 0; k < l; k++)
+            {
+                float w = k * Mathf.PI * 2 / l;
+                v[i * l + k] = new Vector3(Mathf.Cos(w) * pe[i].R, pe[i].Y, Mathf.Sin(w) * pe[i].R);
+                if (i == n - 1)
+                    continue;
+                int a = i * l + k, b = i * l + (k + 1) % l;
+                t.AddRange(new[] { a, a + l, b, b, a + l, b + l });
+            }
+        _brazo = new Mesh { name = "IngenieriaBrazo", hideFlags = HideFlags.DontUnloadUnusedAsset };
+        _brazo.vertices = v;
+        _brazo.uv = new Vector2[v.Length];
+        _brazo.SetTriangles((Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<int>)t.ToArray(), 0);
+        _brazo.RecalculateNormals();
+        _brazo.RecalculateTangents();
+        _brazo.RecalculateBounds();
+        return _brazo;
+    }
+
+    private static void Aislador(Transform p, Vector3 punta, float e = 1)
+    {
+        Vara(p, Acero, punta - new Vector3(0, .17f * e, 0), punta, .018f * e);
+        for (int k = 0; k < 3; k++)
+            Disco(p, Claro, punta - new Vector3(0, (.10f - k * .035f) * e, 0), (.085f - k * .014f) * e, .024f * e);
+        Pieza(p, "Punta", Esfera, Cobre, punta, Quaternion.identity, Vector3.one * .034f * e);
+    }
+
+    private static void Palos(Tipo t, bool alto, bool doble)
+    {
+        var u = Puntas(t);
+        float y = !alto ? 2.0f : doble ? 5.42f : 4.42f, g = alto ? .11f : .045f;
+        Uno(t, new Vector3(.24f, y, .24f), (p, m) =>
+        {
+            if (alto)
+            {
+                m(Palo, Vara(p, Madera, new Vector3(0, -.3f, 0), new Vector3(0, y / 2, 0), g));
+                m(Palo, Vara(p, Madera, new Vector3(0, y / 2, 0), new Vector3(0, y, 0), g * .9f));
+                if (doble)
+                    m(Palo, Grupo(p, "Abrazaderas", Vector3.zero, h =>
+                    {
+                        for (int i = 0; i < u.Length; i += 2)
+                            Disco(h, Acero, new Vector3(0, u[i].y - .12f, 0), .125f, .07f);
+                    }));
+                m(Cinta, Grupo(p, "Brazos", Vector3.zero, h =>
+                {
+                    foreach (var x in u)
+                    {
+                        var de = new Vector3(Mathf.Sign(x.x) * .04f, x.y - .12f, 0);
+                        var q = x - de;
+                        Pieza(h, "Brazo", Brazo(), Oscuro, de, Quaternion.FromToRotation(Vector3.up, q), new Vector3(1, q.magnitude, 1));
+                    }
+                }));
+                return;
+            }
+            m(Palo, Grupo(p, "Tubo", Vector3.zero, h =>
+            {
+                Vara(h, Oscuro, new Vector3(0, -.2f, 0), new Vector3(0, y, 0), g);
+                Disco(h, Acero, new Vector3(0, .02f, 0), .22f, .04f);
+                Disco(h, Acero, new Vector3(0, .06f, 0), .11f, .05f);
+            }));
+            if (doble)
+            {
+                float a = u[1].x + .07f, h = u[0].y - .19f;
+                m(Palo, Vara(p, Oscuro, new Vector3(-a, h, 0), new Vector3(a, h, 0), .035f));
+            }
+            m(Cinta, Grupo(p, "Aisladores", Vector3.zero, h =>
+            {
+                foreach (var x in u) Aislador(h, x, .8f);
+            }));
+        });
+    }
+
+    /// <summary>El pedazo de cinta que lleva cada máquina por dentro: entra por atrás y sale por el frente, a la misma altura que las demás cintas.</summary>
+    private static GameObject Bancada(Transform p, float de, float a) => Grupo(p, "Bancada", Vector3.zero, g =>
+    {
+        float l = a - de, c = (a + de) / 2;
+        for (int k = -1; k < 2; k += 2)
+            Bloque(g, Verde, new Vector3(k * .315f, .66f, c), new Vector3(.05f, .13f, l));
+        Bloque(g, Goma, new Vector3(0, .685f, c), new Vector3(.58f, .03f, l));
+        int n = Mathf.Max(2, Mathf.RoundToInt(l / .42f));
+        for (int i = 0; i < n; i++)
+            Pieza(g, "Rodillo", Tubo, Acero, new Vector3(0, .64f, de + .08f + i * (l - .16f) / (n - 1)), Acostado, new Vector3(.07f, .28f, .07f));
+    });
+
+    private static void Flechas(Transform v, params float[] z)
+    {
+        for (int i = 0; i < z.Length; i++)
+            Flecha(v, i).transform.localPosition = new Vector3(0, .703f, z[i]);
+    }
+
+    /// <summary>Tiras de caucho colgadas: lo que va en la cinta pasa por entre ellas.</summary>
+    private static void Tiras(Transform p, float ancho, float arriba, float abajo, float z)
+    {
+        int n = Mathf.RoundToInt(ancho / .125f);
+        for (int i = 0; i < n; i++)
+            Bloque(p, Goma, new Vector3((i - (n - 1) / 2f) * ancho / n, (arriba + abajo) / 2, z + (i & 1) * .006f), new Vector3(ancho / n - .012f, arriba - abajo, .010f), Quaternion.Euler(0, 0, (i % 3 - 1) * 1.2f));
+    }
+
+    /// <summary>Una estantería de «n» cuerpos. «alto» estira el mueble; cada repisa lleva dos tablas y, si es la grande, el techo también sirve.</summary>
+    private static void Rack(Tipo t, int n, float alto, bool techo)
+    {
+        float an = n * .93f, y1 = 1.92f * alto;
+        Uno(t, new Vector3(an, y1, .62f), (p, m) =>
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float x = (i - (n - 1) / 2f) * .93f;
+                m(Palo, Poner(p, "worn_metal_rack", new Vector3(x, 0, 0)));
+                p.GetChild(p.childCount - 1).localScale = new Vector3(1, alto, 1);
+                m(Palo, Grupo(p, "Tirantes", Vector3.zero, g =>
+                {
+                    for (int k = -1; k < 2; k += 2)
+                        Vara(g, Acero, new Vector3(x + k * .44f, .12f, -.31f - (k > 0 ? .012f : 0)), new Vector3(x - k * .44f, y1 - .12f, -.31f - (k > 0 ? .012f : 0)), .022f);
+                }));
+            }
+            for (int k = -1; k < 2; k += 2)
+                m(Palo, Vara(p, Madera, new Vector3(-an / 2 + .01f, .05f, k * .22f), new Vector3(an / 2 - .01f, .05f, k * .22f), .07f));
+            for (int i = 0; i < (techo ? 4 : 3); i++)
+            {
+                float y = i == 3 ? y1 + .012f : (.443f + i * .49f) * alto;
+                m(Tabla, Grupo(p, "Tablas", Vector3.zero, g =>
+                {
+                    for (int k = -1; k < 2; k += 2)
+                        Bloque(g, Madera, new Vector3(0, y, k * .14f), new Vector3(an - .08f, .022f, .25f));
+                }));
+            }
+            m(Cinta, Grupo(p, "Rótulo", new Vector3(0, y1 - .06f, .305f), g =>
+            {
+                Bloque(g, Verde, Vector3.zero, new Vector3(.62f, .10f, .012f));
+            }));
+        });
+    }
+
+    /// <summary>La banda de una curva: tramos rectos cortos sobre un cuarto de círculo.</summary>
+    private static void Curva(Tipo t)
+    {
+        float l = t == Tipo.CurvaD ? 1 : -1;
+        const int n = 9;
+        (Vector3, Quaternion) En(float r, float y, int i)
+        {
+            float w = (i + .5f) / n * 90;
+            var c = new Vector3(l * .7f, y, -.7f);
+            return (c + new Vector3(-l * r * Mathf.Cos(w * Mathf.Deg2Rad), 0, r * Mathf.Sin(w * Mathf.Deg2Rad)), Quaternion.Euler(0, l * w, 0));
+        }
+        Uno(t, new Vector3(1.3f, .8f, 1.3f), (p, m) =>
+        {
+            foreach (var q in new[] { new Vector3(-l * .28f, 0, -.60f), new Vector3(l * .28f, 0, -.60f), new Vector3(l * .60f, 0, -.28f), new Vector3(l * .60f, 0, .28f) })
+                m(Palo, Vara(p, Acero, q, q + new Vector3(0, .60f, 0), .05f));
+            Vara(p, Acero, new Vector3(-l * .02f, 0, .02f), new Vector3(-l * .02f, .60f, .02f), .05f);
+            foreach (float r in new[] { .385f, 1.015f })
+                m(Tabla, Grupo(p, "Baranda", Vector3.zero, g =>
+                {
+                    for (int i = 0; i < n; i++)
+                    {
+                        var (q, a) = En(r, .66f, i);
+                        Bloque(g, Verde, q, new Vector3(.05f, .13f, r * Mathf.PI / 2 / n * 1.03f), a);
+                    }
+                }));
+            m(Lona, Grupo(p, "Banda", Vector3.zero, g =>
+            {
+                for (int i = 0; i < n; i++)
+                {
+                    var (q, a) = En(.7f, .685f + i % 2 * .0006f, i);
+                    Bloque(g, Goma, q, new Vector3(.58f, .03f, .98f * Mathf.PI / 2 / n * 1.03f), a);
+                }
+                for (int i = 0; i < 4; i++)
+                {
+                    var (q, a) = En(.7f, .64f, i * 8 / 3);
+                    Pieza(g, "Rodillo", Tubo, Acero, q, a * Acostado, new Vector3(.07f, .28f, .07f));
+                }
+            }));
+        }, 1, v =>
+        {
+            for (int i = 0; i < 3; i++) Flecha(v, i);
+            Foco(v, new Vector3(l * .60f, .66f, .345f), .03f);
+        });
+    }
+
+    private static GameObject Flecha(Transform v, int i) =>
+        Grupo(v, "Marca" + i, new Vector3(0, .703f, 0), g =>
+        {
+            for (int k = -1; k < 2; k += 2)
+                Bloque(g, Ambar, new Vector3(k * .055f, 0, -.02f), new Vector3(.030f, .002f, .15f), Quaternion.Euler(0, -k * 42, 0));
+        });
+
+    internal static GameObject Punta(Transform broca) =>
+        Grupo(broca, "Punta", Vector3.zero, g =>
+        {
+            var d = Liso(new Color(.36f, .78f, 1f), .96f, .25f);
+            float y = -.62f;
+            for (int i = 0; i < 3; i++)
+                Disco(g, d, new Vector3(0, y - i * .07f, 0), .17f - i * .045f, .075f);
+        });
+
+    internal static void Modelos_()
+    {
+        Cargar("Ingenieria", "Ingenieria.bin", "Extra.bin", "Obras.bin", "Minerales.bin");
+        var m = Mat("moon_rock_03");
+        if (m != null)
+            m.SetColor("_BaseColor", new Color(.60f, .58f, .54f));
+    }
+
     private static void Hacer()
     {
-        Cargar("Ingenieria", "Ingenieria.bin");
+        Modelos_();
         Uno(Tipo.Generador, new Vector3(1f, .85f, .75f), (p, m) =>
         {
             m(Palo, Vara(p, Madera, new Vector3(-.5f, .05f, -.24f), new Vector3(.5f, .05f, -.24f), .08f));
@@ -422,10 +735,10 @@ internal static class Obra
         {
             Patas(p, m, .28f, .72f, .60f, Acero, .05f);
             for (int k = -1; k < 2; k += 2)
-                m(Tabla, Bloque(p, Verde, new Vector3(k * .315f, .66f, 0), new Vector3(.05f, .13f, 1.98f)));
+                m(Tabla, Bloque(p, Verde, new Vector3(k * .315f, .66f, 0), new Vector3(.05f, .13f, 2f)));
             m(Lona, Grupo(p, "Banda", Vector3.zero, g =>
             {
-                Bloque(g, Goma, new Vector3(0, .685f, 0), new Vector3(.56f, .03f, 1.94f));
+                Bloque(g, Goma, new Vector3(0, .685f, 0), new Vector3(.58f, .03f, 2f));
                 for (int i = 0; i < 5; i++)
                     Pieza(g, "Rodillo", Tubo, Acero, new Vector3(0, .64f, -.92f + i * .46f), Acostado, new Vector3(.07f, .28f, .07f));
             }));
@@ -439,118 +752,179 @@ internal static class Obra
                 });
             Foco(v, new Vector3(.345f, .66f, .85f), .03f);
         });
-        Uno(Tipo.Almacen, new Vector3(1.2f, 1.1f, .75f), (p, m) =>
+        Uno(Tipo.Almacen, new Vector3(1.2f, 2.02f, .75f), (p, m) =>
         {
             Patas(p, m, .52f, .28f, .12f);
             m(Tabla, Bloque(p, Madera, new Vector3(0, .13f, 0), new Vector3(1.16f, .04f, .70f)));
-            m(Tabla, Poner(p, "metal_tool_chest", new Vector3(0, .15f, 0), null, 1.55f));
+            m(Tabla, Grupo(p, "Cofres", Vector3.zero, g =>
+            {
+                for (int k = 0; k < 2; k++)
+                    Poner(g, "metal_tool_chest", new Vector3(0, .15f + k * .93f, 0), null, 1.55f);
+            }));
         });
-        Uno(Tipo.Trituradora, new Vector3(1.15f, 1.6f, 1f), (p, m) =>
+        Rack(Tipo.Estante, 1, .75f, false);
+        Rack(Tipo.Repisa, 2, 1, false);
+        Rack(Tipo.Bodega, 3, 1.25f, true);
+        // las máquinas van montadas sobre su pedazo de cinta: el material entra por atrás, se trabaja en la mitad y sale por el frente
+        Uno(Tipo.Trituradora, new Vector3(1.16f, 1.75f, 1.2f), (p, m) =>
         {
-            Patas(p, m, .44f, .36f, .70f, Acero, .08f);
-            m(Circuito, Grupo(p, "Cuerpo", new Vector3(0, .82f, 0), g =>
+            Patas(p, m, .28f, .50f, .60f, Acero, .05f);
+            m(Palo, Bancada(p, -.6f, .6f));
+            m(Circuito, Grupo(p, "Cuerpo", Vector3.zero, g =>
             {
                 for (int k = -1; k < 2; k += 2)
                 {
-                    Bloque(g, Ambar, new Vector3(k * .46f, 0, 0), new Vector3(.06f, .42f, .82f));
-                    Bloque(g, Ambar, new Vector3(0, 0, k * .39f), new Vector3(.92f, .42f, .05f));
+                    Bloque(g, Ambar, new Vector3(k * .47f, .65f, 0), new Vector3(.18f, 1.30f, .72f));
+                    Bloque(g, Oscuro, new Vector3(k * .47f, .06f, 0), new Vector3(.24f, .12f, .80f));
+                    Bloque(g, Ambar, new Vector3(0, 1.22f, k * .345f), new Vector3(.76f, .16f, .04f));
+                    Disco(g, Acero, new Vector3(k * .565f, 1.06f, .15f), .15f, .02f, Acostado);
+                    Disco(g, Acero, new Vector3(k * .565f, 1.06f, -.15f), .15f, .02f, Acostado);
+                    Tiras(g, .72f, 1.14f, .84f, k * .345f);
                 }
-                Pieza(g, "MotorT", Tubo, Oscuro, new Vector3(.60f, -.05f, 0), Acostado, new Vector3(.28f, .13f, .28f));
+                Pieza(g, "MotorT", Tubo, Oscuro, new Vector3(.47f, 1.42f, 0), Quaternion.Euler(90, 0, 0), new Vector3(.24f, .26f, .24f));
             }));
             for (int k = 0; k < 2; k++)
-                m(Tabla, Bloque(p, Acero, new Vector3(0, 1.24f, k == 0 ? .46f : -.46f), new Vector3(.98f, .50f, .035f), Quaternion.Euler(k == 0 ? 24 : -24, 0, 0)));
+                m(Tabla, Bloque(p, Acero, new Vector3(0, 1.50f, k == 0 ? .40f : -.40f), new Vector3(.80f, .44f, .03f), Quaternion.Euler(k == 0 ? 24 : -24, 0, 0)));
             for (int k = 0; k < 2; k++)
-                m(Cinta, Bloque(p, Acero, new Vector3(k == 0 ? .55f : -.55f, 1.24f, 0), new Vector3(.035f, .50f, .88f), Quaternion.Euler(0, 0, k == 0 ? -20 : 20)));
-            m(Palo, Bloque(p, Acero, new Vector3(0, .52f, .28f), new Vector3(.70f, .03f, .62f), Quaternion.Euler(28, 0, 0)));
+                m(Cinta, Bloque(p, Acero, new Vector3(k == 0 ? .34f : -.44f, 1.50f, 0), new Vector3(.03f, .44f, .74f), Quaternion.Euler(0, 0, k == 0 ? 0 : 14)));
         }, 1, v =>
         {
             for (int k = 0; k < 2; k++)
-                Grupo(v, "Rodillo" + k, new Vector3(0, .95f, k == 0 ? .15f : -.15f), g =>
+                Grupo(v, "Rodillo" + k, new Vector3(0, 1.06f, k == 0 ? .15f : -.15f), g =>
                 {
-                    Pieza(g, "Eje", Tubo, Oscuro, Vector3.zero, Acostado, new Vector3(.22f, .43f, .22f));
+                    Pieza(g, "Eje", Tubo, Oscuro, Vector3.zero, Acostado, new Vector3(.20f, .38f, .20f));
                     for (int i = 0; i < 24; i++)
                     {
                         var q = Quaternion.Euler(i * 45 + i / 8 * 20, 0, 0);
-                        Bloque(g, Acero, q * new Vector3(0, .125f, 0) + new Vector3(-.32f + i / 8 * .32f, 0, 0), new Vector3(.09f, .06f, .05f), q);
+                        Bloque(g, Acero, q * new Vector3(0, .115f, 0) + new Vector3(-.25f + i / 8 * .25f, 0, 0), new Vector3(.08f, .055f, .05f), q);
                     }
                 });
-            Foco(v, new Vector3(-.30f, .92f, .425f));
+            Flechas(v, -.50f, .50f);
+            Foco(v, new Vector3(-.47f, 1.18f, .37f), .05f);
         });
-        Uno(Tipo.Sierra, new Vector3(1.1f, 1.35f, 1.5f), (p, m) =>
+        Uno(Tipo.Sierra, new Vector3(1.16f, 1.5f, 1.5f), (p, m) =>
         {
-            Patas(p, m, .42f, .60f, .72f);
-            m(Tabla, Bloque(p, Madera, new Vector3(-.29f, .75f, 0), new Vector3(.46f, .06f, 1.44f)));
-            m(Tabla, Bloque(p, Madera, new Vector3(.29f, .75f, 0), new Vector3(.46f, .06f, 1.44f)));
-            m(Circuito, Grupo(p, "MotorS", new Vector3(.24f, .52f, 0), g =>
+            Patas(p, m, .28f, .64f, .60f, Acero, .05f);
+            for (int k = -1; k < 2; k += 2)
+                m(Tabla, Grupo(p, "Mesa", Vector3.zero, g =>
+                {
+                    Bloque(g, Madera, new Vector3(k * .455f, .70f, 0), new Vector3(.22f, .05f, 1.30f));
+                    for (int i = -1; i < 2; i += 2)
+                        Vara(g, Madera, new Vector3(k * .50f, 0, i * .55f), new Vector3(k * .50f, .68f, i * .55f), .06f);
+                    if (k < 0)
+                        Bancada(g, -.75f, .75f);
+                }));
+            m(Circuito, Grupo(p, "MotorS", new Vector3(.20f, .44f, 0), g =>
             {
-                Pieza(g, "Motor", Tubo, Verde, Vector3.zero, Acostado, new Vector3(.30f, .17f, .30f));
+                Pieza(g, "Motor", Tubo, Verde, Vector3.zero, Acostado, new Vector3(.28f, .16f, .28f));
                 for (int i = 0; i < 4; i++)
-                    Pieza(g, "Aro", Tubo, Oscuro, new Vector3(-.12f + i * .08f, 0, 0), Acostado, new Vector3(.32f, .010f, .32f));
+                    Pieza(g, "Aro", Tubo, Oscuro, new Vector3(-.11f + i * .075f, 0, 0), Acostado, new Vector3(.30f, .010f, .30f));
             }));
-            m(Cinta, Grupo(p, "Guarda", new Vector3(0, 1.18f, -.34f), g =>
+            m(Cinta, Grupo(p, "Guarda", Vector3.zero, g =>
             {
-                Bloque(g, Ambar, new Vector3(0, .02f, .14f), new Vector3(.09f, .05f, .52f));
-                Vara(g, Acero, new Vector3(0, 0, -.10f), new Vector3(0, -.42f, -.16f), .04f);
+                foreach (float z in new[] { -.40f, .40f })
+                {
+                    for (int k = -1; k < 2; k += 2)
+                        Vara(g, Acero, new Vector3(k * .42f, .70f, z), new Vector3(k * .42f, 1.30f, z), .045f);
+                    Vara(g, Acero, new Vector3(-.42f, 1.30f, z), new Vector3(.42f, 1.30f, z), .045f);
+                }
+                Bloque(g, Ambar, new Vector3(0, 1.32f, 0), new Vector3(.12f, .06f, .86f));
+                for (int k = -1; k < 2; k += 2)
+                    Bloque(g, Ambar, new Vector3(k * .055f, 1.22f, 0), new Vector3(.012f, .20f, .74f));
             }));
         }, 1, v =>
         {
-            Grupo(v, "Disco", new Vector3(0, .80f, 0), g =>
+            Grupo(v, "Disco", new Vector3(0, .86f, 0), g =>
             {
-                Pieza(g, "Hoja", Tubo, Acero, Vector3.zero, Acostado, new Vector3(.66f, .006f, .66f));
+                Pieza(g, "Hoja", Tubo, Acero, Vector3.zero, Acostado, new Vector3(.62f, .006f, .62f));
                 for (int i = 0; i < 16; i++)
                 {
                     var q = Quaternion.Euler(i * 22.5f, 0, 0);
-                    Bloque(g, Acero, q * new Vector3(0, .335f, 0), new Vector3(.012f, .045f, .045f), q * Quaternion.Euler(35, 0, 0));
+                    Bloque(g, Acero, q * new Vector3(0, .315f, 0), new Vector3(.012f, .045f, .045f), q * Quaternion.Euler(35, 0, 0));
                 }
             });
-            Foco(v, new Vector3(.45f, .82f, .65f));
+            Flechas(v, -.60f, .60f);
+            Foco(v, new Vector3(.42f, 1.30f, .43f), .05f);
         });
-        Uno(Tipo.Horno, new Vector3(1f, 1.75f, .9f), (p, m) =>
+        Uno(Tipo.Horno, new Vector3(1.12f, 1.55f, 1.3f), (p, m) =>
         {
-            m(Piedra, Bloque(p, Liso(new Color(.36f, .34f, .32f), .1f), new Vector3(-.22f, .06f, 0), new Vector3(.44f, .12f, .84f)));
-            m(Piedra, Bloque(p, Liso(new Color(.33f, .31f, .30f), .1f), new Vector3(.22f, .06f, 0), new Vector3(.44f, .12f, .84f)));
-            m(BatCarro, Poner(p, "barrel_stove", new Vector3(0, .12f, 0), null, 1.35f));
-            m(Circuito, Grupo(p, "Caja", new Vector3(.45f, .75f, 0), g =>
+            for (int k = -1; k < 2; k += 2)
+                m(Piedra, Grupo(p, "Muro", Vector3.zero, g =>
+                {
+                    for (int i = 0; i < 4; i++)
+                        for (int j = 0; j < 3; j++)
+                            Bloque(g, Cemento, new Vector3(k * (.455f + (i + j) % 2 * .006f), .155f + i * .31f, (j - 1) * .33f + (i % 2) * .02f - .01f), new Vector3(.20f, .30f, .322f));
+                }));
+            m(BatCarro, Grupo(p, "Horno", Vector3.zero, g =>
             {
-                Bloque(g, Oscuro, Vector3.zero, new Vector3(.12f, .34f, .26f));
-                Bloque(g, Ambar, new Vector3(.062f, .10f, 0), new Vector3(.004f, .05f, .20f));
+                Bancada(g, -.65f, .65f);
+                for (int i = -1; i < 2; i += 2)
+                {
+                    for (int k = -1; k < 2; k += 2)
+                        Vara(g, Acero, new Vector3(k * .28f, 0, i * .58f), new Vector3(k * .28f, .60f, i * .58f), .05f);
+                    Bloque(g, Cemento, new Vector3(0, 1.17f, i * .44f), new Vector3(.72f, .14f, .12f));
+                    Bloque(g, Hierro, new Vector3(0, 1.09f, i * .505f), new Vector3(.76f, .03f, .03f));
+                    for (int k = -1; k < 2; k += 2)
+                        Bloque(g, Hierro, new Vector3(k * .365f, .90f, i * .505f), new Vector3(.03f, .40f, .03f));
+                }
+                Bloque(g, Hierro, new Vector3(0, 1.28f, 0), new Vector3(1.16f, .06f, 1.04f));
+                Disco(g, Hierro, new Vector3(0, 1.33f, -.18f), .34f, .06f);
+                Vara(g, Hierro, new Vector3(0, 1.30f, -.18f), new Vector3(0, 2.05f, -.18f), .22f);
+                Disco(g, Hierro, new Vector3(0, 2.13f, -.18f), .34f, .04f);
+                Vara(g, Hierro, new Vector3(0, 2.03f, -.18f), new Vector3(0, 2.13f, -.18f), .05f);
+            }));
+            m(Circuito, Grupo(p, "Caja", new Vector3(.60f, .95f, 0), g =>
+            {
+                Bloque(g, Oscuro, Vector3.zero, new Vector3(.10f, .34f, .26f));
+                Bloque(g, Ambar, new Vector3(.052f, .10f, 0), new Vector3(.004f, .05f, .20f));
             }));
             for (int k = 0; k < 2; k++)
-                m(Cable, Vara(p, Cobre, new Vector3(.40f, .62f + k * .10f, .10f), new Vector3(.26f, .60f + k * .12f, .22f), .022f));
+                m(Cable, Vara(p, Cobre, new Vector3(.60f, 1.12f, -.06f + k * .12f), new Vector3(.50f, 1.27f, -.06f + k * .12f), .022f));
         }, 1, v =>
         {
-            Pieza(v, "Luz", Tubo, Brillo(new Color(.10f, .10f, .10f)), new Vector3(0, .62f, .385f), Quaternion.Euler(90, 0, 0), new Vector3(.24f, .012f, .24f));
-            Foco(v, new Vector3(.52f, .70f, 0));
+            Pieza(v, "Luz", Cubo, Brillo(new Color(.10f, .10f, .10f)), new Vector3(0, 1.075f, 0), Quaternion.identity, new Vector3(.70f, .02f, .80f));
+            Flechas(v, -.56f, .56f);
+            Foco(v, new Vector3(.655f, .86f, 0), .05f);
         });
-        Uno(Tipo.Ensambladora, new Vector3(1.35f, 1.95f, .85f), (p, m) =>
+        Uno(Tipo.Ensambladora, new Vector3(1.52f, 1.75f, 1.4f), (p, m) =>
         {
-            Patas(p, m, .58f, .34f, .78f, Acero, .07f);
-            m(Tabla, Bloque(p, Acero, new Vector3(0, .81f, 0), new Vector3(1.30f, .06f, .80f)));
-            m(BatCarro, Poner(p, "old_drill_press", new Vector3(-.36f, .84f, -.06f), null, 1f));
-            m(Circuito, Grupo(p, "Torre", new Vector3(.40f, .84f, -.22f), g =>
+            Patas(p, m, .28f, .60f, .60f, Acero, .05f);
+            m(Tabla, Bancada(p, -.7f, .7f));
+            m(BatCarro, Grupo(p, "Taladro", new Vector3(-.56f, 0, 0), g =>
             {
-                Bloque(g, Ambar, new Vector3(0, .30f, 0), new Vector3(.22f, .60f, .22f));
-                Bloque(g, Oscuro, new Vector3(0, .42f, .112f), new Vector3(.16f, .14f, .006f));
+                Bloque(g, Gris, new Vector3(0, .35f, 0), new Vector3(.40f, .70f, .74f));
+                Bloque(g, Acero, new Vector3(0, .715f, 0), new Vector3(.44f, .03f, .78f));
+                Poner(g, "old_drill_press", new Vector3(0, .73f, 0), Quaternion.Euler(0, 90, 0), .95f);
             }));
-            m(Circuito, Grupo(p, "Bandeja", new Vector3(.12f, .85f, .20f), g =>
+            m(Circuito, Grupo(p, "Torre", new Vector3(.56f, 0, 0), g =>
             {
-                Bloque(g, Oscuro, Vector3.zero, new Vector3(.46f, .025f, .32f));
+                Bloque(g, Gris, new Vector3(0, .35f, 0), new Vector3(.40f, .70f, .74f));
+                Bloque(g, Acero, new Vector3(0, .715f, 0), new Vector3(.44f, .03f, .78f));
+                Bloque(g, Ambar, new Vector3(.04f, 1.04f, 0), new Vector3(.22f, .64f, .22f));
+                Bloque(g, Oscuro, new Vector3(.04f, 1.12f, .112f), new Vector3(.16f, .14f, .006f));
+            }));
+            m(Circuito, Grupo(p, "Bandeja", new Vector3(.52f, .735f, .26f), g =>
+            {
+                Bloque(g, Oscuro, Vector3.zero, new Vector3(.28f, .02f, .20f));
+                for (int i = 0; i < 3; i++)
+                    Disco(g, i == 1 ? Cobre : Acero, new Vector3(-.08f + i * .08f, .02f, .02f), .05f, .03f);
             }));
         }, 1, v =>
         {
-            Grupo(v, "Brazo", new Vector3(.40f, 1.50f, -.22f), g =>
+            Grupo(v, "Brazo", new Vector3(.60f, 1.40f, 0), g =>
             {
                 Disco(g, Oscuro, Vector3.zero, .16f, .10f);
-                Vara(g, Ambar, new Vector3(0, .02f, 0), new Vector3(0, .02f, .42f), .06f);
-                Vara(g, Acero, new Vector3(0, .02f, .42f), new Vector3(0, -.30f, .42f), .04f);
+                Vara(g, Ambar, new Vector3(0, .02f, 0), new Vector3(0, .02f, .52f), .06f);
+                Vara(g, Acero, new Vector3(0, .02f, .52f), new Vector3(0, -.36f, .52f), .04f);
                 for (int k = -1; k < 2; k += 2)
-                    Bloque(g, Oscuro, new Vector3(k * .04f, -.34f, .42f), new Vector3(.015f, .10f, .03f));
+                    Bloque(g, Oscuro, new Vector3(k * .04f, -.40f, .52f), new Vector3(.015f, .10f, .03f));
             });
-            Foco(v, new Vector3(.40f, 1.27f, -.10f));
+            Flechas(v, -.56f, .56f);
+            Foco(v, new Vector3(.60f, 1.24f, .115f), .05f);
         });
         Uno(Tipo.Bobina, new Vector3(.9f, 2.4f, .9f), (p, m) =>
         {
-            m(Piedra, Disco(p, Liso(new Color(.34f, .33f, .32f), .1f), new Vector3(0, .10f, 0), .95f, .22f));
+            m(Piedra, Disco(p, Cemento, new Vector3(0, .10f, 0), .95f, .22f));
             m(Piedra, Disco(p, Oscuro, new Vector3(0, .26f, 0), .62f, .12f));
             m(BatCarro, Vara(p, Oscuro, new Vector3(0, .3f, 0), new Vector3(0, 2.15f, 0), .20f));
             for (int k = 0; k < 4; k++)
@@ -571,18 +945,24 @@ internal static class Obra
             {
                 float x = (i & 1) == 0 ? 1 : -1, z = (i & 2) == 0 ? 1 : -1;
                 m(Palo, Vara(p, Acero, new Vector3(x * .68f, -.05f, z * .68f), new Vector3(x * .12f, 2.70f, z * .12f), .08f));
-                m(Palo, Vara(p, Acero, new Vector3(x * .50f, .85f, z * .50f), new Vector3(i is 0 or 3 ? -x * .50f : x * .50f, .85f, i is 0 or 3 ? z * .50f : -z * .50f), .045f));
+                m(Palo, Vara(p, Acero, new Vector3(x * .43f, 1.20f, z * .43f), new Vector3(i is 0 or 3 ? -x * .43f : x * .43f, 1.20f, i is 0 or 3 ? z * .43f : -z * .43f), .045f));
             }
             m(BatCarro, Grupo(p, "MotorM", new Vector3(0, 1.75f, 0), g =>
             {
                 Disco(g, Ambar, Vector3.zero, .44f, .46f);
                 Disco(g, Oscuro, new Vector3(0, .27f, 0), .34f, .10f);
             }));
-            m(Circuito, Grupo(p, "Caja", new Vector3(0, 1.20f, .46f), g =>
+            m(Circuito, Grupo(p, "Caja", new Vector3(0, 1.44f, .40f), g =>
             {
                 Bloque(g, Oscuro, Vector3.zero, new Vector3(.26f, .30f, .10f));
             }));
-            m(Tabla, Bloque(p, Acero, new Vector3(0, .42f, .55f), new Vector3(.46f, .03f, .55f), Quaternion.Euler(24, 0, 0)));
+            m(Tabla, Grupo(p, "Salida", Vector3.zero, g =>
+            {
+                Bancada(g, .22f, .80f);
+                for (int k = -1; k < 2; k += 2)
+                    Vara(g, Acero, new Vector3(k * .28f, 0, .70f), new Vector3(k * .28f, .60f, .70f), .05f);
+                Bloque(g, Acero, new Vector3(0, .84f, .20f), new Vector3(.50f, .03f, .34f), Quaternion.Euler(30, 0, 0));
+            }));
         }, 1, v =>
         {
             Grupo(v, "Broca", new Vector3(0, .75f, 0), g =>
@@ -591,7 +971,182 @@ internal static class Obra
                 for (int i = 0; i < 16; i++)
                     Bloque(g, Oscuro, new Vector3(0, -.72f + i * .075f, 0), new Vector3(.36f - (i < 4 ? (4 - i) * .06f : 0), .018f, .10f), Quaternion.Euler(0, i * 38, 12));
             });
-            Foco(v, new Vector3(.08f, 1.28f, .52f));
+            Flechas(v, .62f);
+            Foco(v, new Vector3(.08f, 1.52f, .46f), .05f);
         });
+        Palos(Tipo.Poste, true, false);
+        Palos(Tipo.PosteDoble, true, true);
+        Palos(Tipo.PosteBajo, false, false);
+        Palos(Tipo.PosteBajoDoble, false, true);
+        void Lampara(Tipo t, string cual, float alto, float foco) => Uno(t, new Vector3(.32f, alto, .32f), (p, m) =>
+        {
+            m(Piedra, Disco(p, Cemento, new Vector3(0, .015f, 0), .46f, .09f));
+            m(Palo, Poner(p, cual));
+            m(Palo, Disco(p, Oscuro, new Vector3(0, t == Tipo.Farol ? .665f : .78f, 0), .17f, .02f));
+            m(Bombillo, Pieza(p, "Bombilla", Esfera, Brillo(new Color(.10f, .10f, .10f)), new Vector3(0, foco, 0), Quaternion.identity, new Vector3(.07f, .10f, .07f)));
+            if (Puntas(t) is { } u)
+                m(Cinta, Grupo(p, "Gancho", Vector3.zero, h =>
+                {
+                    foreach (var x in u)
+                    {
+                        Vara(h, Oscuro, new Vector3(0, x.y - .14f, 0), new Vector3(0, x.y - .14f, x.z - .02f), .022f);
+                        Aislador(h, x, .7f);
+                    }
+                }));
+        });
+        Lampara(Tipo.Farol, "street_lamp_01", 3.17f, 2.72f);
+        Lampara(Tipo.FarolBajo, "farol_bajo", 1.6f, 1.17f);
+        Curva(Tipo.CurvaD);
+        Curva(Tipo.CurvaI);
+        Uno(Tipo.Clasificador, new Vector3(1.3f, 1.25f, 1.3f), (p, m) =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i & 1) == 0 ? .345f : -.345f, z = (i & 2) == 0 ? .345f : -.345f;
+                m(Palo, Vara(p, Acero, new Vector3(x, 0, z), new Vector3(x, 1.12f, z), .05f));
+            }
+            for (int k = -1; k < 2; k += 2)
+                m(Tabla, Grupo(p, "Baranda", Vector3.zero, g =>
+                {
+                    for (int i = -1; i < 2; i += 2)
+                    {
+                        Bloque(g, Verde, new Vector3(k * .315f, .66f, i * .52f), new Vector3(.05f, .13f, .36f));
+                        Bloque(g, Verde, new Vector3(i * .52f, .66f, k * .315f), new Vector3(.36f, .13f, .05f));
+                    }
+                }));
+            m(Lona, Grupo(p, "Banda", Vector3.zero, g =>
+            {
+                Bloque(g, Goma, new Vector3(0, .685f, 0), new Vector3(.58f, .03f, 1.4f));
+                Bloque(g, Goma, new Vector3(0, .6845f, 0), new Vector3(1.4f, .03f, .58f));
+                for (int i = -1; i < 2; i += 2)
+                {
+                    Pieza(g, "Rodillo", Tubo, Acero, new Vector3(0, .64f, i * .64f), Acostado, new Vector3(.07f, .28f, .07f));
+                    Pieza(g, "Rodillo", Tubo, Acero, new Vector3(i * .64f, .64f, 0), Quaternion.Euler(90, 0, 0), new Vector3(.07f, .28f, .07f));
+                }
+            }));
+            m(Circuito, Grupo(p, "Cabezal", new Vector3(0, 1.16f, 0), g =>
+            {
+                Bloque(g, Verde, Vector3.zero, new Vector3(.78f, .13f, .78f));
+                Bloque(g, Oscuro, new Vector3(0, -.09f, 0), new Vector3(.30f, .07f, .30f));
+                Bloque(g, Acero, new Vector3(0, .075f, 0), new Vector3(.62f, .02f, .62f));
+            }));
+        }, 1, v =>
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var g = Flecha(v, i).transform;
+                g.localPosition = i == 0 ? new Vector3(0, .703f, -.50f)
+                : i == 1 ? new Vector3(0, .703f, .52f)
+                : new Vector3(i == 2 ? .52f : -.52f, .703f, 0);
+                g.localRotation = Quaternion.Euler(0, i < 2 ? 0 : i == 2 ? 90 : -90, 0);
+            }
+            Foco(v, new Vector3(0, 1.16f, -.40f), .05f);
+        });
+        // ---- lo que se maneja con la mano: palanca, botón y compuerta. «Color» lo pinta Puesta según la letra
+        void Pedestal(Transform g, float alto)
+        {
+            Bloque(g, Oscuro, new Vector3(0, .03f, 0), new Vector3(.40f, .06f, .32f));
+            Bloque(g, Gris, new Vector3(0, alto / 2, 0), new Vector3(.26f, alto, .20f));
+            for (int k = -1; k < 2; k += 2)
+            {
+                Bloque(g, Acero, new Vector3(k * .134f, alto / 2 + .02f, 0), new Vector3(.012f, alto - .10f, .13f));
+                for (int i = -1; i < 2; i += 2)
+                    Disco(g, Acero, new Vector3(k * .165f, .064f, i * .12f), .032f, .014f);
+            }
+        }
+        Uno(Tipo.Palanca, new Vector3(.42f, 1.45f, .36f), (p, m) =>
+        {
+            m(Tabla, Grupo(p, "Pie", Vector3.zero, g => Pedestal(g, .80f)));
+            for (int k = 0; k < 2; k++)
+                m(Palo, Grupo(p, "Arco" + k, new Vector3(k == 0 ? .052f : -.052f, .84f, 0), g =>
+                {
+                    Disco(g, Acero, Vector3.zero, .30f, .022f, Acostado);
+                    Disco(g, Oscuro, new Vector3(k == 0 ? .014f : -.014f, 0, 0), .09f, .02f, Acostado);
+                }));
+            m(Tabla, Grupo(p, "Tapa", new Vector3(0, .80f, 0), g => Bloque(g, Oscuro, Vector3.zero, new Vector3(.32f, .05f, .28f))));
+        }, 1, v =>
+        {
+            Grupo(v, "Palanca", new Vector3(0, .84f, 0), g =>
+            {
+                Vara(g, Acero, Vector3.zero, new Vector3(0, .44f, 0), .036f);
+                Vara(g, Goma, new Vector3(0, .34f, 0), new Vector3(0, .47f, 0), .052f);
+                Pieza(g, "Color", Esfera, Pintura(1), new Vector3(0, .51f, 0), Quaternion.identity, Vector3.one * .105f);
+            });
+            Bloque(v, Pintura(1), new Vector3(0, .56f, .102f), new Vector3(.20f, .15f, .006f), null, "Color");
+            Disco(v, Oscuro, new Vector3(0, .70f, .102f), .085f, .018f, Quaternion.Euler(90, 0, 0));
+            Pieza(v, "Luz", Esfera, Brillo(new Color(.10f, .10f, .10f)), new Vector3(0, .70f, .108f), Quaternion.identity, new Vector3(.062f, .062f, .036f));
+        });
+        Uno(Tipo.Boton, new Vector3(.42f, 1.05f, .36f), (p, m) =>
+        {
+            m(Tabla, Grupo(p, "Pie", Vector3.zero, g => Pedestal(g, .84f)));
+            m(Circuito, Grupo(p, "Cabeza", new Vector3(0, .90f, 0), g =>
+            {
+                Bloque(g, Oscuro, Vector3.zero, new Vector3(.34f, .14f, .30f));
+                Disco(g, Acero, new Vector3(0, .076f, 0), .22f, .02f);
+                Disco(g, Oscuro, new Vector3(0, .092f, 0), .10f, .03f);
+            }));
+        }, 1, v =>
+        {
+            Grupo(v, "Hongo", new Vector3(0, 1.01f, 0), g =>
+            {
+                Disco(g, Pintura(1), new Vector3(0, -.012f, 0), .13f, .024f, null, "Color");
+                Pieza(g, "Color", Esfera, Pintura(1), new Vector3(0, .002f, 0), Quaternion.identity, new Vector3(.18f, .07f, .18f));
+            });
+            Bloque(v, Pintura(1), new Vector3(0, .56f, .102f), new Vector3(.20f, .15f, .006f), null, "Color");
+            for (int i = 0; i < 5; i++)
+                Pieza(v, "Nivel" + i, Esfera, Brillo(new Color(.10f, .10f, .10f)), new Vector3(-.112f + i * .056f, .90f, .152f), Quaternion.identity, new Vector3(.036f, .036f, .018f));
+        });
+        Uno(Tipo.Compuerta, new Vector3(1.0f, 1.9f, 1.4f), (p, m) =>
+        {
+            Patas(p, m, .28f, .50f, .60f, Acero, .05f);
+            m(Lona, Grupo(p, "Banda", Vector3.zero, g =>
+            {
+                Bloque(g, Goma, new Vector3(0, .685f, 0), new Vector3(.58f, .03f, 1.4f));
+                for (int i = -1; i < 2; i++)
+                    Pieza(g, "Rodillo", Tubo, Acero, new Vector3(0, .64f, i * .60f), Acostado, new Vector3(.07f, .28f, .07f));
+            }));
+            for (int k = -1; k < 2; k += 2)
+                m(Tabla, Grupo(p, "Lado", Vector3.zero, g =>
+                {
+                    Bloque(g, Verde, new Vector3(k * .315f, .66f, 0), new Vector3(.05f, .13f, 1.4f));
+                    Bloque(g, Gris, new Vector3(k * .41f, .92f, 0), new Vector3(.10f, 1.84f, .17f));
+                    Bloque(g, Oscuro, new Vector3(k * .41f, .04f, 0), new Vector3(.18f, .08f, .30f));
+                    Bloque(g, Acero, new Vector3(k * .352f, 1.28f, 0), new Vector3(.018f, 1.08f, .07f));
+                }));
+            m(Circuito, Grupo(p, "Dintel", new Vector3(0, 1.88f, 0), g =>
+            {
+                Bloque(g, Oscuro, Vector3.zero, new Vector3(.98f, .11f, .20f));
+                Pieza(g, "Motor", Tubo, Verde, new Vector3(.30f, .13f, 0), Acostado, new Vector3(.15f, .11f, .15f));
+                for (int i = -1; i < 2; i += 2)
+                    Bloque(g, Oscuro, new Vector3(0, -.56f, i * .062f), new Vector3(.74f, .05f, .03f));
+            }));
+        }, 1, v =>
+        {
+            Grupo(v, "Lamina", new Vector3(0, .705f, 0), g =>
+            {
+                Bloque(g, Acero, new Vector3(0, .27f, 0), new Vector3(.56f, .54f, .026f));
+                Bloque(g, Oscuro, new Vector3(0, .02f, 0), new Vector3(.56f, .04f, .040f));
+                for (int i = 0; i < 2; i++)
+                    Bloque(g, Pintura(1), new Vector3(0, .17f + i * .20f, 0), new Vector3(.56f, .10f, .034f), null, "Color");
+                for (int k = -1; k < 2; k += 2)
+                    Vara(g, Acero, new Vector3(k * .20f, .52f, 0), new Vector3(k * .20f, .62f, 0), .016f);
+            });
+            for (int i = -1; i < 2; i += 2)
+                Pieza(v, i < 0 ? "Luz" : "Luz2", Esfera, Brillo(new Color(.10f, .10f, .10f)), new Vector3(0, 1.88f, i * .10f), Quaternion.identity, new Vector3(.085f, .085f, .05f));
+            for (int i = 0; i < 3; i++)
+            {
+                var fl = Flecha(v, i);
+            }
+            Foco(v, new Vector3(.345f, .66f, .60f), .03f);
+        });
+        foreach (var t in _libro)
+            if (_cola.TryGetValue(t, out var f))
+                f();
+        foreach (var x in _cola)
+            if (Array.IndexOf(_libro, x.Key) < 0)
+                x.Value();
+        _cola.Clear();
+        if (!Minerales.Minas.Doble)
+            Minerales.Obra.Hacer();
     }
 }

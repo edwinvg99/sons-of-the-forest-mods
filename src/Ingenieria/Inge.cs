@@ -24,10 +24,10 @@ public class GuardadoInge : ICustomSaveable<DatosInge>
     public void Load(DatosInge d) =>
     Inge.Recibir(d);
 }
-internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas }
+internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora }
 internal static class Inge
 {
-    internal const byte Protocolo = 1;
+    internal const byte Protocolo = 4;
     internal static Motor M = new(new System.Random());
     internal static bool Activo;
     private static readonly GuardadoInge _g = new();
@@ -55,6 +55,7 @@ internal static class Inge
         Ventana.Olvidar();
         Planta.Olvidar();
         Puesta.Olvidar();
+        Estantes.Olvidar();
         Camaras.Olvidar();
         Recetario.Olvidar();
         Canal.Cerrar();
@@ -80,6 +81,8 @@ internal static class Inge
     }
 
     internal static void Recibir(DatosInge d) => _porCargar = d;
+    /// <summary>Las recetas dependen de si en esta partida hay minerales. El invitado lo sabe cuando le llega lo de quien aloja.</summary>
+    internal static void Recetas() => M.Recetas = Recetario.Hacer();
 
     internal static DatosInge ParaGuardar() =>
         Activo && Mando
@@ -91,9 +94,10 @@ internal static class Inge
         if (!_registrado || Activo)
             return;
         M.Vaciar();
-        M.Recetas = Recetario.Hacer();
+        Recetas();
         M.Cambio = () => _sucio = true;
         M.Medir = (c, v, i) => Planta.Medir(M, c, v, i);
+        M.Enlazado = Estantes.Pide;
         string como = "nueva";
         if (RedMod.Invitado)
         {
@@ -168,17 +172,23 @@ internal static class Inge
                 case Pide.Prende:
                     {
                         bool v = r.ReadBoolean();
+                        if (a.Tipo == Tipo.Boton)
+                        {
+                            M.Pulsar(a);
+                            return N(1);
+                        }
                         if (a.Prende != v)
                         {
                             a.Prende = v;
                             _sucio = true;
+                            M.Pensar();
                         }
                         return N(1);
                     }
                 case Pide.Grupo:
                     {
                         byte g = r.ReadByte();
-                        if (g > 4)
+                        if (g > Motor.MaxGrupo)
                             return null;
                         a.Grupo = g;
                         _sucio = true;
@@ -187,13 +197,21 @@ internal static class Inge
                 case Pide.Dest:
                     {
                         var d = (Dest)r.ReadByte();
-                        if (d > Dest.GrupoD)
+                        if (d > Dest.GrupoH)
                             return null;
                         a.A = d;
                         _sucio = true;
                         return N(1);
                     }
-                case Pide.Elige: M.Elegir(a, r.ReadUInt16()); return N(1);
+                case Pide.Elige:
+                    if (a.Tipo == Tipo.Boton)
+                    {
+                        a.Elige = (ushort)Math.Clamp((int)r.ReadUInt16(), 1, 600);
+                        _sucio = true;
+                        return N(1);
+                    }
+                    M.Elegir(a, r.ReadUInt16());
+                    return N(1);
                 case Pide.Reglas:
                     {
                         int n = r.ReadByte();
@@ -207,7 +225,16 @@ internal static class Inge
                         _sucio = true;
                         return N(1);
                     }
+                case Pide.Pedido:
+                    {
+                        byte op = r.ReadByte(), i = r.ReadByte();
+                        return N(M.Encargar(a, op, i, new Pedido { Da = r.ReadUInt16(), De = r.ReadUInt16(), N = r.ReadUInt16() })
+                        ? 1
+                        : 0);
+                    }
+                case Pide.Mejora: return N(M.Mejorar(a) ? 1 : 0);
                 case Pide.Contenido: return M.Contenido(a);
+                case Pide.Todas: return M.Total(a);
                 case Pide.Meter:
                     {
                         int id = r.ReadUInt16(), n = r.ReadUInt16();
@@ -454,6 +481,9 @@ internal static class Inge
     }
 
     // ---------- qué hay construido ----------
+#if PRUEBA
+    internal static bool Viejo;
+#endif
     private static readonly Mudanza<Aparato> _van = new();
 
     private static void Mirar(float t)
@@ -467,12 +497,35 @@ internal static class Inge
             p.A = M.En(p.Tipo, q.x, q.y, q.z);
             nuevos |= p.A == null;
         }
-        if (!Mando)
-            return;
         var hay = new HashSet<ushort>();
-        foreach (var p in Puesta.Todas)
-            if (p != null && p.A != null)
-                hay.Add(p.A.Num);
+        foreach (var p in Puesta.Todas) if (p != null && p.A != null) hay.Add(p.A.Num);
+#if PRUEBA
+        if (!Viejo)
+#endif
+            // lo que alguien levantó deja libre su sitio enseguida; si no, no se podría volver a pegar donde estaba
+            if (t - _entro > 2f)
+                foreach (var a in M.L)
+                {
+                    bool f = !hay.Contains(a.Num);
+                    if (f == a.Fuera)
+                        continue;
+                    if (f)
+                    {
+                        bool cerca = false;
+                        foreach (var g in Gente)
+                            cerca |= (g - new Vector3(a.X, a.Y, a.Z)).sqrMagnitude < 400f;
+                        if (!cerca)
+                            continue;
+                    }
+                    a.Fuera = f;
+                    if (f && Mando)
+                    {
+                        a.Red = 0;
+                        a.Corriente = false;
+                    }
+                    M.Enlaces();
+                }
+        if (!Mando) return;
         for (int i = M.L.Count - 1; i >= 0; i--)
         {
             var a = M.L[i];
@@ -521,7 +574,7 @@ internal static class Inge
         foreach (var (id, n0) in l)
         {
             int n = n0;
-            foreach (var a in M.L.Where(a => a.Tipo == Tipo.Almacen && (new Vector3(a.X, a.Y, a.Z) - p).sqrMagnitude < 2500f))
+            foreach (var a in M.L.Where(a => a.EsAlmacen && (new Vector3(a.X, a.Y, a.Z) - p).sqrMagnitude < 2500f))
                 n -= M.Meter(a, id, n);
             if (n <= 0)
                 continue;
@@ -593,6 +646,8 @@ internal static class Inge
             _prox = t + .5f;
             if (Puesta.Todas.Count == 0 && M.L.Count == 0)
             {
+                if (Hilos.Hay > 0)
+                    Hilos.Olvidar();
                 if (Mando)
                 {
                     if (_sucio)
@@ -608,7 +663,13 @@ internal static class Inge
             RedMod.Jugadores(Gente);
             Mirar(t);
             if (Mando)
+            {
                 M.Pensar();
+                foreach (var a in M.L)
+                    if (a.EsRepisa)
+                        M.Muestra(a);
+            }
+            Estantes.Paso(M, t);
             Planta.Paso(M, Mando, Time.timeScale == 0 ? 0 : paso);
             Sirenas();
             if (Mando)

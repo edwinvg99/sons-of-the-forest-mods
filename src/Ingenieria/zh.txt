@@ -11,9 +11,9 @@ Find the pages in the book	在蓝图书中查找页面
 Everything is built with the blueprint book, blue and purple tabs at the end, “Engineering” pages.	所有设备都用蓝图书建造：末尾的蓝紫色标签，“工程”页。
 Build something that gives power	建造发电设备
 Build another device next to it	在旁边建造另一台设备
-Within 3 metres they connect by themselves with a visible wire.	3 米内的设备会自动用可见的电线连接。
+Within 3 metres they connect by themselves. The wire runs along the floor; to take it overhead, use poles.	3 米内的设备会自动连接。电线沿地面走；想从高处走线，请使用电线杆。
 Farther away, with wire	更远时使用电线
-With the wire in hand, click the small grey box with copper on one device, then the one on the other.	手持电线，点击一台设备上带铜的灰色小盒，再点击另一台的。
+With the wire in hand, click the small box where the wire goes into one device, then the one on the other.	手持电线，先点击一台设备上接电线的小盒子，再点击另一台的。
 Open any device	打开任意设备
 Turning on and off	开启和关闭
 Materials	材料
@@ -275,3 +275,261 @@ ENEMY DETECTED!	发现敌人！
 No signal	无信号
 Previous	上一个
 Next	下一个
+Farther away, with poles	更远的地方：用电线杆
+A pole links by itself to devices within 5 metres and to other poles. There are tall ones for outdoors and low ones for indoors.	电线杆会自动连接 5 米内的设备和其他电线杆。高杆适合室外，矮杆适合室内。
+Or by hand, with the game's wire	或用游戏自带的电线手动连接
+Pieces snap together	部件自动吸附
+Aim near the end of a belt, a machine or a storage: the plan snaps in line and turns by itself. To place it freely, move it away a little or turn this off in the settings.	对准传送带末端、机器或储物设备附近，蓝图会自动对齐并转向。想自由放置，就移远一点，或在设置中关闭。
+The game's own holders	游戏自带的储物架
+A belt that starts next to a log, stone or stick holder takes from it; one that ends next to a holder fills it.	起点靠着原木架、石头架或木棍架的传送带会从中取物；终点靠着储物架的会往里放。
+Sorting items	分拣物品
+Put a sorter in the line and pick what goes straight. You can also make a storage accept a single item.	在线路中放一个分拣机，选择哪种物品直行。也可以让储物设备只接受一种物品。
+Lamps lit at once	同时照明的路灯数量
+Tidy wires	整齐布线
+They run along the floor in straight lines. To take them overhead, use poles. When off, they hang from one device to the other.	沿地面直线铺设。想从高处走线，请使用电线杆。关闭后，电线直接悬挂在设备之间。
+Belts snap together	传送带自动吸附
+When placed near another belt, a machine or a storage.	放在其他传送带、机器或储物设备附近时生效。
+Belts use the game's holders (host decides)	传送带可使用游戏储物架（由房主决定）
+They take and place logs, stones, sticks and more in the holders you build in the game.	可从你在游戏中建造的储物架取放原木、石头、木棍等。
+Tall wire pole	高电线杆
+Tall triple wire pole	三线高电线杆
+Low wire pole	矮电线杆
+Low double wire pole	双线矮电线杆
+Street lamp	高路灯
+Garden lamp	庭院矮灯
+Right curve belt	右转传送带
+Left curve belt	左转传送带
+Sorter	分拣机
+Storage rack	大型货架
+Carries power overhead, up to 14 m.	架空输电，最远 14 米。
+Two lines on one pole. Reaches 20 m.	一杆双线，最远 20 米。
+Thin pole that fits indoors. Reaches 9 m.	细杆，适合室内，最远 9 米。
+Two lines, fits indoors. Reaches 14 m.	双线，适合室内，最远 14 米。
+Warm street light. Turns on by itself at night.	暖色路灯，夜晚自动亮起。
+Warm light that fits in any corner.	暖色灯光，哪个角落都放得下。
+Turns your belt line to the right.	让传送带线路向右转弯。
+Turns your belt line to the left.	让传送带线路向左转弯。
+Your pick goes straight, the rest to the sides.	选中的物品直行，其余走两侧。
+Carries things from what is behind it to what is ahead. It also takes from and fills the game's own log, stone and stick holders.	把后方的物品运到前方，也能从游戏自带的原木架、石头架和木棍架中取放。
+Warm light for yards and paths. It uses nothing by day. Only the closest ones cast real light, to protect your FPS.	适合庭院和小路的暖光，白天不耗电。为保证帧数，只有最近的几盏会真正照明。
+Joins two belts at a corner. Place it near the end of another belt and it snaps on.	在转角处连接两条传送带。放在另一条的末端附近会自动吸附。
+Pick one item: it goes straight and the rest leaves by the sides. With nothing picked, it splits evenly between the three exits.	选择一种物品：它会直行，其余从两侧离开。不选择时，会平均分配到三个出口。
+Turns on at night	夜晚亮起
+Only accepts:	只接受：
+anything	任何物品
+Anything	任何物品
+Back	返回
+Pick one item	选择一种物品
+What it should accept. What is already inside stays.	选择要接受的物品。已存放的物品会保留。
+When it is lit	照明时间
+Only at night	仅夜晚
+Always	始终
+What goes straight	直行的物品
+Split everything evenly	全部平均分配
+Or one item straight and the rest to the sides	或让一种物品直行，其余走两侧
+It has three exits: ahead and on both sides. Put a belt, machine or storage on each. If an exit is full or missing, it uses the others when it can.	它有三个出口：前方和两侧。每个出口可接传送带、机器或储物设备。若某个出口已满或未连接，会尽量使用其他出口。
+It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve.	它从后端相邻的储物设备、机器、传送带或游戏储物架取物，并放入前方。黄色箭头表示方向。转弯请使用弯道传送带。
+Storages	储物
+Nothing is stored nearby.	附近没有存放任何物品。
+Three pairs of lines, street style. 20 m.	三对线路，街道样式，最远 20 米。
+Street light. Turns on by itself at night.	路灯，夜晚自动亮起。
+Soft light that fits in any corner.	柔和灯光，哪个角落都放得下。
+Light for yards and paths, in the tone you pick. It uses nothing by day. Only the closest ones cast real light, to protect your FPS.	庭院和小路的照明，色调可选，白天不耗电。为保证帧数，只有最近的几盏会真正照明。
+Light tone	灯光色调
+Warm	暖色
+White	白色
+Cool	冷色
+Blue	蓝色
+Violet	紫色
+Green	绿色
+Everything is built with the blueprint book, blue and purple tabs at the end: power, poles, lights, belts, storage, machines and control.	所有设备都通过蓝图书建造，在末尾的蓝色和紫色标签页：电力、电线杆、灯具、传送带、仓储、机器和控制。
+Drill → belt → furnace or crusher → belt → storage. Each machine sits on its own piece of belt: material goes in at the back and the product comes out the front, following the arrows.	钻机 → 传送带 → 熔炉或粉碎机 → 传送带 → 仓库。每台机器都装在自己的一段传送带上：材料从后面进入，成品从前面出来，方向见箭头。
+Belts, machines and storage: aim near the end of a belt and the plan snaps in line and turns by itself. Where a belt meets a storage its hatch appears, with a blue light when it loads and a purple one when it unloads. To place it freely, move it away a little or turn this off in the settings.	传送带、机器和仓库：瞄准传送带末端附近，蓝图会自动对齐并转向。传送带接到仓库的地方会出现进出口，蓝灯表示放入，紫灯表示取出。想自由放置，请移远一点或在设置中关闭。
+Storage chest	储物柜
+Small storage rack	小型货架
+Medium storage rack	中型货架
+Large storage rack	大型货架
+Wire poles	电线杆
+Lights	灯具
+Belts	传送带
+Machines	机器
+Close	关闭
+Device upgrades	设备升级
+Almost everything needs wire and circuits. Get them from camps and bunkers, by crushing old devices, or from the assembler, with copper and gold.	几乎所有东西都需要电线和电路板。可在营地和地堡中找到，用粉碎机拆旧设备，或用铜和金在组装机中制作。
+Drill upgrade: gets more ore from the vein. Install it in its “Upgrade” tab.	钻机升级：从矿脉中获得更多矿石。在它的“升级”标签页安装。
+Battery bank upgrade: loses less while charging.	电池组升级：充电时损耗更少。
+Machine upgrade: works faster and uses more power. Install it in its “Upgrade” tab.	机器升级：运行更快，耗电更多。在它的“升级”标签页安装。
+Ores and Metals	矿石与金属
+Number of veins (host decides)	矿脉数量（由主机决定）
+Applies the next time you enter the game.	下次进入存档时生效。
+Days for a vein to return (host decides)	矿脉恢复所需天数（由主机决定）
+0: they never return.	0：永不恢复。
+Vein draw distance (m)	矿脉可见距离（米）
+Lower means more FPS.	越低帧数越高。
+Label when looking at a vein	看向矿脉时显示标签
+Shows the ore, how much is left and what mines it.	显示矿石种类、剩余数量以及可用的工具。
+Show the metal on weapons	在武器上显示金属
+Coated weapons look like their metal, yours and everyone else's.	镀层武器会呈现金属外观，你和其他人的都一样。
+Metal covers camouflage	金属覆盖迷彩
+If the weapon wears a camouflage, the metal shows over it. Turn it off to see the camouflage.	如果武器有迷彩，金属会显示在上面。关闭即可看到迷彩。
+Upgrade	升级
+Upgraded	已升级
+Diamond tip	钻石钻头
+Copper terminals	铜接线端
+Steel parts	钢制部件
+Ore it gets from the vein	从矿脉获得的矿石
+Power kept while charging	充电时保留的电量
+Speed	速度
+Power it uses	耗电
+Installed. If you take the device apart, you get the material back.	已安装。拆除设备时会退还材料。
+You pay once. If you take it apart, you get the material back.	只需支付一次。拆除时会退还材料。
+Install the upgrade	安装升级
+You lack materials	材料不足
+Upgrade installed	升级已安装
+It already had it: you got it back.	它已经升级过：材料已退还。
+Ores	矿石
+Smelter and anvil	熔炉与铁砧
+Coating weapons	武器镀层
+Anvil: making things	铁砧：制作
+Ores with friends	与好友一起采矿
+Built with the blueprint book (B), blue or purple tab at the end.	用蓝图书 (B) 建造，在末尾的蓝色或紫色标签。
+What to do with it	用途
+Machine: smelter	机器：熔炉
+Add wood or coal too. 	还要加入木材或煤。
+The ingot is for	锭的用途
+Fuel	燃料
+Anvil: make	铁砧：制作
+You need the anvil	你需要铁砧
+Fuel, steel, batteries and C4	燃料、钢、电池和 C4
+Wire, circuits, batteries and bulbs	电线、电路板、电池和灯泡
+Weapons, pickaxes, steel and batteries	武器、镐、钢和电池
+Circuits, panels, coins and fast weapons	电路板、太阳能板、硬币和快速武器
+Weapons, panels and the drill tip	武器、太阳能板和钻头
+ and 	和
+Coating weapons with 	武器镀层：
+At the anvil: 	在铁砧：
+At the assembler: 	在组装机：
+Coal	煤
+Used as it is. The best smelter fuel after logs. 	直接使用。仅次于原木的熔炉燃料。
+Take it to the smelter first. 	先放入熔炉。
+Copper	铜
+Iron	铁
+Gold	金
+Diamond	钻石
+No smelting needed: used as it is. 	无需熔炼，直接使用。
+Solafite	索拉石
+The game's own ore, from the caves. No smelting needed. 	游戏自带的矿石，产自洞穴。无需熔炼。
+Find a copper vein	找到铜矿脉
+Veins show up on slopes all over the island. The best ones are high up and near caves. Hit it with an axe or a pickaxe.	矿脉分布在全岛的山坡上。最好的在高处和洞穴附近。用斧头或镐敲击。
+Build the smelter	建造熔炉
+It is in the blueprint book, on the “Ores and Metals” page.	在蓝图书的“矿石与金属”页。
+Smelt the ore	熔炼矿石
+Build the anvil	建造铁砧
+It is on the same page of the book.	在蓝图书的同一页。
+Coat your axe with copper	给斧头镀铜
+Now it can mine iron. Coated with iron, later, it can mine gold and diamond.	这样就能开采铁矿。之后镀铁，就能开采金和钻石。
+One metal per weapon	每把武器一种金属
+Replacing it does not return the old one. Works on melee weapons, axes and pickaxes.	更换时不会退还原来的金属。适用于近战武器、斧头和镐。
+Everyone mines their own	各采各的
+Everyone sees the same veins, but what one player mines is not used up for the others. Yours does not return. The host decides that.	所有人看到相同的矿脉，但一人开采不会消耗别人的份额。你的份额不会恢复。由主机决定。
+The smelter is shared	熔炉共用
+Anyone can add ore or fuel, or collect the ingots.	任何人都可以加入矿石、燃料或取走锭。
+Weapons are yours	武器属于自己
+Others see the metal on your weapon if they have the mod too.	如果其他人也装了本模组，就能看到你武器上的金属。
+Same version	版本一致
+Everyone needs the same version of the mod. You are told if someone is missing it.	所有人都需要相同版本的模组。如有人缺少会提示你。
+Uncoated	无镀层
+The host does not have the ores from Engineering.	主机没有工程模组的矿石。
+Smelter	熔炉
+Smelts ore into ingots using wood or coal.	用木材或煤把矿石炼成锭。
+Blacksmith's anvil	铁匠铁砧
+Coats weapons with metal and makes parts.	给武器镀金属，并制作工具和硬币。
+Coats weapons, makes tools and coins.	给武器镀层，制作工具和硬币。
+It needs fire: add wood or coal	需要火：加入木材或煤
+It is the column on the left.	在左侧一栏。
+Move them to your backpack with the green button.	用绿色按钮把它们放入背包。
+Add ore to smelt it	加入矿石进行熔炼
+You need ore	你需要矿石
+You carry some: click “Add”.	你带着一些：点击“加入”。
+Mine it from copper, iron or gold veins.	从铜、铁或金矿脉开采。
+The fire	火
+out	已熄灭
+none on you	你没有
+Add	加入
+Full	已满
+It only burns while there is something to smelt. Hold Shift to add ten.	只有在熔炼时才会燃烧。按住 Shift 一次加十个。
+Add the ore	加入矿石
+It smelts	熔炼
+To your backpack	放入背包
+no ore on you	你没有矿石
+Add 1	加 1
+smelting	熔炼中
+waiting for fire	等待点火
+queued	排队中
+You cannot carry more: 	无法携带更多：
+Ready to make: 	可以制作：
+Use some and come back.	用掉一些再来。
+Click “Make” and it goes to your backpack.	点击“制作”，成品会放入背包。
+To make: 	要制作：
+What to make?	制作什么？
+Needs	需要
+You get	获得
+Backpack	背包
+you have it	已有
+Make	制作
+Not enough	材料不足
+a pickaxe or an axe	镐或斧头
+a pickaxe, or a copper-coated axe	镐，或镀铜的斧头
+a pickaxe or axe coated in iron or gold	镀铁或镀金的镐或斧头
+Coal vein	煤矿脉
+Copper vein	铜矿脉
+Iron vein	铁矿脉
+Gold vein	金矿脉
+Diamond vein	钻石矿脉
+Coat weapons and make parts	给武器镀层并制作
+Hit it	敲击它
+You need 	你需要
+Needs wood or coal	需要木材或煤
+Empty	空
+It cannot hold more.	装不下更多了。
+Coat weapons	武器镀层
+Make parts	制作
+You do not have enough material.	材料不足。
+You carry no melee weapons or tools.	你没有近战武器或工具。
+Damage	伤害
+Felling	伐木
+Mining	采矿
+Applied	已应用
+Coat	镀层
+Replace	更换
+A weapon holds one metal: replacing it does not return the old one.	一把武器只能有一种金属：更换时不会退还原来的。
+Cheap. Lets an axe mine iron.	便宜。让斧头能开采铁矿。
+Strong. Mines gold and diamond.	坚固。可开采金和钻石。
+The fastest to swing and mine.	挥动和采矿最快。
+Far more damage, fells three times faster.	伤害大增，伐木快三倍。
+The very best.	最顶级。
+Fuel for the smelter and the generator. With iron it makes steel.	熔炉和发电机的燃料。与铁一起可炼钢。
+Melt it in the smelter.	在熔炉中熔炼。
+The finest edge for a weapon, solar panels and the drill tip.	用于最锋利的武器、太阳能板和钻机钻头。
+Wire, circuits and batteries at the assembler. Also coats weapons.	在组装机制作电线、电路板和电池。也可给武器镀层。
+Weapons and pickaxes at the anvil. With coal, in the electric furnace, it makes steel.	在铁砧制作武器和镐。在电炉中与煤一起可炼钢。
+Circuits and panels at the assembler; coins and fast weapons at the anvil.	在组装机制作电路板和太阳能板；在铁砧制作硬币和快速武器。
+Made in the electric furnace from iron and coal. Upgrades machines.	在电炉中用铁和煤炼成。用于升级机器。
+Copper ore	铜矿石
+Iron ore	铁矿石
+Gold ore	金矿石
+Diamonds	钻石
+Copper ingot	铜锭
+Copper ingots	铜锭
+Iron ingot	铁锭
+Iron ingots	铁锭
+Gold ingot	金锭
+Gold ingots	金锭
+Steel ingot	钢锭
+Steel ingots	钢锭
+Upgraded: 	已升级：
+It gets more ore from each vein.	从每条矿脉获得更多矿石。
+It works faster and uses more power.	运行更快，耗电更多。
+You can upgrade it	可以升级
+Click “Install the upgrade”.	点击“安装升级”。
+Steel comes from the electric furnace: 2 iron and 2 coal.	钢由电炉炼成：2 个铁和 2 个煤。

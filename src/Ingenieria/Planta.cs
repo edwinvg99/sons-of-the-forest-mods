@@ -89,8 +89,11 @@ internal static class Planta
         for (int i = 0; i < l.Length; i++)
             for (int j = i + 1; j < l.Length; j++)
             {
-                float x = l[i].A.X - l[j].A.X, z = l[i].A.Z - l[j].A.Z;
-                if (x * x + z * z > Pegado * Pegado || Mathf.Abs(l[i].A.Y - l[j].A.Y) > 2f)
+                float x = l[i].A.X - l[j].A.X, z = l[i].A.Z - l[j].A.Z, q2 = x * x + z * z;
+                if (q2 > 400)
+                    continue;
+                float al = Motor.Junta(l[i].Tipo, l[j].Tipo);
+                if (q2 > al * al || Mathf.Abs(l[i].A.Y - l[j].A.Y) > (al > Pegado ? 5f : 2f))
                     continue;
                 var a = l[i].Hilo;
                 var b = l[j].Hilo;
@@ -98,7 +101,7 @@ internal static class Planta
                 if (_hechos.Contains(par) || !a.IsConnectedWithWire(b))
                 {
                     _hechos.Add(par);
-                    pares.Add((x * x + z * z, i, j));
+                    pares.Add(((x * x + z * z) * (Obra.Puntas(l[i].Tipo) != null && Obra.Puntas(l[j].Tipo) != null ? .05f : 1), i, j));
                 }
                 else
                     pares.Add((-1, i, j));     // con el cable del juego puesto a mano no se dibuja otro
@@ -150,6 +153,7 @@ internal static class Planta
         float c = Clima is { Length: > 1 } k ? k[0] : 0;
         Viento = Mathf.Clamp(Mathf.Max(w == null ? .2f : w._windIntensity * .9f, c), .12f, 1f);
         Pegar();
+        Hilos.Paso();
         _g.Clear();
         foreach (var p in Puesta.Todas)
         {
@@ -179,8 +183,8 @@ internal static class Planta
                 if (p.Dev != null)
                 {
                     mias[p.Dev.Pointer] = p;
-                    float ga = p.A.Activo
-                    ? Motor.Gasta(p.Tipo) * (p.A.EsMaquina && p.A.Como is not (Marcha.Andando or Marcha.SinCorriente)
+                    float ga = p.A.EsFarol && !p.Alumbra ? 0
+                    : p.A.Activo ? Motor.Gasta(p.A) * (p.A.EsMaquina && p.A.Como is not (Marcha.Andando or Marcha.SinCorriente)
                     || p.Tipo == Tipo.Bobina && !p.A.Enemigo
                     ? .15f
                     : 1f)
@@ -441,7 +445,7 @@ internal static class Planta
                 {
                     int n = 0;
                     foreach (var a in m.L)
-                        if (a.Tipo == Tipo.Almacen && Cerca(a, c))
+                        if (a.EsAlmacen && Cerca(a, c))
                         {
                             if (item == 0)
                                 n += Motor.Suma(a.Entra);
@@ -453,7 +457,8 @@ internal static class Planta
         }
     }
 
-    private static bool Cerca(Aparato a, Aparato c) =>
+    internal static bool Oscuro => Hora is < 6.5f or >= 17.7f;
+    internal static bool Cerca(Aparato a, Aparato c) =>
         a.Red == c.Red && c.Red != 0 || (a.X - c.X) * (a.X - c.X) + (a.Z - c.Z) * (a.Z - c.Z) < 900;
 
     internal static float Hora

@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Ingenieria</AssemblyName>
     <RootNamespace>Ingenieria</RootNamespace>
-    <Version>1.7.0</Version>
+    <Version>2.0.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -39,6 +39,7 @@
     <Reference Include="$(RL)\Game\bolt.dll" Private="false" />
     <Reference Include="$(RL)\Game\Bolt.Unity.dll" Private="false" />
     <Reference Include="$(RL)\Game\bolt.user.dll" Private="false" />
+    <Reference Include="$(RL)\Game\com.rlabrecque.steamworks.net.dll" Private="false" />
     <Reference Include="$(RL)\Game\Crest.dll" Private="false" />
     <Reference Include="$(RL)\Game\DigitalRuby.ProceduralLightning.dll" Private="false" />
     <Reference Include="$(RL)\Game\Endnight.dll" Private="false" />
