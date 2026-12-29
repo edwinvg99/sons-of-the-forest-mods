@@ -5,6 +5,7 @@
     <Project Path="src/DogCompanion/DogCompanion.csproj" />
     <Project Path="src/EnemyHealthBars/EnemyHealthBars.csproj" />
     <Project Path="src/Expediciones/Expediciones.csproj" />
+    <Project Path="src/Esquemas/Esquemas.csproj" />
     <Project Path="src/ExtraMat/ExtraMat.csproj" />
     <Project Path="src/GroundMist/GroundMist.csproj" />
     <Project Path="src/Tarzan/Tarzan.csproj" />

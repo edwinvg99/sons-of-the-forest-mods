@@ -1,0 +1,128 @@
+Build schematics	建筑蓝图
+Build Schematics	建筑蓝图
+How it works	使用方法
+What you can build	可以建造什么
+Attach to a building	连接到已有建筑
+Copy my building	复制我的建筑
+Web Builds	网站建筑
+Choose	选择
+Open the window, pick what to build and its size, and see the plan and its cost.	打开窗口，选择要建造的内容和大小，查看图纸和所需材料。
+Place	放置
+It works like a plan from the book: turning, placing and cancelling use the usual keys.	和建造手册里的图纸一样：旋转、放置和取消都用平时的按键。
+Fill it	填充
+Bring the logs and planks it asks for. Other players can add them too, and Kelvin can bring you logs.	运来所需的原木和木板。其他玩家也能帮忙添加，凯尔文可以给你搬原木。
+When finished	完成后
+It becomes a normal game building: change it, reinforce it and take it apart piece by piece.	它会成为游戏中的普通建筑：可以逐块修改、加固和拆除。
+On a slope	在斜坡上
+Pillars are added by themselves, and those need logs too.	会自动添加支柱，支柱也需要原木。
+Copy	复制
+Look at your building, open the window, go to Copies and Builds and press the copy button.	看着你的建筑，打开窗口，进入“副本与建筑”，按下复制按钮。
+Repeat it	重复建造
+It is saved with its plan and cost. Place it anywhere, in this world or another.	副本会连同图纸和材料清单一起保存，可以放在任何地方，在本存档或其他存档都行。
+Limits	限制
+Up to 6000 pieces per copy and 10 saved copies. It copies what is joined together: logs, planks, stone, doors and wires. It does not copy what is inside chests.	每个副本最多 6000 个部件，最多保存 10 个副本。会复制相连的部分：原木、木板、石头、门和电线。不会复制箱子里的物品。
+With other players	与其他玩家
+Everyone needs this mod. The copy reaches them by itself when you place it.	所有人都需要安装本模组。放置副本时会自动发送给他们。
+Get one	获取
+Go to the Builds section of sotf-mods.com and download the .json file.	前往 sotf-mods.com 的 Builds 页面，下载 .json 文件。
+Open it	打开
+In the window, Copies and Builds > Web Builds > Open the folder. Drop the file there and press Refresh. Those already in your BuildShare folder show up too.	在窗口中进入“副本与建筑”>“网站建筑”>“打开文件夹”。把文件放进去，然后按“刷新”。BuildShare 文件夹里已有的也会显示。
+Place it	放置
+It is placed as a plan and asks for its materials. Use Height to raise or lower it on uneven ground.	它会以图纸的形式放置，并需要相应材料。地面不平时，用“高度”升高或降低。
+Very large ones	超大型建筑
+Up to 6000 pieces. A huge one lowers the FPS while you hold it or until it is finished.	最多 6000 个部件。超大型建筑在手持时或完工前会降低帧数。
+Share yours	分享你的建筑
+In My copies, press Save this one as a web Build. The file goes to the same folder, ready to upload.	在“我的副本”中按“保存为网站建筑”。文件会存到同一个文件夹，可直接上传。
+It snaps by itself	自动对齐
+Look at a log building with the plan in your hands: it lines up and clicks.	手持图纸看向原木建筑：图纸会自动对齐，并发出咔嗒声。
+Roof	屋顶
+Look at a wall or its top beam.	看向墙壁或其顶梁。
+Another storey	再加一层
+Look at the wall, or the flat roof, with a house, a porch or a tower. If that storey already has walls, it moves up by itself.	手持房屋、门廊或塔楼的图纸，看向墙壁或平屋顶。如果该层已有墙壁，会自动移到上一层。
+Extend the floor	扩展地板
+Look at the floor: the new one grows from the edge you face.	看向地板：新地板会从你面对的边缘延伸出去。
+Ramp	坡道
+Look at the door or the edge of the floor from outside: it goes down to the ground.	从外面看向门或地板边缘：坡道会一直延伸到地面。
+Wall	墙壁
+Look at the edge or the middle of the floor; on another wall, it goes one storey up.	看向地板的边缘或中间；看向另一面墙时，会升高一层。
+This file could not be read.	无法读取此文件。
+Schematics key	蓝图按键
+Opens the window to choose what to build.	打开窗口，选择要建造的内容。
+Snap to what is built	与已有建筑对齐
+When you look at a log building, the plan lines up and attaches to it.	看向原木建筑时，图纸会对齐并连接上去。
+Match the size of the building	匹配建筑大小
+A roof, a wall or another storey takes the width and depth of what is already there.	屋顶、墙壁或新的一层会采用已有建筑的宽度和深度。
+Keep placing the same	连续放置
+After placing a plan another one is ready, until you cancel.	放置图纸后会立即准备好下一个，直到你取消。
+Volume	音量
+The window sounds. 0 turns them off.	窗口音效。设为 0 则关闭。
+Look at a building before opening this window.	打开此窗口前，请先看向一座建筑。
+That piece is on its own: look at a building.	这是单独的部件：请看向一座建筑。
+The game did not let it be copied.	游戏不允许复制它。
+That cannot be copied.	无法复制。
+It is empty.	它是空的。
+The host did not get the copy. Do they have the mod?	房主没有收到副本。对方安装了本模组吗？
+Floor	地板
+House	房屋
+Tower	塔楼
+Porch	门廊
+A base, or a floor next to another	地基，或与其他地板相连
+With windows or a door	带窗户或门
+Flat or gable, on top of walls	平顶或人字顶，盖在墙上
+Floor, walls and roof at once	地板、墙壁和屋顶一次完成
+Raised platform on pillars	立柱支撑的高台
+Floor and roof, no walls	有地板和屋顶，没有墙
+To reach a raised floor	通往高处的地板
+What to build	建造什么
+Copies and Builds	副本与建筑
+What you built, or what others did	你或其他人的建筑
+Size and shape	大小和形状
+Width	宽度
+Length	长度
+Depth	深度
+Storeys	层数
+None	无
+Gable	人字顶
+Flat	平顶
+Railing	护栏
+A gable roof needs an even width or depth.	人字顶需要宽度或深度为偶数。
+Windows	窗户
+Some	部分
+All	全部
+Entrance	入口
+Door	门
+Open	敞开
+Inside stairs	室内楼梯
+Stairs: need 2×3 and a floor or flat roof above	楼梯：需要 2×3，且上方有地板或平顶
+Stairs	楼梯
+Match the building's size	匹配建筑大小
+Favourites	收藏
+Remove	移除
+Save this	保存这个
+Builds from the web	网站上的建筑
+My copies	我的副本
+Copy what I am looking at	复制我看着的建筑
+It could not be copied.	无法复制。
+10 fit: remove one to copy another.	最多 10 个：移除一个才能再复制。
+Save this one as a web Build	保存为网站建筑
+Saved: 	已保存：
+. It is in the Builds folder.	。位于建筑文件夹中。
+It could not be saved.	无法保存。
+Get a Build from sotf-mods.com, drop the .json file in the folder and press Refresh.	从 sotf-mods.com 下载建筑，把 .json 文件放进文件夹，然后按“刷新”。
+Open the folder	打开文件夹
+Refresh	刷新
+Searching…	搜索中…
+There are none yet.	还没有。
+Opening…	正在打开…
+Height	高度
+Ground	地面
+Pick a Build	选择一个建筑
+No copies yet	还没有副本
+Huge: FPS may drop near it until it is finished.	超大型：完工前，靠近时帧数可能下降。
+Drag to turn it	拖动旋转
+Place this plan	放置此图纸
+Logs	原木
+Three-quarter logs	四分之三原木
+Half logs	半根原木
+Quarter logs	四分之一原木
+Planks	木板

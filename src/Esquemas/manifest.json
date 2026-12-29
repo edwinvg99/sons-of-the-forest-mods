@@ -1,0 +1,12 @@
+{
+  "id": "Esquemas",
+  "name": "Build Schematics",
+  "author": "edwingg",
+  "version": "1.2.0",
+  "description": "Place whole floors, walls, roofs and houses as a schematic and fill them with logs. Copy your own builds too. English, Spanish and Chinese.",
+  "loaderVersion": "0.8.6",
+  "type": "Mod",
+  "platform": "Client",
+  "dependencies": [],
+  "url": "https://sotf-mods.com/profile/edwingg"
+}
