@@ -372,6 +372,24 @@ internal static class Prueba
                     LocalPlayer.SetLookRotation(Quaternion.LookRotation(p + Vector3.up * .4f - LocalPlayer.MainCamTr.position));
                     return true;
                 }
+            // caza <tipo> <cuántos> <metros>: una cacería justo delante, para la foto
+            case "caza":
+                {
+                    var y = LocalPlayer.Transform;
+                    float d = Ordenes.F(a[3]);
+                    var o = new Encargo { Tipo = Tipo.Caceria, Estrellas = 5, Num = (ushort)(700 + Time.frameCount % 200), Vence = 9e9 };
+                    var e = new Etapa { Que = Que.Matar, Radio = 60, Texto = 2, Meta = ushort.Parse(a[2]) };
+                    var p = y.position + y.forward * d;
+                    e.Puntos.Add(new Punto(p.x, p.z));
+                    e.Bandos.Add(new Bando(byte.Parse(a[1]), e.Meta, true));
+                    o.Etapas.Add(e);
+                    M.Activas.Clear();
+                    M.Activas.Add(o);
+                    M.Cambio();
+                    return true;
+                }
+            case "miracaza": Tropas.Mirar(a.Length > 1 ? Ordenes.F(a[1]) : 0); return true;
+            case "robar": Ordenes.Dice("robado: " + Tropas.Robar(int.Parse(a[1]))); return true;
             case "tumbar": Ordenes.Dice($"tumbados {Tropas.Tumbar()}"); return true;
             case "abre":
                 Ventana.Cerrar();

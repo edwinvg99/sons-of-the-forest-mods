@@ -211,3 +211,5 @@ the coast in the northeast	东北部的海岸
 the beach cave	海滩洞穴
 near the ice cave	冰洞附近
 near the great cave	大洞穴附近
+
+Enemy	敌人

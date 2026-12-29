@@ -20,7 +20,7 @@ Siempre hay algo que hacer en la isla. Construye un tablero de misiones, escoge 
 
 1. Construye el **tablero de expediciones** desde el libro de planos (hoja Expediciones).
 2. A su lado, pulsa **F4**, abre Expediciones y acepta un encargo. Puedes tener dos a la vez.
-3. Sigue el recuadro de la pantalla. **Sostén E** para abrir cajas, cavar, prender balizas y clavar banderas.
+3. Sigue el recuadro de la pantalla. En una pelea, una marca muestra dónde están los últimos enemigos. **Sostén E** para abrir cajas, cavar, prender balizas y clavar banderas.
 4. Vuelve al tablero para cobrar.
 
 Cada día salen encargos nuevos. Las estrellas dicen qué tan lejos y difíciles son.

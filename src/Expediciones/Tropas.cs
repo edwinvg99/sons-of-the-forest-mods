@@ -10,7 +10,13 @@ namespace Expediciones;
 
 internal static class Tropas
 {
-    private sealed class Vivo { internal WorldSimActor A; internal byte Quien; internal float Nacio, Perdido; }
+    private sealed class Vivo
+    {
+        internal WorldSimActor A;
+        internal VailActor R;
+        internal byte Quien;
+        internal float Nacio, Perdido, ProxCuerpo, SinCuerpo;
+    }
 
     private sealed class Grupo
     {
@@ -18,7 +24,7 @@ internal static class Tropas
         internal byte Etapa;
         internal readonly List<Vivo> Vivos = new();
         internal readonly Queue<byte> Faltan = new();
-        internal float Empezo, Sola, Ultimo;
+        internal float Empezo, Sola, Ultimo, Falla, ProxRastro;
         internal bool Salio;
         internal byte Oleada = 255;
         internal bool Suelto;
@@ -54,7 +60,7 @@ internal static class Tropas
     {
         try
         {
-            if (VailWorldSimulation.TryGetInstance(out var s) && v.A != null && !v.A.IsDead())
+            if (VailWorldSimulation.TryGetInstance(out var s) && v.A != null && !v.A._removed && !v.A.IsDead())
                 s.RemoveActor(v.A);
         }
         catch (Exception ex)
@@ -99,6 +105,112 @@ internal static class Tropas
     private static bool Muerto(Vivo v)
     {
         try { return v.A != null && v.A.IsDead(); } catch { return false; }
+    }
+
+    /// <summary>El juego lo sacó del mundo sin que muriera. La referencia sigue ahí y dice que está vivo: hay que preguntar por su marca.</summary>
+    private static bool Quitado(Vivo v)
+    {
+        try { return v.A == null || v.A._removed; } catch { return true; }
+    }
+
+    private static VailActor Cuerpo(Vivo v)
+    {
+        try
+        {
+            int id = v.A.UniqueId;
+            if (v.R != null && v.R.UniqueId == id && v.R.gameObject.activeInHierarchy)
+                return v.R;
+            v.R = null;
+            if (!v.A.IsRealActor)
+                return null;
+            var l = VailActorManager.GetActiveActors();
+            if (l != null)
+                for (int i = 0; i < l.Count; i++)
+                    if (l[i] != null && l[i].UniqueId == id)
+                        return v.R = l[i];
+        }
+        catch
+        {
+            v.R = null;
+        }
+        return null;
+    }
+
+    /// <summary>El juego deja con cuerpo a pocos de cada tipo; los demás son puntos que nadie ve. A los del encargo se les da siempre. Dice si lleva demasiado sin poder tenerlo.</summary>
+    private static bool SinRemedio(Vivo v, float t)
+    {
+        if (Cuerpo(v) != null || Cerca(v, 0) > 110f)
+        {
+            v.SinCuerpo = 0;
+            return false;
+        }
+        if (v.SinCuerpo == 0)
+            v.SinCuerpo = t;
+        if (t - v.Nacio < .5f || t < v.ProxCuerpo)
+            return false;
+        v.ProxCuerpo = t + 1.5f;
+        try
+        {
+            if (!v.A.IsRealActor && VailWorldSimulation.TryGetInstance(out var s))
+                v.R = s.ConvertToRealActor(v.A, s.GetPrefabForActorType((VailActorTypeId)v.Quien));
+        }
+        catch (Exception ex)
+        {
+            if (!_dicho)
+            {
+                _dicho = true;
+                RLog.Warning("[Expe] cuerpo: " + ex.Message);
+            }
+        }
+        return v.R == null && t - v.SinCuerpo > 15f;
+    }
+
+    private static bool _dicho;
+
+    private static bool Hundido(Vivo v)
+    {
+        try
+        {
+            var p = v.A.Position();
+            return p.y < Expe.Alto(p.x, p.z) - 12f;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Al guardar en plena pelea se anotan, y al volver se quitan: el grupo sale de nuevo y si no quedarían dobles.</summary>
+    internal static string Lista()
+    {
+        var l = new List<string>();
+        foreach (var g in _g)
+            if (!g.Suelto)
+                foreach (var v in g.Vivos)
+                    if (!Quitado(v) && !Muerto(v))
+                        l.Add(v.A.UniqueId.ToString());
+        return string.Join(";", l);
+    }
+
+    internal static void Limpiar(string s)
+    {
+        if (string.IsNullOrEmpty(s) || !VailWorldSimulation.TryGetInstance(out var sim))
+            return;
+        var ids = new HashSet<int>();
+        foreach (var x in s.Split(';'))
+            if (int.TryParse(x, out int n))
+                ids.Add(n);
+        int k = 0;
+        for (int i = sim._actors.Count - 1; i >= 0; i--)
+        {
+            var a = sim._actors[i];
+            if (a != null && ids.Contains(a.UniqueId) && EsEnemigo((int)a.TypeId))
+            {
+                sim.RemoveActor(a);
+                k++;
+            }
+        }
+        RLog.Msg($"[Expe] quité {k} de {ids.Count} enemigos del encargo guardado");
     }
 
     /// <summary>Uno nuevo en un anillo alrededor del punto.</summary>
@@ -191,9 +303,20 @@ internal static class Tropas
             if (g.Faltan.Count > 0)
             {
                 var y = Expe.Gente[_az.Next(Expe.Gente.Count)];
-                if (Poner(g.Faltan.Dequeue(), y, 24, 40, t) == null) { }
+                var v = Poner(g.Faltan.Dequeue(), y, 24, 40, t);
+                if (v != null)
+                    g.Vivos.Add(v);
+                g.Ultimo = t;
+                continue;
             }
-            else
+            bool todos = true;
+            foreach (var v in g.Vivos)
+                if (!Quitado(v) && !Muerto(v))
+                {
+                    SinRemedio(v, t);
+                    todos &= Cuerpo(v) != null;
+                }
+            if (todos || t - g.Ultimo > 20f)
                 _g.RemoveAt(i);
         }
     }
@@ -205,21 +328,26 @@ internal static class Tropas
             if (d > 95f)
                 return;
             g.Salio = true;
-            g.Empezo = t;
+            g.Empezo = g.Ultimo = t;
+            g.Falla = 0;
             Llenar(g, e);
             for (int i = 0; i < e.Lleva && g.Faltan.Count > 0; i++)
                 g.Faltan.Dequeue();
         }
         if (g.Faltan.Count > 0 && d < 170f)
         {
-            var v = Poner(g.Faltan.Peek(), c, 5, 24, t);
+            var v = Poner(g.Faltan.Peek(), c, 5, g.Falla > 0 && t - g.Falla > 8f ? 60 : 24, t);
             if (v != null)
             {
                 g.Faltan.Dequeue();
                 g.Vivos.Add(v);
+                g.Falla = 0;
             }
-            else if (t - g.Empezo > 30f)
+            else if (g.Falla == 0)
+                g.Falla = t;
+            else if (t - g.Falla > 30f)
             {
+                g.Falla = 0;
                 g.Faltan.Dequeue();
                 Expe.M.Murio(o);
                 return;
@@ -237,11 +365,18 @@ internal static class Tropas
                     return;
                 continue;
             }
-            // si se fue muy lejos o el juego lo quitó, sale otro igual: así nunca falta uno para terminar
+            // si el juego lo quitó, se fue muy lejos, se hundió o no hay forma de que se vea, sale otro igual: así nunca falta uno para terminar
+            if (Quitado(v) || d < 170f && SinRemedio(v, t))
+            {
+                Quitar(v);
+                g.Vivos.RemoveAt(i);
+                g.Faltan.Enqueue(v.Quien);
+                continue;
+            }
             bool lejos = true;
             try
             {
-                lejos = v.A == null || Vector3.Distance(v.A.Position(), c) > 150f && Cerca(v, 0) > 60f;
+                lejos = Hundido(v) || Vector3.Distance(v.A.Position(), c) > 150f && Cerca(v, 0) > 60f;
             }
             catch { }
             if (!lejos)
@@ -257,6 +392,15 @@ internal static class Tropas
                 g.Vivos.RemoveAt(i);
                 g.Faltan.Enqueue(v.Quien);
             }
+        }
+        if (t > g.ProxRastro && d < 170f)
+        {
+            g.ProxRastro = t + .4f;
+            if (g.Faltan.Count == 0
+            && g.Vivos.Count > 0
+            && t - g.Empezo > 10f
+            && (g.Vivos.Count <= 3 || t - g.Ultimo > 30f))
+                Expe.Rastrear(o.Num, g.Vivos.ConvertAll(v => (Cuerpo(v)?.Position() ?? v.A.Position()) + Vector3.up * (v.Quien is 16 or 58 or 59 ? 5.7f : 2.9f)));
         }
         if (d > 260f && g.Vivos.Count > 0 && g.Faltan.Count == 0)
         {
@@ -312,8 +456,13 @@ internal static class Tropas
             }
         }
         for (int i = g.Vivos.Count - 1; i >= 0; i--)
-            if (Muerto(g.Vivos[i]) || Cerca(g.Vivos[i], 0) > 120f)
+            if (Muerto(g.Vivos[i]) || Quitado(g.Vivos[i]) || Cerca(g.Vivos[i], 0) > 120f)
                 g.Vivos.RemoveAt(i);
+            else if (SinRemedio(g.Vivos[i], t))
+            {
+                Quitar(g.Vivos[i]);
+                g.Vivos.RemoveAt(i);
+            }
         // la oleada termina cuando caen todos, o al minuto y medio si alguno anda escondido
         if (g.Faltan.Count == 0 && (g.Vivos.Count == 0 && t - g.Ultimo > 6f || t - g.Ultimo > 90f))
         {
@@ -330,11 +479,37 @@ internal static class Tropas
             s += $"[{g.Num} etapa {g.Etapa} vivos {g.Vivos.Count} faltan {g.Faltan.Count} oleada {g.Oleada}: " + string.Join(", ", g.Vivos.ConvertAll(v =>
             {
                 var a = Real(v);
-                return $"{v.Quien} {(a == null
-    ? "lejano"
+                return $"{v.Quien} {(v.A._removed ? "QUITADO"
+    : a == null ? "sin cuerpo"
     : $"vida {a.GetHealth():F0} estado {a.GetState()} muerto {a.IsDead()}")} a {Cerca(v, 0):F0} m";
             })) + "] ";
         return s;
+    }
+
+    /// <summary>El juego quita a uno sin que muera, igual que hace él mismo.</summary>
+    internal static string Robar(int n)
+    {
+        foreach (var g in _g)
+            for (int i = 0; i < n && i < g.Vivos.Count; i++)
+            {
+                var v = g.Vivos[i];
+                VailWorldSimulation.Instance().RemoveActor(v.A);
+            }
+        return Estado();
+    }
+
+    internal static void Mirar(float lado)
+    {
+        var g = _g[^1];
+        var c = Vector3.zero;
+        if (g.Vivos.Count == 0)
+            return;
+        foreach (var v in g.Vivos)
+            c += v.A.Position();
+        c /= g.Vivos.Count;
+        var q = Quaternion.LookRotation(c + Vector3.up * 1.2f - TheForest.Utils.LocalPlayer.MainCamTr.position);
+        TheForest.Utils.LocalPlayer.SetLookRotation(q * Quaternion.Euler(0, lado, 0));
+        Comun.Ordenes.Dice($"a {Cerca(c):F0} m");
     }
 
     internal static int Tumbar()

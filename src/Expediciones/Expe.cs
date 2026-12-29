@@ -15,7 +15,7 @@ using UnityEngine;
 using static Comun.Idioma;
 namespace Expediciones;
 
-public class DatosExpe { public string Estado, Tableros; }
+public class DatosExpe { public string Estado, Tableros, Tropa; }
 public class GuardadoExpe : ICustomSaveable<DatosExpe>
 {
     public string Name =>
@@ -240,7 +240,7 @@ internal static class Expe
 
     internal static DatosExpe ParaGuardar() =>
         Activo && Mando
-        ? new DatosExpe { Estado = Convert.ToBase64String(M.Bytes()), Tableros = string.Join(";", Tableros.Select(t => FormattableString.Invariant($"{t.x:F2},{t.y:F2},{t.z:F2}"))) }
+        ? new DatosExpe { Estado = Convert.ToBase64String(M.Bytes()), Tableros = string.Join(";", Tableros.Select(t => FormattableString.Invariant($"{t.x:F2},{t.y:F2},{t.z:F2}"))), Tropa = Tropas.Lista() }
         : _porCargar ?? new DatosExpe { Estado = "", Tableros = "" };
 
     internal static void Empezar()
@@ -290,6 +290,8 @@ internal static class Expe
                     RLog.Warning("[Expe] cargar: " + ex.Message);
                 }
         }
+        if (Mando && _porCargar != null)
+            Tropas.Limpiar(_porCargar.Tropa);
         _porCargar = null;
         Activo = true;
         _entro = Time.unscaledTime;
@@ -376,6 +378,35 @@ internal static class Expe
         Suceso_(b);
     }
 
+    /// <summary>Dónde están los últimos de una pelea, para señalarlos a todos. Viaja como un suceso que las versiones de antes no conocen y dejan pasar.</summary>
+    internal static void Rastrear(ushort num, List<Vector3> l)
+    {
+        var m = new MemoryStream();
+        var w = new BinaryWriter(m);
+        w.Write((byte)1);
+        w.Write((byte)200);
+        w.Write((byte)0);
+        w.Write((byte)0);
+        w.Write((int)num);
+        int n = Math.Min(6, l.Count);
+        w.Write((byte)n);
+        for (int i = 0; i < n; i++)
+        {
+            w.Write(l[i].x);
+            w.Write(l[i].y);
+            w.Write(l[i].z);
+        }
+        var b = m.ToArray();
+        Red.Mando?.Contar(b);
+        Suceso_(b);
+    }
+
+    internal static readonly List<Vector3> Rastro = new();
+    private static int _rastroDe;
+    private static float _rastroHasta;
+    internal static bool HayRastro(ushort num) =>
+    _rastroDe == num && Time.unscaledTime < _rastroHasta;
+
     private static void Premiar(Encargo e, List<Cosita> l)
     {
         var m = new MemoryStream();
@@ -411,6 +442,15 @@ internal static class Expe
             var t = (Tipo)r.ReadByte();
             byte cap = r.ReadByte();
             int d = r.ReadInt32();
+            if ((byte)s == 200)
+            {
+                Rastro.Clear();
+                for (int n = r.ReadByte(); n > 0; n--)
+                    Rastro.Add(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+                _rastroDe = d;
+                _rastroHasta = Time.unscaledTime + 2.5f;
+                return;
+            }
             string q = t == 0 ? "" : Textos.Titulo(t, cap);
             Ecos.Suceso_(s);
             switch (s)

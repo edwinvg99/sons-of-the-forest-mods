@@ -304,7 +304,10 @@ internal static class Vista
             case Que.Defender:
                 {
                     var c = Expe.Donde(e.Puntos[0]);
-                    if (Vector3.Distance(q, c) > 22f)
+                    if (e.Que == Que.Matar && Expe.HayRastro(o.Num))
+                        foreach (var x in Expe.Rastro)
+                            Marca(x, T("Enemigo", "Enemy"));
+                    else if (Vector3.Distance(q, c) > 22f)
                         Marca(c + Vector3.up * 2f, li.Titulo);
                     break;
                 }

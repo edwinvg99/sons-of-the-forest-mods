@@ -20,7 +20,7 @@ Always something to do on the island. Build a mission board, pick a contract, he
 
 1. Build the **expeditions board** from the blueprint book (Expeditions page).
 2. Next to it, press **F4**, open Expeditions and accept a contract. You can have two at a time.
-3. Follow the on-screen tracker. **Hold E** to open crates, dig, light beacons and plant flags.
+3. Follow the on-screen tracker. In a fight, a marker shows where the last enemies are. **Hold E** to open crates, dig, light beacons and plant flags.
 4. Go back to the board to get paid.
 
 New contracts come out every day. The stars tell you how far and how hard they are.
