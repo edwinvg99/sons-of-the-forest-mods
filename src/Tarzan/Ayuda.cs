@@ -15,7 +15,7 @@ internal static class Ayuda
             if (i == 0)
             {
                 p.P(T("Entrar y salir", "Enter and leave"), T("Un toque a la tecla guarda lo que llevas en la mano y empieza el modo. Otro toque lo quita y te lo devuelve.", "Tap the key to put away what you hold and start the mode. Tap again to leave and get it back."), 0, p.E(Config.Tecla.Value));
-                p.P(T("Correr", "Run"), T("Con Mayús corres a cuatro patas, más rápido que a pie.", "Hold Shift to run on all fours, faster than on foot."));
+                p.P(T("Correr", "Run"), T("Con Mayús corres a cuatro patas. En los ajustes escoges la velocidad, o lo apagas para correr de pie.", "Hold Shift to run on all fours. Pick the speed in the settings, or turn it off to run upright."));
                 p.P(T("Subirte a un árbol", "Get on a tree"), T("Mira un árbol cercano y pulsa Espacio, o toca la tecla a su lado. También te agarras en plena caída si pulsas Espacio junto a un tronco.", "Look at a nearby tree and press Space, or tap the key next to it. You can also catch a trunk while falling with Space."));
                 p.P(T("Cuándo no se puede", "When you can't"), T("En cuevas, en el agua, planeando, o cargando troncos, piedras grandes o un cuerpo.", "In caves, in water, while gliding, or while carrying logs, large stones or a body."));
             }

@@ -11,7 +11,7 @@ Climb any tree and leap from trunk to trunk to cross the forest without touching
 - **Climb.** Go up, down and around the trunk with your own keys. Branches on your tree move aside so you can see.
 - **Leap.** Look at another trunk, a handprint marks where you will land, and `Space` takes you there. Look higher to land higher.
 - **Chain leaps.** Hold `Space` and look at the next tree: each leap is faster, up to five in a row.
-- **Run on all fours.** Faster than on foot, straight into the next climb.
+- **Run on all fours.** Straight into the next climb, at the speed you choose. Since 1.3.0 it can be slower than on foot, or off.
 - **Catch a trunk while falling.** Press `Space` next to a tree and you grab it in mid air.
 
 ## Controls
@@ -24,7 +24,7 @@ Climb any tree and leap from trunk to trunk to cross the forest without touching
 | `A` / `D` | Go around the trunk |
 | `Shift` | Run on all fours, climb faster, slide down |
 
-`Left Alt` can be changed in the `F4` panel.
+You can change `Left Alt`, the speed and range, or hide the controls bar and the handprint in the `F4` panel.
 
 ## Why I made it
 

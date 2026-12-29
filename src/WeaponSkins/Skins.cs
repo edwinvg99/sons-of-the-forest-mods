@@ -43,8 +43,10 @@ internal class Skin
     public float Pulso;      // repeticiones por segundo; cuánto late el brillo
     public bool Chispa;              // relampaguea
     public bool Arco;                // metal que cambia de color
-    public int BajasArma, BajasTotal;      // las de maestría: bajas con esa arma, o entre todas, para ganarla
-    public bool Ganada => BajasArma > 0 || BajasTotal > 0;
+    public int PideArma, PideTotal;      // las de maestría: bajas con esa arma, o entre todas, para ganarla (sin el ajuste)
+    public int BajasArma => PideArma * Maestria.Veces;
+    public int BajasTotal => PideTotal * Maestria.Veces;
+    public bool Ganada => PideArma > 0 || PideTotal > 0;
     public bool SeMueve => Arco || Capas && VelFondo != Vector2.zero;
     public bool Alumbra => Brillo > 0f;
 }
@@ -159,8 +161,8 @@ internal static class Skins
 
     private static Skin G(Skin s, int arma, int total)
     {
-        s.BajasArma = arma;
-        s.BajasTotal = total;
+        s.PideArma = arma;
+        s.PideTotal = total;
         return s;
     }
 
@@ -227,7 +229,17 @@ internal static class Skins
         Maestria.Iniciar();
     }
 
-    internal static byte Mia(int arma) => Mias.TryGetValue(arma, out var c) ? c : (byte)0;
+    /// <summary>La que se ve. Si pide más bajas de las que hay, queda guardada y vuelve al ganarla.</summary>
+    internal static byte Mia(int arma) =>
+        Mias.TryGetValue(arma, out var c) && Maestria.Abierta(De(c), arma) ? c : (byte)0;
+    internal static Dictionary<int, byte> Vistas =>
+        Mias.Where(k => Maestria.Abierta(De(k.Value), k.Key)).ToDictionary(k => k.Key, k => k.Value);
+
+    internal static void Cambiaron()
+    {
+        Repintar(MiId());
+        Red.Pendiente();
+    }
 
     /// <summary>0 = original.</summary>
     internal static void Elegir(int arma, byte skin) => Elegir(new[] { arma }, _ => skin);
@@ -1116,7 +1128,7 @@ internal class Red : Packets.NetEvent
         _estaba = red;
         if (!red || _faltan <= 0) return;
         _faltan--;
-        Mandar(LocalPlayer.Entity.networkId.PackedValue, Skins.Mias, null, !_anfitrion);
+        Mandar(LocalPlayer.Entity.networkId.PackedValue, Skins.Vistas, null, !_anfitrion);
         if (BoltNetwork.isClient && _anfitrion && _faltan > 2) _faltan = 2;
     }
 
@@ -1179,7 +1191,7 @@ internal class Red : Packets.NetEvent
             uint c = de.ConnectionId;
             if (_conMod.Add(c) || saludo)
             {   // recién llega: se le cuenta lo mío y lo de los demás
-                Uno(c, LocalPlayer.Entity.networkId.PackedValue, Skins.Mias);
+                Uno(c, LocalPlayer.Entity.networkId.PackedValue, Skins.Vistas);
                 foreach (var kv in Skins.Ajenas) if (kv.Key != quien) Uno(c, kv.Key, kv.Value);
             }
             Mandar(quien, d, c, false);

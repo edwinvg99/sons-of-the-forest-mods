@@ -66,6 +66,9 @@ internal static class Maestria
     }
 
     // ---------------------------------------------------------------- qué está ganado
+    /// <summary>Por cuánto se multiplica lo que pide cada una.</summary>
+    internal static int Veces => Mathf.Clamp(Config.Reto?.Value ?? 1, 1, Tope);
+    internal const int Tope = 20;
     internal static int De(int arma) => Bajas.TryGetValue(arma, out int n) ? n : 0;
 
     internal static bool Abierta(Skin s, int arma) =>
@@ -195,6 +198,10 @@ internal static class Maestria
         }
     }
 
+    private static bool Gano(Skin s, int antes, int total0) =>
+        s.BajasArma > 0 && antes < s.BajasArma && antes + 1 >= s.BajasArma
+        || s.BajasTotal > 0 && total0 < s.BajasTotal && Total >= s.BajasTotal;
+
     internal static void Baja(int arma)
     {
         int antes = De(arma), total0 = Total;
@@ -207,11 +214,11 @@ internal static class Maestria
 #if PRUEBA
         RLog.Msg($"[A] baja con {arma}: {antes + 1}, total {Total}, racha {_racha}");
 #endif
+        if (Skins.Todas.Any(s => Gano(s, antes, total0))) Skins.Cambiaron();      // vuelve la que estaba guardada
         if (!Config.AvisoBajas.Value) return;
         bool gano = false;
         foreach (var s in Skins.Todas)
-            if (s.BajasArma > 0 && antes < s.BajasArma && antes + 1 >= s.BajasArma
-                || s.BajasTotal > 0 && total0 < s.BajasTotal && Total >= s.BajasTotal)
+            if (Gano(s, antes, total0))
             {
                 _avisos.RemoveAll(v => v.S == null);
                 _avisos.Add(new Aviso { S = s, Arma = arma, Dura = 7f });
@@ -280,7 +287,7 @@ internal static class Maestria
             var r = new Rect(Screen.width - 300f + corre, Screen.height * .62f, 270f, s != null ? 50f : 28f);
             Caja(r, new Color(.05f, .055f, .07f, .82f * alfa));
             Caja(new Rect(r.x, r.y, 3f, r.height), new Color(.56f, .64f, 1f, alfa));
-            GUI.Label(new Rect(r.x + 12, r.y + 4, 250, 20), $"<b>{Nombre(v.Arma)}</b>  <color=#ffbd38>{n} {(n == 1 ? T("baja", "kill") : T("bajas", "kills"))}</color>", _peq);
+            GUI.Label(new Rect(r.x + 12, r.y + 4, 250, 20), $"<b>{Nombre(v.Arma)}</b>  <color=#8fa3ff>{n} {(n == 1 ? T("baja", "kill") : T("bajas", "kills"))}</color>", _peq);
             if (s != null)
             {
                 GUI.Label(new Rect(r.x + 12, r.y + 21, 250, 20), $"<color=#9aa0aa>{s.Nombre}: {van}/{meta}</color>", _peq);
@@ -300,7 +307,7 @@ internal static class Maestria
             var q = new Rect(r.x + 12, r.y + 14, 116, 68);
             if (m != null)
                 GUI.DrawTexture(q, m, ScaleMode.StretchToFill, false);
-            GUI.Label(new Rect(r.x + 142, r.y + 12, 270, 20), T("<color=#ffbd38>CAMUFLAJE DE MAESTRÍA</color>", "<color=#ffbd38>MASTERY SKIN UNLOCKED</color>"), _peq);
+            GUI.Label(new Rect(r.x + 142, r.y + 12, 270, 20), T("<color=#8fa3ff>CAMUFLAJE DE MAESTRÍA</color>", "<color=#8fa3ff>MASTERY SKIN UNLOCKED</color>"), _peq);
             GUI.Label(new Rect(r.x + 142, r.y + 29, 270, 28), v.S.Nombre, _grande);
             GUI.Label(new Rect(r.x + 142, r.y + 60, 270, 20), $"<color=#b4b8bf>{(v.S.BajasArma > 0
                 ? (Comun.Idioma.Chino

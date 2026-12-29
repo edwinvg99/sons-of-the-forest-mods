@@ -56,7 +56,6 @@ Take a close look at the weapon in your hand.	近看手中的武器。
 65, all free	65 款，全部免费
 Change them any time. Looks only: damage stays the same.	随时可以更换。只改变外观：伤害不变。
 Mastery	精通
-Five are earned with kills: 5, 15 and 30 with one weapon, or 50 and 120 across all of them.	其中五款通过击杀获得：单把武器 5、15 和 30 次，或所有武器合计 50 和 120 次。
 Glowing ones	发光皮肤
 They glow brighter with kill streaks and, on bows, as you draw.	连续击杀时会更亮；弓则随拉弦变亮。
 Inspect the weapon	检视武器
@@ -153,3 +152,6 @@ Candy's paws	Candy 的爪印
 Cherry blossom	樱花
 SKINS	皮肤
 Original	原版
+Mastery challenge	精通挑战
+Multiplies the kills they need. 1 = 5, 15 and 30; 10 = 50, 150 and 300. Your kills are kept.	所需击杀数的倍数。1 = 5、15 和 30；10 = 50、150 和 300。你的击杀数会保留。
+how many kills they need	所需击杀数

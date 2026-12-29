@@ -22,6 +22,11 @@ internal static class Vista
 
     internal static void Ayuda()
     {
+        if (!Config.Teclas.Value)
+        {
+            _ayudaHasta = 0;
+            return;
+        }
         _ayuda = (Comun.Idioma.Chino
         ? $"泰山模式   ·   空格：跳到标记的树   ·   W/S 攀爬   ·   A/D 绕行   ·   {Manual.Tecla(Config.Tecla.Value)}：松手或退出"
         : T($"MODO TARZÁN   ·   Espacio: saltar al árbol marcado   ·   W/S trepar   ·   A/D dar la vuelta   ·   {Manual.Tecla(Config.Tecla.Value)}: soltarse o salir", $"TARZAN MODE   ·   Space: leap to the marked tree   ·   W/S climb   ·   A/D go around   ·   {Manual.Tecla(Config.Tecla.Value)}: let go or leave"));
@@ -74,7 +79,7 @@ internal static class Vista
             || !Comun.EnPantalla.Si)
             return;
         float t = Time.unscaledTime;
-        bool letra = t < _hasta || t < _ayudaHasta && Mono.E != Estado.Fuera;
+        bool letra = t < _hasta || t < _ayudaHasta && Mono.E != Estado.Fuera && Config.Teclas.Value;
         bool marca = Config.Mira.Value && Mono.Meta != null && Mono.E is Estado.Suelo or Estado.Tronco;
         if (!marca)
             _luz = 0;

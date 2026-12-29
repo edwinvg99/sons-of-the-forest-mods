@@ -141,7 +141,7 @@ internal static class Mono
         _der = _izq = 0;
     }
 
-    private static float _base, _puse;
+    private static float _base, _puse, _veces = 1;
     private static FirstPersonCharacter _quien;
 
     /// <summary>Otro mod también cambia la velocidad: al salir solo se devuelve si sigue como la dejamos.</summary>
@@ -155,10 +155,14 @@ internal static class Mono
         _quien = null;
         if (!va)
             return;
+        _veces = Veces;
         _quien = f;
         _base = f._runSpeed;
-        f._runSpeed = _puse = _base * Mathf.Clamp(Config.Carrera.Value, 1, 1.8f);
+        f._runSpeed = _puse = _base * _veces;
     }
+
+    /// <summary>1 es correr como siempre.</summary>
+    private static float Veces => Config.Cuatro.Value ? Mathf.Clamp(Config.Carrera.Value, .5f, 1.8f) : 1;
 
     private static void Brinco(bool si)
     {
@@ -532,7 +536,11 @@ internal static class Mono
             Trote += v.magnitude * dt;
             _aire = Time.time;
         }
-        Cuerpo.Mide(f.Grounded && v.magnitude > 3.2f ? 1 : 0);
+        Cuerpo.Mide(Config.Cuatro.Value && f.Grounded && (v.magnitude > 3.2f || f._isRunning && v.magnitude > .8f)
+        ? 1
+        : 0);
+        if (_veces != Veces)
+            Rapidez(true);      // lo cambió en el panel
         if (Time.time > _vista)
         {
             _vista = Time.time + .1f;

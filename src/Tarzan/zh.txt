@@ -5,7 +5,6 @@ Leaping	跳跃中
 Enter and leave	进入和退出
 Tap the key to put away what you hold and start the mode. Tap again to leave and get it back.	轻按按键收起手中的物品并开始此模式。再按一次退出并取回物品。
 Run	奔跑
-Hold Shift to run on all fours, faster than on foot.	按住 Shift 四肢着地奔跑，比步行更快。
 Get on a tree	爬上树
 Look at a nearby tree and press Space, or tap the key next to it. You can also catch a trunk while falling with Space.	看向附近的树并按空格，或在树旁轻按按键。坠落时也可以用空格抓住树干。
 When you can't	何时不能使用
@@ -35,7 +34,6 @@ Turns Tarzan mode on and off. On a tree, lets go.	开启和关闭泰山模式。
 Leap range	跳跃距离
 How many metres away the other tree can be.	另一棵树最远可以有多少米。
 Speed on all fours	四肢奔跑速度
-How much faster than running on foot. 1 is the same.	比步行奔跑快多少。1 为相同。
 Leaping is tiring	跳跃会疲劳
 Each leap uses stamina. It comes back while you hang on a tree.	每次跳跃消耗体力。挂在树上时恢复。
 Mark the tree you will leap to	标出要跳往的树
@@ -47,3 +45,9 @@ Not right now.	现在不行。
 Drop what you carry to free your hands.	放下携带的东西，腾出双手。
 Tarzan mode off: you are holding something.	泰山模式已关闭：你手里拿着东西。
 That tree won't hold.	那棵树承受不住。
+Hold Shift to run on all fours. Pick the speed in the settings, or turn it off to run upright.	按住 Shift 四肢着地奔跑。可在设置中选择速度，或关闭后直立奔跑。
+Run on all fours	四肢着地奔跑
+Off: you run upright at your normal speed. Climbing and leaping stay the same.	关闭：以正常速度直立奔跑。攀爬和跳跃不变。
+1 is your normal running speed. Below 1 is slower, above 1 is faster.	1 为正常奔跑速度。低于 1 更慢，高于 1 更快。
+Show the controls	显示操作按键
+The bar with the keys that appears when the mode starts.	进入模式时出现的按键提示栏。

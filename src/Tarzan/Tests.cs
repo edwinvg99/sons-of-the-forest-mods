@@ -27,7 +27,25 @@ internal static partial class Prueba
         var y = LocalPlayer.Transform;
         switch (a[0])
         {
-            case "tecla": Mono.Tecla(); return true;
+            case "tecla":
+                Mono.Tecla();
+                return true;
+            case "vel":
+                {
+                    var v = LocalPlayer.Rigidbody.velocity;
+                    v.y = 0;
+                    Ordenes.Dice($"vel {v.magnitude:F2} corriendo {LocalPlayer.FpCharacter._isRunning} base {LocalPlayer.FpCharacter._runSpeed:F2} camina {LocalPlayer.FpCharacter._walkSpeed:F2} estado {Mono.E} manos {LocalPlayer.Inventory.RightHandItem?._itemID}");
+                    return true;
+                }
+            case "pon":
+                {
+                    var e = Config.Category.GetEntry(a[1]);
+                    if (e is RedLoader.ConfigEntry<bool> b)
+                        b.Value = a[2] == "si";
+                    else if (e is RedLoader.ConfigEntry<float> f)
+                        f.Value = Ordenes.F(a[2]);
+                    return true;
+                }
             case "eje":
                 Mono.Usa = true;
                 Mono.Eje = new Vector2(Ordenes.F(a[1]), Ordenes.F(a[2]));

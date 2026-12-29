@@ -45,6 +45,7 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> SkinsMovil { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> BrilloSkins { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> SkinsReaccion { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<int> Reto { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> AvisoBajas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Inspeccionar { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaInspeccion { get; private set; }
@@ -63,6 +64,8 @@ public static class Config
         BrilloSkins = Category.CreateEntry("skins_brillo", 1f, T("Brillo de las skins", "Skin glow"), T("Cuánta luz dan magma, galaxia, neón y las demás que brillan. 1 = normal, 0 = sin luz.", "How much magma, galaxy, neon and the other glowing skins shine. 1 = normal, 0 = no light."));
         BrilloSkins.SetRange(0f, 2f);
         SkinsReaccion = Category.CreateEntry("skins_reaccion", true, T("Camuflajes que reaccionan", "Reactive skins"), T("Los que tienen luz brillan más con las bajas seguidas, y en el arco según qué tan tensa esté la cuerda.", "Glowing skins shine brighter with kill streaks and, on bows, as you draw the string."));
+        Reto = Category.CreateEntry("maestria_reto", 1, T("Reto de maestría", "Mastery challenge"), T("Por cuánto se multiplican las bajas que piden. 1 = 5, 15 y 30; 10 = 50, 150 y 300. Tus bajas no se borran.", "Multiplies the kills they need. 1 = 5, 15 and 30; 10 = 50, 150 and 300. Your kills are kept."));
+        Reto.SetRange(1, Maestria.Tope);
         AvisoBajas = Category.CreateEntry("aviso_bajas", true, T("Aviso de bajas", "Kill notice"), T("Muestra un momento cuántas bajas llevas con esa arma y avisa cuando ganas un camuflaje de maestría.", "Briefly shows your kills with that weapon and tells you when you earn a mastery skin."));
         Inspeccionar = Category.CreateEntry("inspeccionar", true, T("Inspeccionar el arma", "Inspect weapon"), T("Con una tecla miras de cerca el arma que tienes en la mano.", "One key to take a close look at the weapon in your hand."));
         TeclaInspeccion = Category.CreateEntry("tecla_inspeccion", KeyCode.U, T("Tecla para inspeccionar", "Inspect key"), T("Mira de cerca el arma que tienes en la mano. Otra vez, disparar o apuntar lo corta.", "Take a close look at the weapon in your hand. Press again, shoot or aim to stop."));
@@ -602,9 +605,11 @@ public class Panel : MonoBehaviour
         Maestria.Paso();
         Movimiento.Paso();
         Inspeccion.Paso(_abierto);
-        int aj = (Config.Skins.Value ? 1 : 0) | (Config.SkinsAjenas.Value ? 2 : 0) | (Config.SkinsMovil.Value ? 4 : 0);
+        int aj = (Config.Skins.Value ? 1 : 0) | (Config.SkinsAjenas.Value ? 2 : 0) | (Config.SkinsMovil.Value ? 4 : 0) | Maestria.Veces << 3;
         if (aj != _ajustes)
         {
+            if ((aj ^ _ajustes) >> 3 != 0)
+                Red.Pendiente();
             _ajustes = aj;
             Skins.Repintar();
         }
@@ -1099,7 +1104,30 @@ public class Panel : MonoBehaviour
         }
         var g = Skins.Grupos[(int)Skins.Grupo.Maestria].Skins;
         Barra(r.x, a.Nombre, de, g.Where(z => z.BajasArma > 0).ToArray(), z => z.BajasArma);
+        DibujarReto(new Rect(r.x, r.yMax + 8, r.width, 34));
         Barra(r.x + an + 12, T("Entre todas tus armas", "All weapons together"), Maestria.Total, g.Where(z => z.BajasTotal > 0).ToArray(), z => z.BajasTotal);
+    }
+
+    /// <summary>Cuántas bajas piden: lo mismo que el ajuste del panel F4.</summary>
+    private void DibujarReto(Rect r)
+    {
+        int v = Maestria.Veces;
+        Caja(r, Tarjeta);
+        GUI.Label(new Rect(r.x + 12, r.y + 7, r.width - 190, 20), $"<b>{T("Reto de maestría", "Mastery challenge")}</b>  <color=#9aa0aa>{T("cuántas bajas piden", "how many kills they need")}</color>", _peq);
+        Boton(new Rect(r.xMax - 152, r.y + 5, 30, 24), "-", v - 1);
+        GUI.Label(new Rect(r.xMax - 118, r.y + 5, 74, 24), "x" + v, _chip);
+        Boton(new Rect(r.xMax - 40, r.y + 5, 30, 24), "+", v + 1);
+    }
+
+    private void Boton(Rect b, string s, int pone)
+    {
+        bool si = pone is >= 1 and <= Maestria.Tope;
+        Chip(b, s, new Color(.16f, .18f, .28f, si ? 1f : .4f), si ? new Color(.72f, .77f, 1f) : Gris, _chip);
+        if (GUI.Button(b, GUIContent.none, Invisible) && si)
+        {
+            Config.Reto.Value = pone;
+            Config.Category.SaveToFile(false);
+        }
     }
 
     private void TarjetaAccesorio(Rect c, Arma a, Accesorio m)

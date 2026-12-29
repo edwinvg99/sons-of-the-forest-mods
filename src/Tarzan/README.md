@@ -11,7 +11,7 @@ Trepa cualquier árbol y salta de tronco en tronco para cruzar el bosque sin toc
 - **Trepar.** Sube, baja y da la vuelta al tronco con tus teclas de siempre. Las ramas de tu árbol se apartan para que veas.
 - **Saltar.** Mira otro tronco, la huella de una mano marca dónde caerás y `Espacio` te lleva. Mira más arriba para llegar más alto.
 - **Encadenar saltos.** Deja `Espacio` pulsado y mira al siguiente árbol: cada salto va más rápido, hasta cinco seguidos.
-- **Correr a cuatro patas.** Más rápido que a pie, directo al siguiente árbol.
+- **Correr a cuatro patas.** Directo al siguiente árbol, a la velocidad que escojas. Desde la 1.3.0 puede ser más lento que a pie, o apagarse.
 - **Agarrarte en plena caída.** Pulsa `Espacio` junto a un árbol y te agarras en el aire.
 
 ## Controles
@@ -24,7 +24,7 @@ Trepa cualquier árbol y salta de tronco en tronco para cruzar el bosque sin toc
 | `A` / `D` | Dar la vuelta al tronco |
 | `Mayús` | Correr a cuatro patas, trepar más rápido, bajar resbalando |
 
-`Alt izquierdo` se puede cambiar en el panel de `F4`.
+En el panel de `F4` puedes cambiar `Alt izquierdo`, la velocidad y el alcance, o quitar la barra de controles y la marca de la mano.
 
 ## Por qué lo hice
 

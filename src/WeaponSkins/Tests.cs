@@ -422,6 +422,7 @@ internal static class Prueba
                             RLog.Msg($"[A] lienzo {q.name} on {q.enabled} modo {q.renderMode} {Ruta(q.transform)}");
                     break;
                 case "cero": Maestria.PonerCero(); break;
+                case "reto": Config.Reto.Value = int.Parse(a[1]); break;
                 case "calor":
                     RLog.Msg(FormattableString.Invariant($"[A] calor {Maestria.Calor:0.00} tensión {Maestria.Tension:0.00} caliente {Movimiento.Caliente:0.00} · {Movimiento.Info()}"));
                     break;
