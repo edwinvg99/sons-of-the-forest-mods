@@ -145,6 +145,7 @@ public partial class Bolsa
                 P(T("Cuánta corriente", "How much power"), T("A pleno sol un panel da 100; de noche, nada. Gastan: bomba 60, cosechadora 50, aspersor 40, control 10.", "In full sun a panel gives 100; at night, nothing. Use: pump 60, harvester 50, sprinkler 40, control 10."));
                 break;
             default:
+                P(T("Tu huerto en el celular", "Your farm on the phone", "手机上的农场"), T("Saca el GPS del juego y abre «Huerto». La rueda se mueve, el clic abre y el clic derecho vuelve; sostenido, lo abre en una ventana grande.", "Take out the game's GPS and open “Farm”. The wheel moves, click opens and right click goes back; hold it for a large window.", "拿出游戏的 GPS，打开“农场”。滚轮移动，左键打开，右键返回；按住右键可打开大窗口。"));
                 P(T("El huerto es de todos", "The garden is shared"), T("Cualquiera puede sembrar, regar y cosechar. Se guarda en la partida de quien aloja.", "Anyone can plant, water and harvest. It is saved in the host's world."));
                 P(T("La bolsa es de cada uno", "The bag is yours"), T("Cada jugador lleva sus semillas. Para compartirlas, usa el armario de semillas.", "Each player carries their own seeds. To share them, use the seed cabinet."), Objetos.Bolsa);
                 P(T("La misma versión", "Same version"), T("Todos necesitan el mod en la misma versión. Si a alguien le falta, sale un aviso.", "Everyone needs the same version of the mod. You are told if someone is missing it."));

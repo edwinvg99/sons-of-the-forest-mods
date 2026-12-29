@@ -124,8 +124,15 @@ internal static partial class Ventana
 
     private static void Pedidos(Rect z, Aparato a, List<Receta> l)
     {
-        var o = l.Select(x => (Icon(x.Sale[0].Id), Nom(x, l), Junto_(a, x), a.Cola.Any(p => Inge.M.De(a, p) == x))).ToList();
-        int k = Escoger(new Rect(z.x, z.y, 312, z.height), T("Toca para pedir", "Click to order", "点击以下单"), o, -1, ref _pagR, T("en verde: ya te alcanza el material", "green: you have the materials"));
+        var van = Enumerable.Range(0, l.Count).Where(i => Buscador.Va((a.Tipo == Tipo.Ensambladora ? l[i].Sale : l[i].Entra)[0].Id, l[i].Sale.Concat(l[i].Entra).Select(q => q.Id), Junto_(a, l[i]))).ToList();
+        var o = van.Select(i => l[i]).Select(x => (Icon(x.Sale[0].Id), Nom(x, l), Junto_(a, x), a.Cola.Any(p => Inge.M.De(a, p) == x))).ToList();
+        var zl = new Rect(z.x, z.y, 312, z.height);
+        int k = Escoger(zl, T("Toca para pedir", "Click to order", "点击以下单"), o, -1, ref _pagR, T("en verde: ya te alcanza el material", "green: you have the materials"), Buscador.Alto);
+        Buscador.Barra(zl, ref _pagR);
+        if (van.Count == 0)
+            Di(new Rect(zl.x + 14, zl.y + 156, zl.width - 28, 44), Buscador.Nada, ChicoC, Tenue);
+        if (k >= 0)
+            k = van[k];
         if (k >= 0)
         {
             if (a.Cola.Count >= Motor.MaxPedidos)

@@ -61,6 +61,7 @@ internal static class Union
             h.Add(x.Z);
             h.Add(x.Giro);
             h.Add((int)x.Tipo);
+            h.Add(x.Reves);
         }
         Uno(a);
         Uno(a.Viene);
@@ -97,7 +98,7 @@ internal static class Union
         if (a.Tipo == Tipo.Cinta)
         {
             // gira a la altura de la banda (si girara en el suelo, la banda se correría y dejaría hueco) y las patas siguen derechas
-            float d = sal - en;
+            float d = a.Reves ? en - sal : sal - en;
             var giro = Quaternion.Euler(-Mathf.Atan2(d, 2) * Mathf.Rad2Deg, 0, 0);
             var eje = new Vector3(0, Alto, 0);
             if (patas == null)

@@ -28,7 +28,7 @@ internal static class Estantes
                         id = Que(g);
                 }
                 catch { }
-                if (id > 0 && Recetario.SeGuarda(id))
+                if (id > 0 && Recetario.SeJunta(id))
                     yield return id;
             }
         }

@@ -24,10 +24,10 @@ public class GuardadoInge : ICustomSaveable<DatosInge>
     public void Load(DatosInge d) =>
     Inge.Recibir(d);
 }
-internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora }
+internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora, Reves }
 internal static class Inge
 {
-    internal const byte Protocolo = 4;
+    internal const byte Protocolo = 5;
     internal static Motor M = new(new System.Random());
     internal static bool Activo;
     private static readonly GuardadoInge _g = new();
@@ -57,6 +57,7 @@ internal static class Inge
         Puesta.Olvidar();
         Estantes.Olvidar();
         Camaras.Olvidar();
+        Retrato.Olvidar();
         Recetario.Olvidar();
         Canal.Cerrar();
         _porCargar = null;
@@ -232,7 +233,10 @@ internal static class Inge
                         ? 1
                         : 0);
                     }
-                case Pide.Mejora: return N(M.Mejorar(a) ? 1 : 0);
+                case Pide.Mejora:
+                    return N(M.Mejorar(a) ? 1 : 0);
+                case Pide.Reves:
+                    return N(M.Invertir(a, r.ReadBoolean()));
                 case Pide.Contenido: return M.Contenido(a);
                 case Pide.Todas: return M.Total(a);
                 case Pide.Meter:
@@ -627,6 +631,7 @@ internal static class Inge
         {
             Canal.Paso();
             Ventana.Paso(t);
+            Retrato.Paso(t);
             Ruidos.Volumen = Config.Ruido.Value;
             Motor.Leña = Config.Leña.Value;
             Ventana.Oido(t);
@@ -716,69 +721,5 @@ internal static class Inge
         Avisar(e.OtraVersion
         ? T("Quien aloja tiene otra versión de Ingeniería. Pónganse la misma.", "The host has a different version of Engineering. Use the same one.")
         : T("Quien aloja no tiene Ingeniería.", "The host does not have Engineering."), 8f);
-    }
-}
-/// <summary>Lo que ve una cámara, solo mientras alguien la está mirando en la computadora: una imagen pequeña, unas pocas veces por segundo.</summary>
-internal static class Camaras
-{
-    private static GameObject _g;
-    private static Camera _c;
-    internal static RenderTexture Imagen;
-    private static Aparato _de;
-    private static float _prox, _pedida;
-
-    internal static void Olvidar()
-    {
-        if (_g != null)
-            UnityEngine.Object.Destroy(_g);
-        if (Imagen != null)
-        {
-            Imagen.Release();
-            UnityEngine.Object.Destroy(Imagen);
-        }
-        _g = null;
-        _c = null;
-        Imagen = null;
-        _de = null;
-    }
-
-    internal static void Ver(Aparato a)
-    {
-        _de = a;
-        _pedida = Time.unscaledTime;
-    }
-
-    internal static void Paso(float t)
-    {
-        if (_de == null) return;
-        if (t - _pedida > .6f)
-        {
-            Olvidar();
-            return;
-        }
-        if (_c == null)
-        {
-            var mia = LocalPlayer.MainCam;
-            if (mia == null)
-                return;
-            Imagen = new RenderTexture(640, 360, 24, RenderTextureFormat.ARGB32) { name = "IngenieriaCamara" };
-            _g = new GameObject("IngenieriaCamara");
-            _c = _g.AddComponent<Camera>();
-            _c.CopyFrom(mia);
-            _c.targetTexture = Imagen;
-            _c.fieldOfView = 78;
-            _c.nearClipPlane = .12f;
-            _c.farClipPlane = 260;
-            _c.enabled = false;
-        }
-        bool turno = t > _prox;
-        if (turno)
-        {
-            _prox = t + .14f;
-            var g = Quaternion.Euler(14, _de.Giro + Mathf.Sin(t * .35f) * 32f, 0);
-            _g.transform.SetPositionAndRotation(new Vector3(_de.X, _de.Y + 2.62f, _de.Z) + g * new Vector3(0, 0, .62f), g);
-        }
-        if (_c.enabled != turno)
-            _c.enabled = turno;
     }
 }

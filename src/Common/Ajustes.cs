@@ -268,7 +268,7 @@ internal static class Ajustes
     internal static void Armar(string id) =>
     _tar = Armadas(id);
 
-    private static List<(string Clave, string Titulo, string Nota, List<object[]> L)> Armadas(string id)
+    internal static List<(string Clave, string Titulo, string Nota, List<object[]> L)> Armadas(string id)
     {
         var r = new List<(string, string, string, List<object[]>)>();
         foreach (var x in Tarjetas(id))

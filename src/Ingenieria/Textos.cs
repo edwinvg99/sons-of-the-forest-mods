@@ -41,7 +41,9 @@ internal static class Textos
         Tipo.Reflector => T("Alumbra lejos hacia el frente.", "Lights up far ahead."),
         Tipo.Sensor => T("Avisa si se acerca un enemigo o un jugador.", "Warns when an enemy or a player comes near."),
         Tipo.Sirena => T("Alarma: suena cuando el controlador lo manda.", "Alarm: sounds when the controller says so."),
-        Tipo.Camara => T("Vigila un sitio. Se mira desde la computadora.", "Watches a spot. View it from the computer."),
+        Tipo.Camara => T("Vigila un sitio. Se ve en el PC y el celular.", "Watch a spot from the computer or phone.", "监视一处，可在电脑或手机上查看。"),
+        Tipo.CamaraPared => T("Cuelga de la pared. Zoom, nocturna, infrarroja.", "Hangs on a wall. Zoom, night, infrared.", "装在墙上，带变焦、夜视和红外。"),
+        Tipo.CamaraMini => T("Pequeña, para interiores. Gasta la mitad.", "Small, for indoors. Uses half the power.", "小巧，适合室内，耗电减半。"),
         Tipo.Puerta => T("Se abre sola a los jugadores, no a enemigos.", "Opens for players, never for enemies."),
         Tipo.Cinta => T("Lleva cosas de una máquina o almacén a otro.", "Carries items between machines and storage."),
         Tipo.Almacen => (Comun.Idioma.Chino
@@ -90,7 +92,7 @@ internal static class Textos
         Tipo.Reflector => T("Alumbra lejos hacia el frente.", "Lights far ahead."),
         Tipo.Sensor => T("Avisa al controlador si hay enemigos a 22 metros o jugadores a 6.", "Tells the controller when enemies are within 22 metres or players within 6."),
         Tipo.Sirena => T("Suena cuando el controlador lo ordena.", "Sounds when the controller says so."),
-        Tipo.Camara => T("Se ve desde la computadora de la misma red.", "Watched from a computer on the same network."),
+        Tipo.Camara or Tipo.CamaraPared or Tipo.CamaraMini => T("Se ve en la computadora de la misma red y en el celular. Tiene zoom y tres vistas; la nocturna y la infrarroja gastan más.", "Watched from a computer on the same network and from the phone. It has zoom and three views; night and infrared use more power.", "可在同一电网的电脑和手机上查看。带变焦和三种视图；夜视和红外耗电更多。"),
         Tipo.Puerta => T("Se abre sola cuando se acerca un jugador; a los enemigos no. Sin corriente se abre a mano.", "Opens by itself when a player comes near, never for enemies. Without power it opens by hand."),
         Tipo.Cinta => T("Lleva cosas de lo que tenga atrás a lo que tenga adelante. También saca y mete en los soportes de troncos, piedras y palos del juego.", "Carries things from what is behind it to what is ahead. It also takes from and fills the game's own log, stone and stick holders."),
         Tipo.Almacen => (Comun.Idioma.Chino

@@ -33,6 +33,8 @@ public class Puesta : MonoBehaviour
     private MeshRenderer _llaveLuz;
     private int _llaveVe = -1;
     internal bool Abierta;
+    private bool _volteo;
+    private int _vista = -1;
 
     private void OnEnable()
     {
@@ -55,6 +57,12 @@ public class Puesta : MonoBehaviour
             case Tipo.Eolico:
                 _a = _ver.Find("Cabeza");
                 _b = _ver.Find("Cabeza/Aspas");
+                break;
+            case Tipo.Camara:
+            case Tipo.CamaraPared:
+            case Tipo.CamaraMini:
+                _a = _ver.Find("Cabeza");
+                _foco = De("Cabeza/Foco");
                 break;
             case Tipo.Interruptor:
             case Tipo.Palanca:
@@ -320,6 +328,13 @@ public class Puesta : MonoBehaviour
     {
         Mejora();
         Avisos();
+        if (A.EsCamara && _vista != Motor.Vista(A))
+        {
+            _vista = Motor.Vista(A);
+            foreach (var r in _ver.GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name is "security_camera_01" or "security_camera_02")
+                    r.sharedMaterial = Obra.Pintada(r.name, _vista);
+        }
         if (A.EsMando || Tipo == Tipo.Compuerta)
         {
             int l = Tipo == Tipo.Compuerta ? A.Grupo : A.A - Dest.GrupoA + 1;
@@ -520,6 +535,12 @@ public class Puesta : MonoBehaviour
                     }
                     break;
                 }
+            case Tipo.Camara:
+            case Tipo.CamaraPared:
+            case Tipo.CamaraMini:
+                if (_a != null)
+                    _a.localRotation = Quaternion.Slerp(_a.localRotation, Camaras.Cabeza(A, t), Mathf.Min(1, dt * 5));
+                break;
             case Tipo.Interruptor:
                 _abre = Mathf.MoveTowards(_abre, A.Prende ? 1 : 0, dt * 6);
                 _a.localRotation = Quaternion.Euler(Mathf.Lerp(32, -32, _abre), 0, 0);
@@ -608,11 +629,12 @@ public class Puesta : MonoBehaviour
                         for (int i = 0; i < c; i++)
                             if (_marcas[i] != null)
                             {
-                                var (x, z, w) = Motor.Camino(Tipo, .04f + (float)i / c * .97f + _giro * .97f, 0);
+                                var (x, z, w) = Motor.Camino(Tipo, .04f + (float)i / c * .97f + _giro * .97f, 0, A.Reves);
                                 _marcas[i].localPosition = new Vector3(x, .703f, z);
-                                if (Tipo != Tipo.Cinta)
+                                if (Tipo != Tipo.Cinta || _volteo != A.Reves)
                                     _marcas[i].localRotation = Quaternion.Euler(0, w, 0);
                             }
+                        _volteo = A.Reves;
                     }
                     Rueda(anda, largo, dt);
                     break;
@@ -638,7 +660,7 @@ public class Puesta : MonoBehaviour
             b.En = ve;
             b.Sal = A.Lleva[i].Sal;
             b.Nuevo = false;
-            var (x, z, w) = Motor.Camino(Tipo, ve, b.Sal);
+            var (x, z, w) = Motor.Camino(Tipo, ve, b.Sal, A.Reves);
             b.G.transform.localPosition = new Vector3(x, .71f, z);
             if (Tipo != Tipo.Cinta && !A.EsMaquina)
                 b.G.transform.localRotation = Quaternion.Euler(0, w, 0);
@@ -688,7 +710,7 @@ public class Puesta : MonoBehaviour
                 continue;
             }
             var g = Forma(_ver, b.Item);
-            var (x, z, w) = Motor.Camino(Tipo, b.En, b.Sal);
+            var (x, z, w) = Motor.Camino(Tipo, b.En, b.Sal, A.Reves);
             g.transform.localPosition = new Vector3(x, .71f, z);
             g.transform.localRotation = Quaternion.Euler(0, w, 0);
             _bultos.Add(new Encima { Id = b.Item, G = g, En = b.En, Sal = b.Sal });
@@ -761,7 +783,91 @@ public class Puesta : MonoBehaviour
         var g = new GameObject("Bulto");
         g.transform.SetParent(p, false);
         DelJuego(g.transform, id, new Vector3(0, .06f * k, 0), Quaternion.Euler(0, 90, 0), e * k);
+        if (!Recetario.SeJunta(id))
+            Acomoda(g.transform, id, k);
         return g;
+    }
+
+    private static readonly Dictionary<int, (Quaternion R, float E, Vector3 P)> _acomodo = new();
+
+    /// <summary>Armas, herramientas y el trineo no se hicieron para una cinta: lo que queda parado se acuesta, lo largo se achica a 62 cm y todo se apoya abajo. La pieza llega un momento después: se mide la primera vez y se recuerda.</summary>
+    private static void Acomoda(Transform g, int id, float k)
+    {
+        if (g.childCount == 0)
+            return;
+        var h = g.GetChild(0);
+        if (_acomodo.TryGetValue(id, out var x))
+        {
+            h.localRotation = x.R;
+            h.localScale = Vector3.one * (x.E * k);
+            h.localPosition = x.P * k;
+            return;
+        }
+        System.Collections.IEnumerator Espera()
+        {
+            float t = Time.time;
+            while (g != null && h != null && g.GetComponentInChildren<MeshFilter>() == null)
+            {
+                if (Time.time - t > 4)
+                    yield break;
+                yield return null;
+            }
+            yield return null;
+            if (g == null || h == null)
+                yield break;
+            if (!_acomodo.ContainsKey(id))
+                Medir_(g, h, id, k);
+            if (_acomodo.TryGetValue(id, out var y))
+            {
+                h.localRotation = y.R;
+                h.localScale = Vector3.one * (y.E * k);
+                h.localPosition = y.P * k;
+            }
+        }
+        Espera().RunCoro();
+    }
+
+    private static void Medir_(Transform g, Transform h, int id, float k)
+    {
+        Bounds Mide()
+        {
+            bool hay = false;
+            Bounds b = default;
+            foreach (var f in g.GetComponentsInChildren<MeshFilter>())
+            {
+                var m = f.sharedMesh;
+                if (m == null)
+                    continue;
+                var q = g.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                var c = m.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = q.MultiplyPoint3x4(c.center + Vector3.Scale(c.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)));
+                    if (hay)
+                        b.Encapsulate(p);
+                    else
+                    {
+                        b = new Bounds(p, Vector3.zero);
+                        hay = true;
+                    }
+                }
+            }
+            return b;
+        }
+        var b = Mide();
+        if (b.size.y > .2f && b.size.y > Mathf.Max(b.size.x, b.size.z))
+        {
+            h.localRotation = Quaternion.Euler(90, 0, 0) * h.localRotation;
+            b = Mide();
+        }
+        float l = Mathf.Max(b.size.x, b.size.z), max = .62f * k;
+        if (l > max)
+        {
+            h.localScale *= max / l;
+            b = Mide();
+        }
+        h.localPosition -= new Vector3(b.center.x, b.min.y, b.center.z);
+        _acomodo[id] = (h.localRotation, h.localScale.x / k, h.localPosition / k);
     }
 
     // ---------- luz de verdad: solo unas pocas, las más cercanas, y sin sombras ----------

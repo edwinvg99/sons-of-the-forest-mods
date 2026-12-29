@@ -76,14 +76,14 @@ internal static class Lienzo
         return Mathf.Clamp01(r - Mathf.Sqrt(dx * dx + dy * dy) + .5f);
     }
 
-    private static Texture2D Haz(int an, int al, float r, Func<float, float, Color> c)
+    internal static Texture2D Haz(int an, int al, float r, Func<float, float, Color> c, Func<float, float, float> alfa = null)
     {
         var p = new Color32[an * al];
         for (int y = 0; y < al; y++)
             for (int x = 0; x < an; x++)
             {
                 var q = c(x / (an - 1f), al < 2 ? 0 : y / (al - 1f));
-                q.a = r > 0 ? Borde(x, y, an, al, r) : 1;
+                q.a = r > 0 ? Borde(x, y, an, al, r) : alfa != null ? alfa(x / (an - 1f), y / (al - 1f)) : 1;
                 p[y * an + x] = q;
             }
         var t = new Texture2D(an, al, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Clamp };
@@ -92,7 +92,7 @@ internal static class Lienzo
         return t;
     }
 
-    private static GUIStyle Nueve(Texture2D t, int b)
+    internal static GUIStyle Nueve(Texture2D t, int b)
     {
         var s = new GUIStyle { border = new RectOffset(b, b, b, b) };
         s.normal.background = t;

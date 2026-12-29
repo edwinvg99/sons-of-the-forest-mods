@@ -18,6 +18,11 @@ internal static partial class Ventana
             return -1;
         var t = o.transform;
         var p = t.InverseTransformPoint(cp);
+        if (Obra.EnPared(o.Tipo))
+        {
+            p.y += caja.y / 2;
+            p.z -= caja.z / 2;
+        }
         var d = t.InverseTransformDirection(cf);
         float de = 0, a = 3.4f;
         for (int i = 0; i < 3; i++)
@@ -123,6 +128,11 @@ internal static partial class Ventana
             _datos.Add((T("Avance", "Progress", "进度"), a.Avance, $"{a.Avance * 100:F0} %", Celeste));
             Lista(a.Entra, false, 3);
             Lista(a.Sale, true, 3);
+        }
+        else if (a.EsCamara)
+        {
+            _datos.Add((T("Vista", "View", "视图"), -1, Camaras.DeVista(Camaras.Vista(a)), Celeste));
+            _datos.Add(("Zoom", -1, Camaras.DeZoom(a), Lila));
         }
         else if (a.EsCinta)
         {

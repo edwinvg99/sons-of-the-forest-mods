@@ -36,6 +36,7 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Camaras.EnTelefono();
         Ruidos.Inicia("Ingenieria");
         Comun.Interruptor.Crear("Ingenieria", () =>
         {
@@ -157,6 +158,31 @@ internal static class Prueba
         float F(int i, float d = 0) => a.Length > i ? Ordenes.F(a[i]) : d;
         switch (a[0])
         {
+            case "cam":
+                Camaras.Prueba(a);
+                return true;
+            case "gps":
+                Ordenes.Dice(Comun.Telefono.Arbol());
+                return true;
+            case "marcas":
+                Comun.Telefono.EnDueno("DeMapa");
+                return true;
+            case "grande":
+                if (a.Length > 1)
+                    Comun.Telefono.EnDueno("Ampliar", a[1]);
+                else
+                    Comun.Telefono.EnDueno("Reducir");
+                return true;
+            case "app":
+                Comun.Telefono.Mostrar(a.Length > 1 ? a[1] : null);
+                return true;
+            case "gira":
+                foreach (var q in (System.Collections.Generic.List<object[]>)AppDomain.CurrentDomain.GetData("edwingg.telefono"))
+                    if ((string)q[0] == a[1])
+                        ((Action<int>)q[8])(int.Parse(a[2]));
+                return true;
+            case "planos":
+                return true;
             case "viejo":
                 Inge.Viejo = a[1] == "si";
                 return true;
@@ -471,7 +497,7 @@ internal static class Prueba
             case "une":
                 {
                     Sons.Electricity.Wire q = null;
-                    foreach (var p in Puesta.Todas)
+                    foreach (var p in a.Length > 1 ? a.Skip(1).Select(Pu).ToList() : Puesta.Todas.ToList())
                     {
                         var w = p.GetComponent<Sons.Electricity.Wire>();
                         if (q != null && !w.IsConnectedWithWire(q))
@@ -1169,6 +1195,15 @@ internal static class Prueba
                     return true;
                 }
             case "ruidos": Ordenes.Dice(Comun.Ruidos.Estado()); return true;
+            case "retratos":
+                Ordenes.Dice($"{Retrato.Cuantos} a color; sin poder: {Retrato.Malos}");
+                return true;
+            case "filtra":
+                Buscador.Que = a.Length > 1 ? a[1] : "";
+                return true;
+            case "clase":
+                Buscador.De_ = Enum.Parse<Clase>(a[1], true);
+                return true;
             case "bobina":
                 Inge.Descarga(y.position + y.forward * 4 + Vector3.up * 2.3f);
                 return true;

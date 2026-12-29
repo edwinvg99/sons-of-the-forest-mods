@@ -46,7 +46,7 @@ internal static partial class Ventana
     private static string _dice;
     private static float _diceHasta;
     private static int _pag;
-    internal static readonly Fabrica[] Fabricas = { new(663, 1, (Motor.Hierro, 4), (392, 2)), new(380, 1, (Motor.Hierro, 2), (392, 1)), new(359, 1, (Motor.Hierro, 4), (415, 1)), new(379, 1, (Motor.Hierro, 5), (392, 1), (419, 1)), new(367, 1, (Motor.Hierro, 6), (Motor.Carbon, 3), (415, 1)), new(502, 10, (Motor.Oro, 1)) };
+    internal static readonly Fabrica[] Fabricas = { new(663, 1, (Motor.Hierro, 4), (392, 2)), new(380, 1, (Motor.Hierro, 2), (392, 1)), new(359, 1, (Motor.Hierro, 4), (415, 1)), new(379, 1, (Motor.Hierro, 5), (392, 1), (419, 1)), new(367, 1, (Motor.Hierro, 6), (Motor.Carbon, 3), (415, 1)), new(502, 10, (Motor.Oro, 1)), new(517, 1, (Motor.Hierro, 4)), new(432, 1, (Motor.Hierro, 1)), new(560, 1, (Motor.Hierro, 3), (403, 1)), new(374, 1, (Motor.Acero, 3), (Motor.Hierro, 2)), new(376, 1, (Motor.Acero, 2)), new(346, 1, (Motor.Acero, 2)), new(383, 1, (Motor.Acero, 2)) };
 
     internal static void Olvidar()
     {
@@ -70,6 +70,7 @@ internal static partial class Ventana
     {
         if (Abierta || p == null || LocalPlayer.IsInInventory)
             return;
+        Ingenieria.Buscador.Nuevo();
         _p = p;
         _dice = _bien = null;
         _deQuien = 0;
@@ -88,8 +89,10 @@ internal static partial class Ventana
     }
 
     private static readonly Dictionary<int, Texture> _ic = new();
+    private static Texture Icon(int id) =>
+    Ingenieria.Retrato.De(id, Silueta(id));
 
-    private static Texture Icon(int id)
+    private static Texture Silueta(int id)
     {
         if (_ic.TryGetValue(id, out var t) && t != null)
             return t;
@@ -129,8 +132,11 @@ internal static partial class Ventana
         bool usa = Input.GetKeyDown(k);
         if (!(_p is null))
         {
+            bool escribe = Ingenieria.Buscador.Paso();
+            if (escribe)
+                usa = false;
             if (_p == null
-            || Input.GetKeyDown(KeyCode.Escape)
+            || !escribe && Input.GetKeyDown(KeyCode.Escape)
             || t > _abrio + .3f && usa
             || (LocalPlayer.Transform.position - _p.transform.position).sqrMagnitude > 30f)
                 Cerrar();
@@ -356,7 +362,9 @@ internal static partial class Ventana
     }
 
     private static Color Tinta(int id) =>
-        Color.Lerp(Color.white, id switch { Motor.Cobre or Motor.CobreCrudo => Color_(0), Motor.Hierro or Motor.HierroCrudo => Color_(1), Motor.Oro or Motor.OroCrudo or Motor.Solafita => Oro, Motor.Diamante => new Color(.5f, .9f, 1f), _ => Color.white }, .6f);
+        Ingenieria.Retrato.Listo(id)
+        ? Color.white
+        : Color.Lerp(Color.white, id switch { Motor.Cobre or Motor.CobreCrudo => Color_(0), Motor.Hierro or Motor.HierroCrudo => Color_(1), Motor.Oro or Motor.OroCrudo or Motor.Solafita => Oro, Motor.Diamante => new Color(.5f, .9f, 1f), _ => Color.white }, .6f);
 
     private static bool Alcanza((int Id, int N)[] c)
     {

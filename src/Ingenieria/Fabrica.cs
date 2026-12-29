@@ -280,8 +280,14 @@ internal static partial class Ventana
         var z = new Rect(r.x + 20, y, 312, h);
         if (arma)
         {
-            var o = l.Select(x => (Icon(x.Sale[0].Id), Nom(x, l), Junto_(a, x), x == marcha)).ToList();
-            int k = Escoger(z, T("¿Qué quieres armar?", "What to build?"), o, es, ref _pagR, T("en verde: ya te alcanza el material", "green: you have the materials"));
+            var van = Enumerable.Range(0, l.Count).Where(i => Buscador.Va(l[i].Sale[0].Id, l[i].Sale.Concat(l[i].Entra).Select(q => q.Id), Junto_(a, l[i]))).ToList();
+            var o = van.Select(i => l[i]).Select(x => (Icon(x.Sale[0].Id), Nom(x, l), Junto_(a, x), x == marcha)).ToList();
+            int k = Escoger(z, T("¿Qué quieres armar?", "What to build?"), o, van.IndexOf(es), ref _pagR, T("en verde: ya te alcanza el material", "green: you have the materials"), Buscador.Alto);
+            Buscador.Barra(z, ref _pagR);
+            if (van.Count == 0)
+                Di(new Rect(z.x + 14, z.y + 156, z.width - 28, 44), Buscador.Nada, ChicoC, Tenue);
+            if (k >= 0)
+                k = van[k];
             if (k >= 0 && ped)
             {
                 Ruidos.Golpe("falta", .7f);
@@ -333,29 +339,45 @@ internal static partial class Ventana
         Vuelos();
     }
 
+    /// <summary>Lo que se le puede echar. Se mueve por la lista ya filtrada, pero escoge el número de siempre.</summary>
     private static void Pares(Rect z, Aparato a, List<Receta> l, int es, Receta marcha)
     {
         Redonda(z, Tarjeta, true);
         Di(new Rect(z.x + 14, z.y + 12, z.width - 110, 28), T("¿Qué le vas a echar?", "What will you add?"), Nombre, Color.white);
-        const float h = 50;
-        int por = Math.Max(1, (int)((z.height - 82) / (h + 5)));
-        Paginas(z, l.Count, por, ref _pagR);
+        Buscador.Barra(z, ref _pagR);
+        const float h = 50, ini = 50 + Buscador.Alto;
+        var o = Enumerable.Range(0, l.Count).Where(i => Buscador.Va(l[i].Entra[0].Id, l[i].Entra.Concat(l[i].Sale).Select(q => q.Id), Junto_(a, l[i]))).ToList();
+        int por = Math.Max(1, (int)((z.height - 32 - ini) / (h + 5)));
+        Paginas(z, o.Count, por, ref _pagR);
         var e = Event.current;
-        for (int i = _pagR * por; i < l.Count && i < (_pagR + 1) * por; i++)
+        if (o.Count == 0)
+            Di(new Rect(z.x + 14, z.y + ini + 6, z.width - 28, 44), Buscador.Nada, ChicoC, Tenue);
+        for (int v = _pagR * por; v < o.Count && v < (_pagR + 1) * por; v++)
         {
+            int i = o[v];
             var x = l[i];
-            var c = new Rect(z.x + 12, z.y + 50 + (i - _pagR * por) * (h + 5), z.width - 24, h);
+            var c = new Rect(z.x + 12, z.y + ini + (v - _pagR * por) * (h + 5), z.width - 24, h);
             bool enc = c.Contains(e.mousePosition), si = Junto_(a, x);
             if (i == es)
                 Brillo(c);
             else
                 Redonda(c, enc ? new Color(.190f, .218f, .350f) : Gris);
-            var t = si || i == es ? Color.white : new Color(1, 1, 1, .5f);
-            Icono(new Rect(c.x + 6, c.y + 7, 36, 36), Icon(x.Entra[0].Id), t);
-            Di(new Rect(c.x + 46, c.y, 80, h), Modelos.Nombre(x.Entra[0].Id), Chico, si || i == es ? Color.white : Tenue);
-            Flecha(new Rect(c.x + 128, c.y + 16, 28, 18), 1, i == es ? Color.white : si ? Tuyo : Tenue, false);
-            Icono(new Rect(c.x + 162, c.y + 7, 36, 36), Icon(x.Sale[0].Id), t);
-            Di(new Rect(c.x + 202, c.y, 76, h), Modelos.Nombre(x.Sale[0].Id), Chico, si || i == es ? Color.white : Tenue);
+            var t = si || i == es ? Color.white : new Color(1, 1, 1, .62f);
+            Icono(new Rect(c.x + 5, c.y + 5, 40, 40), Icon(x.Entra[0].Id), t);
+            Di(new Rect(c.x + 49, c.y, 80, h), Modelos.Nombre(x.Entra[0].Id), Chico, si || i == es ? Color.white : Tenue);
+            Flecha(new Rect(c.x + 130, c.y + 17, 26, 16), 1, i == es ? Color.white : si ? Tuyo : Tenue, false);
+            int n = Math.Min(3, x.Sale.Length);
+            if (n == 1)
+            {
+                Icono(new Rect(c.x + 160, c.y + 5, 40, 40), Icon(x.Sale[0].Id), t);
+                Di(new Rect(c.x + 204, c.y, 74, h), Modelos.Nombre(x.Sale[0].Id), Chico, si || i == es ? Color.white : Tenue);
+            }
+            else
+                for (int k = 0; k < n; k++)
+                {
+                    Icono(new Rect(c.x + 160 + k * 38, c.y + 3, 34, 34), Icon(x.Sale[k].Id), t);
+                    Di(new Rect(c.x + 160 + k * 38, c.y + 34, 34, 15), "× " + x.Sale[k].N, MenorC, si || i == es ? Color.white : Tenue);
+                }
             if (x == marcha || si)
                 Caja(new Rect(c.xMax - 9, c.y + 10, 4, h - 20), x == marcha ? Hace : Tuyo);
             if (enc && e.type == EventType.MouseDown && e.button == 0)

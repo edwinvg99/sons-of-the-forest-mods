@@ -49,19 +49,19 @@ internal static class Flujo
         float bh = Mathf.Min(34, r.height - 14), by = r.y + (r.height - bh) / 2; if (Boton(new Rect(r.xMax - bw - 6, by, an, bh), b1, p1)) k = 1; if (b2 != null && Boton(new Rect(r.xMax - an - 6, by, an, bh), b2, p2)) k = 2; return k;
     }
     /// <summary>La lista de lo que se puede hacer, en dos columnas. Devuelve lo que tocaron, o -1.</summary>
-    internal static int Escoger(Rect z, string titulo, List<(Texture T, string N, bool Alcanza, bool Anda)> l, int es, ref int pag, string leyenda)
+    internal static int Escoger(Rect z, string titulo, List<(Texture T, string N, bool Alcanza, bool Anda)> l, int es, ref int pag, string leyenda, float baja = 0)
     {
-        Redonda(z, Tarjeta, true); Di(new Rect(z.x + 14, z.y + 12, z.width - 100, 28), titulo, Nombre, Color.white); float w = (z.width - 30) / 2, h = 54; int fil = Math.Max(1, (int)((z.height - 82) / (h + 6))), por = fil * 2, r = -1; Paginas(z, l.Count, por, ref pag); var e = Event.current;
+        Redonda(z, Tarjeta, true); Di(new Rect(z.x + 14, z.y + 12, z.width - 100, 28), titulo, Nombre, Color.white); float w = (z.width - 30) / 2, h = 54; int fil = Math.Max(1, (int)((z.height - 82 - baja) / (h + 6))), por = fil * 2, r = -1; Paginas(z, l.Count, por, ref pag); var e = Event.current;
         for (int i = pag * por; i < l.Count && i < (pag + 1) * por; i++)
         {
-            int k = i - pag * por; var c = new Rect(z.x + 12 + k % 2 * (w + 6), z.y + 50 + k / 2 * (h + 6), w, h); bool enc = c.Contains(e.mousePosition); if (i == es) Brillo(c); else Redonda(c, enc ? new Color(.190f, .218f, .350f) : Gris); Icono(new Rect(c.x + 5, c.y + 8, 38, 38), l[i].T, l[i].Alcanza || i == es ? Color.white : new Color(1, 1, 1, .5f)); Di(new Rect(c.x + 48, c.y + 2, w - 60, h - 4), l[i].N, Chico, i == es || l[i].Alcanza ? Color.white : Tenue);
+            int k = i - pag * por; var c = new Rect(z.x + 12 + k % 2 * (w + 6), z.y + 50 + baja + k / 2 * (h + 6), w, h); bool enc = c.Contains(e.mousePosition); if (i == es) Brillo(c); else Redonda(c, enc ? new Color(.190f, .218f, .350f) : Gris); Icono(new Rect(c.x + 5, c.y + 8, 38, 38), l[i].T, l[i].Alcanza || i == es ? Color.white : new Color(1, 1, 1, .5f)); Di(new Rect(c.x + 48, c.y + 2, w - 60, h - 4), l[i].N, Chico, i == es || l[i].Alcanza ? Color.white : Tenue);
             if (l[i].Anda || l[i].Alcanza) Caja(new Rect(c.xMax - 9, c.y + 10, 4, h - 20), l[i].Anda ? Hace : Tuyo); if (enc && e.type == EventType.MouseDown && e.button == 0) { e.Use(); r = i; }
         }
         Caja(new Rect(z.x + 16, z.yMax - 22, 4, 12), Tuyo); Di(new Rect(z.x + 26, z.yMax - 28, z.width - 40, 24), leyenda, Menor, Tenue); return r;
     }
     internal static void Paginas(Rect z, int hay, int por, ref int pag) { int n = Math.Max(1, (hay + por - 1) / por); pag = Mathf.Clamp(pag, 0, n - 1); if (n < 2) return; if (Boton(new Rect(z.xMax - 98, z.y + 14, 26, 24), "<", pag > 0)) pag--; Di(new Rect(z.xMax - 70, z.y + 14, 30, 24), $"{pag + 1}/{n}", MenorC, Claro); if (Boton(new Rect(z.xMax - 38, z.y + 14, 26, 24), ">", pag < n - 1)) pag++; var e = Event.current; if (e.type == EventType.ScrollWheel && z.Contains(e.mousePosition)) { pag = Mathf.Clamp(pag + (e.delta.y > 0 ? 1 : -1), 0, n - 1); e.Use(); } }
     /// <summary>La mochila del último paso, con cuánto llevas.</summary>
-    internal static void Mochila(Rect r, string abajo, bool viva) { float l = Mathf.Min(r.width, r.height - 22); Icono(new Rect(r.x + (r.width - l) / 2, r.y, l, l), Iconos.De("ExtraMat"), viva ? Tuyo : new Color(Tuyo.r, Tuyo.g, Tuyo.b, .30f)); Di(new Rect(r.x - 6, r.y + l + 2, r.width + 12, 20), abajo, ChicoC, Tenue); }
+    internal static void Mochila(Rect r, string abajo, bool viva) { float l = Mathf.Min(r.width, r.height - 22); Icono(new Rect(r.x + (r.width - l) / 2, r.y, l, l), Iconos.De("ExtraMat"), viva ? Tuyo : new Color(Tuyo.r, Tuyo.g, Tuyo.b, .30f)); Di(new Rect(r.x - 34, r.y + l + 2, r.width + 68, 20), abajo, ChicoC, Tenue); }
 
     // ---------- lo que vuela de un lado al otro ----------
     private static readonly List<(Texture T, Vector2 De, Vector2 A, float En)> _v = new();

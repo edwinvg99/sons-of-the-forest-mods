@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 namespace Ingenieria;
 /// <summary>El orden se guarda en la partida: los nuevos van al final.</summary>
-public enum Tipo : byte { Nada, Generador, Eolico, Bateria, Transformador, Fusibles, Interruptor, Controlador, Computadora, Reflector, Sensor, Sirena, Camara, Puerta, Cinta, Almacen, Trituradora, Sierra, Horno, Ensambladora, Bobina, Taladro, Poste, PosteDoble, PosteBajo, PosteBajoDoble, Farol, FarolBajo, CurvaD, CurvaI, Clasificador, Bodega, Estante, Repisa, Palanca, Boton, Compuerta }
+public enum Tipo : byte { Nada, Generador, Eolico, Bateria, Transformador, Fusibles, Interruptor, Controlador, Computadora, Reflector, Sensor, Sirena, Camara, Puerta, Cinta, Almacen, Trituradora, Sierra, Horno, Ensambladora, Bobina, Taladro, Poste, PosteDoble, PosteBajo, PosteBajoDoble, Farol, FarolBajo, CurvaD, CurvaI, Clasificador, Bodega, Estante, Repisa, Palanca, Boton, Compuerta, CamaraPared, CamaraMini }
 /// <summary>Lo que se puede mandar. Desde GrupoA son las letras que les pone el jugador.</summary>
 public enum Dest : byte { Luces, Reflectores, Bombas, Aspersores, Sirenas, Puertas, Cintas, Maquinas, Generadores, Bobinas, Otros, GrupoA, GrupoB, GrupoC, GrupoD, GrupoE, GrupoF, GrupoG, GrupoH }
 /// <summary>Lo que se puede medir. Desde Llenura es lo que mide de sí mismo un almacén o una máquina para dar su señal.</summary>
@@ -91,6 +91,8 @@ public sealed class Aparato
     public ushort Hechas;
     public readonly List<Bulto> Lleva = new();
     public bool Mejora;
+    /// <summary>La cinta va al contrario de como se puso.</summary>
+    public bool Reves;
     /// <summary>Alguien la levantó: guarda lo suyo, pero en su sitio ya no hay nada. No se une a nadie, no trabaja ni ocupa lugar.</summary>
     public bool Fuera;
     // de momento, no se guarda
@@ -124,6 +126,8 @@ public sealed class Aparato
     Tipo is Tipo.Cinta or Tipo.CurvaD or Tipo.CurvaI or Tipo.Clasificador or Tipo.Compuerta;
     public bool EsMando =>
     Tipo is Tipo.Palanca or Tipo.Boton;
+    public bool EsCamara =>
+    Tipo is Tipo.Camara or Tipo.CamaraPared or Tipo.CamaraMini;
     public bool EsPoste =>
     Tipo is >= Tipo.Poste and <= Tipo.PosteBajoDoble;
     public bool EsFarol =>
@@ -202,18 +206,41 @@ public sealed class Motor
     }
 
     /// <summary>Por dónde entra y hacia dónde va lo que entra.</summary>
-    public static Punta Entrada(Aparato c) => En_(c, 0, -Medio(c.Tipo), 0, 1);
+    public static Punta Entrada(Aparato c) =>
+        c.Reves ? Al_reves(Fin(c, 0)) : Ini(c);
 
+    private static Punta Al_reves(Punta p)
+    {
+        p.Dx = -p.Dx;
+        p.Dz = -p.Dz;
+        return p;
+    }
+
+    private static Punta Ini(Aparato c) =>
+    En_(c, 0, -Medio(c.Tipo), 0, 1);
     /// <summary>0 es la de siempre; el clasificador tiene además 1 (derecha) y 2 (izquierda).</summary>
     public static Punta Salida(Aparato c, int k) =>
-        c.Tipo == Tipo.Cinta || c.EsMaquina ? En_(c, 0, Medio(c.Tipo), 0, 1)
-        : c.Tipo == Tipo.CurvaD || c.Tipo == Tipo.Clasificador && k == 1 ? En_(c, MedioCurva, 0, 1, 0)
-        : c.Tipo == Tipo.CurvaI || k == 2 ? En_(c, -MedioCurva, 0, -1, 0)
-        : En_(c, 0, MedioCurva, 0, 1);
+        !c.Reves ? Fin(c, k) : k == 0 ? Al_reves(Ini(c)) : Fin(c, 3 - k);
+
+    private static Punta Fin(Aparato c, int k) =>
+    c.Tipo == Tipo.Cinta || c.EsMaquina ? En_(c, 0, Medio(c.Tipo), 0, 1)
+    : c.Tipo == Tipo.CurvaD || c.Tipo == Tipo.Clasificador && k == 1 ? En_(c, MedioCurva, 0, 1, 0)
+    : c.Tipo == Tipo.CurvaI || k == 2 ? En_(c, -MedioCurva, 0, -1, 0)
+    : En_(c, 0, MedioCurva, 0, 1);
 
     /// <summary>Por dónde va un bulto, visto desde la propia pieza: de lado, hacia adelante y cuánto ha girado.</summary>
-    public static (float X, float Z, float Gira) Camino(Tipo t, float en, int sal)
+    public static (float X, float Z, float Gira) Camino(Tipo t, float en, int sal, bool reves = false)
     {
+        if (reves)
+        {
+            if (t is Tipo.CurvaD or Tipo.CurvaI)
+            {
+                var (a, b, c) = Camino(t, 1 - en, 0);
+                return (a, b, c + 180);
+            }
+            var (x, z, g) = Camino(t, en, sal);
+            return (-x, -z, g + 180);
+        }
         if (t == Tipo.Taladro)
             return (0, .3f + .5f * en, 0);
         if (t is Tipo.Cinta or Tipo.Trituradora or Tipo.Sierra or Tipo.Horno or Tipo.Ensambladora)
@@ -284,6 +311,7 @@ public sealed class Motor
         a.Y = y;
         a.Z = z;
         a.Giro = giro;
+        a.Reves = false;
         a.Red = 0;
         a.Corriente = false;
         _enlaza = true;
@@ -311,10 +339,12 @@ public sealed class Motor
     // ---------- energía ----------
     /// <summary>Lo que gasta estando prendido. Lo que solo produce o reparte no gasta.</summary>
     public static float Gasta(Tipo t) =>
-        t switch { Tipo.Controlador => 5, Tipo.Computadora => 15, Tipo.Reflector => 40, Tipo.Sensor => 3, Tipo.Sirena => 25, Tipo.Camara => 8, Tipo.Puerta => 20, Tipo.Cinta => 8, Tipo.CurvaD or Tipo.CurvaI => 6, Tipo.Clasificador => 12, Tipo.Compuerta => 8, Tipo.Farol => 15, Tipo.FarolBajo => 8, Tipo.Trituradora => 90, Tipo.Sierra => 70, Tipo.Horno => 120, Tipo.Ensambladora => 80, Tipo.Bobina => 110, Tipo.Taladro => 100, _ => 0 };
+        t switch { Tipo.Controlador => 5, Tipo.Computadora => 15, Tipo.Reflector => 40, Tipo.Sensor => 3, Tipo.Sirena => 25, Tipo.Camara or Tipo.CamaraPared => 8, Tipo.CamaraMini => 4, Tipo.Puerta => 20, Tipo.Cinta => 8, Tipo.CurvaD or Tipo.CurvaI => 6, Tipo.Clasificador => 12, Tipo.Compuerta => 8, Tipo.Farol => 15, Tipo.FarolBajo => 8, Tipo.Trituradora => 90, Tipo.Sierra => 70, Tipo.Horno => 120, Tipo.Ensambladora => 80, Tipo.Bobina => 110, Tipo.Taladro => 100, _ => 0 };
     /// <summary>Lo que gasta este, con su mejora: las de acero trabajan más rápido y piden más corriente.</summary>
+    public static int Vista(Aparato a) =>
+        a.EsCamara ? Math.Min(a.Elige >> 11 & 3, 2) : 0; /// <summary>La vista nocturna y la infrarroja de las cámaras gastan más.</summary>
     public static float Gasta(Aparato a) =>
-        Gasta(a.Tipo) * (a.Mejora && a.EsMaquina && a.Tipo != Tipo.Taladro ? GastaMas : 1);
+        (Vista(a) switch { 1 => 6, 2 => 14, _ => 0 }) + Gasta(a.Tipo) * (a.Mejora && a.EsMaquina && a.Tipo != Tipo.Taladro ? GastaMas : 1);
     public static float Rapidez(Aparato a) =>
     a.Mejora && a.EsMaquina && a.Tipo != Tipo.Taladro ? Rapido : 1;
     public static float Seg(Aparato a, Receta r) =>
@@ -1202,6 +1232,37 @@ public sealed class Motor
     public static float Combustible(int id) =>
         id switch { 392 => .01f, 395 => .035f, 78 => .16f, 414 => .1f, 390 => .0005f, _ => Otros.TryGetValue(id, out var c) ? c : 0 };
 
+    /// <summary>La cinta empieza a andar al contrario: ella sola, o toda la línea que sigue y que viene, hasta la primera máquina, almacén o cruce. Lo que lleva encima se devuelve. Dice cuántas cambió.</summary>
+    public int Invertir(Aparato a, bool linea)
+    {
+        if (!a.EsCinta)
+            return 0;
+        Repasa();
+        var l = new List<Aparato> { a };
+        if (linea)
+            for (int i = 0; i < l.Count; i++)
+                foreach (var o in L)
+                    if (o.EsCinta
+                    && !o.Fuera
+                    && !l.Contains(o)
+                    && (l[i].Hacia[0] == o && l[i].EntraEn[0] < .1f || o.Hacia[0] == l[i] && o.EntraEn[0] < .1f))
+                        l.Add(o);
+        foreach (var c in l)
+        {
+            c.Reves = !c.Reves;
+            for (int i = 0; i < c.Lleva.Count; i++)
+            {
+                var b = c.Lleva[i];
+                b.En = Math.Clamp(1 - b.En, 0, 1);
+                b.Sal = 0;
+                c.Lleva[i] = b;
+            }
+        }
+        _enlaza = true;
+        Cambio?.Invoke();
+        return l.Count;
+    }
+
     public void Elegir(Aparato a, ushort k)
     {
         if (a.Elige == k)
@@ -1381,7 +1442,7 @@ public sealed class Motor
             w.Write((byte)a.A);
             w.Write(a.Elige);
             w.Write((ushort)(Math.Clamp(a.Nivel, 0, 1) * 65535));
-            w.Write((byte)(a.Corte | a.Reglas.Count << 4));
+            w.Write((byte)(a.Corte | (a.Reves ? 8 : 0) | a.Reglas.Count << 4));
             foreach (var g in a.Reglas)
                 g.Escribir(w);
             if (a.EsMaquina)
@@ -1437,7 +1498,7 @@ public sealed class Motor
             {
                 ushort num = r.ReadUInt16();
                 var t = (Tipo)r.ReadByte();
-                if (t == 0 || t > Tipo.Compuerta)
+                if (t == 0 || t > Tipo.CamaraMini)
                     return false;
                 if (todo || !viejo.TryGetValue(num, out var a) || a.Tipo != t)
                     a = new Aparato { Num = num, Tipo = t };
@@ -1456,7 +1517,8 @@ public sealed class Motor
                     a.Elige = (ushort)(a.Elige switch { 17 => 21, 18 => 7, _ => a.Elige - 2 });
                 a.Nivel = r.ReadUInt16() / 65535f;
                 f = r.ReadByte();
-                a.Corte = (byte)(f & 15);
+                a.Corte = (byte)(f & 7);
+                a.Reves = (f & 8) != 0 && a.EsCinta;
                 a.Reglas.Clear();
                 for (int k = f >> 4; k > 0; k--)
                     a.Reglas.Add(Regla.Leer(r));

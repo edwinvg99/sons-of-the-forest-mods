@@ -15,6 +15,7 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> Encajar { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Soportes { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Objetos { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<bool> Color { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Avisos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Volumen { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> Ruido { get; private set; }
@@ -41,6 +42,7 @@ public static class Config
         Encajar = Category.CreateEntry("encajar", true, T("Las cintas encajan solas", "Belts snap together"), T("Al ponerlas cerca de otra cinta, una máquina o un almacén.", "When placed near another belt, a machine or a storage."));
         Soportes = Category.CreateEntry("soportes", true, T("Cintas con los soportes del juego (manda quien aloja)", "Belts use the game's holders (host decides)"), T("Sacan y meten troncos, piedras, palos y demás en los soportes que construyes en el juego.", "They take and place logs, stones, sticks and more in the holders you build in the game."));
         Objetos = Category.CreateEntry("objetos", true, T("Ver lo que va en las cintas", "Show items on belts"), T("Apagado, las cintas siguen trabajando igual.", "When off, belts keep working the same."));
+        Color = Category.CreateEntry("color", true, T("Iconos a color", "Colour icons", "彩色图标"), T("Los objetos salen con su color y textura en las ventanas de las máquinas. Apagado, salen las siluetas blancas del juego.", "Items show their real colour and texture in machine windows. When off, the game's white icons are used.", "机器窗口中的物品显示真实的颜色和纹理。关闭时使用游戏的白色图标。"));
         Avisos = Category.CreateEntry("avisos", true, T("Avisos", "Notices"), T("Cuando falta corriente, se acaba la leña o suena una alarma.", "When power runs short, fuel runs out or an alarm goes off."));
         Volumen = Category.CreateEntry("volumen", .6f, T("Volumen de la sirena", "Siren volume"), T("Solo para ti.", "Only for you."));
         Volumen.SetRange(0f, 1f);

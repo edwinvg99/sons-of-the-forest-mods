@@ -10,7 +10,7 @@ Arma una base que trabaje mientras exploras. Saca mineral, fúndelo y deja que l
 
 - **Corriente.** Generadores que queman madera, turbinas de viento, bancos de baterías y transformadores. Una caja de fusibles corta primero lo menos importante cuando falta corriente.
 - **Fábrica.** Las cintas transportadoras llevan troncos, piedras y objetos entre almacenes y máquinas: trituradora, aserradero, horno eléctrico, ensambladora y taladro minero.
-- **Cintas que encajan solas** (desde la 2.0.0). Pon una cerca de otra y se alinea sola, sin huecos en terreno desnivelado. Hay curvas a izquierda y derecha, y un clasificador que manda una cosa derecho y lo demás a los lados.
+- **Cintas que encajan solas** (desde la 2.0.0). Pon una cerca de otra y se alinea sola, sin huecos en terreno desnivelado. Hay curvas a izquierda y derecha, y un clasificador que manda una cosa derecho y lo demás a los lados. Desde la 2.2.0 puedes invertir una cinta, o toda la línea, sin reconstruirla.
 - **Minerales y metales** (desde la 2.0.0). Vetas de carbón, cobre, hierro, oro y diamante en las laderas de toda la isla. Funde el mineral, haz herramientas y monedas en el yunque, o recubre con metal tus armas cuerpo a cuerpo.
 - **Acero y mejoras** (desde la 2.0.0). Haz acero en el horno eléctrico y úsalo para que las máquinas trabajen 50 % más rápido gastando 40 % más de corriente. El taladro lleva punta de diamante y el banco de baterías, bornes de cobre. Si desarmas el aparato, recuperas el material.
 - **Trabaja con los soportes del juego** (desde la 2.0.0). Las cintas sacan troncos, piedras, palos, rocas y leña de los soportes que construyes en el juego, y también los llenan.
@@ -22,6 +22,10 @@ Arma una base que trabaje mientras exploras. Saca mineral, fúndelo y deja que l
 - **Defensa.** Reflectores, sensores, sirenas, puertas automáticas que nunca se abren para los enemigos y una bobina Tesla que electrocuta a quien se acerque a menos de 7 metros.
 - **Reglas, sin programar.** El controlador sigue hasta 10 reglas como «SI hay un enemigo cerca, ENTONCES suenan las sirenas» o «SI la batería baja de 25 %, ENTONCES prende los generadores». Se escogen de una lista.
 - **Cables e interruptores de verdad** (desde la 1.2.0). Los aparatos puestos a menos de unos 3 metros se unen con un cable que se ve. Desde la 2.0.0 va por el piso y en línea recta, sin estorbar. Cada uno tiene su propio interruptor con luz verde o roja.
+- **Cámaras** (desde la 2.2.0). De trípode, de pared o mini, todas con zoom y vista normal, nocturna e infrarroja. La infrarroja muestra a los enemigos a través de las paredes. Se ven en el computador o en el celular.
+- **Un celular con apps** (desde la 2.2.0). El GPS del juego abre un menú con Mapa, Cámaras, Energía y Mods, y también Huerto si usas mi mod Advanced Farming. Se recorre con la rueda del ratón; al sostener el clic derecho, la app se abre en una ventana grande.
+- **Recetas y reciclaje** (desde la 2.2.0). 114 recetas cubren casi toda la electrónica y los materiales. El horno eléctrico convierte lo impreso en resina y monedas, y la ensambladora convierte las monedas en tela, cable, cinta, pilas, cuerda y más.
+- **Encuentra todo rápido** (desde la 2.2.0). Las listas de objetos tienen buscador, filtros e iconos con el color real de cada cosa.
 - **Un computador** que muestra toda tu red y lo que ven tus cámaras.
 - **Ventanas claras** (desde 1.5.0). Cada máquina muestra qué pide, qué está haciendo y a dónde va, en tres pasos con flechas y con su propio sonido.
 - **Todo se puede mover** (desde 1.6.0). Mantén la tecla de desmontar del juego mirando lo que pusiste y elige otro sitio. Se va con lo que tenga adentro.
@@ -67,7 +71,7 @@ En cooperativo los valores de quien aloja deciden cómo funciona el juego; las t
 - No está limitado a una cantidad de jugadores.
 - Los servidores dedicados todavía no son compatibles.
 
-Probé las versiones anteriores en cooperativo con dos jugadores reales. Lo nuevo de la 2.0.0 lo probé con dos copias del juego en un mismo PC, todavía no con jugadores reales, y nada se ha probado con tres o más. Si algo se ve raro, cuéntame.
+Probé las versiones anteriores en cooperativo con dos jugadores reales. Lo nuevo de la 2.0.0 lo probé con dos copias del juego en un mismo PC, todavía no con jugadores reales. Lo nuevo de la 2.2.0 solo lo he probado jugando solo, y nada se ha probado con tres o más. Si algo se ve raro, cuéntame.
 
 ## Bueno saberlo
 

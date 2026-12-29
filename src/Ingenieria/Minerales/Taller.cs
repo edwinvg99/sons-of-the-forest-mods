@@ -202,7 +202,7 @@ internal static partial class Ventana
             Redonda(new Rect(z.x + 8, z.y + 12, 4, z.height - 24), Color_(k));
             int cr = Motor.Crudos[k], li = Motor.Lingotes[k], n = Tengo(cr), van = Math.Min(n, Motor.TopeHorno - h.Crudo[k]);
             bool va = k0 == k;
-            var tin = Color.Lerp(Color.white, Color_(k), .55f);
+            var tin = Tinta(cr);
             float l = z.height - 34;
             var a = new Rect(z.x + 24, z.y + 17, l, l);
             Cuadro(a, Icon(cr), h.Crudo[k] > 0 ? h.Crudo[k].ToString() : null, h.Crudo[k] > 0 ? Pone : Gris, h.Crudo[k] + n > 0 ? tin : new Color(1, 1, 1, .35f));
@@ -291,11 +291,16 @@ internal static partial class Ventana
             : si ? T("Tócale «Fabricar» y queda en tu mochila.", "Click “Make” and it goes to your backpack.")
             : T("Para hacer: ", "To make: ") + n, lleno || !si ? Falta : Tuyo);
         float y = z.y + 80, h = z.yMax - y;
-        var l = Fabricas.Select(x => (Icon(x.Da), Modelos.Nombre(x.Da) + (x.N > 1 ? $" × {x.N}" : ""), Alcanza(x.De), false)).ToList();
-        int k = Escoger(new Rect(z.x, y, 312, h), T("¿Qué quieres hacer?", "What to make?"), l, _fab, ref _pagF, T("en verde: ya te alcanza el material", "green: you have the materials"));
+        var van = Enumerable.Range(0, Fabricas.Length).Where(i => Ingenieria.Buscador.Va(Fabricas[i].Da, Fabricas[i].De.Select(q => q.Id).Append(Fabricas[i].Da), Alcanza(Fabricas[i].De))).ToList();
+        var l = van.Select(i => Fabricas[i]).Select(x => (Icon(x.Da), Modelos.Nombre(x.Da) + (x.N > 1 ? $" × {x.N}" : ""), Alcanza(x.De), false)).ToList();
+        var zl = new Rect(z.x, y, 312, h);
+        int k = Escoger(zl, T("¿Qué quieres hacer?", "What to make?"), l, van.IndexOf(_fab), ref _pagF, T("en verde: ya te alcanza el material", "green: you have the materials"), Ingenieria.Buscador.Alto);
+        Ingenieria.Buscador.Barra(zl, ref _pagF);
+        if (van.Count == 0)
+            Di(new Rect(zl.x + 14, zl.y + 156, zl.width - 28, 44), Ingenieria.Buscador.Nada, ChicoC, Tenue);
         if (k >= 0)
         {
-            _fab = k;
+            _fab = van[k];
             Ruidos.Golpe("clic", .7f);
         }
         float x0 = z.x + 324, w = z.width - 324;

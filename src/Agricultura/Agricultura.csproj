@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Agricultura</AssemblyName>
     <RootNamespace>Agricultura</RootNamespace>
-    <Version>1.7.0</Version>
+    <Version>1.8.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -29,6 +29,13 @@
   <ItemGroup>
     <Compile Include="..\Common\Workshop\*.cs" />
     <GameData Include="..\Common\Workshop\sonidos\*.*" DataDir="sonidos" />
+  </ItemGroup>
+
+  <!-- El celular con apps -->
+  <ItemGroup>
+    <Compile Include="..\Common\Phone\*.cs" />
+    <EmbeddedResource Include="..\Common\Phone\apps.png" LogicalName="apps.png" />
+    <EmbeddedResource Include="fichas.png" LogicalName="fichas.png" />
   </ItemGroup>
 
   <ItemGroup>

@@ -93,7 +93,8 @@ internal static class Planta
                 if (q2 > 400)
                     continue;
                 float al = Motor.Junta(l[i].Tipo, l[j].Tipo);
-                if (q2 > al * al || Mathf.Abs(l[i].A.Y - l[j].A.Y) > (al > Pegado ? 5f : 2f))
+                if (q2 > al * al
+                || Mathf.Abs(l[i].A.Y - l[j].A.Y) > (al > Pegado ? 5f : l[i].A.EsCamara || l[j].A.EsCamara ? 3.4f : 2f))
                     continue;
                 var a = l[i].Hilo;
                 var b = l[j].Hilo;

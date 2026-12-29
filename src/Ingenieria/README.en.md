@@ -10,7 +10,7 @@ Build a base that works while you explore. Mine ore, smelt it, and let belts and
 
 - **Power.** Generators that burn wood, wind turbines, battery banks and transformers. A fuse box cuts the least important things first when power runs short.
 - **Factory.** Conveyor belts carry logs, stones and items between storages and machines: crusher, sawmill, electric furnace, assembler and mining drill.
-- **Belts that snap together** (since 2.0.0). Place one near another and it lines up by itself, with no gaps on uneven ground. There are left and right curves, and a sorter that sends one item straight and the rest to the sides.
+- **Belts that snap together** (since 2.0.0). Place one near another and it lines up by itself, with no gaps on uneven ground. There are left and right curves, and a sorter that sends one item straight and the rest to the sides. Since 2.2.0 you can reverse a belt, or the whole line, without rebuilding it.
 - **Ores and metals** (since 2.0.0). Coal, copper, iron, gold and diamond veins on slopes all over the island. Smelt the ore, forge tools and coins at the anvil, or coat your melee weapons with metal.
 - **Steel and upgrades** (since 2.0.0). Make steel in the electric furnace and use it to run machines 50% faster for 40% more power. The drill takes a diamond tip, the battery bank copper terminals. Take the device apart and you get the material back.
 - **Works with the game's own holders** (since 2.0.0). Belts take logs, stones, sticks, rocks and firewood from the holders you build in the game, and fill them too.
@@ -22,6 +22,10 @@ Build a base that works while you explore. Mine ore, smelt it, and let belts and
 - **Defense.** Floodlights, sensors, sirens, automatic doors that never open for enemies, and a Tesla coil that shocks whoever gets within 7 meters.
 - **Rules, no programming.** The controller runs up to 10 rules like "IF an enemy is near, THEN sound sirens" or "IF battery < 25%, THEN turn on generators". Pick them from a list.
 - **Real cables and switches** (since 1.2.0). Devices placed within about 3 meters join with a cable you can see. Since 2.0.0 it runs along the floor in straight lines, out of your way. Each one has its own switch with a green or red light.
+- **Cameras** (since 2.2.0). A tripod, wall or mini camera, all with zoom and normal, night and infrared views. Infrared shows enemies through walls. Watch them on the computer or your phone.
+- **A phone with apps** (since 2.2.0). The game's GPS opens a menu with Map, Cameras, Power and Mods, plus Farm if you use my Advanced Farming mod. Browse with the mouse wheel, or hold right click to open any app in a large window.
+- **Recipes and recycling** (since 2.2.0). 114 recipes cover most electronics and materials. The electric furnace melts printed gear back into resin and coins, and the assembler turns coins into cloth, cable, tape, batteries, rope and more.
+- **Find it fast** (since 2.2.0). Item lists have a search box, filters and icons in the real colours of each item.
 - **A computer** that shows your whole network and what your cameras see.
 - **Clear windows** (since 1.5.0). Each machine shows what it needs, what it is making and where it goes, in three steps with arrows and its own sound.
 - **Move it any time** (since 1.6.0). Hold the game's dismantle key while looking at anything you placed, then choose a new spot. What is inside goes with it.
@@ -67,7 +71,7 @@ In co-op the host's values decide how the game works; keys, sounds and on-screen
 - It is not limited to a number of players.
 - Dedicated servers are not supported yet.
 
-I tested earlier versions in co-op with two real players. The new parts of 2.0.0 were tested with two copies of the game on one PC, not yet with real players, and nothing has been tested with three or more. If something looks off, tell me.
+I tested earlier versions in co-op with two real players. The new parts of 2.0.0 were tested with two copies of the game on one PC, not yet with real players. The new parts of 2.2.0 have only been tested solo, and nothing has been tested with three or more. If something looks off, tell me.
 
 ## Good to know
 
@@ -83,7 +87,7 @@ English, Spanish and, since 1.7.0, Chinese (中文). It follows the language of 
 
 ## 中文
 
-开采煤、铜、铁、金和钻石，熔炼后用传送带和机器自动加工，并接入游戏自带的电力系统。2.0.0 新增矿石与金属、钢材升级、自动拼接的传送带、三种货架、电线杆、路灯、彩色拉杆与按钮，以及生产订单。需要我的免费模组 Extra Mat。联机时所有人都要安装相同版本。
+开采煤、铜、铁、金和钻石，熔炼后用传送带和机器自动加工，并接入游戏自带的电力系统。2.0.0 新增矿石与金属、钢材升级、自动拼接的传送带、三种货架、电线杆、路灯、彩色拉杆与按钮，以及生产订单。2.2.0 新增可变焦的摄像头（普通、夜视、红外）、带应用的手机、可反向的传送带、114 个配方、回收换硬币，以及物品搜索和彩色图标。需要我的免费模组 Extra Mat。联机时所有人都要安装相同版本。
 
 ## Mod panel (F4)
 

@@ -238,7 +238,7 @@ public partial class Bolsa : MonoBehaviour
     private static readonly Color Fondo = new(.045f, .052f, .088f, .975f), Tarjeta = new(.085f, .098f, .155f, 1f), Viva = new(.140f, .158f, .262f, 1f), Oro = new(.56f, .64f, 1f), Tenue = new(.60f, .65f, .78f), Verde = new(.52f, .82f, .42f), Rojo = new(.94f, .45f, .34f), Azul = new(.42f, .70f, .96f), Ambar = new(.86f, .68f, 1f);
     private static readonly Color[] Tono = { default, new(1f, .86f, .42f), new(.93f, .76f, .52f), new(1f, .42f, .32f), new(1f, .64f, .26f), new(.70f, .88f, .46f), new(.80f, .50f, .40f), new(1f, .58f, .22f), new(1f, .34f, .24f), new(.90f, .52f, .68f) };
 
-    private static Color DeColor(byte c, bool viva)
+    internal static Color DeColor(byte c, bool viva)
     {
         var t = Tono[c];
         t.a = viva ? 1f : .35f;

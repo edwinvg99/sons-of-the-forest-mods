@@ -745,7 +745,7 @@ internal static class Manual
         return _ic[id] = t;
     }
 
-    private static string Nom(int id)
+    internal static string Nom(int id)
     {
         if (_nom.TryGetValue(id, out var n))
             return n;

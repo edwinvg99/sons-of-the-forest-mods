@@ -17,8 +17,12 @@ internal static class Obra
     internal const int Primero = 21831;
     internal const string Marca = "Ingenieria_";
     private const int Pila = 527, BatCarro = 661, Bombillo = 635, Plata = 502, Hueso = 405;
+
     internal static int Id(Tipo t) =>
-        t == Tipo.Compuerta ? 21829 : Primero + ((int)t - 1) * 2;     // hasta el botón (21899): desde 21901 son los minerales, y dos con el mismo número no aparecen en multijugador
+        t == Tipo.Compuerta ? 21829
+        : t == Tipo.CamaraPared ? 21827
+        : t == Tipo.CamaraMini ? 21819
+        : Primero + ((int)t - 1) * 2;     // hasta el botón (21899): desde 21901 son los minerales, y dos con el mismo número no aparecen en multijugador
 
     internal static string Nombre(Tipo t) => t switch
     {
@@ -58,8 +62,13 @@ internal static class Obra
         Tipo.Palanca => T("Palanca de color", "Coloured lever", "彩色拉杆"),
         Tipo.Boton => T("Botón de color", "Coloured button", "彩色按钮"),
         Tipo.Compuerta => T("Compuerta", "Belt gate", "传送带闸门"),
+        Tipo.CamaraPared => T("Cámara de pared", "Wall camera", "壁挂摄像头"),
+        Tipo.CamaraMini => T("Cámara pequeña", "Mini camera", "小型摄像头"),
         _ => "?"
     };
+
+    /// <summary>Se cuelgan de una pared, un tronco o un techo, como el reflector del juego.</summary>
+    internal static bool EnPared(Tipo t) => t is Tipo.CamaraPared or Tipo.CamaraMini;
 
     internal static void Entrar()
     {
@@ -172,10 +181,10 @@ internal static class Obra
     }
 
     /// <summary>El libro, por temas y de a dos por hoja: corriente, postes y luces, cintas, almacenes, máquinas, y control y defensa.</summary>
-    private static readonly Tipo[] _libro = { Tipo.Generador, Tipo.Eolico, Tipo.Bateria, Tipo.Transformador, Tipo.Fusibles, Tipo.Interruptor, Tipo.PosteBajo, Tipo.PosteBajoDoble, Tipo.Poste, Tipo.PosteDoble, Tipo.FarolBajo, Tipo.Farol, Tipo.Cinta, Tipo.CurvaD, Tipo.CurvaI, Tipo.Clasificador, Tipo.Compuerta, Tipo.Palanca, Tipo.Boton, Tipo.Sensor, Tipo.Almacen, Tipo.Estante, Tipo.Repisa, Tipo.Bodega, Tipo.Taladro, Tipo.Trituradora, Tipo.Sierra, Tipo.Horno, Tipo.Ensambladora, Tipo.Controlador, Tipo.Computadora, Tipo.Camara, Tipo.Sirena, Tipo.Reflector, Tipo.Puerta, Tipo.Bobina };
+    private static readonly Tipo[] _libro = { Tipo.Generador, Tipo.Eolico, Tipo.Bateria, Tipo.Transformador, Tipo.Fusibles, Tipo.Interruptor, Tipo.PosteBajo, Tipo.PosteBajoDoble, Tipo.Poste, Tipo.PosteDoble, Tipo.FarolBajo, Tipo.Farol, Tipo.Cinta, Tipo.CurvaD, Tipo.CurvaI, Tipo.Clasificador, Tipo.Compuerta, Tipo.Palanca, Tipo.Boton, Tipo.Sensor, Tipo.Almacen, Tipo.Estante, Tipo.Repisa, Tipo.Bodega, Tipo.Taladro, Tipo.Trituradora, Tipo.Sierra, Tipo.Horno, Tipo.Ensambladora, Tipo.Controlador, Tipo.Computadora, Tipo.Camara, Tipo.CamaraPared, Tipo.CamaraMini, Tipo.Sirena, Tipo.Reflector, Tipo.Puerta, Tipo.Bobina };
     private static readonly Dictionary<Tipo, Action> _cola = new();
     private static string Tema(int hoja) =>
-    hoja switch { < 3 => "", < 5 => "~postes", 5 => "~luces", < 8 => "~cintas", < 10 => "~mandos", < 12 => "~almacen", < 15 => "~maquinas", < 18 => "~control", _ => "~minerales" };
+    hoja switch { < 3 => "", < 5 => "~postes", 5 => "~luces", < 8 => "~cintas", < 10 => "~mandos", < 12 => "~almacen", < 15 => "~maquinas", < 19 => "~control", _ => "~minerales" };
     private static (string, string)[] Temas =>
         new[] { ("", T("Energía", "Power")), ("~postes", T("Postes", "Wire poles")), ("~luces", T("Luces", "Lights")), ("~cintas", T("Cintas", "Belts")), ("~mandos", T("Compuertas y mandos", "Gates and levers", "闸门与操作杆")), ("~almacen", T("Almacenes", "Storage")), ("~maquinas", T("Máquinas", "Machines")), ("~control", T("Control y defensa", "Control and defence")), ("~minerales", T("Minerales y metales", "Ores and Metals")) };
     private static void Uno(Tipo t, Vector3 caja, Action<Transform, Action<int, GameObject>> forma, int cables = 1, Action<Transform> fin = null) =>
@@ -195,11 +204,18 @@ internal static class Obra
                     l[i] = x = new();
                 x.Add(g);
             });
+            if (EnPared(t))
+            {
+                UnityEngine.Object.DestroyImmediate(cable);
+                cable = Vara(ing, Goma, new Vector3(0, -.205f, .030f), new Vector3(0, -.03f, .030f), .022f);
+            }
             if (!l.TryGetValue(Cable, out var ca))
                 l[Cable] = ca = new();
             ca.Add(cable);
             Pide(r, nodo, l.Select(x => (x.Key, x.Value.ToArray())).ToArray());
             Medida(nodo, hecho, caja);
+            if (EnPared(t))
+                Colgar(r, nodo, hecho, caja);
             forma(ver, (_, _) => { });
             if (t == Tipo.Cinta)
             {
@@ -218,9 +234,9 @@ internal static class Obra
                 x.shadowCastingMode = x.bounds.size.magnitude > .45f
                 ? UnityEngine.Rendering.ShadowCastingMode.On
                 : UnityEngine.Rendering.ShadowCastingMode.Off;
-            bool solo = t is Tipo.Palanca or Tipo.Boton or Tipo.Eolico or Tipo.Fusibles or Tipo.Interruptor or Tipo.Reflector or Tipo.Sensor or Tipo.Sirena or Tipo.Camara or Tipo.Farol or Tipo.FarolBajo or >= Tipo.Poste and <= Tipo.PosteBajoDoble;
+            bool solo = t is Tipo.Palanca or Tipo.Boton or Tipo.Eolico or Tipo.Fusibles or Tipo.Interruptor or Tipo.Reflector or Tipo.Sensor or Tipo.Sirena or Tipo.Camara or Tipo.CamaraPared or Tipo.CamaraMini or Tipo.Farol or Tipo.FarolBajo or >= Tipo.Poste and <= Tipo.PosteBajoDoble;
             Cajas[t] = caja;
-            var en = t switch { Tipo.Eolico => new Vector3(0, .72f, .12f), Tipo.Poste or Tipo.PosteDoble or Tipo.PosteBajo or Tipo.PosteBajoDoble => new Vector3(0, 1.15f, t is Tipo.Poste or Tipo.PosteDoble ? .085f : .050f), Tipo.Farol => new Vector3(0, .84f, .085f), Tipo.FarolBajo => new Vector3(0, .34f, .095f), Tipo.CurvaD => new Vector3(-.14f, .46f, .14f), Tipo.CurvaI => new Vector3(.14f, .46f, .14f), Tipo.Clasificador => new Vector3(.52f, .46f, -.52f), Tipo.Palanca or Tipo.Boton => new Vector3(0, .16f, .118f), _ when solo => new Vector3(0, .72f, .068f), _ => new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0) };
+            var en = t switch { Tipo.Eolico => new Vector3(0, .72f, .12f), Tipo.Poste or Tipo.PosteDoble or Tipo.PosteBajo or Tipo.PosteBajoDoble => new Vector3(0, 1.15f, t is Tipo.Poste or Tipo.PosteDoble ? .085f : .050f), Tipo.Farol => new Vector3(0, .84f, .085f), Tipo.FarolBajo => new Vector3(0, .34f, .095f), Tipo.CurvaD => new Vector3(-.14f, .46f, .14f), Tipo.CurvaI => new Vector3(.14f, .46f, .14f), Tipo.Clasificador => new Vector3(.52f, .46f, -.52f), Tipo.Palanca or Tipo.Boton => new Vector3(0, .16f, .118f), Tipo.CamaraPared => new Vector3(0, -.205f, .030f), Tipo.CamaraMini => new Vector3(0, -.215f, .030f), _ when solo => new Vector3(0, .72f, .068f), _ => new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0) };
             Toma.Poner(hecho, ver, en, !solo, false);
             Conexion(ver, t, en, !solo, new Aparato { Tipo = t }.SeApaga && t is not (Tipo.Interruptor or Tipo.Palanca or Tipo.Boton));
             hecho.gameObject.AddComponent<Puesta>();
@@ -228,6 +244,55 @@ internal static class Obra
         }
         catch (Exception ex) { RLog.Error($"[Inge] {t}: {ex}"); }
     }
+
+    /// <summary>Se pone como el reflector de pared del juego: mira hacia afuera y siempre derecha.</summary>
+    private static void Colgar(Sons.Crafting.Structures.StructureRecipe r, Transform nodo, Transform hecho, Vector3 caja)
+    {
+        var q = SonsSdk.ConstructionTools.GetRecipe(77);
+        r._anchor = q._anchor;
+        r._alignToSurface = true;
+        r._canBeRotated = false;
+        r._forceUp = q._forceUp;
+        r._forceUpAngleThreshold = q._forceUpAngleThreshold;
+        r._minPlaceDistance = q._minPlaceDistance;
+        r._castRadiusFormula = q._castRadiusFormula;
+        r._allowsTreePlacement = true;
+        r._initialPlacementRotationOffset = Vector3.zero;
+        var c = new Vector3(0, .02f, caja.z / 2 + .02f);
+        foreach (var b in new[] { nodo.GetComponent<BoxCollider>(), hecho.GetComponent<BoxCollider>(), hecho.Find("Collision")?.GetComponent<BoxCollider>() })
+            if (b != null)
+            {
+                b.center = c;
+                b.size = caja;
+            }
+        var no = nodo.GetComponent<BoxCollider>();
+        no.center = new Vector3(0, caja.z * .22f, caja.z * .58f);
+        no.size = new Vector3(caja.x * .7f, caja.z * .3f, caja.z * .5f);
+        var ui = nodo.Find("StructureInteractionObjects/UiLocator");
+        if (ui != null)
+            ui.localPosition = new Vector3(0, 0, caja.z / 2);
+    }
+
+    private static readonly Dictionary<string, Material> _pint = new();
+
+    /// <summary>La misma cámara con otro color, según su vista.</summary>
+    internal static Material Pintada(string n, int vista)
+    {
+        var b = Mat(n);
+        if (vista == 0)
+            return b;
+        string k = n + vista;
+        if (_pint.TryGetValue(k, out var m) && m != null)
+            return m;
+        m = new Material(b) { name = k, hideFlags = Queda };
+        m.SetColor("_BaseColor", Camaras.Tonos[vista]);
+        return _pint[k] = m;
+    }
+
+    /// <summary>La cabeza de una cámara, que gira sobre su soporte.</summary>
+    private static GameObject CabezaDe(Transform p, Tipo t, float e) =>
+        Grupo(p, "Cabeza", Camaras.Partes(t).Eje, g => Poner(g, t == Tipo.CamaraMini ? "camara2" : "camara1", default, null, e));
+    private static void Ojo(Transform v, Tipo t, Vector3 q, float d) => Foco(v.Find("Cabeza"), q, d);
 
     private static void Patas(Transform p, Action<int, GameObject> mas, float x, float z, float y, Material m = null, float g = .06f)
     {
@@ -476,7 +541,7 @@ internal static class Obra
 
     internal static void Modelos_()
     {
-        Cargar("Ingenieria", "Ingenieria.bin", "Extra.bin", "Obras.bin", "Minerales.bin");
+        Cargar("Ingenieria", "Ingenieria.bin", "Extra.bin", "Obras.bin", "Minerales.bin", "Camaras.bin");
         var m = Mat("moon_rock_03");
         if (m != null)
             m.SetColor("_BaseColor", new Color(.60f, .58f, .54f));
@@ -688,9 +753,19 @@ internal static class Obra
         Uno(Tipo.Camara, new Vector3(.6f, 2.4f, .4f), (p, m) =>
         {
             Poste(p, m, 2.6f, .08f);
-            m(Circuito, Poner(p, "security_camera_01", new Vector3(0, 2.52f, .22f), null, 1.1f));
-            m(Bombillo, Vara(p, Acero, new Vector3(0, 2.55f, 0), new Vector3(0, 2.62f, .16f), .035f));
-        }, 1, v => Foco(v, new Vector3(.05f, 2.60f, .02f), .025f));
+            m(Bombillo, Poner(p, "camara1_base", new Vector3(0, 2.46f, .04f), null, 1.1f));
+            m(Circuito, CabezaDe(p, Tipo.Camara, 1.1f));
+        }, 1, v => Ojo(v, Tipo.Camara, new Vector3(.06f, .055f, .27f), .022f));
+        Uno(Tipo.CamaraPared, new Vector3(.26f, .44f, .58f), (p, m) =>
+        {
+            m(Bombillo, Poner(p, "camara1_base"));
+            m(Circuito, CabezaDe(p, Tipo.CamaraPared, 1));
+        }, 1, v => Ojo(v, Tipo.CamaraPared, new Vector3(.055f, .05f, .245f), .020f));
+        Uno(Tipo.CamaraMini, new Vector3(.18f, .44f, .36f), (p, m) =>
+        {
+            m(Cinta, Poner(p, "camara2_base", default, null, .8f));
+            m(Circuito, CabezaDe(p, Tipo.CamaraMini, .8f));
+        }, 1, v => Ojo(v, Tipo.CamaraMini, new Vector3(.035f, .02f, .16f), .014f));
         Uno(Tipo.Puerta, new Vector3(3.1f, 2.6f, .35f), (p, m) =>
         {
             for (int k = -1; k < 2; k += 2)
