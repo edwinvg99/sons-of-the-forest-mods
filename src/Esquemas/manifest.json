@@ -2,7 +2,7 @@
   "id": "Esquemas",
   "name": "Build Schematics",
   "author": "edwingg",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Place whole floors, walls, roofs and houses as a schematic and fill them with logs. Copy your own builds too. English, Spanish and Chinese.",
   "loaderVersion": "0.8.6",
   "type": "Mod",

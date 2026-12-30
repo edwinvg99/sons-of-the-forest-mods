@@ -532,8 +532,7 @@ internal static class Poner
     /// <summary>Una casa entera casi siempre toca un árbol o una piedra y el juego no la deja poner: si está sobre el terreno, se puede.</summary>
     private static void Grande(PlayerStructurePlaceAction.SinglePlaceOperation o)
     {
-        if (o._HasValidPlacementTarget_k__BackingField)
-            return;
+        bool vale = o._HasValidPlacementTarget_k__BackingField;
         var t = Terrain.activeTerrain;
         var v = o.PreviewStructureNode;
         var b = v?.GetComponent<BoxCollider>();
@@ -549,11 +548,30 @@ internal static class Poner
             _alt[i] = t.SampleHeight(w);
         }
         Array.Sort(_alt);
-        p.y = _alt[28] + t.transform.position.y + .3f; // más o menos a ras: las patas bajan solas donde el terreno cae
+        float ras = _alt[28] + t.transform.position.y + .3f;
+        if (vale && (Mathf.Abs(p.y - ras) < .05f || Apoya(p, q, b, ras)))
+            return;
+        p.y = ras; // más o menos a ras: las patas bajan solas donde el terreno cae
         o._placementTargetRoot.position = p;
         v.transform.SetPositionAndRotation(p, q);
-        o.TogglePlaceIcon(true);
+        if (!vale)
+            o.TogglePlaceIcon(true);
         o._HasValidPlacementTarget_k__BackingField = true;
+    }
+
+    /// <summary>¿Va sobre algo construido (una plataforma, otro techo)? Entonces manda la altura del juego; en campo libre la dejaría en el aire.</summary>
+    private static bool Apoya(Vector3 p, Quaternion q, BoxCollider b, float ras)
+    {
+        for (int i = 0; i < 9; i++)
+        {
+            var w = p + q * (b.center + new Vector3(b.size.x * (i % 3 - 1) * .45f, 0, b.size.z * (i / 3 - 1) * .45f));
+            w.y = p.y + .3f;
+            if (p.y > ras
+            && Physics.Raycast(w, Vector3.down, out var h, p.y - ras + .6f, LayerMask.GetMask("Prop", "BasicCollider"), QueryTriggerInteraction.Ignore)
+            && h.collider.GetComponentInParent<Structure>() != null)
+                return true;
+        }
+        return false;
     }
 
     private static readonly float[] _alt = new float[49];

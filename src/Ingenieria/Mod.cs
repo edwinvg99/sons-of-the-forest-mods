@@ -941,6 +941,25 @@ internal static class Prueba
                     Ordenes.Dice($"guardado {d.Estado.Length} letras; igual {d.Estado == Inge.ParaGuardar().Estado}");
                     return true;
                 }
+            case "cuerpos":
+                {
+                    foreach (var e in UnityEngine.Object.FindObjectsOfType<BoltEntity>())
+                    {
+                        if (!e.name.Contains(a[1]) || (e.transform.position - y.position).sqrMagnitude > 36)
+                            continue;
+                        foreach (var c in e.GetComponentsInChildren<Collider>(true))
+                            Ordenes.Dice($"{e.name} / {c.name} {c.GetIl2CppType().Name} capa {LayerMask.LayerToName(c.gameObject.layer)} prende {c.enabled && c.gameObject.activeInHierarchy} hueco {c.isTrigger} de {(c.bounds.min - e.transform.position).ToString("F2")} a {(c.bounds.max - e.transform.position).ToString("F2")}");
+                        break;
+                    }
+                    var o = LocalPlayer.MainCamTr;
+                    foreach (var h in Physics.RaycastAll(o.position, o.forward, 3f, ~0, QueryTriggerInteraction.Collide).OrderBy(h => h.distance))
+                        Ordenes.Dice($"rayo {h.distance:F2} {h.collider.name} de {h.collider.transform.root.name} capa {LayerMask.LayerToName(h.collider.gameObject.layer)} hueco {h.collider.isTrigger} alto {h.point.y - y.position.y:F2}");
+                    var pr = UnityEngine.Object.FindObjectsOfType<Construction.PlayerRelocateScrewStructureAction>().First();
+                    Ordenes.Dice($"mira desde {(pr._aimTr != null
+                    ? pr._aimTr.name + " " + (pr._aimTr.position - o.position).ToString("F2")
+                    : "nada")} proveedor {pr._grabberTargetProvider?.GetIl2CppType().Name}");
+                    return true;
+                }
             case "puede":
                 {
                     foreach (var d in UnityEngine.Object.FindObjectsOfType<Sons.Crafting.Structures.ElectricDeviceScrewStructure>())

@@ -216,6 +216,7 @@ internal static class Obra
             Medida(nodo, hecho, caja);
             if (EnPared(t))
                 Colgar(r, nodo, hecho, caja);
+            Cuerpo(hecho, t, caja);
             forma(ver, (_, _) => { });
             if (t == Tipo.Cinta)
             {
@@ -243,6 +244,48 @@ internal static class Obra
             Agregar(r, () => Textos.Corto(t));
         }
         catch (Exception ex) { RLog.Error($"[Inge] {t}: {ex}"); }
+    }
+
+    /// <summary>La plantilla es la lámpara de pie del juego y trae su cuerpo: dos cápsulas hasta 1,38 m. Se acomodan al tamaño de la pieza: si no, una pieza alta no se deja levantar mirándola a los ojos,
+    /// y las bajas, la puerta y las cámaras de pared chocan con un poste que no se ve.</summary>
+    private static void Cuerpo(Transform hecho, Tipo t, Vector3 caja)
+    {
+        foreach (var c in hecho.GetComponentsInChildren<CapsuleCollider>(true))
+        {
+            if (c.isTrigger || c.transform != hecho && c.name != "Capsules")
+                continue;
+            if (c.transform != hecho)
+            {
+                c.transform.localPosition = Vector3.zero;
+                c.transform.localRotation = Quaternion.identity;
+                c.transform.localScale = Vector3.one;
+            }
+            bool fina = c.radius < .15f;
+            c.direction = 1;
+            if (EnPared(t))
+            {
+                c.direction = 2;
+                c.radius = .08f;
+                c.height = caja.z;
+                c.center = new Vector3(0, .02f, caja.z / 2);
+            }
+            else if (t == Tipo.Puerta)
+            {
+                c.radius = .08f;
+                c.height = caja.y;
+                c.center = new Vector3((fina ? -.5f : .5f) * caja.x, caja.y / 2, 0);
+            }
+            else
+            {
+                float al = fina ? caja.y : Mathf.Min(.6f, caja.y), techo = fina ? caja.y : Mathf.Min(1.38f, caja.y);
+                if (!fina)
+                    c.radius = caja.y > 1.9f && Mathf.Min(caja.x, caja.z) < .45f
+                    ? .11f
+                    : Mathf.Min(c.radius, Mathf.Min(caja.x, caja.z) / 2);
+                c.height = al;
+                c.center = new Vector3(0, techo - al / 2, 0);
+            }
+        }
     }
 
     /// <summary>Se pone como el reflector de pared del juego: mira hacia afuera y siempre derecha.</summary>
@@ -803,6 +846,7 @@ internal static class Obra
                 var b = g.GetComponent<BoxCollider>();
                 b.center = new Vector3(s, 1.22f, 0);
                 b.size = new Vector3(1.25f, 2.42f, .10f);
+                g.gameObject.layer = LayerMask.NameToLayer("BasicCollider");
             }
             Foco(v, new Vector3(.25f, 2.60f, .21f));
         });
