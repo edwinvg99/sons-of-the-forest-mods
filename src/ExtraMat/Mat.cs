@@ -67,7 +67,7 @@ public static class Mat
         return true;
     }
 
-    /// <summary>True once the item has a spot. The position is relative to the inventory, like the ones in ItemTools.</summary>
+    /// <summary>True once the item has a spot. The position is relative to the inventory, like the ones in ItemTools. It can change each time the backpack is opened: what the player carries goes first.</summary>
     public static bool TryGetSpot(int itemId, out Vector3 position)
     {
         position = default;

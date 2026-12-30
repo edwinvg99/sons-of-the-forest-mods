@@ -9,7 +9,7 @@ internal class Casilla
 {
     internal int Id, Columnas, Filas, C, F;
     internal string Mod;
-    internal bool Puesto;
+    internal bool Puesto, Tengo = true;
     internal float X, Z;
 }
 internal static class Reparto
@@ -30,37 +30,66 @@ internal static class Reparto
         return Arriba - Paso * p - Paso / 2 - (f % FilasPanel - (FilasPanel - 1) / 2f) * Celda;
     }
 
-    /// <summary>Pone cada pedido en la primera casilla libre. El orden no depende de qué mod cargó primero, así todos ven lo mismo. Devuelve los paneles usados.</summary>
+    /// <summary>
+    /// Primero lo que el jugador lleva, desde el primer panel y sin dejar huecos por lo que no tiene; lo de cada mod queda junto. Después, en lo que sobre, el sitio de lo que no lleva, por si lo consigue con la mochila abierta.
+    /// El orden no depende de qué mod cargó primero: así todos ven lo mismo. Devuelve los paneles donde hay algo que el jugador lleva.
+    /// </summary>
     internal static int Hacer(IEnumerable<Casilla> pedidos)
     {
         var ocupada = new bool[Filas, Columnas];
-        int ultima = -1;
-        foreach (var p in pedidos.OrderByDescending(p => p.Columnas * p.Filas).ThenBy(p => p.Mod, StringComparer.Ordinal).ThenBy(p => p.Id))
+        var l = pedidos.ToList();
+        foreach (var p in l) p.Puesto = false;
+        foreach (bool lleva in new[] { true, false })
         {
-            p.Puesto = false;
-            for (int f = 0; f + p.Filas <= Filas && !p.Puesto; f++)
+            int desde = 0;
+            foreach (var mod in l.Where(p => p.Tengo == lleva).GroupBy(p => p.Mod).OrderBy(g => g.Key, StringComparer.Ordinal))
             {
-                if (p.Filas <= FilasPanel && f % FilasPanel + p.Filas > FilasPanel)
-                    continue;    // que no quede sobre la unión de dos paneles
-                for (int c = 0; c + p.Columnas <= Columnas && !p.Puesto; c++)
+                int hasta = desde;
+                foreach (var p in mod.OrderByDescending(p => p.Columnas * p.Filas).ThenBy(p => p.Id))
                 {
-                    bool libre = true;
-                    for (int i = 0; i < p.Filas && libre; i++)
-                        for (int j = 0; j < p.Columnas && libre; j++)
-                            libre = !ocupada[f + i, c + j];
-                    if (!libre)
-                        continue;
-                    for (int i = 0; i < p.Filas; i++)
-                        for (int j = 0; j < p.Columnas; j++)
-                            ocupada[f + i, c + j] = true;
-                    p.Puesto = true;
-                    p.C = c;
-                    p.F = f;
-                    (p.X, p.Z) = Centro(c, f, p.Columnas, p.Filas);
-                    ultima = Math.Max(ultima, f + p.Filas - 1);
+                    if (!Poner(p, ocupada, desde * FilasPanel) && desde > 0)
+                        Poner(p, ocupada, 0);
+                    if (p.Puesto)
+                        hasta = Math.Max(hasta, (p.F + p.Filas - 1) / FilasPanel);
                 }
+                if (lleva) desde = hasta;    // el siguiente mod empieza en el panel donde terminó este
             }
         }
-        return ultima < 0 ? 0 : ultima / FilasPanel + 1;
+        return Usados(l);
+    }
+
+    internal static int Usados(IEnumerable<Casilla> l)
+    {
+        int n = 0;
+        foreach (var p in l)
+            if (p.Puesto && p.Tengo)
+                n = Math.Max(n, (p.F + p.Filas - 1) / FilasPanel + 1);
+        return n;
+    }
+
+    private static bool Poner(Casilla p, bool[,] ocupada, int fila)
+    {
+        for (int f = fila; f + p.Filas <= Filas; f++)
+        {
+            if (p.Filas <= FilasPanel && f % FilasPanel + p.Filas > FilasPanel)
+                continue;    // que no quede sobre la unión de dos paneles
+            for (int c = 0; c + p.Columnas <= Columnas; c++)
+            {
+                bool libre = true;
+                for (int i = 0; i < p.Filas && libre; i++)
+                    for (int j = 0; j < p.Columnas && libre; j++)
+                        libre = !ocupada[f + i, c + j];
+                if (!libre)
+                    continue;
+                for (int i = 0; i < p.Filas; i++)
+                    for (int j = 0; j < p.Columnas; j++)
+                        ocupada[f + i, c + j] = true;
+                p.C = c;
+                p.F = f;
+                (p.X, p.Z) = Centro(c, f, p.Columnas, p.Filas);
+                return p.Puesto = true;
+            }
+        }
+        return false;
     }
 }

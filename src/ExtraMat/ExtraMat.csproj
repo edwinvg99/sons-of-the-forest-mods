@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>ExtraMat</AssemblyName>
     <RootNamespace>ExtraMat</RootNamespace>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes);example\**</DefaultItemExcludes>
   </PropertyGroup>

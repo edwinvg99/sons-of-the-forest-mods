@@ -19,7 +19,8 @@ public class Manta : MonoBehaviour
     private Transform _inventario;
     private float _abierta, _proximo;
     private int _usados;
-    private bool _avisado, _buscado, _listo;
+    private bool _avisado, _buscado, _listo, _nueva;
+    private float _reviso;
 
     internal static void Crear()
     {
@@ -61,6 +62,7 @@ public class Manta : MonoBehaviour
         _proximo = 0;
         _buscado = false;
         _listo = false;
+        _nueva = true;
         Vista.Reiniciar();
     }
 #if PRUEBA
@@ -70,7 +72,23 @@ public class Manta : MonoBehaviour
 #endif
     public void Update()
     {
-        if (_listo) return;
+        if (_listo)
+        {
+            if (Time.unscaledTime >= _reviso)
+            {
+                _reviso = Time.unscaledTime + .3f;
+                try
+                {
+                    Llego();
+                }
+                catch (Exception ex)
+                {
+                    _reviso = float.MaxValue;
+                    RLog.Error("[ExtraMat] " + ex);
+                }
+            }
+            return;
+        }
 #if PRUEBA
         double antes = _reloj.Elapsed.TotalMilliseconds;
         _reloj.Start();
@@ -132,17 +150,39 @@ public class Manta : MonoBehaviour
                     if (p.Grupo != null)
                         Enderezar(p.Grupo, grupos.FirstOrDefault(g => g._itemId == Planta));
                 }
-            if (Mat.Cambio || todos.Count(p => p.Grupo != null) != antes)
+            if (todos.Count(p => p.Grupo != null) != antes) Mat.Cambio = true;
+        }
+        bool otro = false;
+        if (_nueva)
+        {
+            _nueva = false;
+            foreach (var p in todos)
+            {
+                bool hay = Lleva(p.Id);
+                if (hay != p.Tengo)
+                {
+                    p.Tengo = hay;
+                    otro = true;
+                }
+            }
+        }      // se acomoda al abrir la mochila; con ella abierta nada cambia de sitio
+        {
+            if (Mat.Cambio || otro)
             {
                 Mat.Cambio = false;
+                var de = todos.ToDictionary(p => p.Id, p => (p.X, p.Z));
                 foreach (var p in todos)
-                {
                     p.Puesto = false;
-                    p.Centrado = false;
-                }
                 _usados = Reparto.Hacer(todos.Where(p => p.Grupo != null));
                 Paneles();
                 Vista.Preparar(_inventario, _usados);
+                foreach (var p in todos)
+                    if (p.Centrado && p.Puesto && p.Grupo != null)
+                    {
+                        var (x, z) = de[p.Id];
+                        if (x != p.X || z != p.Z)
+                            p.Grupo.transform.localPosition += new Vector3(p.X - x, 0, p.Z - z);
+                    }     // ya medido: solo se corre
                 foreach (var p in todos)
                     if (p.Grupo != null && !p.Puesto && !_avisado)
                     {
@@ -152,6 +192,34 @@ public class Manta : MonoBehaviour
             }
         }
         foreach (var p in todos) if (p.Puesto && !p.Centrado && p.Grupo != null) Centrar(p);
+    }
+
+    private static bool Lleva(int id)
+    {
+        try { return LocalPlayer.Inventory.AmountOf(id) > 0; } catch { return true; }
+    }
+
+    /// <summary>Algo que no se llevaba y llegó con la mochila abierta (se acaba de fabricar): ya tiene su sitio, solo falta mostrar el panel.</summary>
+    private void Llego()
+    {
+        bool si = false;
+        foreach (var p in Mat.Pedidos.Values)
+            if (!p.Tengo && Lleva(p.Id))
+            {
+                p.Tengo = true;
+                si = true;
+            }
+        if (!si)
+            return;
+        int n = Reparto.Usados(Mat.Pedidos.Values);
+        if (n <= _usados)
+            return;
+        int de = _usados;
+        _usados = n;
+        Paneles();
+        for (int i = de; i < n; i++)
+            _paneles[i].localScale = Vector3.one;
+        Vista.Hasta(n);
     }
 
     /// <summary>ItemTools.ItemBuilder copia el grupo de una planta del juego, con su inclinación. Si el mod no la cambió, el objeto queda derecho: X es el ancho y Z el fondo.</summary>

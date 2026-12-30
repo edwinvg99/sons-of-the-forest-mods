@@ -12,6 +12,7 @@ Extra Mat adds more room to the backpack for **items from other mods**. Each mod
 
 - Install it **when another mod asks for it**. You don't have to set anything up.
 - The mats roll out next to the backpack, and you only see as many as your mods need.
+- Since 1.5.0, what you carry comes first, grouped by mod and without gaps.
 - Move the cursor to the lower left and the camera follows, so you can reach every item.
 - It does **not** add slots for the game's own items and does **not** let you carry more.
 

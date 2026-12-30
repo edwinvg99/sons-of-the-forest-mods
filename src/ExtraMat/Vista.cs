@@ -45,9 +45,14 @@ internal static class Vista
     internal static void Preparar(Transform inventario, int paneles)
     {
         _raiz = inventario;
+        Hasta(paneles);
+        Reiniciar();
+    }
+
+    internal static void Hasta(int paneles)
+    {
         _usa = paneles > 0;
         _fondo = Reparto.Arriba - Reparto.Paso * paneles - Margen;
-        Reiniciar();
     }
 
     /// <summary>Al abrir la mochila el juego vuelve a colocar la cámara.</summary>

@@ -12,6 +12,7 @@ Extra Mat le da más espacio a la mochila para los **objetos de otros mods**. Ca
 
 - Instálalo **cuando otro mod te lo pida**. No tienes que configurar nada.
 - Las mantas se extienden junto a la mochila y solo ves las que tus mods necesitan.
+- Desde la 1.5.0, lo que llevas va primero, junto por mod y sin huecos.
 - Lleva el cursor abajo a la izquierda y la cámara lo sigue, para que alcances todos los objetos.
 - **No** agrega espacio para los objetos propios del juego ni te deja cargar más cosas.
 
