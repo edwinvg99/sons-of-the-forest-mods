@@ -232,13 +232,22 @@ internal static class Planos
     }
 
     // ---------- el libro ----------
+    /// <summary>Hojas que van al final y no son construcciones: lo que se fabrica en la manta.</summary>
+    internal static Func<List<(StructureRecipe R, Texture2D Foto)>> Aparte;
+    private static List<(StructureRecipe R, Texture2D Foto)> _aparte = new();
+    internal static int Hojas =>
+    (Lista.Count + 1) / 2;
+
     private static void Pagina()
     {
+        if (Aparte != null)
+            _aparte = Aparte();
         Textos();
         var l = new List<(StructureRecipe, StructureRecipe, Texture2D)>();
         int van = Lista.Count;
         for (int i = 0; i < van; i += 2)
             l.Add((Lista[i], i + 1 < van ? Lista[i + 1] : null, _fotos[i] ?? Modelos.Tex("hoja" + (i / 2 + 1), false)));
+        foreach (var (r, f) in _aparte) l.Add((r, null, f));
         Libro.Poner(_pre, l, Textos, _tema);
     }
 
@@ -248,7 +257,7 @@ internal static class Planos
         {
             if (t == null)
                 continue;
-            foreach (var r in Lista)
+            foreach (var r in Lista.Concat(_aparte.Select(x => x.R)))
             {
                 r._localizationId = $"{_pre.ToUpperInvariant()}_PLANO_{r._id}";
                 t.AddEntry(r._localizationId, Idioma.Pasa(r._displayName));

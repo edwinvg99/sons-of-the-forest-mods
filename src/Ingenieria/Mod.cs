@@ -30,12 +30,14 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
     {
         ClassInjector.RegisterTypeInIl2Cpp<Pantalla>();
         ClassInjector.RegisterTypeInIl2Cpp<Puesta>();
+        ClassInjector.RegisterTypeInIl2Cpp<VistaSoplete>();
         ClassInjector.RegisterTypeInIl2Cpp<Minerales.Pantalla>();
         ClassInjector.RegisterTypeInIl2Cpp<Minerales.Puesta>();
         ClassInjector.RegisterTypeInIl2Cpp<Minerales.VistaCosa>();
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
+        Repetir.Prestar();
         Camaras.EnTelefono();
         Ruidos.Inicia("Ingenieria");
         Comun.Interruptor.Crear("Ingenieria", () =>
@@ -74,12 +76,14 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
             {
                 Obra.Entrar();
                 Encaje.Poner();
+                Linea.Poner();
+                Zonas.Poner();
                 Inge.Entrar();
                 if (!Minerales.Minas.Doble)
                 {
                     Minerales.Minas.Entrar();
-                    Objetos();
                 }
+                Objetos();
             }
             else
                 Planos.Fuera();
@@ -101,14 +105,24 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
 
     private static void Objetos()
     {
+        if (!Mundo.Vale("Ingenieria"))
+            return;
         try
         {
-            if (!Minerales.Minas.Doble && Mundo.Vale("Ingenieria"))
+            if (!Minerales.Minas.Doble)
                 Minerales.Cosas.EnElMundo();
         }
         catch (Exception ex)
         {
             RLog.Error("[Minas] objetos: " + ex);
+        }
+        try
+        {
+            Soplete.EnElMundo();
+        }
+        catch (Exception ex)
+        {
+            RLog.Error("[Inge] soplete: " + ex);
         }
     }
 
@@ -116,11 +130,9 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
 
     protected override void OnGameStart()
     {
+        Objetos();
         if (!Minerales.Minas.Doble)
-        {
-            Objetos();
             Minerales.Minas.Empezar();
-        }
         Inge.Empezar();
     }     // primero los minerales: de ellos depende qué piden las recetas
 }
@@ -152,6 +164,11 @@ internal static class Prueba
 
     internal static bool Orden(string[] a)
     {
+        if (a[0] == "plano")
+        {
+            Ordenes.Dice(Repetir.Orden(a));
+            return true;
+        }
         if (a[0] == "min")
             return Minerales.Prueba.Orden(a[1..]);
         var y = LocalPlayer.Transform;
@@ -477,6 +494,28 @@ internal static class Prueba
                 foreach (var r in Inge.M.Redes.Values)
                     Ordenes.Dice(FormattableString.Invariant($"red {r.Id}: otros {r.DaOtro:F0} da {r.Da:F0} pide {r.Pide:F0} batería {r.Carga:F2}/{r.Cabe} falta {r.Falta}"));
                 return true;
+            case "alhuerto":    // alhuerto <num> <radio>: une ese aparato con lo eléctrico del huerto que haya cerca, y dice qué quedó con corriente
+                {
+                    var w = Pu(a[1]).GetComponent<Sons.Electricity.Wire>();
+                    var o = w.transform.position;
+                    foreach (var d in UnityEngine.Object.FindObjectsOfType<Sons.Electricity.ElectricDevice>())
+                    {
+                        if (!d.name.Contains("Agro_") || (d.transform.position - o).magnitude > F(2))
+                            continue;
+                        var q = d.GetComponent<Sons.Electricity.Wire>();
+                        if (q == null)
+                            continue;
+                        if (!w.IsConnectedWithWire(q))
+                        {
+                            w.ConnectWith(q);
+                            q.ConnectWith(w);
+                            if (w.PowerGrid != null && q.PowerGrid != null && w.PowerGrid.Id != q.PowerGrid.Id)
+                                Sons.Electricity.PowerGrid.MergePowerGrids(w.PowerGrid, q.PowerGrid);
+                        }
+                        Ordenes.Dice($"{d.name} red {q.PowerGrid?.Id}");
+                    }
+                    return true;
+                }
             case "cable":
                 {
                     var w = Pu(a[1]).GetComponent<Sons.Electricity.Wire>();
@@ -727,6 +766,24 @@ internal static class Prueba
                     Ordenes.Dice($"7 invitados: {ig} iguales; {van} paquetes, {caen} perdidos, el mayor {mayor} B, pedidos {ped} contestados {ok}, sucesos {oyen} de {13 * 7}, {bytes / 150f:F0} B/s por invitado");
                     return true;
                 }
+            case "carga2":
+                {
+                    int id = int.Parse(a[1]);
+                    if (a.Length > 3)
+                        Ordenes.Dice(a[2] == "da"
+                        ? $"recibe {Carga.Dar(id, int.Parse(a[3]))}"
+                        : $"quita {Carga.Quitar(id, int.Parse(a[3]))}");
+                    Ordenes.Dice($"{id}: total {Carga.Tengo(id)} manos {LocalPlayer.Inventory.AmountOf(id)} caben {Carga.Caben(id)}");
+                    return true;
+                }
+            case "nebula":
+                {
+                    var t = AppDomain.CurrentDomain.GetAssemblies().First(x => x.GetName().Name == "NebulaMenu").GetType("NebulaMenu.Cheats");
+                    const System.Reflection.BindingFlags F_ = (System.Reflection.BindingFlags)60;
+                    var c = t.GetMethod("Get", F_).Invoke(null, new object[] { a[1] });
+                    c.GetType().GetField("On", F_).SetValue(c, a[2] == "si");
+                    return true;
+                }
             case "mano1":
                 {
                     var inv = LocalPlayer.Inventory;
@@ -819,6 +876,7 @@ internal static class Prueba
                             l[i].DamageActor(9999f, false);
                     return true;
                 }
+            case "linea": Ordenes.Dice(Linea.Orden(a)); return true;
             case "limpia":
                 {
                     int n = 0;

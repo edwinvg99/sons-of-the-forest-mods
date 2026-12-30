@@ -42,8 +42,17 @@ internal static class Ventana
     private static Build _b, _abre;
     private static int _cuadro;
     private static Vector3 _mira;
+    private static bool _lin, _escribe;
+    private static PlanoLinea _l;
+    private static byte[] _miro;
+    private static string _nuevo;
+    private static float _pinto;
+
     private static Copia Elegida =>
-    !_copias ? null : _web ? _b?.C : Copia.Hay.TryGetValue(_cual, out var c) ? c : null;
+    !_copias || _lin ? null
+    : _web ? _b?.C
+    : Copia.Hay.TryGetValue(_cual, out var c) ? c
+    : null;
 
     internal static Plan P
     {
@@ -81,6 +90,33 @@ internal static class Ventana
         _mira = Camera.main != null ? Camera.main.transform.forward : Vector3.forward;
         if (_copias && _web)
             Builds.Buscar();
+        _escribe = false;
+        _miro = null;
+        if (Lineas.Hay)
+        {
+            try
+            {
+                _miro = Lineas.Copiar();
+            }
+            catch (Exception e)
+            {
+                RLog.Warning("[Esquemas] mirar línea: " + e.Message);
+            }
+            if (_miro != null)
+            {
+                _copias = _lin = true;
+                _m = null;
+            }
+            if (_lin)
+            {
+                var r = _l?.Ruta;
+                Lineas.Buscar();
+                _l = Lineas.Lista.Find(x => x.Ruta == r);
+                _n = null;
+            }
+        }
+        else
+            _lin = false;
         _dice = null;
         Abierta = true;
         _abrio = Time.unscaledTime;
@@ -94,6 +130,7 @@ internal static class Ventana
     {
         if (!Abierta)
             return;
+        Nombra(true);
         Abierta = false;
         if (_g != null)
             _g.SetActive(false);
@@ -112,6 +149,11 @@ internal static class Ventana
                 Builds.Abrir(_b, _mira);
                 _m = null;
             }
+            if (_escribe)
+            {
+                Escribe();
+                return;
+            }
             if (LocalPlayer.Transform == null
             || Input.GetKeyDown(KeyCode.Escape)
             || Time.unscaledTime > _abrio + .25f && Input.GetKeyDown(Config.Tecla.Value))
@@ -122,6 +164,40 @@ internal static class Ventana
             && Input.GetKeyDown(Config.Tecla.Value)
             && Cursor.lockState == CursorLockMode.Locked)
             Abrir();
+    }
+
+    /// <summary>Mientras se escribe el nombre, las teclas son para eso.</summary>
+    private static void Escribe()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            Nombra(false);
+            return;
+        }
+        foreach (char c in Input.inputString ?? "")
+        {
+            if (c == '\b')
+            {
+                if (_nuevo.Length > 0)
+                    _nuevo = _nuevo[..^1];
+            }
+            else if (c is '\n' or '\r')
+            {
+                Nombra(true);
+                return;
+            }
+            else if (!char.IsControl(c) && _nuevo.Length < Lineas.Largo)
+                _nuevo += c;
+        }
+    }
+
+    private static void Nombra(bool si)
+    {
+        if (!_escribe)
+            return;
+        _escribe = false;
+        if (si && _l != null)
+            Lineas.Nombrar(_l, _nuevo);
     }
 
     private static void Suena(string s) => Ruidos.Golpe(s, .7f);
@@ -207,6 +283,7 @@ internal static class Ventana
             bool es_ = !_copias && p.K == k;
             if (B(q, "", true, es_))
             {
+                Nombra(true);
                 p.K = k;
                 _copias = false;
                 cambia = true;
@@ -225,13 +302,18 @@ internal static class Ventana
                     _cual = Copia.Mias.LastOrDefault();
             }
             Di(new Rect(q.x + 14, q.y + 9, q.width - 20, 24), T("Copias y Builds", "Copies and Builds"), Nombre, Color.white);
-            Di(new Rect(q.x + 14, q.y + 35, q.width - 20, 20), T("Lo que construiste, o lo de otros", "What you built, or what others did"), Menor, _copias ? Color.white : Tenue);
+            Di(new Rect(q.x + 14, q.y + 35, q.width - 20, 20), Lineas.Hay
+            ? T("Casas, líneas y lo de otros", "Houses, lines and what others made")
+            : T("Lo que construiste, o lo de otros", "What you built, or what others did"), Menor, _copias ? Color.white : Tenue);
         }
         // 2: cómo
         if (_copias)
         {
             Copiar(new Rect(r.x + 300, r.y + 58, 368, H - 76));
-            Tercera(r, W, H);
+            if (_lin)
+                DeLinea(r, W, H);
+            else
+                Tercera(r, W, H);
             return;
         }
         a = Flujo.Columna(new Rect(r.x + 300, r.y + 58, 368, H - 76), 2, T("Tamaño y forma", "Size and shape"), Flujo.Hace);
@@ -314,23 +396,41 @@ internal static class Ventana
 
     private static void Copiar(Rect r)
     {
-        var a = Flujo.Columna(r, 2, _web ? T("Builds de la web", "Builds from the web") : T("Mis copias", "My copies"), Flujo.Hace);
+        var a = Flujo.Columna(r, 2, _lin ? T("Líneas de máquinas", "Machine lines")
+            : _web ? T("Builds de la web", "Builds from the web")
+            : T("Mis copias", "My copies"), Flujo.Hace);
         float y = a.y;
-        if (B(new Rect(a.x, y, 169, 34), T("Mis copias", "My copies"), true, !_web))
+        bool li = Lineas.Hay;
+        float w = li ? 110.6f : 169;
+        void Va(bool web, bool lin)
         {
-            _web = false;
+            Nombra(true);
+            _web = web;
+            _lin = lin;
             _m = null;
+            _n = null;
             _dice = null;
         }
-        if (B(new Rect(a.x + 175, y, 169, 34), T("Builds de la web", "Web Builds"), true, _web))
+        if (B(new Rect(a.x, y, w, 34), T("Mis copias", "My copies"), true, !_web && !_lin))
+            Va(false, false);
+        if (B(new Rect(a.x + w + 6, y, w, 34), li ? T("De la web", "From the web") : T("Builds de la web", "Web Builds"), true, _web && !_lin))
         {
-            if (!_web)
+            if (!_web || _lin)
                 Builds.Buscar();
-            _web = true;
-            _m = null;
-            _dice = null;
+            Va(true, false);
+        }
+        if (li && B(new Rect(a.x + 2 * w + 12, y, w, 34), T("Líneas", "Lines"), true, _lin))
+        {
+            Va(false, true);
+            Lineas.Buscar();
+            _l = Lineas.Lista.FirstOrDefault();
         }
         y += 42;
+        if (_lin)
+        {
+            Lineas_(a, y);
+            return;
+        }
         if (_web)
         {
             Web(a, y);
@@ -467,6 +567,222 @@ internal static class Ventana
             : (_alto * .45f).ToString("+0.0;-0.0", System.Globalization.CultureInfo.InvariantCulture) + " m");
         if (_b.Foto != null && a.yMax - y > 60)
             GUI.DrawTexture(new Rect(a.x, y, a.width, a.yMax - y), _b.Foto, ScaleMode.ScaleAndCrop);
+    }
+
+    private static void Escoge(PlanoLinea l)
+    {
+        Nombra(true);
+        _l = l;
+        _n = null;
+    }
+
+    private static void Lineas_(Rect a, float y)
+    {
+        Di(new Rect(a.x, y, a.width, 56), T("1. Mira una cinta o una máquina.\n2. Abre esta ventana y guárdala.\n3. Ponla donde quieras, con sus ajustes.", "1. Look at a belt or a machine.\n2. Open this window and save it.\n3. Place it anywhere, with its settings.", "1. 看向传送带或机器。\n2. 打开此窗口并保存。\n3. 连同设置放在任意位置。"), Flujo.Chico, Claro);
+        y += 62;
+        int n = _miro is { Length: > 0 } ? Lineas_n() : 0;
+        if (B(new Rect(a.x, y, a.width, 40), n > 0
+            ? T($"Guardar esta línea ({n} piezas)", $"Save this line ({n} pieces)", $"保存这条生产线（{n} 个部件）")
+            : T("Guardar la línea que miro", "Save the line I look at"), n > 0))
+            try
+            {
+                Escoge(Lineas.Guardar(_miro));
+                _dice = T("Guardada. Haz clic en el nombre para cambiarlo.", "Saved. Click the name to change it.");
+                _miro = null;
+                _pag = 0;
+                Suena("toma");
+            }
+            catch (Exception e)
+            {
+                _dice = T("No se pudo guardar.", "It could not be saved.");
+                RLog.Error("[Esquemas] guardar línea: " + e);
+            }
+        y += 44;
+        var d = _dice ?? (_miro is { Length: 0 } ? T($"Es muy grande: el tope es {Lineas.Tope} piezas.", $"Too big: the limit is {Lineas.Tope} pieces.", $"太大了：上限为 {Lineas.Tope} 个部件。")
+            : _miro == null ? T("Para guardar otra, ciérrala y mira la línea.", "To save another, close this and look at the line.")
+            : null);
+        if (d != null)
+            Di(new Rect(a.x, y, a.width, 34), d, Flujo.Chico, Color.white);
+        y += 38;
+        const int Por = 8;
+        var l = Lineas.Lista;
+        int pags = Math.Max(1, (l.Count + Por - 1) / Por);
+        _pag = Mathf.Clamp(_pag, 0, pags - 1);
+        if (l.Count == 0)
+            Di(new Rect(a.x, y, a.width, 40), T("Todavía no hay ninguna.", "There are none yet.", "还没有。"), Flujo.ChicoC, Tenue);
+        for (int i = 0; i < Por && _pag * Por + i < l.Count; i++)
+        {
+            var x = l[_pag * Por + i];
+            var q = new Rect(a.x, y + i * 37, a.width, 33);
+            if (B(q, "", true, x == _l))
+                Escoge(x);
+            Di(new Rect(q.x + 10, q.y, 246, 33), x.Nombre, Texto, Color.white);
+            Di(new Rect(q.x + 256, q.y, 80, 33), T($"{x.Piezas} pzs", $"{x.Piezas} pcs", $"{x.Piezas} 件"), Derecha, Claro);
+        }
+        y += Por * 37;
+        if (pags > 1)
+        {
+            if (B(new Rect(a.x, y, 44, 28), "‹", _pag > 0))
+                _pag--;
+            Di(new Rect(a.x + 50, y, 244, 28), $"{_pag + 1} / {pags}", Centro, Claro);
+            if (B(new Rect(a.x + 300, y, 44, 28), "›", _pag < pags - 1))
+                _pag++;
+        }
+        Di(new Rect(a.x, a.yMax - 78, a.width, 36), T("Para compartir una, pasa su archivo. Los que te pasen van en esa misma carpeta.", "To share one, send its file. Files you receive go in the same folder."), Flujo.Chico, Tenue);
+        if (B(new Rect(a.x, a.yMax - 36, 169, 34), T("Abrir la carpeta", "Open the folder")))
+            Lineas.VerCarpeta();
+        if (B(new Rect(a.x + 175, a.yMax - 36, 169, 34), T("Actualizar", "Refresh")))
+        {
+            var r = _l?.Ruta;
+            Nombra(true);
+            Lineas.Buscar();
+            _l = Lineas.Lista.Find(x => x.Ruta == r) ?? Lineas.Lista.FirstOrDefault();
+            _n = null;
+        }
+    }
+#if PRUEBA
+    internal static string PLinea(string[] a)
+    {
+        switch (a[1])
+        {
+            case "guarda":
+                Escoge(Lineas.Guardar(_miro));
+                _miro = null;
+                break;
+            case "nombre":
+                _escribe = true;
+                _nuevo = string.Join(" ", a[2..]);
+                Nombra(true);
+                break;
+            case "escribe":
+                _escribe = true;
+                _nuevo = _l.Nombre;
+                break;
+            case "elige":
+                Escoge(Lineas.Lista[int.Parse(a[2])]);
+                break;
+            case "quita":
+                Lineas.Quitar(_l);
+                _l = Lineas.Lista.FirstOrDefault();
+                _n = null;
+                break;
+            case "pon":
+                {
+                    var x = _l;
+                    Cerrar();
+                    return "pon " + Lineas.Poner(x);
+                }
+        }
+        return $"{Lineas.Lista.Count} líneas: " + string.Join(", ", Lineas.Lista.Select(l => l.Nombre + " " + l.Piezas + " " + System.IO.Path.GetFileName(l.Ruta)));
+    }
+#endif
+    private static byte[] _cuentaDe;
+    private static int _cuenta;
+
+    private static int Lineas_n()
+    {
+        if (_cuentaDe != _miro)
+        {
+            _cuentaDe = _miro;
+            _cuenta = Lineas.Piezas(_miro);
+        }
+        return _cuenta;
+    }
+
+    private static void DeLinea(Rect r, float W, float H)
+    {
+        var c = new Rect(r.x + 680, r.y + 58, W - 698, H - 76);
+        if (_l == null)
+        {
+            Flujo.Columna(c, 3, T("Escoge una línea", "Pick a line"), Flujo.Tuyo);
+            return;
+        }
+        var a = Flujo.Columna(c, 3, T("El plano", "The plan"), Flujo.Tuyo);
+        if (_n == null)
+        {
+            _n = Lineas.Cuesta(_l);
+            _t = Lineas.Dibujo(_l, _giro);
+        }
+        var e = Event.current;
+        var no = new Rect(a.x, a.y - 4, a.width - 110, 34);
+        bool en = no.Contains(e.mousePosition);
+        if (e.type == EventType.MouseDown && e.button == 0)
+        {
+            if (en && !_escribe)
+            {
+                _escribe = true;
+                _nuevo = _l.Nombre;
+                Suena("clic");
+            }
+            else if (!en)
+                Nombra(true);
+        }
+        Redonda(no, _escribe ? new Color(.150f, .172f, .290f)
+        : en ? new Color(.120f, .138f, .230f)
+        : Flujo.Hueco);
+        Di(new Rect(no.x + 12, no.y, no.width - 20, 34), _escribe ? _nuevo + (Time.unscaledTime % 1f < .5f ? "|" : "") : _l.Nombre, Nombre, Color.white);
+        if (B(new Rect(a.xMax - 102, a.y - 4, 102, 34), T("Quitar", "Remove")))
+        {
+            var x = _l;
+            _escribe = false;
+            Lineas.Quitar(x);
+            _l = Lineas.Lista.FirstOrDefault();
+            _n = null;
+            return;
+        }
+        var z = new Rect(a.x, a.y + 36, a.width, a.width * .585f);
+        Redonda(z, Flujo.Hueco, true);
+        GUI.DrawTexture(z, _t, ScaleMode.ScaleToFit);
+        if (e.type == EventType.MouseDown && z.Contains(e.mousePosition))
+            _tira = true;
+        if (e.type == EventType.MouseUp && _tira)
+        {
+            _tira = false;
+            _t = Lineas.Dibujo(_l, _giro);
+        }
+        if (e.type == EventType.MouseDrag && _tira)
+        {
+            _giro -= e.delta.x * .6f;
+            if (Time.unscaledTime > _pinto)
+            {
+                _pinto = Time.unscaledTime + .07f;
+                _t = Lineas.Dibujo(_l, _giro);
+            }
+        }
+        Di(new Rect(z.x + 12, z.yMax - 24, z.width - 24, 20), T("Arrastra para darle la vuelta", "Drag to turn it"), Menor, Tenue);
+        float y = z.yMax + 8;
+        for (int i = 0; i < _n.Count && i < 10; i++)
+        {
+            var (it, n) = _n[i];
+            var q = new Rect(a.x + i % 2 * 230, y + i / 2 * 38, 224, 35);
+            Redonda(q, Flujo.Hueco);
+            if (i == 9 && _n.Count > 10)
+            {
+                Di(q, T($"y {_n.Count - 9} materiales más", $"and {_n.Count - 9} more materials", $"以及另外 {_n.Count - 9} 种材料"), Flujo.ChicoC, Claro);
+                break;
+            }
+            if (!_ic.TryGetValue(it, out var ic))
+            {
+                try
+                {
+                    ic = ItemTools.GetIcon(it).Item1;
+                }
+                catch { }
+                _ic[it] = ic;
+            }
+            Icono(new Rect(q.x + 6, q.y + 3, 29, 29), ic, Color.white);
+            Di(new Rect(q.x + 42, q.y, 50, 35), n.ToString(), Flujo.Cifra, Color.white);
+            Di(new Rect(q.x + 92, q.y, 130, 35), Vista.Nombre(it), Flujo.Chico, Claro);
+        }
+        Di(new Rect(a.x, a.yMax - 92, a.width, 38), T("Se usa lo que lleves encima. Lo que no alcance queda como plano para terminarlo después. No copia lo que haya adentro.", "It uses what you carry. What you cannot afford stays as a plan to finish later. Contents are not copied."), Flujo.Chico, Claro);
+        if (Flujo.Grande(new Rect(a.x, a.yMax - 50, a.width, 50), T("Poner esta línea", "Place this line"), Flujo.Tuyo, true))
+        {
+            var x = _l;
+            Cerrar();
+            Ruidos.Golpe("empieza", .8f);
+            if (!Lineas.Poner(x))
+                RLog.Warning("[Esquemas] la línea no se pudo empezar a poner");
+        }
     }
 
     private static void Tercera(Rect r, float W, float H)

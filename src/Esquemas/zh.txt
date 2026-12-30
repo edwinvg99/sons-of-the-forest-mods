@@ -126,3 +126,15 @@ Three-quarter logs	四分之三原木
 Half logs	半根原木
 Quarter logs	四分之一原木
 Planks	木板
+Houses, lines and what others made	房屋、生产线和他人作品
+Machine lines	机器生产线
+From the web	来自网站
+Lines	生产线
+Save the line I look at	保存我看着的生产线
+Saved. Click the name to change it.	已保存。点击名称可修改。
+To save another, close this and look at the line.	要保存另一条，请关闭窗口并看向它。
+To share one, send its file. Files you receive go in the same folder.	要分享，请发送其文件。收到的文件放入同一文件夹。
+Pick a line	选择一条生产线
+The plan	图纸
+It uses what you carry. What you cannot afford stays as a plan to finish later. Contents are not copied.	会使用你携带的材料。不够的部分留作图纸，之后再完成。不复制内部物品。
+Place this line	放置这条生产线

@@ -184,7 +184,32 @@ internal static class Estantes
             var c = m.L[_va++];
             if (!c.EsCinta)
                 continue;
-            if (c.De != null)
+            if (c.Tipo == Tipo.Clasificador && c.De == null && !c.Mete(3))     // por atrás sale y no le llega nada: recibe del soporte del juego que tenga al lado
+            {
+                if (c.EstDe is { Vive: true } && c.Mete(c.DeBoca)) { }
+                else if (c.Bocas == 0 || c.EstDe != null)
+                {
+                    if (c.EstDe != null)
+                    {
+                        c.EstDe = null;
+                        if (c.Llegan.Count == 0)
+                            c.Bocas = 0;
+                        m.Vuelta++;
+                    }
+                    if (c.Bocas == 0)
+                        for (int k = 0; k < 3; k++)
+                            if (c.Hacia[k] == null && Junto(c, Motor.Salida(c, k), 1) is { } e)
+                            {
+                                c.EstDe = e;
+                                c.DeBoca = (byte)k;
+                                c.Bocas = (byte)(1 << k);
+                                m.Vuelta++;
+                                break;
+                            }
+                    busca++;
+                }
+            }
+            else if (c.De != null)
                 c.EstDe = null;
             else if (c.EstDe is not { Vive: true })
             {
@@ -194,9 +219,26 @@ internal static class Estantes
                 if (v != c.EstDe)
                     m.Vuelta++;
             }
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < 4; k++)
             {
-                if (k >= c.Salidas || c.Hacia[k] != null)
+                if (k < c.Salidas
+                    && c.Hacia[k] is { } h
+                    && c.Falta[k] > .6f
+                    && !(c.Tipo == Tipo.Clasificador && c.Mete(k)))
+                {
+                    var e = Junto(c, Motor.Salida(c, k), 1);
+                    busca++;
+                    if (e != null)
+                    {
+                        h.Llegan.Remove(c);
+                        if (h.Viene == c)
+                            h.Viene = null;
+                        c.Hacia[k] = null;
+                        c.Falta[k] = 0;
+                        m.Vuelta++;
+                    }
+                }     // en el hueco hay un soporte: primero él
+                if (k >= c.Salidas || c.Hacia[k] != null || c.Tipo == Tipo.Clasificador && c.Mete(k))
                     c.EstA[k] = null;
                 else if (c.EstA[k] is not { Vive: true })
                 {
@@ -229,7 +271,7 @@ internal static class Estantes
     private static void Suelta(Aparato c)
     {
         c.EstDe = null;
-        for (int k = 0; k < 3; k++) c.EstA[k] = null;
+        for (int k = 0; k < 4; k++) c.EstA[k] = null;
     }
 
     /// <summary>A qué distancia de la punta de la cinta empieza el soporte.</summary>

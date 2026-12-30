@@ -452,6 +452,8 @@ public class Puesta : MonoBehaviour
                 {
                     _firma = f;
                     Union.Hacer(A, transform, _ver, ref _patas);
+                    if (Tipo == Tipo.Clasificador)
+                        Bocas();
                 }
             }
             Bultos();
@@ -466,6 +468,34 @@ public class Puesta : MonoBehaviour
                 if ((g - transform.position).sqrMagnitude < r * r)
                     cerca = true;
             Abierta = A.Corriente ? A.Manda >= 0 ? A.Manda == 1 : A.Prende && cerca : cerca;
+        }
+    }
+
+    /// <summary>Las cuatro flechas del clasificador dicen por dónde recibe y por dónde entrega hoy. La boca que no lleva a nada no tiene flecha.</summary>
+    private void Bocas()
+    {
+        bool sola = A.Llegan.Count == 0 && A.EstDe == null;
+        for (int k = 0; k < 4; k++)
+            if (A.Hacia[k] != null || A.EstA[k] != null || A.DeLado[k] != null)
+                sola = false;
+        for (int k = 0; k < 4; k++)
+        {
+            var f = _ver.Find("Marca" + (k == 3 ? 0 : k + 1));
+            if (f == null)
+                continue;
+            bool en = A.Mete(k);
+            f.gameObject.SetActive(sola || en || A.Hacia[k] != null || A.EstA[k] != null);
+            var (x, z, w) = en
+            ? Motor.Camino(A, .13f, 0, (k + 1) % 4)
+            : Motor.Camino(Tipo.Clasificador, .87f, k, A.Reves);
+            if (!en && k == 3)
+            {
+                x = 0;
+                z = A.Reves ? .52f : -.52f;
+                w = A.Reves ? 0 : 180;
+            }
+            f.localPosition = new Vector3(x, .703f, z);
+            f.localRotation = Quaternion.Euler(0, w, 0);
         }
     }
 
@@ -606,8 +636,11 @@ public class Puesta : MonoBehaviour
                         bool si = A.Activo;
                         if (!si)
                             foreach (var b in A.Lleva)
-                                if (b.En > Motor.Espera_ + .02f && b.En < .80f)
+                            {
+                                float p = b.En * Motor.Largo(A) / Motor.Largo(Tipo);
+                                if (p > Motor.Espera_ + .02f && p < .80f)
                                     si = true;
+                            }
                         float a = _abre < 0 ? si ? 1 : 0 : Mathf.MoveTowards(_abre, si ? 1 : 0, dt * (si ? 2.4f : 3.2f));     // si algo va pasando, espera a que termine
                         if (a != _abre)
                         {
@@ -636,7 +669,7 @@ public class Puesta : MonoBehaviour
                             }
                         _volteo = A.Reves;
                     }
-                    Rueda(anda, largo, dt);
+                    Rueda(anda, Motor.Largo(A), dt);
                     break;
                 }
         }
@@ -660,7 +693,7 @@ public class Puesta : MonoBehaviour
             b.En = ve;
             b.Sal = A.Lleva[i].Sal;
             b.Nuevo = false;
-            var (x, z, w) = Motor.Camino(Tipo, ve, b.Sal, A.Reves);
+            var (x, z, w) = Motor.Camino(A, ve, b.Sal, A.Lleva[i].Por);
             b.G.transform.localPosition = new Vector3(x, .71f, z);
             if (Tipo != Tipo.Cinta && !A.EsMaquina)
                 b.G.transform.localRotation = Quaternion.Euler(0, w, 0);
@@ -710,7 +743,7 @@ public class Puesta : MonoBehaviour
                 continue;
             }
             var g = Forma(_ver, b.Item);
-            var (x, z, w) = Motor.Camino(Tipo, b.En, b.Sal, A.Reves);
+            var (x, z, w) = Motor.Camino(A, b.En, b.Sal, b.Por);
             g.transform.localPosition = new Vector3(x, .71f, z);
             g.transform.localRotation = Quaternion.Euler(0, w, 0);
             _bultos.Add(new Encima { Id = b.Item, G = g, En = b.En, Sal = b.Sal });

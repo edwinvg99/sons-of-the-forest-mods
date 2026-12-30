@@ -10,9 +10,11 @@ Build a base that works while you explore. Mine ore, smelt it, and let belts and
 
 - **Power.** Generators that burn wood, wind turbines, battery banks and transformers. A fuse box cuts the least important things first when power runs short.
 - **Factory.** Conveyor belts carry logs, stones and items between storages and machines: crusher, sawmill, electric furnace, assembler and mining drill.
-- **Belts that snap together** (since 2.0.0). Place one near another and it lines up by itself, with no gaps on uneven ground. There are left and right curves, and a sorter that sends one item straight and the rest to the sides. Since 2.2.0 you can reverse a belt, or the whole line, without rebuilding it.
+- **Belts that snap together** (since 2.0.0). Place one near another and it lines up by itself, with no gaps on uneven ground. There are left and right curves, and a sorter that sends one item straight and the rest to the sides. Since 2.4.0 the sorter takes items from any side, so it can join lines too. Since 2.2.0 you can reverse a belt, or the whole line, without rebuilding it.
+- **Move a whole line** (since 2.4.0). Click a belt or machine with the new blowtorch and everything joined to it is glued together, smelter and anvil included. Then hold C and move the entire line at once, with everything inside. You make the blowtorch on the crafting mat.
+- **Repeat and share a line** (since 2.4.0). With my Build Schematics mod (1.3.0 or later), save a line as a plan, place it again with its settings, or send it to a friend as a file.
 - **Ores and metals** (since 2.0.0). Coal, copper, iron, gold and diamond veins on slopes all over the island. Smelt the ore, forge tools and coins at the anvil, or coat your melee weapons with metal.
-- **Steel and upgrades** (since 2.0.0). Make steel in the electric furnace and use it to run machines 50% faster for 40% more power. The drill takes a diamond tip, the battery bank copper terminals. Take the device apart and you get the material back.
+- **Steel and upgrades** (since 2.0.0). Make steel in the electric furnace and use it to run machines 50% faster for 10% more power. The drill takes a diamond tip, the battery bank copper terminals. Take the device apart and you get the material back.
 - **Works with the game's own holders** (since 2.0.0). Belts take logs, stones, sticks, rocks and firewood from the holders you build in the game, and fill them too.
 - **Storage racks** (since 2.0.0). Three sizes, for 150, 450 or 900 items, and you see what is inside. Each can accept just one item.
 - **Levers, buttons and gates** (since 2.0.0). Pick a colour: the lever or button runs every lamp, machine or belt gate with the same colour on its network.
@@ -20,7 +22,7 @@ Build a base that works while you explore. Mine ore, smelt it, and let belts and
 - **Info at a glance** (since 2.0.0). Look at a device to see its power, progress and contents without opening it.
 - **Utility poles and lamps** (since 2.0.0). Tall poles carry wires overhead; short, thin ones fit under a roof. Both come with one line or several. Street lamps, tall or short, turn on by themselves at night in the tone you pick, warm by default.
 - **Defense.** Floodlights, sensors, sirens, automatic doors that never open for enemies, and a Tesla coil that shocks whoever gets within 7 meters.
-- **Rules, no programming.** The controller runs up to 10 rules like "IF an enemy is near, THEN sound sirens" or "IF battery < 25%, THEN turn on generators". Pick them from a list.
+- **Rules, no programming.** The controller runs up to 10 rules like "IF an enemy is near, THEN sound sirens" or "IF battery < 25%, THEN turn on generators". Pick them from a list of ready-made ones. Since 2.4.0 a rule can ask for two things at once or follow a schedule, and the window shows live readings and which rule decides right now.
 - **Real cables and switches** (since 1.2.0). Devices placed within about 3 meters join with a cable you can see. Since 2.0.0 it runs along the floor in straight lines, out of your way. Each one has its own switch with a green or red light.
 - **Cameras** (since 2.2.0). A tripod, wall or mini camera, all with zoom and normal, night and infrared views. Infrared shows enemies through walls. Watch them on the computer or your phone.
 - **A phone with apps** (since 2.2.0). The game's GPS opens a menu with Map, Cameras, Power and Mods, plus Farm if you use my Advanced Farming mod. Browse with the mouse wheel, or hold right click to open any app in a large window.
@@ -71,14 +73,14 @@ In co-op the host's values decide how the game works; keys, sounds and on-screen
 - It is not limited to a number of players.
 - Dedicated servers are not supported yet.
 
-I tested earlier versions in co-op with two real players. The new parts of 2.0.0 were tested with two copies of the game on one PC, not yet with real players. The new parts of 2.2.0 have only been tested solo, and nothing has been tested with three or more. If something looks off, tell me.
+I tested earlier versions in co-op with two real players. The new parts of 2.0.0 were tested with two copies of the game on one PC, not yet with real players. The new parts of 2.2.0 and 2.4.0 have only been tested solo, and nothing has been tested with three or more. If something looks off, tell me.
 
 ## Good to know
 
 - Up to 300 devices per world.
 - Since 2.0.0, batteries, solar panels, crossbow bolts, bulbs and other parts made in the assembler need metal from the veins.
 - Only the closest floodlights and lamps cast real light, to protect your FPS. You choose how many.
-- If you also have my Advanced Farming mod, the controller can run its pumps and sprinklers and read its water tanks. It is optional: Engineering works on its own.
+- If you also have my Advanced Farming mod, the controller can run its pumps and sprinklers and read its water tanks. It is optional: Engineering works without it.
 - Make a copy of your save before adding or removing a mod this big. What you build with it needs the mod to exist.
 
 ## Languages
@@ -87,7 +89,7 @@ English, Spanish and, since 1.7.0, Chinese (中文). It follows the language of 
 
 ## 中文
 
-开采煤、铜、铁、金和钻石，熔炼后用传送带和机器自动加工，并接入游戏自带的电力系统。2.0.0 新增矿石与金属、钢材升级、自动拼接的传送带、三种货架、电线杆、路灯、彩色拉杆与按钮，以及生产订单。2.2.0 新增可变焦的摄像头（普通、夜视、红外）、带应用的手机、可反向的传送带、114 个配方、回收换硬币，以及物品搜索和彩色图标。需要我的免费模组 Extra Mat。联机时所有人都要安装相同版本。
+开采煤、铜、铁、金和钻石，熔炼后用传送带和机器自动加工，并接入游戏自带的电力系统。2.0.0 新增矿石与金属、钢材升级、自动拼接的传送带、三种货架、电线杆、路灯、彩色拉杆与按钮，以及生产订单。2.2.0 新增可变焦的摄像头（普通、夜视、红外）、带应用的手机、可反向的传送带、114 个配方、回收换硬币，以及物品搜索和彩色图标。2.4.0 新增喷枪：把整条生产线粘合后一次移动；配合我的建筑图纸模组可保存、重复放置并分享生产线；还有全新的控制器窗口，支持双条件和时间段规则。需要我的免费模组 Extra Mat。联机时所有人都要安装相同版本。
 
 ## Mod panel (F4)
 
@@ -96,7 +98,7 @@ Since version 1.1.0, all my mods share one panel. Press `F4` to see them grouped
 ## Credits
 
 - Mod by edwingg, made with the help of AI (Claude) and tested in game.
-- 3D models and textures from [Poly Haven](https://polyhaven.com), public domain (CC0), combined with my own parts. Ores and metals use moon_rock_01, moon_rock_03, moon_rock_05, scandinavian_masonry_heater, wooden_stool_02, cross_pein_hammer and wooden_bucket_02; the nuggets, ingots, gems and anvil are my own. The siren sound is my own.
+- 3D models and textures from [Poly Haven](https://polyhaven.com), public domain (CC0), combined with my own parts. The blowtorch is Propane Torch. Ores and metals use moon_rock_01, moon_rock_03, moon_rock_05, scandinavian_masonry_heater, wooden_stool_02, cross_pein_hammer and wooden_bucket_02; the nuggets, ingots, gems and anvil are my own. The siren and blowtorch sounds are my own.
 - Machine and window sounds from [OpenGameArt](https://opengameart.org), public domain (CC0), trimmed and mixed: 68 Workshop Sounds (HaelDB), 30 CC0 SFX Loops, 100 CC0 SFX and 100 CC0 SFX #2 (rubberduck), Chimey UI Sounds (MouseBYTE), Fire Crackling (AntumDeluge).
 
 ## License

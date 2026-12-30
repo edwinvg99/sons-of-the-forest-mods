@@ -113,7 +113,7 @@ The repository contains no game files, 3D models, textures or sounds. It builds,
 
 ## Status
 
-- Eighteen mods are approved and available on [sotf-mods.com](https://sotf-mods.com). Build Schematics is the newest and is under review.
+- All 19 mods are approved and available on [sotf-mods.com](https://sotf-mods.com).
 - Tested in the game. The five newest were rehearsed in a session between two copies of the game on one PC; with more players, and for the other mods, the network code was rehearsed with simulated players.
 - Dedicated servers are not supported yet.
 

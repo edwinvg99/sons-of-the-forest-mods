@@ -12,7 +12,7 @@ using UnityEngine;
 using static Comun.Idioma;
 namespace Ingenieria;
 
-public class DatosInge { public string Estado; }
+public class DatosInge { public string Estado, Planes; }
 public class GuardadoInge : ICustomSaveable<DatosInge>
 {
     public string Name =>
@@ -24,10 +24,10 @@ public class GuardadoInge : ICustomSaveable<DatosInge>
     public void Load(DatosInge d) =>
     Inge.Recibir(d);
 }
-internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora, Reves }
+internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora, Reves, Linea, Plano }
 internal static class Inge
 {
-    internal const byte Protocolo = 5;
+    internal const byte Protocolo = 7;
     internal static Motor M = new(new System.Random());
     internal static bool Activo;
     private static readonly GuardadoInge _g = new();
@@ -50,6 +50,8 @@ internal static class Inge
     internal static void Olvidar()
     {
         Activo = false;
+        Linea.Olvidar();
+        Repetir.Olvidar();
         Bocina.Calla();
         Ruidos.Calla();
         Ventana.Olvidar();
@@ -87,7 +89,7 @@ internal static class Inge
 
     internal static DatosInge ParaGuardar() =>
         Activo && Mando
-        ? new DatosInge { Estado = Convert.ToBase64String(M.Bytes(true)) }
+        ? new DatosInge { Estado = Convert.ToBase64String(M.Bytes(true)), Planes = Repetir.Guardar() }
         : _porCargar ?? new DatosInge { Estado = "" };
 
     internal static void Empezar()
@@ -99,6 +101,7 @@ internal static class Inge
         M.Cambio = () => _sucio = true;
         M.Medir = (c, v, i) => Planta.Medir(M, c, v, i);
         M.Enlazado = Estantes.Pide;
+        M.Apartada = Repetir.Apartada;
         string como = "nueva";
         if (RedMod.Invitado)
         {
@@ -130,6 +133,7 @@ internal static class Inge
                 {
                     RLog.Warning("[Inge] cargar: " + ex.Message);
                 }
+            Repetir.Cargar(d?.Planes);
         }
         _porCargar = null;
         Activo = true;
@@ -164,6 +168,11 @@ internal static class Inge
         {
             var r = new BinaryReader(new MemoryStream(b));
             var q = (Pide)r.ReadByte();
+            if (q == Pide.Plano)
+            {
+                r.ReadUInt16();
+                return BitConverter.GetBytes(Repetir.Atender(r));
+            }
             var a = M.Por(r.ReadUInt16());
             if (a == null)
                 return null;
@@ -237,7 +246,10 @@ internal static class Inge
                     return N(M.Mejorar(a) ? 1 : 0);
                 case Pide.Reves:
                     return N(M.Invertir(a, r.ReadBoolean()));
-                case Pide.Contenido: return M.Contenido(a);
+                case Pide.Contenido:
+                    return M.Contenido(a);
+                case Pide.Linea:
+                    return N(global::Ingenieria.Linea.Atender(a, r));
                 case Pide.Todas: return M.Total(a);
                 case Pide.Meter:
                     {
@@ -287,6 +299,13 @@ internal static class Inge
                         var p = V();
                         if (!Config.Avisos.Value || (p - LocalPlayer.Transform.position).sqrMagnitude > 14400)
                             break;
+                        if (que < 3)
+                        {
+                            float t = Time.unscaledTime;
+                            if (_oido.TryGetValue(que, out float h) && t < h)
+                                break;
+                            _oido[que] = t + 30f;
+                        }
                         Avisar(que switch { 1 => T("La corriente no alcanza: algo se está quedando sin luz.", "Not enough power: something is going dark."), 2 => T("Un generador se quedó sin leña.", "A generator ran out of fuel."), _ => T("¡Alarma! Hay enemigos en la base.", "Alarm! There are enemies at the base.") }, 5f);
                         break;
                     }
@@ -297,6 +316,13 @@ internal static class Inge
                         int id = r.ReadUInt16(), n = r.ReadUInt16();
                         if (quien == Jugadores.MiId())
                             Dar(id, n);
+                        break;
+                    }
+                case 4:
+                    {
+                        byte que = r.ReadByte();
+                        var p = V();
+                        Linea.Pasa(que, p, r.ReadUInt16());
                         break;
                     }
             }
@@ -314,6 +340,7 @@ internal static class Inge
         catch { }
     }
 
+    private static readonly Dictionary<byte, float> _oido = new();   // varias redes cortas a la vez: un solo aviso
     private static readonly Dictionary<(byte, int), float> _dichos = new();
 
     private static void Aviso(byte que, int red, Aparato a)
@@ -364,10 +391,7 @@ internal static class Inge
     {
         try
         {
-            var inv = LocalPlayer.Inventory;
-            int van = 0;
-            while (van < n && inv.AddItem(id, 1, true, false, null))
-                van++;
+            int van = Carga.Dar(id, n);
             if (van >= n)
                 return;
             var pf = ItemTools.GetPickupPrefab(id);
@@ -454,6 +478,31 @@ internal static class Inge
         Sonar("event:/SotF Events/player sounds/Weapons/stun Gun/StunGun Fire", a, .7f);
     }
 
+    /// <summary>Un puñado de chispas cortas donde se pega algo. Duran un instante y no alumbran.</summary>
+    internal static void Chispitas(Vector3 p, int n)
+    {
+        if ((p - LocalPlayer.Transform.position).sqrMagnitude > 1600)
+            return;
+        var g = new GameObject("IngenieriaChispitas");
+        for (int k = 0; k < n; k++)
+        {
+            var c = new GameObject("l");
+            c.transform.SetParent(g.transform, false);
+            var l = c.AddComponent<LineRenderer>();
+            l.sharedMaterial = Modelos.Brillo(new Color(.55f, .75f, 1f), 12f);
+            l.startWidth = .014f;
+            l.endWidth = .003f;
+            l.positionCount = 2;
+            l.useWorldSpace = true;
+            l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var d = UnityEngine.Random.onUnitSphere;
+            d.y = Mathf.Abs(d.y) * 1.2f;
+            l.SetPosition(0, p + d * .05f);
+            l.SetPosition(1, p + d * UnityEngine.Random.Range(.16f, .42f));
+        }
+        _chispas.Add((g, Time.unscaledTime + .22f));
+    }
+
     internal static void Sonar(string ev, Vector3 p, float v)
     {
         try
@@ -497,6 +546,7 @@ internal static class Inge
 
     private static void Mirar(float t)
     {
+        if (Linea.Mudando) return;     // a media mudanza hay piezas en los dos sitios
         bool nuevos = false;
         foreach (var p in Puesta.Todas)
         {
@@ -565,6 +615,8 @@ internal static class Inge
                 continue;
             }
             p.A = M.Poner(p.Tipo, q.x, q.y, q.z, g);
+            if (p.A != null)
+                Repetir.Lista(p.A);
             if (p.A == null && !_lleno)
             {
                 _lleno = true;
@@ -631,6 +683,7 @@ internal static class Inge
         {
             Canal.Paso();
             Ventana.Paso(t);
+            Linea.Paso(t);
             Retrato.Paso(t);
             Ruidos.Volumen = Config.Ruido.Value;
             Motor.Leña = Config.Leña.Value;

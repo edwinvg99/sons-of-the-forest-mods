@@ -64,7 +64,7 @@ public sealed class Motor
 
     // ---------- vetas ----------
     public const int Lado = 100, Metros = 40, Mitad = Lado * Metros / 2;
-    public const int TopeHorno = 60;
+    public const int TopeHorno = 60, TopeCrudo = 250;
     public static int Dureza(Mineral m) =>
         m switch { Mineral.Carbon => 1, Mineral.Cobre => 1, Mineral.Hierro => 2, _ => 3 };
     public static float Aguante(Mineral m) =>
@@ -389,7 +389,7 @@ public sealed class Motor
         int k = Array.IndexOf(Crudos, id), van = 0;
         if (k >= 0)
         {
-            van = Math.Clamp(n, 0, TopeHorno - h.Crudo[k]);
+            van = Math.Clamp(n, 0, Math.Max(0, TopeCrudo - h.Crudo[k]));
             h.Crudo[k] += (short)van;
         }
         else

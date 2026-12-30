@@ -183,7 +183,7 @@ internal static class Planero
                 h.localRotation = gira * h.localRotation;
             }
             UnityEngine.Object.DestroyImmediate(g);
-            ScrewGhostExportUtils.ProcessStructuresStages(libre.gameObject, false, out var etapas, out var caja);
+            Etapas(id, libre, out var etapas, out var caja);
             Quitar(m, libre, etapas);
             ScrewGhostExportUtils.GenerateIngredientsPerItemPerStages(etapas, out var pide);
             n._craftingIngredientLinks.Clear();
@@ -225,6 +225,56 @@ internal static class Planero
         CustomBlueprintManager.AddRecipeToDatabase(r);
         Hechos[id] = r;
         return r;
+    }
+
+    /// <summary>El juego ordena las piezas según cuál sostiene a cuál, y una sola unión a medias lo hace fallar con todo el plano: pasa en Builds hechas fuera del juego. Ahí se prueba cada unión con la misma cuenta del juego y se suelta la que no sirve.</summary>
+    private static void Etapas(int id, Transform libre, out Il2CppSystem.Collections.Generic.List<Il2CppSystem.Collections.Generic.List<Construction.Structure>> etapas, out Bounds caja)
+    {
+        for (int van = 0; ; van++)
+        {
+            try
+            {
+                ScrewGhostExportUtils.ProcessStructuresStages(libre.gameObject, false, out etapas, out caja);
+                return;
+            }
+            catch (Exception e) when (van < 4)
+            {
+                int n = Soltar(libre);
+                RLog.Warning($"[Esquemas] plano {id}: {n} uniones que no sirven, sueltas");
+                if (n == 0)
+                {
+                    RLog.Warning("[Esquemas] etapas: " + e.Message);
+                    throw;
+                }
+            }
+        }
+    }
+
+    private static int Soltar(Transform libre)
+    {
+        int n = 0;
+        foreach (var s in libre.GetComponentsInChildren<Construction.Structure>(true))
+            for (int k = 0; k < s.LinkedStructureCount; k++)
+            {
+                if (!s.TryGetStructureAtDir<Construction.Structure>((Construction.Directions)k, out var o) || o == null)
+                    continue;
+                bool mal = false;
+                try
+                {
+                    s.IsSupportedBy(o.Cast<Construction.IStructure>(), out bool _);
+                }
+                catch
+                {
+                    mal = true;
+                }
+                if (mal)
+                {
+                    s.SetStructureAtDir(k, null);
+                    n++;
+                    RLog.Msg($"[Esquemas] unión suelta: {s.name} lado {k} con {o.name}");
+                }
+            }
+        return n;
     }
 
     /// <summary>Fuera lo que ya está construido: hizo falta para ordenar las etapas, pero no se pide ni se dibuja.</summary>

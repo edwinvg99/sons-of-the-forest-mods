@@ -69,6 +69,10 @@ internal static class Union
             return h.ToHashCode() | 1;
         Uno(a.De);
         h.Add(a.EstDe != null);
+        h.Add(a.Bocas);
+        h.Add(a.DeBoca);
+        foreach (var x in a.DeLado)
+            h.Add(x == null ? 0 : x.Num);
         for (int k = 0; k < a.Salidas; k++)
         {
             var o = a.Hacia[k];
@@ -77,6 +81,7 @@ internal static class Union
             if (o is not { EsCinta: true })
                 continue;
             h.Add(a.EntraEn[k]);
+            h.Add(a.EntraPor[k]);
             Uno(o.Viene);
             Uno(o.Hacia[0] is { EsCinta: true } z ? z : null);
         }
@@ -169,9 +174,14 @@ internal static class Union
             g.AddComponent<MeshFilter>().sharedMesh = m;
             g.AddComponent<MeshRenderer>().sharedMaterials = mt;
         }
+        if (a.Tipo == Tipo.Clasificador)
+            for (int k = 0; k < 4; k++)
+                if (a.Mete(k))
+                    Pega(Motor.Llegada(a, (k + 1) % 4), en, true, a.DeLado[k], k == a.DeBoca ? a.EstDe : null);
         if (a.EsCinta)
         {
-            Pega(Motor.Entrada(a), en, true, a.De, a.EstDe);
+            if (a.Tipo != Tipo.Clasificador)
+                Pega(Motor.Entrada(a), en, true, a.De, a.EstDe);
             for (int k = 0; k < a.Salidas; k++)
                 Pega(Motor.Salida(a, k), sal, false, a.Hacia[k], a.EstA[k]);
         }
@@ -182,7 +192,7 @@ internal static class Union
                 continue;
             var s = Motor.Salida(a, k);
             var p = new Marco(s.X, sal, s.Z, s.Dx, s.Dz);
-            var e = Motor.Entrada(o);
+            var e = Motor.Llegada(o, a.EntraPor[k]);
             Marco q;
             if (Seguida(a, k))
                 q = new Marco(e.X, Alturas(o).En, e.Z, e.Dx, e.Dz);

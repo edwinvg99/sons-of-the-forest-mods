@@ -20,6 +20,14 @@ Place a whole floor, wall, roof or house as a plan, then fill it with your own l
 - **Open Builds from the web.** Download the `.json` of a Build from the Builds section of this site, drop it in the folder and place it as a plan. Builds already in your BuildShare folder show up too.
 - **Share yours.** Save a copy as a Build file, ready to upload.
 
+## Machine lines (since 1.3.0)
+
+With my [Engineering](https://sotf-mods.com/mods/edwingg/engineering) mod (2.4.0 or later) you can also save a whole line of belts and machines as a plan.
+
+- **Save it.** Look at a belt or machine, open the window and save the line. It gets its own picture, name and material list.
+- **Place it anywhere.** It keeps its settings, groups and rules. It uses what you carry, and whatever you cannot afford is left as a plan to finish later.
+- **Share it.** Each line is a small file you can send to a friend.
+
 ## Controls
 
 | Key | What it does |
@@ -35,18 +43,18 @@ You can change `O`, the snapping and the volume in the `F4` panel. If you moved 
 ## Good to know
 
 - Nothing is free: every plan costs the logs and planks it is made of.
-- A copy or a Build can have up to 6000 pieces, and you can keep 10 copies. What is inside chests is not copied.
+- A copy or a Build can have up to 6000 pieces, and you can keep 10 copies. What is inside chests and machines is not copied.
 - Very large plans lower the FPS while you hold them or until they are finished. With 4,119 pieces in hand I measured about 40 FPS. A normal house made no real difference: 80 FPS with it, 82 without.
 
 ## Multiplayer
 
-Everyone needs the mod. Copies and Builds reach the other players by themselves when you place them. I tested it with two copies of the game on one PC, as host and as guest, but not yet with real players over the internet or with more than two.
+Everyone needs the mod. Copies and Builds reach the other players by themselves when you place them. I tested it with two copies of the game on one PC, as host and as guest, but not yet with real players over the internet or with more than two. Machine lines have only been tested solo.
 
 ## Languages
 
 English, Spanish and Chinese (中文). It follows the language of your game.
 
-**中文简介：** 把整块地板、墙壁、屋顶或整栋房屋作为图纸放置，再用自己的原木和木板填满。图纸会自动与已有建筑对齐。还可以复制自己的建筑，或打开本站的 Builds。联机时所有人都需要安装。默认按键为 `O`。
+**中文简介：** 把整块地板、墙壁、屋顶或整栋房屋作为图纸放置，再用自己的原木和木板填满。图纸会自动与已有建筑对齐。还可以复制自己的建筑，或打开本站的 Builds。1.3.0 起，配合我的工程模组（2.4.0 或更高版本），可把整条机器生产线保存为图纸、再次放置并以文件分享。联机时所有人都需要安装。默认按键为 `O`。
 
 ## Mod panel (F4)
 

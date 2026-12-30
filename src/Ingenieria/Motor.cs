@@ -6,7 +6,7 @@ using System.IO;
 using System.Linq;
 namespace Ingenieria;
 /// <summary>El orden se guarda en la partida: los nuevos van al final.</summary>
-public enum Tipo : byte { Nada, Generador, Eolico, Bateria, Transformador, Fusibles, Interruptor, Controlador, Computadora, Reflector, Sensor, Sirena, Camara, Puerta, Cinta, Almacen, Trituradora, Sierra, Horno, Ensambladora, Bobina, Taladro, Poste, PosteDoble, PosteBajo, PosteBajoDoble, Farol, FarolBajo, CurvaD, CurvaI, Clasificador, Bodega, Estante, Repisa, Palanca, Boton, Compuerta, CamaraPared, CamaraMini }
+public enum Tipo : byte { Nada, Generador, Eolico, Bateria, Transformador, Fusibles, Interruptor, Controlador, Computadora, Reflector, Sensor, Sirena, Camara, Puerta, Cinta, Almacen, Trituradora, Sierra, Horno, Ensambladora, Bobina, Taladro, Poste, PosteDoble, PosteBajo, PosteBajoDoble, Farol, FarolBajo, CurvaD, CurvaI, Clasificador, Bodega, Estante, Repisa, Palanca, Boton, Compuerta, CamaraPared, CamaraMini, Fundidora, Yunque }
 /// <summary>Lo que se puede mandar. Desde GrupoA son las letras que les pone el jugador.</summary>
 public enum Dest : byte { Luces, Reflectores, Bombas, Aspersores, Sirenas, Puertas, Cintas, Maquinas, Generadores, Bobinas, Otros, GrupoA, GrupoB, GrupoC, GrupoD, GrupoE, GrupoF, GrupoG, GrupoH }
 /// <summary>Lo que se puede medir. Desde Llenura es lo que mide de sí mismo un almacén o una máquina para dar su señal.</summary>
@@ -24,16 +24,49 @@ public sealed class Regla
     public bool Cumple;
     public static bool SiNo(Var v) =>
         v is Var.Noche or Var.Enemigo or Var.Jugador or Var.Lluvia or Var.Trabaja or Var.Termino;
+    /// <summary>La segunda condición («y además»): solo cuentan Que, Mayor, Valor e Item.</summary>
+    public Regla Y;
+    /// <summary>En la hora, Item es hasta qué hora (más uno): con él, la regla va de Valor a esa hora, aunque pase por la medianoche.</summary>
+    public bool Horario => Que == Var.Hora && Item != 0;
+    private bool _ya;
 
     /// <summary>Con un pequeño margen para salir, así no prende y apaga sin parar cuando el valor está justo en el límite.</summary>
-    public bool Mirar(float v)
+    private bool Sola(float v)
     {
         if (SiNo(Que))
-            return Cumple = v > .5f == Mayor;
-        float m = !Cumple
-        ? 0
-        : Que switch { Var.Bateria or Var.Deposito or Var.Llenura => 3, Var.Dentro => Valor / 10, Var.Hora or Var.Cosas => 0, Var.Genera or Var.Gasta => 5, Var.Viento => 4, _ => 1 };
-        return Cumple = Mayor ? v > Valor - m : v < Valor + m;
+            return v > .5f == Mayor;
+        if (Horario)
+        {
+            float a = Valor, b = Item - 1;
+            return (a == b || (a < b ? v >= a && v < b : v >= a || v < b)) == Mayor;
+        }
+        float m = !_ya
+            ? 0
+            : Que switch { Var.Bateria or Var.Deposito or Var.Llenura => 3, Var.Dentro => Valor / 10, Var.Hora or Var.Cosas => 0, Var.Genera or Var.Gasta => 5, Var.Viento => 4, _ => 1 };
+        return _ya = Mayor ? v > Valor - m : v < Valor + m;
+    }
+
+    public bool Mirar(float v) => Cumple = Sola(v);
+
+    public bool Mirar(Func<Var, int, float> mide)
+    {
+        bool x = Sola(mide(Que, Item));
+        if (Y != null)
+            x &= Y.Mirar(mide(Y.Que, Y.Item));
+        return Cumple = x;
+    }
+
+    public Regla Copia() =>
+        new() { Que = Que, Mayor = Mayor, Valor = Valor, Item = Item, A = A, Prender = Prender, Contrario = Contrario, Cumple = Cumple, _ya = _ya, Y = Y?.Copia() };
+
+    /// <summary>Cuál manda ahora entre las de un mismo destino: la última que se cumple y, si no se cumple ninguna, la última que dice «si no, lo contrario». -1 si ninguna dice nada.</summary>
+    public static int Manda(List<Regla> l, Dest d)
+    {
+        int r = -1;
+        for (int i = 0; i < l.Count; i++)
+            if (l[i].A == d && (l[i].Cumple || l[i].Contrario && (r < 0 || !l[r].Cumple)))
+                r = i;
+        return r;
     }
 
     public void Escribir(BinaryWriter w)
@@ -41,7 +74,13 @@ public sealed class Regla
         w.Write((byte)((int)Que | (Mayor ? 32 : 0) | (Prender ? 64 : 0) | (Contrario ? 128 : 0)));
         w.Write(Valor);
         w.Write(Item);
-        w.Write((byte)((int)A | (Cumple ? 128 : 0)));
+        w.Write((byte)((int)A | (Y != null ? 32 : 0) | (Cumple ? 128 : 0)));
+        if (Y != null)
+        {
+            w.Write((byte)((int)Y.Que | (Y.Mayor ? 32 : 0)));
+            w.Write(Y.Valor);
+            w.Write(Y.Item);
+        }
     }
 
     public static Regla Leer(BinaryReader r)
@@ -49,9 +88,14 @@ public sealed class Regla
         byte b = r.ReadByte();
         var x = new Regla { Que = (Var)(b & 31), Mayor = (b & 32) != 0, Prender = (b & 64) != 0, Contrario = (b & 128) != 0, Valor = r.ReadInt16(), Item = r.ReadUInt16() };
         b = r.ReadByte();
-        x.A = (Dest)(b & 127);
-        x.Cumple = (b & 128) != 0;
-        if (x.Que > Var.Termino || x.A > Dest.GrupoH)
+        x.A = (Dest)(b & 31);
+        x._ya = x.Cumple = (b & 128) != 0;
+        if ((b & 32) != 0)
+        {
+            byte c = r.ReadByte();
+            x.Y = new Regla { Que = (Var)(c & 31), Mayor = (c & 32) != 0, Valor = r.ReadInt16(), Item = r.ReadUInt16() };
+        }
+        if (x.Que > Var.Termino || x.A > Dest.GrupoH || x.Y != null && x.Y.Que > Var.Termino)
             throw new InvalidDataException("regla");
         return x;
     }
@@ -60,7 +104,12 @@ public sealed class Regla
 public struct Pedido { public ushort Da, De, N; }
 public sealed class Receta { public Tipo Maq; public (int Id, int N)[] Entra, Sale; public float Seg; }
 /// <summary>En: por dónde va, de 0 a 1. Sal: en el clasificador, por cuál salida (0 al frente, 1 derecha, 2 izquierda).</summary>
-public struct Bulto { public ushort Item; public float En; public byte Sal; }
+public struct Bulto
+{
+    public ushort Item;
+    public float En; /// <summary>En el clasificador: por qué boca sale, y por cuál entró (0 es la de siempre; si no, la boca más uno).</summary>
+    public byte Sal, Por;
+}
 /// <summary>Un soporte del propio juego (troncos, piedras, palos): las cintas sacan y meten sin que el motor sepa nada del juego.</summary>
 public interface IEstante
 {
@@ -93,6 +142,8 @@ public sealed class Aparato
     public bool Mejora;
     /// <summary>La cinta va al contrario de como se puso.</summary>
     public bool Reves;
+    /// <summary>Con qué línea está pegado: 0 es suelto. Los del mismo número se mueven juntos.</summary>
+    public byte Linea;
     /// <summary>Alguien la levantó: guarda lo suyo, pero en su sitio ya no hay nada. No se une a nadie, no trabaja ni ocupa lugar.</summary>
     public bool Fuera;
     // de momento, no se guarda
@@ -106,10 +157,17 @@ public sealed class Aparato
     public int Veta;
     public Receta Haz;
     public Aparato De, Viene;
-    public readonly Aparato[] Hacia = new Aparato[3];
-    public readonly float[] EntraEn = new float[3];
+    public readonly Aparato[] Hacia = new Aparato[4];
+    public readonly float[] EntraEn = new float[4];
     public IEstante EstDe;
-    public readonly IEstante[] EstA = new IEstante[3];
+    public readonly IEstante[] EstA = new IEstante[4]; /// <summary>El hueco que hay hasta la pieza que sigue: lo que lleva encima lo cruza andando.</summary>
+    public readonly float[] Falta = new float[4];
+    public readonly byte[] EntraPor = new byte[4]; /// <summary>El clasificador tiene cuatro bocas: 0 a 2 son las salidas de siempre y 3 la entrada. Aquí, un bit por cada una que hoy hace de entrada; DeBoca es la principal.</summary>
+    public byte Bocas = 8, DeBoca = 3, Ult = 3;
+    public readonly Aparato[] DeLado = new Aparato[4];
+    public readonly List<Aparato> Llegan = new();
+    public bool Mete(int k) =>
+    (Bocas >> k & 1) != 0;
     public byte Turno;
     public int Ultimo;
     public bool Activo => Manda >= 0 ? Manda == 1 : Prende;
@@ -127,13 +185,15 @@ public sealed class Aparato
     public bool EsMando =>
     Tipo is Tipo.Palanca or Tipo.Boton;
     public bool EsCamara =>
-    Tipo is Tipo.Camara or Tipo.CamaraPared or Tipo.CamaraMini;
+    Tipo is Tipo.Camara or Tipo.CamaraPared or Tipo.CamaraMini; /// <summary>Las de los minerales: no llevan corriente ni se unen a nada. Están en la lista solo para poder pegarlas y moverlas con la línea; lo que tienen adentro lo lleva Minerales.</summary>
+    public bool Aparte =>
+        Tipo is Tipo.Fundidora or Tipo.Yunque;
     public bool EsPoste =>
     Tipo is >= Tipo.Poste and <= Tipo.PosteBajoDoble;
     public bool EsFarol =>
     Tipo is Tipo.Farol or Tipo.FarolBajo;
     public int Salidas =>
-    Tipo == Tipo.Clasificador ? 3 : 1;
+    Tipo == Tipo.Clasificador ? 4 : 1;
     public bool EsFuente =>
     Tipo is Tipo.Generador or Tipo.Eolico or Tipo.Bateria;
     /// <summary>Puede dar señales: avisa a la red cómo está y eso prende o apaga a otros.</summary>
@@ -148,7 +208,7 @@ public sealed class Aparato
     public Dest Clase =>
         Tipo switch { Tipo.Reflector => Dest.Reflectores, Tipo.Sirena => Dest.Sirenas, Tipo.Puerta => Dest.Puertas, Tipo.Farol or Tipo.FarolBajo => Dest.Luces, Tipo.Cinta or Tipo.CurvaD or Tipo.CurvaI or Tipo.Clasificador or Tipo.Compuerta => Dest.Cintas, Tipo.Generador => Dest.Generadores, Tipo.Bobina => Dest.Bobinas, _ => EsMaquina ? Dest.Maquinas : Dest.Otros };
     /// <summary>Lo que trae su propio interruptor. El almacén no usa corriente y la caja de fusibles es la que protege.</summary>
-    public bool SeApaga => !EsAlmacen && !EsPoste && Tipo is not (Tipo.Nada or Tipo.Fusibles);
+    public bool SeApaga => !EsAlmacen && !EsPoste && !Aparte && Tipo is not (Tipo.Nada or Tipo.Fusibles);
     public bool Toca(Dest d) =>
         d >= Dest.GrupoA ? Grupo == d - Dest.GrupoA + 1 : SeManda && d == Clase;
 
@@ -164,10 +224,10 @@ public struct Orden { public ushort De; public Dest A; public bool Prender; }
 
 public sealed class Motor
 {
-    public const int MaxReglas = 10, MaxSeñales = 4, MaxPedidos = 8, MaxGrupo = 8, CabeAlmacen = 300, CabeEstante = 150, CabeRepisa = 450, CabeBodega = 900, CabeMaquina = 60, MaxAparatos = 300;
-    public const float Gen = 250, Eol = 150, BatDa = 150, BatCabe = 72000, Lleno = 900f, Sube = 1.15f, Pierde = .8f, Minimo = .35f, SegTaladro = 45f;
+    public const int MaxReglas = 10, MaxSeñales = 4, MaxPedidos = 8, MaxGrupo = 8, CabeAlmacen = 300, CabeEstante = 150, CabeRepisa = 450, CabeBodega = 900, CabeMaquina = 60, CabeAManoMax = 999, MaxAparatos = 300;
+    public const float Gen = 250, Eol = 240, BatDa = 150, BatCabe = 72000, Lleno = 900f, Sube = 1.15f, Pierde = .8f, Minimo = .35f, SegTaladro = 45f;
     public const int DeVeta = 50, DeVetaPunta = 75;
-    public const float PierdeCobre = .95f, Rapido = 1.5f, GastaMas = 1.4f;
+    public const float PierdeCobre = .95f, Rapido = 1.5f, GastaMas = 1.1f;
     public const int Cobre = 21906, Hierro = 21907, Oro = 21908, Carbon = 21901, Diamante = 21905, Acero = 21909; /// <summary>Cuánta leña gasta el generador: 1 es lo normal. Lo pone quien aloja.</summary>
     public static float Leña = 1;
     public const float LargoCinta = 2f, Separa = .54f, MedioCurva = .7f; /// <summary>De la mitad de la pieza a su punta: por ahí entra y sale lo que lleva. Las máquinas van montadas sobre su propio pedazo de cinta.</summary>
@@ -179,9 +239,11 @@ public sealed class Motor
     /// <summary>Cuántas cosas se ven en las repisas: no es un dibujo por objeto.</summary>
     public static int Huecos(Tipo t) => t switch { Tipo.Estante => 6, Tipo.Repisa => 12, Tipo.Bodega => 24, _ => 0 };
     public static float Largo(Tipo t) =>
-        t switch { Tipo.Cinta => LargoCinta, Tipo.Clasificador => 1.05f, Tipo.Compuerta => 2 * MedioCurva, Tipo.Trituradora or Tipo.Sierra or Tipo.Horno or Tipo.Ensambladora => 2 * Medio(t), Tipo.Taladro => .5f, _ => 1.1f };
-    private static float Hueca(Tipo t) =>
-    Separa / Largo(t);
+        t switch { Tipo.Cinta => LargoCinta, Tipo.Clasificador => 1.05f, Tipo.Compuerta => 2 * MedioCurva, Tipo.Trituradora or Tipo.Sierra or Tipo.Horno or Tipo.Ensambladora => 2 * Medio(t), Tipo.Taladro => .5f, _ => 1.1f }; /// <summary>Lo que recorre un bulto: la pieza y el hueco que la separa de la siguiente.</summary>
+    public static float Largo(Aparato a) =>
+        Largo(a.Tipo) + (a.Tipo == Tipo.Clasificador ? 0 : a.Falta[0]);
+    private static float Hueca(Aparato a) =>
+    Separa / Largo(a);
     public static int Tope(Tipo t) =>
     t switch { Tipo.Almacen => CabeAlmacen, Tipo.Estante => CabeEstante, Tipo.Repisa => CabeRepisa, Tipo.Bodega => CabeBodega, _ => CabeMaquina };
     /// <summary>Hasta dónde se une un poste con otro (manda el que menos llega) y con un aparato.</summary>
@@ -218,9 +280,16 @@ public sealed class Motor
 
     private static Punta Ini(Aparato c) =>
     En_(c, 0, -Medio(c.Tipo), 0, 1);
-    /// <summary>0 es la de siempre; el clasificador tiene además 1 (derecha) y 2 (izquierda).</summary>
+    /// <summary>Por dónde entra a la boca «por» de un clasificador; en lo demás, su entrada.</summary>
+    public static Punta Llegada(Aparato c, int por) =>
+        por == 0 || c.Tipo != Tipo.Clasificador ? Entrada(c) : Al_reves(Salida(c, por - 1));
+
+    /// <summary>0 es la de siempre; el clasificador tiene además 1 (derecha), 2 (izquierda) y 3 (por atrás, si nadie llega por ahí).</summary>
     public static Punta Salida(Aparato c, int k) =>
-        !c.Reves ? Fin(c, k) : k == 0 ? Al_reves(Ini(c)) : Fin(c, 3 - k);
+        k == 3 ? Al_reves(Entrada(c))
+        : !c.Reves ? Fin(c, k)
+        : k == 0 ? Al_reves(Ini(c))
+        : Fin(c, 3 - k);
 
     private static Punta Fin(Aparato c, int k) =>
     c.Tipo == Tipo.Cinta || c.EsMaquina ? En_(c, 0, Medio(c.Tipo), 0, 1)
@@ -253,6 +322,49 @@ public sealed class Motor
         }
         float p = (en - .5f) * 2 * MedioCurva;
         return en <= .5f || sal == 0 ? (0, p, 0) : (sal == 1 ? p : -p, 0, sal == 1 ? 90 : -90);
+    }
+
+    /// <summary>El mismo camino, contando el hueco hasta la pieza que sigue y por qué boca del clasificador entró.</summary>
+    public static (float X, float Z, float Gira) Camino(Aparato a, float en, int sal, int por)
+    {
+        float f = a.Falta[sal], medio = MedioCurva;
+        if (a.Tipo == Tipo.Clasificador)
+        {
+            (float X, float Z) Va(int k)
+            {
+                float s = a.Reves ? -1 : 1;
+                return k switch { 0 => (0, s), 1 => (s, 0), 2 => (-s, 0), _ => (0, -s) };
+            }
+            float Mira(float x, float z) => (float)(Math.Atan2(x, z) * 180 / Math.PI);
+            if (en <= .5f)
+            {
+                var (x, z) = Va(por == 0 ? 3 : por - 1);
+                float q = medio * (1 - 2 * en);
+                return (x * q, z * q, Mira(-x, -z));
+            }
+            var (u, v) = Va(sal);
+            float d = (en - .5f) * 2 * (medio + f);
+            if (d <= medio || f <= 0)
+                return (u * d, v * d, Mira(u, v));
+            return Cruza(a, sal, (d - medio) / f, Mira(u, v));
+        }
+        if (f <= 0)
+            return Camino(a.Tipo, en, sal, a.Reves);
+        float l = Largo(a.Tipo), va = en * (l + f);
+        if (va <= l)
+            return Camino(a.Tipo, va / l, sal, a.Reves);
+        return Cruza(a, sal, (va - l) / f, Camino(a.Tipo, 1, sal, a.Reves).Gira);
+    }
+
+    private static (float, float, float) Cruza(Aparato a, int k, float t, float gira)
+    {
+        var h = a.Hacia[k];
+        var p = Salida(a, k);
+        var e = h == null ? p : Llegada(h, a.EntraPor[k]);
+        float x = p.X + (e.X - p.X) * t - a.X, z = p.Z + (e.Z - p.Z) * t - a.Z;
+        double g = a.Giro * Math.PI / 180;
+        float s = (float)Math.Sin(g), c = (float)Math.Cos(g);
+        return (x * c - z * s, x * s + z * c, gira);
     }
 
     public readonly List<Aparato> L = new();
@@ -318,6 +430,135 @@ public sealed class Motor
         Cambio?.Invoke();
     }
 
+    // ---------- pegar y mover varias juntas ----------
+    public int DeLinea(byte n)
+    {
+        int c = 0;
+        if (n != 0) foreach (var a in L) if (a.Linea == n) c++;
+        return c;
+    }
+
+    private const float AlLado = 6f;
+
+    /// <summary>Todo lo que va unido a esta pieza por cintas, bocas o máquinas, y lo suelto de su misma red que tenga al lado: postes, generador, palancas.</summary>
+    public List<Aparato> Cadena(Aparato a)
+    {
+        Repasa();
+        var l = new List<Aparato> { a };
+        if (!a.EsCinta && !a.Guarda)
+            return l;
+        bool Une(Aparato x, Aparato y) => x.EsCinta
+        && (Array.IndexOf(x.Hacia, y) >= 0
+        || x.De == y
+        || Array.IndexOf(x.DeLado, y) >= 0
+        || x.Llegan.Contains(y));
+        var ya = new HashSet<Aparato> { a };
+        for (int i = 0; i < l.Count; i++)
+            foreach (var o in L)
+                if (!o.Fuera && !ya.Contains(o) && (Une(l[i], o) || Une(o, l[i])))
+                {
+                    ya.Add(o);
+                    l.Add(o);
+                }
+        int n = l.Count;
+        foreach (var o in L)
+        {
+            if (o.Fuera
+            || ya.Contains(o)
+            || o.EsCinta && o.Tipo != Tipo.Compuerta
+            || o.Guarda
+            || o.Red == 0 && !o.Aparte)
+                continue;
+            float junto = o.Aparte ? 3f : AlLado;
+            for (int i = 0; i < n; i++)
+            {
+                float x = l[i].X - o.X, z = l[i].Z - o.Z;
+                if ((o.Aparte || l[i].Red == o.Red) && x * x + z * z < junto * junto && Math.Abs(l[i].Y - o.Y) < 5)
+                {
+                    l.Add(o);
+                    break;
+                }
+            }
+        }
+        return l;
+    }
+
+    /// <summary>Pega la pieza y lo que lleve unido. Con «con», se suma a esa línea, y si ya era de otra se juntan las dos.</summary>
+    /// <summary>Un número de línea sin usar, contando los de las que están a medio construir. 0 si no queda ninguno.</summary>
+    public byte LineaLibre()
+    {
+        for (int k = 1; k < 256; k++)
+            if (DeLinea((byte)k) == 0 && !Apartada((byte)k))
+                return (byte)k;
+        return 0;
+    }
+
+    public Func<byte, bool> Apartada = _ => false;
+
+    public byte Pegar(Aparato a, byte con)
+    {
+        if (a.Fuera)
+            return 0;
+        if (DeLinea(con) == 0)
+            con = 0;
+        if (a.Linea != 0)
+        {
+            if (con == 0 || con == a.Linea)
+                return a.Linea;
+            byte v = a.Linea;
+            foreach (var x in L)
+                if (x.Linea == v)
+                    x.Linea = con;
+            Cambio?.Invoke();
+            return con;
+        }
+        byte n = con;
+        if (n == 0)
+        {
+            n = LineaLibre();
+            if (n == 0)
+                return 0;
+        }
+        foreach (var x in Cadena(a))
+            if (x.Linea == 0)
+                x.Linea = n;
+        Cambio?.Invoke();
+        return n;
+    }
+
+    public int Despegar(Aparato a, bool todas)
+    {
+        byte v = a.Linea;
+        if (v == 0)
+            return 0;
+        int n = 0;
+        foreach (var x in L)
+            if (x.Linea == v && (todas || x == a))
+            {
+                x.Linea = 0;
+                n++;
+            }
+        Cambio?.Invoke();
+        return n;
+    }
+
+    /// <summary>Cambian de sitio todas a la vez: conservan lo que llevan, su sentido y sus ajustes.</summary>
+    public void MudarJuntos(List<(Aparato A, float X, float Y, float Z, float Giro)> l)
+    {
+        foreach (var (a, x, y, z, g) in l)
+        {
+            a.X = x;
+            a.Y = y;
+            a.Z = z;
+            a.Giro = g;
+            a.Red = 0;
+            a.Corriente = false;
+            a.Fuera = false;
+        }
+        _enlaza = true;
+        Cambio?.Invoke();
+    }
+
     /// <summary>Se desarmó. Devuelve lo que tenía adentro.</summary>
     public List<(int Id, int N)> Quitar(Aparato a)
     {
@@ -340,6 +581,8 @@ public sealed class Motor
     /// <summary>Lo que gasta estando prendido. Lo que solo produce o reparte no gasta.</summary>
     public static float Gasta(Tipo t) =>
         t switch { Tipo.Controlador => 5, Tipo.Computadora => 15, Tipo.Reflector => 40, Tipo.Sensor => 3, Tipo.Sirena => 25, Tipo.Camara or Tipo.CamaraPared => 8, Tipo.CamaraMini => 4, Tipo.Puerta => 20, Tipo.Cinta => 8, Tipo.CurvaD or Tipo.CurvaI => 6, Tipo.Clasificador => 12, Tipo.Compuerta => 8, Tipo.Farol => 15, Tipo.FarolBajo => 8, Tipo.Trituradora => 90, Tipo.Sierra => 70, Tipo.Horno => 120, Tipo.Ensambladora => 80, Tipo.Bobina => 110, Tipo.Taladro => 100, _ => 0 };
+    /// <summary>Lo que da un molino. Casi siempre hay solo brisa: con ella ya mueve una bomba y un par de aspersores, y la tormenta lo lleva al tope.</summary>
+    public static float DelViento(float v) => Eol * (.45f + .55f * Math.Clamp(v, 0, 1));
     /// <summary>Lo que gasta este, con su mejora: las de acero trabajan más rápido y piden más corriente.</summary>
     public static int Vista(Aparato a) =>
         a.EsCamara ? Math.Min(a.Elige >> 11 & 3, 2) : 0; /// <summary>La vista nocturna y la infrarroja de las cámaras gastan más.</summary>
@@ -351,7 +594,7 @@ public sealed class Motor
     (a.Tipo == Tipo.Taladro ? SegTaladro : r?.Seg ?? 10) / Rapidez(a);
     /// <summary>Qué cuesta mejorarlo; nada si no se puede. Se paga una vez y vuelve al desarmarlo.</summary>
     public static (int Id, int N)[] CuestaMejora(Tipo t) =>
-        t switch { Tipo.Bateria => new[] { (Cobre, 12), (Oro, 2) }, Tipo.Taladro => new[] { (Diamante, 2), (Acero, 3) }, Tipo.Trituradora or Tipo.Sierra or Tipo.Horno or Tipo.Ensambladora => new[] { (Acero, 5), (416, 1) }, _ => null };
+        t switch { Tipo.Bateria => new[] { (Cobre, 6), (Oro, 1) }, Tipo.Taladro => new[] { (Diamante, 1), (Acero, 2) }, Tipo.Trituradora or Tipo.Sierra or Tipo.Horno or Tipo.Ensambladora => new[] { (Acero, 3), (416, 1) }, _ => null };
 
     public bool Mejorar(Aparato a)
     {
@@ -388,7 +631,7 @@ public sealed class Motor
                 continue;
             if (a.Tipo == Tipo.Eolico)
             {
-                a.Da = a.Activo ? Eol * Math.Clamp(a.Viento, 0, 1) * sube : 0;
+                a.Da = a.Activo ? DelViento(a.Viento) * sube : 0;
                 da += a.Da;
             }
             else if (a.Tipo == Tipo.Generador)
@@ -480,18 +723,23 @@ public sealed class Motor
                         if (c.Red != 0 && (v == 0 ? !g.Cumple && g.Contrario : g.Cumple))
                             van[(c.Red, g.A)] = new Orden { De = c.Num, A = g.A, Prender = g.Cumple == g.Prender };
                     }
-        foreach (var c in L)
-            if (c.Tipo == Tipo.Controlador && c.Corriente && c.Prende && c.Red != 0)
-                foreach (var g in c.Reglas)
-                {
-                    bool antes = g.Cumple, si = g.Mirar(Medir(c, g.Que, g.Item));
-                    if (antes != si)
-                        cambio = true;
-                    if (si)
-                        van[(c.Red, g.A)] = new Orden { De = c.Num, A = g.A, Prender = g.Prender };
-                    else if (g.Contrario)
-                        van[(c.Red, g.A)] = new Orden { De = c.Num, A = g.A, Prender = !g.Prender };
-                }
+        // el controlador, igual: primero lo contrario de las que no se cumplen y encima lo de las que sí. Así «si llueve, prender luces» no apaga las que otra regla prende de noche
+        for (int v = 0; v < 2; v++)
+            foreach (var c in L)
+                if (c.Tipo == Tipo.Controlador && c.Corriente && c.Prende && c.Red != 0)
+                    foreach (var g in c.Reglas)
+                    {
+                        if (v == 0)
+                        {
+                            bool antes = g.Cumple;
+                            if (antes != g.Mirar((q, i) => Medir(c, q, i)))
+                                cambio = true;
+                            if (!g.Cumple && g.Contrario)
+                                van[(c.Red, g.A)] = new Orden { De = c.Num, A = g.A, Prender = !g.Prender };
+                        }
+                        else if (g.Cumple)
+                            van[(c.Red, g.A)] = new Orden { De = c.Num, A = g.A, Prender = g.Prender };
+                    }
         foreach (var c in L)
             if (c.Tipo == Tipo.Boton && c.Prende && c.Red != 0)
                 van[(c.Red, c.A)] = new Orden { De = c.Num, A = c.A, Prender = true };
@@ -685,27 +933,48 @@ public sealed class Motor
         _enlaza = false;
         foreach (var c in L) if (c.EsCinta)
         {
-            if (c.Fuera)
+            c.De = null;
+            c.Bocas = 8;
+            c.DeBoca = 3;
+            c.Llegan.Clear();
+            for (int k = 0; k < 4; k++)
             {
-                c.De = null;
-                for (int k = 0; k < 3; k++)
-                {
-                    c.Hacia[k] = null;
-                    c.EntraEn[k] = 0;
-                }
-                continue;
+                c.Hacia[k] = c.DeLado[k] = null;
+                c.EntraEn[k] = c.Falta[k] = 0;
+                c.EntraPor[k] = 0;
             }
-            c.De = Junto(c, Entrada(c), true, out _);
-            for (int k = 0; k < 3; k++)
-            {
-                c.Hacia[k] = null;
-                c.EntraEn[k] = 0;
-                if (k < c.Salidas)
-                    c.Hacia[k] = Junto(c, Salida(c, k), false, out c.EntraEn[k]);
-            }
-            if (c.De != null && Array.IndexOf(c.Hacia, c.De) >= 0)
-                c.De = null;
         }
+        foreach (var c in L)
+            if (c.EsCinta && !c.Fuera && c.Tipo != Tipo.Clasificador)
+            {
+                c.De = Junto(c, Entrada(c), true, out _, out _);
+                c.Hacia[0] = Junto(c, Salida(c, 0), false, out c.EntraEn[0], out c.EntraPor[0]);
+                if (c.De == c.Hacia[0])
+                    c.De = null;
+                if (c.Hacia[0] is { Tipo: Tipo.Clasificador } h)
+                    h.Llegan.Add(c);
+            }
+        foreach (var c in L) if (c.Tipo == Tipo.Clasificador && !c.Fuera) Cruce(c);
+        foreach (var c in L)
+            if (c.EsCinta)
+                for (int k = 0; k < c.Salidas; k++)
+                    if (c.Hacia[k] is { EsCinta: true } h)
+                    {
+                        if (c.EntraEn[k] == 0)
+                        {
+                            var p = Salida(c, k);
+                            var e = Llegada(h, c.EntraPor[k]);
+                            float d = (float)Math.Sqrt((e.X - p.X) * (e.X - p.X) + (e.Z - p.Z) * (e.Z - p.Z));
+                            c.Falta[k] = d > .06f ? d : 0;
+                        }
+                        if (c.Tipo == Tipo.Clasificador && !h.Llegan.Contains(c))
+                            h.Llegan.Add(c);
+                    }
+        foreach (var c in L)
+            if (c.EsCinta)
+                for (int k = 0; k < c.Salidas; k++)
+                    if (c.EntraEn[k] > 0 && c.Hacia[k] is { Tipo: Tipo.Cinta } h && h.Falta[0] > 0)
+                        c.EntraEn[k] *= LargoCinta / Largo(h);
         foreach (var c in L)
             c.Viene = null;
         foreach (var c in L)
@@ -717,15 +986,97 @@ public sealed class Motor
         Enlazado?.Invoke();
     }
 
+    /// <summary>Qué boca del clasificador recibe y cuál entrega: manda lo que tenga pegado. Donde llega una cinta o sale una máquina, entra. Si por atrás no llega nada y ahí empieza otra cinta, por atrás sale, y entonces recibe del almacén que tenga al lado.</summary>
+    private void Cruce(Aparato c)
+    {
+        int en = 0;
+        foreach (var o in c.Llegan)
+            en |= 1 << (o.EntraPor[0] == 0 ? 3 : o.EntraPor[0] - 1);
+        for (int k = 0; k < 4; k++)
+            if ((en >> k & 1) == 0)
+                foreach (var o in L)
+                    if (o.EsMaquina && !o.Fuera && Math.Abs(o.Y - c.Y) < 1.3f && EnBoca(Al_reves(Salida(c, k)), o, true))
+                    {
+                        c.DeLado[k] = o;
+                        en |= 1 << k;
+                        break;
+                    }
+        if ((en & 8) == 0)
+        {
+            var e = Entrada(c);
+            foreach (var o in L)
+                if (o != c && o.Tipo == Tipo.Clasificador && !o.Fuera && Math.Abs(o.Y - c.Y) < 1.3f)
+                    for (int k = 0; k < 3; k++)
+                    {
+                        var p = Salida(o, k);
+                        if (Lejos(p, e, out _) < 9)
+                            en |= 8;
+                    }
+        }
+        if ((en & 8) == 0)
+        {
+            var h = Junto(c, Salida(c, 3), false, out _, out _);
+            if (h != null
+            && (h.EsCinta && h.Tipo != Tipo.Clasificador || h.EsMaquina && EnBoca(Salida(c, 3), h, false)))
+            {
+                if (en == 0)
+                {
+                    int cual = -1;
+                    for (int k = 0; k < 3; k++)
+                        if (Junto(c, Al_reves(Salida(c, k)), true, out _, out _) is { EsAlmacen: true } g)
+                        {
+                            cual = cual == -1 ? k : -2;
+                            c.DeLado[k] = g;
+                        }
+                    if (cual >= 0)
+                        en = 1 << cual;
+                    else
+                        Array.Clear(c.DeLado, 0, 4);
+                }
+            }
+            else
+            {
+                c.DeLado[3] = Junto(c, Entrada(c), true, out _, out _);
+                if (c.DeLado[3] != null || en == 0)
+                    en |= 8;
+            }
+        }
+        c.Bocas = (byte)en;
+        if (!c.Mete(3)) for (int k = 0; k < 3; k++) if (c.Mete(k))
+        {
+            c.DeBoca = (byte)k;
+            break;
+        }
+        for (int k = 0; k < 4; k++)
+            if (!c.Mete(k))
+                c.Hacia[k] = Junto(c, Salida(c, k), false, out c.EntraEn[k], out c.EntraPor[k]);
+        for (int k = 0; k < 4; k++)
+            if (c.DeLado[k] != null && Array.IndexOf(c.Hacia, c.DeLado[k]) >= 0)
+                c.DeLado[k] = null;
+        c.De = c.DeLado[c.DeBoca];
+    }
+
+    /// <summary>Hasta dónde se cierra solo un hueco entre dos cintas que están en fila. En uno más grande ya cabe otra cinta.</summary>
+    public const float HuecoMax = 1.45f;
+
+    /// <summary>De la punta de una cinta a la entrada de otra: a qué distancia, o 9 si no se unen.</summary>
+    private static float Lejos(Punta p, Punta e, out float q)
+    {
+        float x = e.X - p.X, z = e.Z - p.Z, mira = e.Dx * p.Dx + e.Dz * p.Dz, va = x * p.Dx + z * p.Dz, lado = Math.Abs(x * p.Dz - z * p.Dx);
+        q = (float)Math.Sqrt(x * x + z * z);
+        return mira >= .3f && q < .6f || mira > .9f && va > 0 && va < HuecoMax && lado < .3f ? q : 9;
+    }
+
     /// <summary>Se avisa cuando cambió qué toca a qué: ahí se buscan los soportes del juego.</summary>
     public Action Enlazado;
 
     /// <summary>Lo que hay junto a una punta: atrás, de dónde sacar; adelante, dónde dejar o a qué cinta pasar.</summary>
-    private Aparato Junto(Aparato c, Punta p, bool atras, out float en)
+    private Aparato Junto(Aparato c, Punta p, bool atras, out float en, out byte por)
     {
         Aparato r = null;
         float m = 9;
         en = 0;
+        por = 0;
         foreach (var o in L)
         {
             if (o == c || o.Fuera || Math.Abs(o.Y - c.Y) > 1.3f)
@@ -740,6 +1091,7 @@ public sealed class Motor
                     m = q;
                     r = o;
                     en = 0;
+                    por = 0;
                 }
             }
             else if (o.EsCinta && !atras)
@@ -755,20 +1107,25 @@ public sealed class Motor
                         m = q + .2f;
                         r = o;
                         en = (s + 1) / 2;
+                        por = 0;
                     }
-                }
-                else
-                {
-                    if (e.Dx * p.Dx + e.Dz * p.Dz < .3f)
-                        continue;
-                    float px = e.X - p.X, pz = e.Z - p.Z, q = (float)Math.Sqrt(px * px + pz * pz);
-                    if (q < .6f && q + .2f < m)
+                    else if (q >= .75f && Lejos(p, e, out q) < 9 && q + .2f < m)
                     {
                         m = q + .2f;
                         r = o;
                         en = 0;
+                        por = 0;
                     }
                 }
+                else
+                    for (byte j = 0; j < (o.Tipo == Tipo.Clasificador && c.Tipo != Tipo.Clasificador ? 4 : 1); j++)
+                        if (Lejos(p, j == 0 ? e : Llegada(o, j), out float q) < 9 && q + .2f < m)
+                        {
+                            m = q + .2f;
+                            r = o;
+                            en = 0;
+                            por = j;
+                        }
             }
         }
         return r;
@@ -835,7 +1192,7 @@ public sealed class Motor
                     return false;
             return c.Lleva.Count < 2;
         }
-        float s = Hueca(c.Tipo);
+        float s = Hueca(c);
         foreach (var b in c.Lleva)
             if (Math.Abs(b.En - en) < s - .02f)
                 return false;
@@ -849,7 +1206,9 @@ public sealed class Motor
         if (h == null)
             return c.EstA[k] is { Vive: true } e && e.Cabe(id) > 0;
         return h.EsCinta
-        ? Hueco(h, c.EntraEn[k]) && (h.Elige == 0 || h.Tipo == Tipo.Clasificador || h.Elige == id)
+        ? Hueco(h, c.EntraEn[k])
+        && LeToca(h, c, k)
+        && (h.Elige == 0 || h.Tipo == Tipo.Clasificador || h.Elige == id)
         : Recibe(h, id) != 0;
     }
 
@@ -859,20 +1218,66 @@ public sealed class Motor
         if (h == null)
             c.EstA[k].Mete(id);
         else if (h.EsCinta)
-            h.Lleva.Add(new Bulto { Item = (ushort)id, En = c.EntraEn[k] });
+        {
+            h.Lleva.Add(new Bulto { Item = (ushort)id, En = c.EntraEn[k], Por = c.EntraPor[k] });
+            h.Ult = Boca(c.EntraPor[k]);
+        }
         else
             Mas(h.EsMaquina && Recibe(h, id) < 0 ? h.Sale : h.Entra, id, 1);
+    }
+
+    private static byte Boca(int por) => (byte)(por == 0 ? 3 : por - 1);
+
+    /// <summary>¿Hay una cinta con algo en la punta esperando para entrar por esa boca?</summary>
+    private static bool Espera(Aparato h, int boca)
+    {
+        foreach (var o in h.Llegan)
+            if (o.Activo && o.Corriente)
+                for (int k = 0; k < o.Salidas; k++)
+                    if (o.Hacia[k] == h && Boca(o.EntraPor[k]) == boca)
+                        foreach (var b in o.Lleva)
+                            if (b.En >= .999f && b.Sal == k)
+                                return true;
+        return false;
+    }
+
+    /// <summary>Cuando varias cintas llegan al mismo clasificador entran por turnos: ninguna deja a las otras esperando para siempre.</summary>
+    private static bool LeToca(Aparato h, Aparato c, int k)
+    {
+        if (h.Tipo != Tipo.Clasificador || h.Llegan.Count < 2)
+            return true;
+        int yo = Boca(c.EntraPor[k]);
+        for (int j = (h.Ult + 1) % 4; j != yo; j = (j + 1) % 4)
+            if (h.Mete(j) && Espera(h, j))
+                return false;
+        return true;
+    }
+
+    /// <summary>Lo que en el clasificador es «derecho»: el frente de por donde recibe o, si ahí no hay nada, la primera salida que sí lleve a algún lado.</summary>
+    public static int Derecho(Aparato c)
+    {
+        if (c.Bocas == 8)
+            return 0;
+        bool Va(int k) => !c.Mete(k) && (c.Hacia[k] != null || c.EstA[k] != null);
+        int f = c.DeBoca switch { 3 => 0, 0 => 3, 1 => 2, _ => 1 };
+        if (Va(f))
+            return f;
+        for (int k = 0; k < 4; k++)
+            if (Va(k))
+                return k;
+        return f;
     }
 
     /// <summary>La salida que le toca en el clasificador: lo elegido sigue derecho y lo demás se va por los lados; sin elegir nada, reparte por turnos. -1 si ahora no hay por dónde.</summary>
     private int Escoge(Aparato c, int id)
     {
+        int f = Derecho(c);
         if (c.Elige != 0 && c.Elige == id)
-            return Pasa(c, 0, id) ? 0 : -1;
-        for (int i = 1; i <= 3; i++)
+            return Pasa(c, f, id) ? f : -1;
+        for (int i = 1; i <= 4; i++)
         {
-            int k = (c.Turno + i) % 3;
-            if (c.Elige != 0 && k == 0 || !Pasa(c, k, id))
+            int k = (c.Turno + i) % 4;
+            if (c.Mete(k) || c.Elige != 0 && k == f || !Pasa(c, k, id))
                 continue;
             c.Turno = (byte)k;
             return k;
@@ -904,7 +1309,7 @@ public sealed class Motor
                 a.Como = !a.Activo && !tapa ? Marcha.Apagado : !a.Corriente ? Marcha.SinCorriente : Marcha.Andando;
                 if (a.Como != Marcha.Andando)
                     continue;
-                float paso = dt * 1.1f / Largo(a.Tipo), tope = 1.0001f, sep = Hueca(a.Tipo);
+                float paso = dt * 1.1f / Largo(a), tope = 1.0001f, sep = Hueca(a), alto = Espera_ * Largo(a.Tipo) / Largo(a);
                 bool quieto = false, cla = a.Tipo == Tipo.Clasificador;
                 if (a.Lleva.Count > 1)
                     a.Lleva.Sort((p, q) => q.En.CompareTo(p.En));
@@ -923,11 +1328,17 @@ public sealed class Motor
                         else
                             b.Sal = (byte)k;
                     }
-                    if (tapa && b.En <= Espera_ + .0001f && n > Espera_)
+                    if (tapa && b.En <= alto + .0001f && n > alto)
                     {
-                        n = Espera_;
+                        n = alto;
                         quieto = true;
                     }     // la lámina abajo: espera de este lado
+                    if (cla && b.En >= .5f && a.Hacia[b.Sal] == null && a.EstA[b.Sal] == null)
+                    {
+                        int k = Escoge(a, b.Item);
+                        if (k >= 0)
+                            b.Sal = (byte)k;
+                    }     // le quitaron la salida que llevaba
                     if (n >= 1)
                     {
                         if (Pasa(a, b.Sal, b.Item))
@@ -947,7 +1358,43 @@ public sealed class Motor
                     a.Como = Marcha.Lleno;
                 if (!Hueco(a, 0))
                     continue;
-                if (a.De != null)
+                if (cla)
+                {
+                    for (int i = 1; i <= 4; i++)
+                    {
+                        int j = (a.Ult + i) % 4;
+                        if (!a.Mete(j))
+                            continue;
+                        if (Espera(a, j))
+                            break;
+                        if (a.DeLado[j] is { } o)
+                        {
+                            int k = o.Listo.Count == 0 ? 0 : Sacar(a, o.Listo.Keys);
+                            if (k == 0)
+                                continue;
+                            Mas(o.Listo, k, -1);
+                            a.Lleva.Add(new Bulto { Item = (ushort)k, Por = (byte)((j + 1) % 4) });
+                            a.Ult = (byte)j;
+                            break;
+                        }
+                        if (j == a.DeBoca && a.EstDe is { Vive: true } s)
+                        {
+                            a.Espera -= dt;
+                            if (a.Espera > 0)
+                                continue;
+                            int k = Sacar(a, s.Hay());
+                            if (k == 0 || !s.Toma(k))
+                            {
+                                a.Espera = 1;
+                                continue;
+                            }
+                            a.Lleva.Add(new Bulto { Item = (ushort)k, Por = (byte)((j + 1) % 4) });
+                            a.Ult = (byte)j;
+                            break;
+                        }
+                    }
+                }
+                else if (a.De != null)
                 {
                     if (a.De.Listo.Count == 0)
                         continue;
@@ -1036,11 +1483,22 @@ public sealed class Motor
                     van++;
             if (c.Tipo == Tipo.Clasificador)
             {
-                for (int k = 0; k < 3; k++)
-                    if (c.Elige == 0 || (c.Elige == id) == (k == 0))
-                        if (Llega(c, k, id, van))
-                            return true;
-                return false;
+                if (_paso.Contains(c))
+                    return false;
+                _paso.Add(c);
+                try
+                {
+                    int f = Derecho(c);
+                    for (int k = 0; k < 4; k++)
+                        if (!c.Mete(k) && (c.Elige == 0 || (c.Elige == id) == (k == f)))
+                            if (Llega(c, k, id, van))
+                                return true;
+                    return false;
+                }
+                finally
+                {
+                    _paso.Remove(c);
+                }
             }
             var h = c.Hacia[0];
             if (h == null || !h.EsCinta)
@@ -1052,6 +1510,7 @@ public sealed class Motor
         return true;     // da vueltas: que siga
     }
 
+    private readonly List<Aparato> _paso = new();
     private int _hondo;
 
     private bool Llega(Aparato c, int k, int id, int van)
@@ -1189,9 +1648,23 @@ public sealed class Motor
 
     // ---------- lo que hace un jugador ----------
     /// <summary>Mete hasta n. Devuelve cuántos entraron.</summary>
+    /// <summary>Lo que echa un jugador no se reparte como lo de las cintas: entra todo lo que lleve, si la máquina usa ese material.</summary>
+    public int CabeAMano(Aparato a, int id)
+    {
+        if (!a.EsMaquina || a.Tipo == Tipo.Taladro)
+            return Cabe(a, id);
+        foreach (var r in Suyas(a))
+            foreach (var (i, _) in r.Entra) if (i == id)
+            {
+                a.Entra.TryGetValue(id, out int hay);
+                return Math.Max(0, CabeAManoMax - hay);
+            }
+        return 0;
+    }
+
     public int Meter(Aparato a, int id, int n)
     {
-        n = Math.Min(n, Cabe(a, id));
+        n = Math.Min(n, CabeAMano(a, id));
         if (n <= 0)
             return 0;
         Mas(a.Entra, id, n);
@@ -1245,7 +1718,8 @@ public sealed class Motor
                     if (o.EsCinta
                     && !o.Fuera
                     && !l.Contains(o)
-                    && (l[i].Hacia[0] == o && l[i].EntraEn[0] < .1f || o.Hacia[0] == l[i] && o.EntraEn[0] < .1f))
+                    && (l[i].Hacia[0] == o && l[i].EntraEn[0] < .1f && l[i].EntraPor[0] == 0
+                    || o.Hacia[0] == l[i] && o.EntraEn[0] < .1f && o.EntraPor[0] == 0))
                         l.Add(o);
         foreach (var c in l)
         {
@@ -1254,7 +1728,7 @@ public sealed class Motor
             {
                 var b = c.Lleva[i];
                 b.En = Math.Clamp(1 - b.En, 0, 1);
-                b.Sal = 0;
+                b.Sal = b.Por = 0;
                 c.Lleva[i] = b;
             }
         }
@@ -1375,15 +1849,30 @@ public sealed class Motor
     public void Enlaces() => _enlaza = true;
 
     // ---------- guardar y compartir ----------
-    private static byte Pone(Tipo t, Bulto b)
+    private static void Pone(BinaryWriter w, Tipo t, Bulto b)
     {
-        float e = Math.Clamp(b.En, 0, 1);
-        return t == Tipo.Clasificador
-        ? (byte)(Math.Min((int)(e * 80), 80) + b.Sal * 83)
-        : (byte)(e * 250);
+        w.Write(b.Item);
+        w.Write((byte)(Math.Clamp(b.En, 0, 1) * 250));
+        if (t == Tipo.Clasificador)
+            w.Write((byte)(b.Sal & 3 | b.Por << 2));
     }
 
-    private static Bulto Lee(Tipo t, ushort item, byte b) =>
+    private static Bulto Lee(BinaryReader r, Tipo t, int ve)
+    {
+        var b = new Bulto { Item = r.ReadUInt16() };
+        if (ve < 4)
+            return Viejo(t, b.Item, r.ReadByte());
+        b.En = r.ReadByte() / 250f;
+        if (t == Tipo.Clasificador)
+        {
+            byte f = r.ReadByte();
+            b.Sal = (byte)(f & 3);
+            b.Por = (byte)(f >> 2 & 3);
+        }
+        return b;
+    }
+
+    private static Bulto Viejo(Tipo t, ushort item, byte b) =>
         t == Tipo.Clasificador
         ? new Bulto { Item = item, En = Math.Min(b % 83 / 80f, 1), Sal = (byte)Math.Min(b / 83, 2) }
         : new Bulto { Item = item, En = b / 250f };
@@ -1426,7 +1915,7 @@ public sealed class Motor
     {
         var m = new MemoryStream();
         var w = new BinaryWriter(m);
-        w.Write((byte)3);
+        w.Write((byte)5);
         w.Write(todo);
         w.Write(_sigue);
         w.Write((ushort)L.Count);
@@ -1440,6 +1929,7 @@ public sealed class Motor
             w.Write((ushort)(((a.Giro % 360 + 360) % 360) * 100));
             w.Write((byte)((a.Prende ? 1 : 0) | (a.Manda + 1) << 1 | a.Grupo << 3 | (a.Mejora ? 128 : 0)));
             w.Write((byte)a.A);
+            w.Write(a.Linea);
             w.Write(a.Elige);
             w.Write((ushort)(Math.Clamp(a.Nivel, 0, 1) * 65535));
             w.Write((byte)(a.Corte | (a.Reves ? 8 : 0) | a.Reglas.Count << 4));
@@ -1467,10 +1957,7 @@ public sealed class Motor
                 Cosas(w, a.Sale);
                 w.Write((byte)a.Lleva.Count);
                 foreach (var b in a.Lleva)
-                {
-                    w.Write(b.Item);
-                    w.Write(Pone(a.Tipo, b));
-                }
+                    Pone(w, a.Tipo, b);
             }
         }
         w.Write((byte)Math.Min(255, Mandos.Count));
@@ -1489,7 +1976,7 @@ public sealed class Motor
         {
             var r = new BinaryReader(new MemoryStream(b));
             byte ve = r.ReadByte();
-            if (ve is < 1 or > 3)
+            if (ve is < 1 or > 5)
                 return false;
             bool todo = r.ReadBoolean();
             ushort sigue = r.ReadUInt16();
@@ -1498,7 +1985,7 @@ public sealed class Motor
             {
                 ushort num = r.ReadUInt16();
                 var t = (Tipo)r.ReadByte();
-                if (t == 0 || t > Tipo.CamaraMini)
+                if (t == 0 || t > Tipo.Yunque)
                     return false;
                 if (todo || !viejo.TryGetValue(num, out var a) || a.Tipo != t)
                     a = new Aparato { Num = num, Tipo = t };
@@ -1512,6 +1999,7 @@ public sealed class Motor
                 a.Grupo = (byte)(f >> 3 & 15);
                 a.Mejora = (f & 128) != 0 && CuestaMejora(t) != null;
                 a.A = (Dest)r.ReadByte();
+                a.Linea = ve > 4 ? r.ReadByte() : (byte)0;
                 a.Elige = r.ReadUInt16();
                 if (ve < 3 && t == Tipo.Ensambladora && a.Elige > 16)
                     a.Elige = (ushort)(a.Elige switch { 17 => 21, 18 => 7, _ => a.Elige - 2 });
@@ -1548,7 +2036,7 @@ public sealed class Motor
                     Cosas(r, a.Sale);
                     a.Lleva.Clear();
                     for (int k = r.ReadByte(); k > 0; k--)
-                        a.Lleva.Add(Lee(t, r.ReadUInt16(), r.ReadByte()));
+                        a.Lleva.Add(Lee(r, t, ve));
                 }
                 l.Add(a);
             }
@@ -1600,10 +2088,7 @@ public sealed class Motor
             {
                 w.Write((byte)a.Lleva.Count);
                 foreach (var b in a.Lleva)
-                {
-                    w.Write(b.Item);
-                    w.Write(Pone(a.Tipo, b));
-                }
+                    Pone(w, a.Tipo, b);
             }
         }
         if (m != null && m.Length > 0) l.Add(m.ToArray());
@@ -1644,9 +2129,11 @@ public sealed class Motor
                 }
                 if ((f & 128) == 0)
                     continue;
+                if (a == null)
+                    return;
                 for (int n = r.ReadByte(); n > 0; n--)
                 {
-                    var x = Lee(a?.Tipo ?? Tipo.Cinta, r.ReadUInt16(), r.ReadByte());
+                    var x = Lee(r, a?.Tipo ?? Tipo.Cinta, 4);
                     a?.Lleva.Add(x);
                 }
             }

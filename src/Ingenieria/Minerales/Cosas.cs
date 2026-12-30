@@ -230,15 +230,12 @@ internal static class Cosas
 
     internal static int Tengo(int id)
     {
-        try { return LocalPlayer.Inventory.AmountOf(id); } catch { return 0; }
+        try { return Carga.Tengo(id); } catch { return 0; }
     }
 
     internal static bool Quitar(int id, int n)
     {
-        var inv = LocalPlayer.Inventory;
-        int van = 0;
-        while (van < n && inv.RemoveItem(id, 1))
-            van++;
+        int van = Carga.Quitar(id, n);
         if (van == n)
             return true;
         Dar(id, van);
@@ -252,10 +249,7 @@ internal static class Cosas
             return;
         try
         {
-            var inv = LocalPlayer.Inventory;
-            int van = 0;
-            while (van < n && inv.AddItem(id, 1, true, false, null))
-                van++;
+            int van = Carga.Dar(id, n);
             if (van >= n)
                 return;
             var pf = ItemTools.GetPickupPrefab(id);

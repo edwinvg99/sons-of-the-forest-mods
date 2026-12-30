@@ -174,6 +174,7 @@ internal static class Prueba
                     return true;
                 }
             case "elige": Ventana.P = Pl(a); return true;
+            case "linea": Ordenes.Dice(Ventana.PLinea(a)); return true;
             case "ventana":
                 if (Ventana.Abierta)
                     Ventana.Cerrar();

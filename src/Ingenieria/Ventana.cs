@@ -25,8 +25,10 @@ internal static partial class Ventana
     internal static bool Abierta =>
     A != null;
     internal static Tipo? Mirando =>
-    _mira != null ? _mira.Tipo : null;
+    _mira != null && !_mira.A.Aparte ? _mira.Tipo : null;
     private static Puesta _mira;
+    internal static Puesta Mira =>
+    _mira != null && _mira.A != null ? _mira : null;
     private static GameObject _pan;
     private static bool _fallo;
     private static float _abrio, _baja = -1, _espera, _proxCont;
@@ -34,7 +36,9 @@ internal static partial class Ventana
     private static int _pag, _pag2, _cam, _regla = -1;
     private static string _dice;
     private static float _diceHasta;
-
+#if PRUEBA
+    internal static void PMira(Aparato a) => _mira = Puesta.Todas.FirstOrDefault(p => p != null && p.A == a);
+#endif
     internal static void Olvidar()
     {
         Cerrar();
@@ -57,6 +61,8 @@ internal static partial class Ventana
         _deQuien = 0;
         _bien = null;
         _regla = -1;
+        _cual = _rueda = 0;
+        _cosa = false;
         _dice = null;
         _proxCont = 0;
         _abrio = Time.unscaledTime;
@@ -80,7 +86,7 @@ internal static partial class Ventana
         _proxTengo = 0;
         Contar_(Time.unscaledTime);
         _espera = 0;
-        Meter(a, id, n);
+        Meter(a, id, n, a.Tipo == Tipo.Generador ? Pide.Cargar : Pide.Meter);
     }
 
     internal static void PruebaSacar(Aparato a, bool s, int id, int n)
@@ -117,7 +123,6 @@ internal static partial class Ventana
         if (t < _proxTengo)
             return;
         _proxTengo = t + .6f;
-        var inv = LocalPlayer.Inventory;
         _tengo.Clear();
         _llevo.Clear();
         foreach (int id in Recetario.Todos)
@@ -125,7 +130,7 @@ internal static partial class Ventana
             int n = 0;
             try
             {
-                n = inv.AmountOf(id);
+                n = Carga.Tengo(id);
             }
             catch { }
             if (n > 0)
@@ -215,7 +220,7 @@ internal static partial class Ventana
                 var cf = c.forward;
                 foreach (var o in _junto)
                 {
-                    if (o == null || o.A == null)
+                    if (o == null || o.A == null || o.A.Aparte && !global::Ingenieria.Linea.Muestra)
                         continue;
                     var d = o.transform.position - cp;
                     if (Mathf.Abs(d.y + 1) > 3f)
@@ -249,7 +254,7 @@ internal static partial class Ventana
                 bool ll = Toca(_mira.Tipo);
                 if (!_mira.A.SeApaga)
                 {
-                    if (usa)
+                    if (usa && !_mira.A.Aparte)
                         Abrir(_mira.A);
                 }
                 else
@@ -277,7 +282,7 @@ internal static partial class Ventana
             else
                 _baja = -1;
         }
-        bool hace = Abierta || _mira != null;
+        bool hace = Abierta || _mira != null || global::Ingenieria.Linea.Muestra;
         if (hace && _pan == null)
         {
             _pan = new GameObject("IngenieriaPantalla");
@@ -341,8 +346,8 @@ internal static partial class Ventana
         ? $" · 燃料 {a.Nivel * 100:F0}%"
         : T($" · leña {a.Nivel * 100:F0} %", $" · fuel {a.Nivel * 100:F0}%")),
     Tipo.Eolico => (Comun.Idioma.Chino
-        ? $"产生 {Motor.Eol * Planta.Viento:F0} W"
-        : T($"Da {Motor.Eol * Planta.Viento:F0} W", $"Gives {Motor.Eol * Planta.Viento:F0} W")),
+        ? $"产生 {Motor.DelViento(Planta.Viento):F0} W"
+        : T($"Da {Motor.DelViento(Planta.Viento):F0} W", $"Gives {Motor.DelViento(Planta.Viento):F0} W")),
     Tipo.Interruptor => (a.Prende ? T("Prendido", "On") : T("Apagado", "Off")) + " · " + Textos.De(a.A),
     Tipo.Fusibles => a.Corte == 0
         ? T("Todo conectado", "Everything connected")
@@ -384,8 +389,16 @@ internal static partial class Ventana
             {
                 if (A.EsMaquina)
                     Taller_(an, al);
+                else if (A.Tipo == Tipo.Controlador)
+                    Control(an, al);
                 else
                     Marco(an, al);
+                return;
+            }
+            if (global::Ingenieria.Linea.Muestra)
+            {
+                if (Event.current.type == EventType.Repaint && !LocalPlayer.IsInInventory && Comun.EnPantalla.Si)
+                    global::Ingenieria.Linea.Dibuja(an, al);
                 return;
             }
             if (Event.current.type != EventType.Repaint
@@ -467,7 +480,7 @@ internal static partial class Ventana
             Di(new Rect(x, y, w, 18), T("Grupo, para mandarlo aparte", "Group, to control it separately"), Menor, Tenue);
             y += 22;
             Grupos(new Rect(x, y, w, 30), a);
-            y += 42;
+            y += 58;
         }
         if (_dice != null && Time.unscaledTime < _diceHasta) Di(new Rect(x, r.yMax - 62, w, 36), _dice, Parrafo, Ambar);
         var z = new Rect(r.x + 304, r.y + 62, W - 324, H - 82);
@@ -514,9 +527,6 @@ internal static partial class Ventana
             case Tipo.Palanca:
             case Tipo.Boton:
                 Manda_(z, a);
-                break;
-            case Tipo.Controlador:
-                Reglas(z, a);
                 break;
             case Tipo.Computadora:
                 Compu(z, a);
@@ -595,18 +605,15 @@ internal static partial class Ventana
         if (Time.unscaledTime < _espera)
             return;
         _espera = Time.unscaledTime + .12f;
-        n = Math.Min(n, id == 78 && Tengo(id) > 0 ? 2 : Tengo(id));
+        n = Math.Min(n, Tengo(id));
         if (q == Pide.Meter && Inge.Mando)
-            n = Math.Min(n, Inge.M.Cabe(a, id));
+            n = Math.Min(n, Inge.M.CabeAMano(a, id));
         if (n <= 0)
         {
             Dice(T("No le cabe más de eso.", "It cannot hold more of that."));
             return;
         }
-        var inv = LocalPlayer.Inventory;
-        int van = 0;
-        while (van < n && inv.RemoveItem(id, 1))
-            van++;
+        int van = Carga.Quitar(id, n);
         if (van <= 0)
         {
             Dice(T("No pude sacarlo de la mochila.", "Could not take it from your backpack."));
@@ -640,7 +647,7 @@ internal static partial class Ventana
         int cabe = 0;
         try
         {
-            cabe = LocalPlayer.Inventory.GetMaxAmountOf(id) - LocalPlayer.Inventory.AmountOf(id);
+            cabe = Carga.Caben(id);
         }
         catch
         {
@@ -807,7 +814,7 @@ internal static partial class Ventana
         if (Boton(new Rect(z.x + 394, ab, 220, 34), T("Solo esta pieza", "Only this piece", "仅此一段"), true))
             Voltea(false);
         Di(new Rect(z.x, z.yMax - 52, z.width, 52), a.Tipo == Tipo.Clasificador
-        ? T("Tiene tres salidas: al frente y a los dos lados. Pega una cinta, una máquina o un almacén en cada una. Si una salida está llena o vacía, usa las otras cuando puede.", "It has three exits: ahead and on both sides. Put a belt, machine or storage on each. If an exit is full or missing, it uses the others when it can.")
+        ? T("Tiene cuatro lados. Pega una cinta, una máquina o un almacén en cada uno: las flechas dicen por dónde entra y por dónde sale. Si una salida está llena o vacía, usa las otras cuando puede.", "It has four sides. Attach a belt, a machine or a storage to each: the arrows show where items come in and where they leave. If an exit is full or empty, it uses the others when it can.")
         : T("Toma de lo que tenga pegado atrás (almacén, máquina, cinta o un soporte del juego) y deja en lo que tenga adelante. Las flechas amarillas dicen hacia dónde va. Para doblar, usa una curva.", "It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve."), Parrafo, Tenue);
     }
 
@@ -857,232 +864,6 @@ internal static partial class Ventana
 
     internal static string Mayus(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpper(s[0]) + s[1..];
 
-    // ---------- el controlador ----------
-    private static void Reglas(Rect z, Aparato a)
-    {
-        var l = a.Reglas;
-        void Manda(List<Regla> n) => Inge.Pedir(Pide.Reglas, a, w =>
-        {
-            w.Write((byte)n.Count);
-            foreach (var g in n)
-                g.Escribir(w);
-        }, null);
-        List<Regla> Copia() => l.Select(Copia_).ToList();
-        if (_regla >= l.Count)
-            _regla = -1;
-        Di(new Rect(z.x, z.y, 300, 22), (Comun.Idioma.Chino
-            ? $"规则 · {l.Count} / {Motor.MaxReglas}"
-            : T($"Reglas · {l.Count} de {Motor.MaxReglas}", $"Rules · {l.Count} of {Motor.MaxReglas}")), Texto, Oro);
-        float y = z.y + 28;
-        bool ed = _regla >= 0;
-        float alto = ed ? 26 : 38;
-        for (int i = 0; i < l.Count; i++)
-        {
-            var g = l[i];
-            var r = new Rect(z.x, y, z.width, alto - 4);
-            y += alto;
-            var e = Event.current;
-            bool enc = r.Contains(e.mousePosition);
-            Caja(r, _regla == i ? new Color(.180f, .200f, .350f) : enc ? Viva : Tarjeta);
-            Caja(new Rect(r.x, r.y, 4, r.height), g.Cumple ? Verde : new Color(1, 1, 1, .12f));
-            Di(new Rect(r.x + 14, r.y, r.width - 150, r.height), Frase(g), Texto, g.Cumple ? Color.white : Claro);
-            if (!ed)
-            {
-                if (Boton(new Rect(r.xMax - 124, r.y + 4, 30, r.height - 8), "↑", i > 0))
-                {
-                    var c = Copia();
-                    (c[i - 1], c[i]) = (c[i], c[i - 1]);
-                    Manda(c);
-                    return;
-                }
-                if (Boton(new Rect(r.xMax - 88, r.y + 4, 80, r.height - 8), T("Quitar", "Remove"), true))
-                {
-                    var c = Copia();
-                    c.RemoveAt(i);
-                    Manda(c);
-                    return;
-                }
-            }
-            if (enc && e.type == EventType.MouseDown)
-            {
-                e.Use();
-                _regla = _regla == i ? -1 : i;
-            }
-        }
-        if (!ed)
-        {
-            if (l.Count < Motor.MaxReglas)
-            {
-                y += 6;
-                if (Boton(new Rect(z.x, y, 170, 34), T("Agregar regla", "Add rule"), true))
-                {
-                    var c = Copia();
-                    c.Add(new Regla { Que = Var.Noche, Mayor = true, A = Dest.Luces });
-                    Manda(c);
-                    _regla = c.Count - 1;
-                }
-                y += 44;
-                Di(new Rect(z.x, y, z.width, 20), T("O empieza con una lista", "Or start from one of these"), Menor, Tenue);
-                y += 24;
-                var p = Ejemplos();
-                for (int i = 0; i < p.Length && y < z.yMax - 24; i++)
-                    if (Boton(new Rect(z.x + i % 2 * (z.width / 2 + 4), y + i / 2 * 36, z.width / 2 - 4, 30), Frase(p[i]), true))
-                    {
-                        var c = Copia();
-                        c.Add(p[i]);
-                        Manda(c);
-                        return;
-                    }
-            }
-            return;
-        }
-        // editar: tres renglones de botones que dicen la frase
-        var k = Copia_(l[_regla]);
-        bool toco = false;
-        y += 8;
-        Di(new Rect(z.x, y, 80, 22), T("SI", "IF"), Nombre, Oro);
-        if (Boton(new Rect(z.xMax - 100, y - 2, 100, 26), T("Listo", "Done"), true))
-        {
-            _regla = -1;
-            return;
-        }
-        y += 28;
-        float w = (z.width - 30) / 6;
-        for (int i = 0; i <= (int)Var.Cosas; i++)
-        {
-            var v = (Var)i;
-            if (Boton(new Rect(z.x + i % 6 * (w + 6), y + i / 6 * 32, w, 28), Corta(v), true, k.Que == v))
-            {
-                if (k.Que != v)
-                {
-                    k.Que = v;
-                    k.Valor = v switch { Var.Bateria => 20, Var.Hora => 19, Var.Viento => 60, Var.Temperatura => 0, Var.Genera => 100, Var.Gasta => 200, Var.Deposito => 30, Var.Cosas => 50, _ => 0 };
-                    k.Mayor = Regla.SiNo(v) || v is Var.Hora or Var.Viento or Var.Gasta;
-                    if (v == Var.Cosas && k.Item == 0)
-                        k.Item = 392;
-                    toco = true;
-                }
-            }
-        }
-        y += 70;
-        if (Regla.SiNo(k.Que))
-        {
-            if (Boton(new Rect(z.x, y, 130, 28), T("Sí", "Yes"), true, k.Mayor))
-            {
-                k.Mayor = true;
-                toco = true;
-            }
-            if (Boton(new Rect(z.x + 138, y, 130, 28), T("No", "No"), true, !k.Mayor))
-            {
-                k.Mayor = false;
-                toco = true;
-            }
-        }
-        else
-        {
-            var (pa, mi, ma) = Textos.Pasos(k.Que);
-            if (Boton(new Rect(z.x, y, 130, 28), T("menos de", "less than"), true, !k.Mayor))
-            {
-                k.Mayor = false;
-                toco = true;
-            }
-            if (Boton(new Rect(z.x + 138, y, 130, 28), T("más de", "more than"), true, k.Mayor))
-            {
-                k.Mayor = true;
-                toco = true;
-            }
-            int s = 0;
-            if (Boton(new Rect(z.x + 290, y, 40, 28), "−−", k.Valor > mi))
-                s = -5;
-            if (Boton(new Rect(z.x + 334, y, 36, 28), "−", k.Valor > mi))
-                s = -1;
-            Di(new Rect(z.x + 374, y, 90, 28), k.Valor + Textos.Unidad(k.Que), Centro, Color.white);
-            if (Boton(new Rect(z.x + 468, y, 36, 28), "+", k.Valor < ma))
-                s = 1;
-            if (Boton(new Rect(z.x + 508, y, 40, 28), "++", k.Valor < ma))
-                s = 5;
-            if (s != 0)
-            {
-                k.Valor = (short)Mathf.Clamp(k.Valor + s * pa, mi, ma);
-                toco = true;
-            }
-        }
-        if (k.Que == Var.Cosas)
-        {
-            Icono(new Rect(z.x + 566, y - 2, 32, 32), Icon(k.Item), Color.white);
-            var co = Conocidos();
-            int q = co.IndexOf(k.Item);
-            if (Boton(new Rect(z.x + 604, y, 30, 28), "<", co.Count > 0))
-            {
-                k.Item = (ushort)co[(q <= 0 ? co.Count : q) - 1];
-                toco = true;
-            }
-            if (Boton(new Rect(z.x + 638, y, 30, 28), ">", co.Count > 0))
-            {
-                k.Item = (ushort)co[(q + 1) % co.Count];
-                toco = true;
-            }
-        }
-        y += 38;
-        Di(new Rect(z.x, y, 140, 22), T("ENTONCES", "THEN"), Nombre, Oro);
-        if (Boton(new Rect(z.x + 140, y - 2, 110, 28), Mayus(Textos.Accion(k.A, true)), true, k.Prender))
-        {
-            k.Prender = true;
-            toco = true;
-        }
-        if (Boton(new Rect(z.x + 256, y - 2, 110, 28), Mayus(Textos.Accion(k.A, false)), true, !k.Prender))
-        {
-            k.Prender = false;
-            toco = true;
-        }
-        if (Boton(new Rect(z.x + 386, y - 2, z.width - 386, 28), T("Si no, lo contrario", "Otherwise, the opposite"), true, k.Contrario))
-        {
-            k.Contrario = !k.Contrario;
-            toco = true;
-        }
-        y += 34;
-        w = (z.width - 36) / 7;
-        for (int i = 0; i <= (int)Dest.GrupoH; i++)
-        {
-            var d = (Dest)i;
-            if (Boton(new Rect(z.x + i % 7 * (w + 6), y + i / 7 * 32, w, 28), Mayus(Textos.De(d)), true, k.A == d))
-            {
-                k.A = d;
-                toco = true;
-            }
-        }
-        if (toco)
-        {
-            var c = Copia();
-            c[_regla] = k;
-            if (!Inge.Mando)
-                a.Reglas[_regla] = k;
-            Manda(c);
-        }
-    }
-
-    private static Regla Copia_(Regla g) =>
-        new() { Que = g.Que, Mayor = g.Mayor, Valor = g.Valor, Item = g.Item, A = g.A, Prender = g.Prender, Contrario = g.Contrario, Cumple = g.Cumple };
-    private static string Corta(Var v) =>
-    v switch { Var.Genera => T("Entra", "Power in"), Var.Gasta => T("Se gasta", "Power used"), Var.Deposito => T("Depósito", "Water tank"), Var.Cosas => T("Almacén", "Storage"), Var.Enemigo => T("Enemigo", "Enemy"), Var.Jugador => T("Jugador", "Player"), _ => Mayus(Textos.De(v)) };
-    private static Regla[] Ejemplos() =>
-        new[] { new Regla { Que = Var.Bateria, Valor = 20, A = Dest.Luces, Prender = false, Contrario = false }, new Regla { Que = Var.Deposito, Valor = 30, A = Dest.Bombas }, new Regla { Que = Var.Enemigo, Mayor = true, A = Dest.Sirenas }, new Regla { Que = Var.Noche, Mayor = true, A = Dest.Reflectores }, new Regla { Que = Var.Bateria, Valor = 25, A = Dest.Generadores }, new Regla { Que = Var.Lluvia, Mayor = true, A = Dest.Aspersores, Prender = false } };
-
-    internal static string Frase(Regla g)
-    {
-        string v = Textos.De(g.Que), q = Regla.SiNo(g.Que) ? g.Mayor ? (Comun.Idioma.Chino ? $"{v}" : T($"es cierto: {v}", $"{v}")) : (Comun.Idioma.Chino ? $"没有{v}" : T($"no hay {v}", $"no {v}"))
-        : g.Que == Var.Cosas ? (Comun.Idioma.Chino
-        ? $"{Modelos.Nombre(g.Item)}{(g.Mayor ? "多于" : "少于")} {g.Valor}"
-        : T($"hay {(g.Mayor ? "más" : "menos")} de {g.Valor} {Modelos.Nombre(g.Item)}", $"there are {(g.Mayor ? "more" : "fewer")} than {g.Valor} {Modelos.Nombre(g.Item)}"))
-        : $"{v} {(g.Mayor ? ">" : "<")} {g.Valor}{Textos.Unidad(g.Que)}";
-        if (Regla.SiNo(g.Que) && g.Mayor)
-            q = g.Que switch { Var.Noche => T("es de noche", "it is night"), Var.Lluvia => T("llueve", "it is raining"), Var.Enemigo => T("hay un enemigo cerca", "an enemy is near"), _ => T("hay un jugador cerca", "a player is near") };
-        else if (Regla.SiNo(g.Que))
-            q = g.Que switch { Var.Noche => T("es de día", "it is day"), Var.Lluvia => T("no llueve", "it is not raining"), Var.Enemigo => T("no hay enemigos cerca", "no enemies are near"), _ => T("no hay jugadores cerca", "no players are near") };
-        return (Comun.Idioma.Chino
-        ? $"如果{q} → {Textos.Accion(g.A, g.Prender)}{Textos.De(g.A)}"
-        : T($"SI {q} → {Textos.Accion(g.A, g.Prender)} {Textos.De(g.A)}", $"IF {q} → {Textos.Accion(g.A, g.Prender)} {Textos.De(g.A)}")) + (g.Contrario ? "" : T(" (y nada más)", " (only that)"));
-    }
 
     // ---------- la computadora ----------
     private static void Compu(Rect z, Aparato a)

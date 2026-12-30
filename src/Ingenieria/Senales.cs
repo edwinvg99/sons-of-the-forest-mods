@@ -20,20 +20,58 @@ internal static partial class Ventana
     ((char)('A' + g - 1)).ToString();
 
     /// <summary>Los botones del grupo: ninguno y de la A a la H.</summary>
-    private static void Grupos(Rect r, Aparato a)
+    private static string Grupos(Rect r, Aparato a, bool abajo = true)
     {
         float w = (r.width + 3) / 9;
+        Cuenta(a);
+        int ve = -1;
         for (int i = 0; i <= Motor.MaxGrupo; i++)
         {
             var c = new Rect(r.x + i * w, r.y, w - 3, r.height);
             byte k = (byte)i;
-            if (Boton(c, i == 0 ? "–" : Nombre_(i), true, a.Grupo == i))
+            int n = i == 0 ? 0 : _usan[i];
+            bool mio = a.Grupo == i, ajeno = n > 0 && !mio;
+            if (c.Contains(Event.current.mousePosition))
+                ve = i;
+            if (Boton(c, ajeno ? "" : i == 0 ? "–" : Nombre_(i), true, mio))
             {
                 Ruidos.Golpe("clic", .7f);
                 Inge.Pedir(Pide.Grupo, a, q => q.Write(k), null);
             }
-            if (i > 0)
-                Caja(new Rect(c.x + 4, c.yMax - 4, c.width - 8, 2), Letra(i));
+            if (ajeno)
+            {
+                Caja(new Rect(c.x + 1, c.y + 1, c.width - 2, c.height - 2), ve == i ? new Color(.36f, .38f, .45f) : new Color(.27f, .285f, .335f));
+                Di(new Rect(c.x, c.y + 1, c.width, 15), Nombre_(i), MenorC, new Color(.62f, .64f, .70f));
+                Di(new Rect(c.x, c.y + 13, c.width, 14), n > 99 ? "99" : n.ToString(), MenorC, Color.white);
+            }
+            if (i > 0) Caja(new Rect(c.x + 4, c.yMax - 4, c.width - 8, 2), Letra(i));
+        }
+        int g = ve > 0 ? ve : a.Grupo;
+        string s = g == 0 || _usan[g] == 0 ? ve > 0 ? Comun.Idioma.Chino ? $"{Nombre_(ve)}：空闲" : T($"{Nombre_(ve)}: libre", $"{Nombre_(ve)}: free") : T("En gris, los que ya usan otros", "Grey: already used by others", "灰色：已被其他设备使用")
+        : Comun.Idioma.Chino ? $"{Nombre_(g)}：{_quienes[g]}"
+        : $"{Nombre_(g)}: {_quienes[g]}";
+        if (abajo)
+            Di(new Rect(r.x, r.yMax + 2, r.width, 18), s, Menor, ve > 0 ? Claro : Tenue);
+        return ve > 0 ? s : null;
+    }
+
+    private static readonly int[] _usan = new int[Motor.MaxGrupo + 1];
+    private static readonly string[] _quienes = new string[Motor.MaxGrupo + 1];
+    private static float _proxUsan;
+    private static Aparato _deUsan;
+
+    /// <summary>Cuántos aparatos de esta red tienen ya cada letra, sin contar este, y cuáles son.</summary>
+    private static void Cuenta(Aparato a)
+    {
+        if (a == _deUsan && Time.unscaledTime < _proxUsan)
+            return;
+        _deUsan = a;
+        _proxUsan = Time.unscaledTime + .5f;
+        for (int g = 1; g <= Motor.MaxGrupo; g++)
+        {
+            var l = Inge.M.L.Where(q => q != a && q.Grupo == g && !q.Fuera && (q.Red == a.Red || a.Red == 0 || q.Red == 0)).ToList();
+            _usan[g] = l.Count;
+            _quienes[g] = string.Join(", ", l.GroupBy(q => q.Tipo).OrderByDescending(q => q.Count()).Take(3).Select(q => q.Count() > 1 ? $"{q.Count()} {Obra.Nombre(q.Key)}" : Obra.Nombre(q.Key)));
         }
     }
 

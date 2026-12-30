@@ -309,11 +309,11 @@ Warm street light. Turns on by itself at night.	暖色路灯，夜晚自动亮�
 Warm light that fits in any corner.	暖色灯光，哪个角落都放得下。
 Turns your belt line to the right.	让传送带线路向右转弯。
 Turns your belt line to the left.	让传送带线路向左转弯。
-Your pick goes straight, the rest to the sides.	选中的物品直行，其余走两侧。
+Takes from any side and splits the load.	可从任意一侧接收并分流。
 Carries things from what is behind it to what is ahead. It also takes from and fills the game's own log, stone and stick holders.	把后方的物品运到前方，也能从游戏自带的原木架、石头架和木棍架中取放。
 Warm light for yards and paths. It uses nothing by day. Only the closest ones cast real light, to protect your FPS.	适合庭院和小路的暖光，白天不耗电。为保证帧数，只有最近的几盏会真正照明。
 Joins two belts at a corner. Place it near the end of another belt and it snaps on.	在转角处连接两条传送带。放在另一条的末端附近会自动吸附。
-Pick one item: it goes straight and the rest leaves by the sides. With nothing picked, it splits evenly between the three exits.	选择一种物品：它会直行，其余从两侧离开。不选择时，会平均分配到三个出口。
+It takes items from any side a belt reaches and sends them out the others, so it can join lines or split them. Pick one item and that one goes straight while the rest leaves by the other sides.	任何一侧有传送带送来的物品都能接收，再从其余几侧送出，可用于合并或分开线路。选择一种物品后，它会直行，其余从其他侧离开。
 Turns on at night	夜晚亮起
 Only accepts:	只接受：
 anything	任何物品
@@ -327,7 +327,7 @@ Always	始终
 What goes straight	直行的物品
 Split everything evenly	全部平均分配
 Or one item straight and the rest to the sides	或让一种物品直行，其余走两侧
-It has three exits: ahead and on both sides. Put a belt, machine or storage on each. If an exit is full or missing, it uses the others when it can.	它有三个出口：前方和两侧。每个出口可接传送带、机器或储物设备。若某个出口已满或未连接，会尽量使用其他出口。
+It has four sides. Attach a belt, a machine or a storage to each: the arrows show where items come in and where they leave. If an exit is full or empty, it uses the others when it can.	它有四个侧面，每侧都可以连接传送带、机器或仓库：箭头显示物品从哪里进、从哪里出。如果某个出口已满或没有连接，会尽量使用其他出口。
 It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve.	它从后端相邻的储物设备、机器、传送带或游戏储物架取物，并放入前方。黄色箭头表示方向。转弯请使用弯道传送带。
 Storages	储物
 Nothing is stored nearby.	附近没有存放任何物品。
@@ -457,7 +457,7 @@ out	已熄灭
 none on you	你没有
 Add	加入
 Full	已满
-It only burns while there is something to smelt. Hold Shift to add ten.	只有在熔炼时才会燃烧。按住 Shift 一次加十个。
+It only burns while there is something to smelt. Hold Shift to add all that fits.	只有在熔炼时才会燃烧。按住 Shift 一次加满。
 Add the ore	加入矿石
 It smelts	熔炼
 To your backpack	放入背包
@@ -532,4 +532,4 @@ It gets more ore from each vein.	从每条矿脉获得更多矿石。
 It works faster and uses more power.	运行更快，耗电更多。
 You can upgrade it	可以升级
 Click “Install the upgrade”.	点击“安装升级”。
-Steel comes from the electric furnace: 2 iron and 2 coal.	钢由电炉炼成：2 个铁和 2 个煤。
+Steel comes from the electric furnace: 2 iron and 1 coal.	钢由电炉炼成：2 个铁和 1 个煤。

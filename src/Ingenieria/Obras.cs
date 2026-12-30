@@ -22,6 +22,8 @@ internal static class Obra
         t == Tipo.Compuerta ? 21829
         : t == Tipo.CamaraPared ? 21827
         : t == Tipo.CamaraMini ? 21819
+        : t == Tipo.Fundidora ? Minerales.Obra.Fundidora
+        : t == Tipo.Yunque ? Minerales.Obra.Yunque
         : Primero + ((int)t - 1) * 2;     // hasta el botón (21899): desde 21901 son los minerales, y dos con el mismo número no aparecen en multijugador
 
     internal static string Nombre(Tipo t) => t switch
@@ -47,6 +49,8 @@ internal static class Obra
         Tipo.Ensambladora => T("Ensambladora", "Assembler"),
         Tipo.Bobina => T("Bobina Tesla", "Tesla coil"),
         Tipo.Taladro => T("Taladro minero", "Mining drill"),
+        Tipo.Fundidora => T("Fundidora", "Smelter"),
+        Tipo.Yunque => T("Yunque de herrero", "Blacksmith's anvil"),
         Tipo.Poste => T("Poste alto", "Tall wire pole"),
         Tipo.PosteDoble => T("Poste alto triple", "Tall triple wire pole"),
         Tipo.PosteBajo => T("Poste bajo", "Low wire pole"),
@@ -74,6 +78,7 @@ internal static class Obra
     {
         try
         {
+            Planos.Aparte = () => new() { (Soplete.Hoja(), Tex("hoja_soplete", false)) };
             Planos.Entrar("Ingenieria", () => T("Energía", "Power"), Hacer, Tema, () => Temas);
         }
         catch (Exception ex)
@@ -184,9 +189,9 @@ internal static class Obra
     private static readonly Tipo[] _libro = { Tipo.Generador, Tipo.Eolico, Tipo.Bateria, Tipo.Transformador, Tipo.Fusibles, Tipo.Interruptor, Tipo.PosteBajo, Tipo.PosteBajoDoble, Tipo.Poste, Tipo.PosteDoble, Tipo.FarolBajo, Tipo.Farol, Tipo.Cinta, Tipo.CurvaD, Tipo.CurvaI, Tipo.Clasificador, Tipo.Compuerta, Tipo.Palanca, Tipo.Boton, Tipo.Sensor, Tipo.Almacen, Tipo.Estante, Tipo.Repisa, Tipo.Bodega, Tipo.Taladro, Tipo.Trituradora, Tipo.Sierra, Tipo.Horno, Tipo.Ensambladora, Tipo.Controlador, Tipo.Computadora, Tipo.Camara, Tipo.CamaraPared, Tipo.CamaraMini, Tipo.Sirena, Tipo.Reflector, Tipo.Puerta, Tipo.Bobina };
     private static readonly Dictionary<Tipo, Action> _cola = new();
     private static string Tema(int hoja) =>
-    hoja switch { < 3 => "", < 5 => "~postes", 5 => "~luces", < 8 => "~cintas", < 10 => "~mandos", < 12 => "~almacen", < 15 => "~maquinas", < 19 => "~control", _ => "~minerales" };
+    hoja switch { < 3 => "", < 5 => "~postes", 5 => "~luces", < 8 => "~cintas", < 10 => "~mandos", < 12 => "~almacen", < 15 => "~maquinas", < 19 => "~control", _ => hoja >= Planos.Hojas ? "~mano" : "~minerales" };
     private static (string, string)[] Temas =>
-        new[] { ("", T("Energía", "Power")), ("~postes", T("Postes", "Wire poles")), ("~luces", T("Luces", "Lights")), ("~cintas", T("Cintas", "Belts")), ("~mandos", T("Compuertas y mandos", "Gates and levers", "闸门与操作杆")), ("~almacen", T("Almacenes", "Storage")), ("~maquinas", T("Máquinas", "Machines")), ("~control", T("Control y defensa", "Control and defence")), ("~minerales", T("Minerales y metales", "Ores and Metals")) };
+        new[] { ("", T("Energía", "Power")), ("~postes", T("Postes", "Wire poles")), ("~luces", T("Luces", "Lights")), ("~cintas", T("Cintas", "Belts")), ("~mandos", T("Compuertas y mandos", "Gates and levers", "闸门与操作杆")), ("~almacen", T("Almacenes", "Storage")), ("~maquinas", T("Máquinas", "Machines")), ("~control", T("Control y defensa", "Control and defence")), ("~minerales", T("Minerales y metales", "Ores and Metals")), ("~mano", T("Se fabrica a mano", "Made by hand", "手工制作")) };
     private static void Uno(Tipo t, Vector3 caja, Action<Transform, Action<int, GameObject>> forma, int cables = 1, Action<Transform> fin = null) =>
         _cola[t] = () => Uno_(t, caja, forma, fin);
 
@@ -239,6 +244,8 @@ internal static class Obra
             Cajas[t] = caja;
             var en = t switch { Tipo.Eolico => new Vector3(0, .72f, .12f), Tipo.Poste or Tipo.PosteDoble or Tipo.PosteBajo or Tipo.PosteBajoDoble => new Vector3(0, 1.15f, t is Tipo.Poste or Tipo.PosteDoble ? .085f : .050f), Tipo.Farol => new Vector3(0, .84f, .085f), Tipo.FarolBajo => new Vector3(0, .34f, .095f), Tipo.CurvaD => new Vector3(-.14f, .46f, .14f), Tipo.CurvaI => new Vector3(.14f, .46f, .14f), Tipo.Clasificador => new Vector3(.52f, .46f, -.52f), Tipo.Palanca or Tipo.Boton => new Vector3(0, .16f, .118f), Tipo.CamaraPared => new Vector3(0, -.205f, .030f), Tipo.CamaraMini => new Vector3(0, -.215f, .030f), _ when solo => new Vector3(0, .72f, .068f), _ => new Vector3(caja.x / 2 + (t == Tipo.Puerta ? .22f : .13f), .46f, 0) };
             Toma.Poner(hecho, ver, en, !solo, false);
+            if (Arriba(t) is { } pu)
+                Toma.Subir(hecho, pu);
             Conexion(ver, t, en, !solo, new Aparato { Tipo = t }.SeApaga && t is not (Tipo.Interruptor or Tipo.Palanca or Tipo.Boton));
             hecho.gameObject.AddComponent<Puesta>();
             Agregar(r, () => Textos.Corto(t));
@@ -351,7 +358,12 @@ internal static class Obra
     }
 
     /// <summary>Lo que ocupa cada uno en el piso.</summary>
-    internal static readonly Dictionary<Tipo, Vector3> Cajas = new();
+    internal static readonly Dictionary<Tipo, Vector3> Cajas = new(); /// <summary>Lo que se ve de una pieza terminada, de su plano.</summary>
+    internal static Transform Forma(Tipo t) =>
+        Planos.Lista.First(r => r._id == Id(t))._builtPrefab.transform.Find("Renderables");
+    /// <summary>De dónde cuelga en cada poste el cable del juego: de la punta, no de la mitad del palo.</summary>
+    private static Vector3? Arriba(Tipo t) =>
+        t switch { Tipo.PosteBajo or Tipo.PosteBajoDoble => Puntas(t)[0], Tipo.Poste => new Vector3(0, 4.38f, .055f), Tipo.PosteDoble => new Vector3(0, 5.38f, .055f), _ => null };
     /// <summary>De dónde salen los cables de cada poste, visto desde él.</summary>
     internal static Vector3[] Puntas(Tipo t) =>
         t switch { Tipo.Poste => _p1, Tipo.PosteDoble => _p3, Tipo.Farol => _pf, Tipo.PosteBajo => new[] { new Vector3(0, 2.14f, 0) }, Tipo.PosteBajoDoble => new[] { new Vector3(-.17f, 2.10f, 0), new Vector3(.17f, 2.10f, 0) }, _ => null };
@@ -584,7 +596,7 @@ internal static class Obra
 
     internal static void Modelos_()
     {
-        Cargar("Ingenieria", "Ingenieria.bin", "Extra.bin", "Obras.bin", "Minerales.bin", "Camaras.bin");
+        Cargar("Ingenieria", "Ingenieria.bin", "Extra.bin", "Obras.bin", "Minerales.bin", "Camaras.bin", "Soplete.bin");
         var m = Mat("moon_rock_03");
         if (m != null)
             m.SetColor("_BaseColor", new Color(.60f, .58f, .54f));

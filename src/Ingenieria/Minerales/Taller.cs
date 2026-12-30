@@ -179,11 +179,13 @@ internal static partial class Ventana
             {
                 Ruidos.Golpe("echa", .9f);
                 Vuela(Icon(id), q, new Rect(f.x + f.width / 2, f.y + 46, 12, 12));
-                Meter(h, id, Input.GetKey(KeyCode.LeftShift) ? 10 : 1);
+                Meter(h, id, Input.GetKey(KeyCode.LeftShift)
+                ? Math.Max(1, (int)((Motor.TopeFuego + 1 - h.Fuego) / Motor.Quema(id)))
+                : 1);
             }
             y1 += 68;
         }
-        Di(new Rect(f.x + 14, y1 + 6, f.width - 28, 60), T("Solo se gasta mientras haya algo que fundir. Con Shift echas de a diez.", "It only burns while there is something to smelt. Hold Shift to add ten."), Parrafo, Tenue);
+        Di(new Rect(f.x + 14, y1 + 6, f.width - 28, 60), T("Solo se gasta mientras haya algo que fundir. Con Shift echas todo lo que quepa.", "It only burns while there is something to smelt. Hold Shift to add all that fits."), Parrafo, Tenue);
         float x = f.xMax + 14, w = r.xMax - 20 - x;
         void Cab(float x0, int n, string t, Color co)
         {
@@ -200,7 +202,7 @@ internal static partial class Ventana
             var z = new Rect(x, y + 40 + k * ah, w, ah - 10);
             Redonda(z, Tarjeta, true);
             Redonda(new Rect(z.x + 8, z.y + 12, 4, z.height - 24), Color_(k));
-            int cr = Motor.Crudos[k], li = Motor.Lingotes[k], n = Tengo(cr), van = Math.Min(n, Motor.TopeHorno - h.Crudo[k]);
+            int cr = Motor.Crudos[k], li = Motor.Lingotes[k], n = Tengo(cr), van = Math.Min(n, Motor.TopeCrudo - h.Crudo[k]);
             bool va = k0 == k;
             var tin = Tinta(cr);
             float l = z.height - 34;
@@ -258,7 +260,7 @@ internal static partial class Ventana
         int cabe = n;
         try
         {
-            cabe = LocalPlayer.Inventory.GetMaxAmountOf(id) - LocalPlayer.Inventory.AmountOf(id);
+            cabe = Carga.Caben(id);
         }
         catch { }
         n = Math.Min(n, cabe);

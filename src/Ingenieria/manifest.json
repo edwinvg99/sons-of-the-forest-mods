@@ -2,7 +2,7 @@
   "id": "Ingenieria",
   "name": "Engineering",
   "author": "edwingg",
-  "version": "2.2.1",
+  "version": "2.4.0",
   "description": "Generators, batteries, sensors, conveyor belts and machines wired into the game's own electricity. English, Spanish and Chinese.",
   "loaderVersion": "0.8.6",
   "type": "Mod",

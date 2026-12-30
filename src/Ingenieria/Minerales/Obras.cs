@@ -118,6 +118,8 @@ internal static class Obra
                 Pieza(lu, "r", Cubo, Brillo(new Color(.05f, .03f, .02f)), new Vector3(0, (i - 1.5f) * .036f, 0), Quaternion.identity, new Vector3(.12f, .011f, .012f));
             Sombras(ver);
             hecho.gameObject.AddComponent<Puesta>();
+            hecho.gameObject.AddComponent<Ingenieria.Puesta>();
+            Ingenieria.Obra.Cajas[Ingenieria.Tipo.Fundidora] = new Vector3(1.0f, 1.9f, 1.0f);
             Agregar(r, () => T("Funde mineral en lingotes con leña o carbón.", "Smelts ore into ingots using wood or coal."));
         }
         {   // yunque sobre un banco rústico, con el martillo encima y el balde de agua al lado
@@ -146,6 +148,8 @@ internal static class Obra
             Bal(ver);
             Sombras(ver);
             hecho.gameObject.AddComponent<Puesta>();
+            hecho.gameObject.AddComponent<Ingenieria.Puesta>();
+            Ingenieria.Obra.Cajas[Ingenieria.Tipo.Yunque] = new Vector3(1.0f, .85f, .6f);
             Agregar(r, () => T("Recubre armas y hace herramientas y monedas.", "Coats weapons, makes tools and coins."));
         }
     }

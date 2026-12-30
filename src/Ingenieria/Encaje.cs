@@ -143,13 +143,30 @@ internal static class Encaje
                 if (!c.EsCinta)
                     continue;
                 for (int k = 0; k < c.Salidas; k++)
-                    if (c.Hacia[k] == null)
+                    if (!c.Mete(k) && c.Hacia[k] == null || c.Tipo != Tipo.Clasificador && k == 0 && c.Hacia[k] == null)
                         Arrima(Motor.Salida(c, k), 1);
                 if (Libre(c))
                     Arrima(Motor.Entrada(c), -1);     // el almacén, con una de sus caras frente a la punta
             }
             else if (c.EsCinta)
             {
+                if (c.Tipo == Tipo.Clasificador)     // por cada boca libre se puede llegar o salir: manda para dónde está mirando la pieza
+                {
+                    for (int k = 0; k < 4; k++)
+                    {
+                        bool usada = c.Hacia[k] is { EsCinta: true } || c.DeLado[k] is { EsMaquina: true };
+                        foreach (var q in c.Llegan)
+                            for (int j = 0; j < q.Salidas; j++)
+                                if (q.Hacia[j] == c && (q.EntraPor[j] == 0 ? 3 : q.EntraPor[j] - 1) == k)
+                                    usada = true;
+                        if (usada)
+                            continue;
+                        if (t != Tipo.Taladro)
+                            Sigue(Motor.Salida(c, k), c.Y);
+                        Antes(Motor.Llegada(c, (k + 1) % 4), c.Y);
+                    }
+                    continue;
+                }
                 if (t != Tipo.Taladro)
                     for (int k = 0; k < c.Salidas; k++)
                         if (c.Hacia[k] is not { EsCinta: true })

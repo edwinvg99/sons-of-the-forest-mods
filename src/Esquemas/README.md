@@ -20,6 +20,14 @@ Pon un piso, una pared, un techo o una casa entera como plano, y llénalo con tu
 - **Abre Builds de la web.** Descarga el `.json` de una Build de la sección Builds de esta página, ponlo en la carpeta y colócala como plano. También aparecen las que ya tengas en tu carpeta de BuildShare.
 - **Comparte las tuyas.** Guarda una copia como archivo de Build, listo para subir.
 
+## Líneas de máquinas (desde la 1.3.0)
+
+Con mi mod [Engineering](https://sotf-mods.com/mods/edwingg/engineering) (2.4.0 o más nuevo) también puedes guardar como plano una línea entera de cintas y máquinas.
+
+- **Guárdala.** Mira una cinta o máquina, abre la ventana y guarda la línea. Queda con su dibujo, su nombre y su lista de materiales.
+- **Ponla donde quieras.** Conserva sus ajustes, grupos y reglas. Usa lo que llevas encima, y lo que no te alcance queda como plano para terminarlo después.
+- **Compártela.** Cada línea es un archivo pequeño que puedes mandarle a un amigo.
+
 ## Controles
 
 | Tecla | Qué hace |
@@ -35,12 +43,12 @@ Puedes cambiar la `O`, el encaje y el volumen en el panel `F4`. Si pasaste otra 
 ## Bueno saberlo
 
 - Nada es gratis: cada plano cuesta los troncos y tablones que lleva.
-- Una copia o una Build puede tener hasta 6000 piezas, y puedes guardar 10 copias. Lo que hay dentro de los cofres no se copia.
+- Una copia o una Build puede tener hasta 6000 piezas, y puedes guardar 10 copias. Lo que hay dentro de los cofres y las máquinas no se copia.
 - Los planos muy grandes bajan los FPS mientras los llevas en la mano o hasta terminarlos. Con 4119 piezas en la mano medí unos 40 FPS. Una casa normal casi no cambió nada: 80 FPS con ella y 82 sin ella.
 
 ## Multijugador
 
-Todos necesitan el mod. Las copias y las Builds les llegan solas a los demás cuando las pones. Lo probé con dos copias del juego en un mismo PC, como anfitrión y como invitado, pero todavía no con jugadores reales por internet ni con más de dos.
+Todos necesitan el mod. Las copias y las Builds les llegan solas a los demás cuando las pones. Lo probé con dos copias del juego en un mismo PC, como anfitrión y como invitado, pero todavía no con jugadores reales por internet ni con más de dos. Las líneas de máquinas solo las he probado jugando solo.
 
 ## Idiomas
 

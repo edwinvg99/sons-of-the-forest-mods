@@ -136,6 +136,11 @@ internal static partial class Ventana
         }
         else if (a.EsCinta)
         {
+            bool va = false;
+            for (int j = 0; j < a.Salidas; j++)
+                va |= a.Hacia[j] != null || a.EstA[j] != null;
+            if (!va)
+                _datos.Add((T("Al final", "At the end", "末端"), -1, T("no hay nada", "nothing there", "没有连接"), Lienzo.Rojo));
             if (a.Elige != 0)
                 _datos.Add((a.Tipo == Tipo.Clasificador
                 ? T("Sigue derecho", "Goes straight", "直行")

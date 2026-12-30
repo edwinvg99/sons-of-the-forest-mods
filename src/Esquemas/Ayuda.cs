@@ -9,7 +9,7 @@ internal static class Ayuda
     internal static void Crear()
     {
         Accesos.Crear("Esquemas", "abrir", () => T("Esquemas de construcción", "Build schematics"), () => Ventana.Abrir(), Config.Tecla, UnityEngine.KeyCode.O, UnityEngine.KeyCode.O);
-        Manual.Crear("Esquemas", () => T("Esquemas", "Build Schematics"), () => new[] { T("Cómo funciona", "How it works"), T("Qué se puede hacer", "What you can build"), T("Pegar a lo construido", "Attach to a building"), T("Copiar lo mío", "Copy my building"), T("Builds de la web", "Web Builds") }, (i, p) =>
+        Manual.Crear("Esquemas", () => T("Esquemas", "Build Schematics"), () => new[] { T("Cómo funciona", "How it works"), T("Qué se puede hacer", "What you can build"), T("Pegar a lo construido", "Attach to a building"), T("Copiar lo mío", "Copy my building"), T("Builds de la web", "Web Builds"), T("Líneas de máquinas", "Machine lines") }, (i, p) =>
         {
             if (i == 0)
             {
@@ -36,6 +36,13 @@ internal static class Ayuda
                 p.P(T("Ponerlo", "Place it"), T("Se pone como un plano y pide sus materiales. Con Altura lo subes o lo bajas si el terreno no es parejo.", "It is placed as a plan and asks for its materials. Use Height to raise or lower it on uneven ground."));
                 p.P(T("Los muy grandes", "Very large ones"), T("Hasta 6000 piezas. Con uno enorme en la mano o sin terminar bajan los FPS; al terminarlo mejora.", "Up to 6000 pieces. A huge one lowers the FPS while you hold it or until it is finished."));
                 p.P(T("Compartir el tuyo", "Share yours"), T("En Mis copias, pulsa Guardar esta como Build para la web. El archivo queda en la misma carpeta, listo para subirlo.", "In My copies, press Save this one as a web Build. The file goes to the same folder, ready to upload."));
+            }
+            else if (i == 5)
+            {
+                p.P(T("Qué necesita", "What it needs", "需要什么"), T("El mod Ingeniería. Sin él, la pestaña Líneas no aparece.", "The Engineering mod. Without it, the Lines tab does not show.", "需要工程模组。没有它，不会显示生产线标签。"));
+                p.P(T("Guardarla", "Save it", "保存"), T("Mira una cinta o una máquina, abre la ventana y pulsa Guardar esta línea. Copia lo que esté pegado con el soplete o, si no lo está, lo que tenga unido.", "Look at a belt or a machine, open the window and press Save this line. It copies what is glued with the blowtorch or, if nothing is, what is joined to it.", "看向传送带或机器，打开窗口并点击保存。会复制用喷枪粘合的部分；若未粘合，则复制相连的部分。"), 0, p.E(Config.Tecla.Value));
+                p.P(T("Ponerla", "Place it", "放置"), T("Usa lo que lleves encima. Lo que no alcance queda como plano, para echarle materiales después. Vuelve con sus ajustes, grupos y reglas, pero vacía.", "It uses what you carry. What you cannot afford stays as a plan to fill later. It keeps its settings, groups and rules, but it is empty.", "使用你携带的材料。不够的部分留作图纸，之后再填充。保留设置、分组和规则，但内部为空。"));
+                p.P(T("Compartirla", "Share it", "分享"), T("Pulsa Abrir la carpeta y pasa el archivo. Quien lo reciba lo deja en esa misma carpeta y pulsa Actualizar.", "Press Open the folder and send the file. Whoever gets it drops it in the same folder and presses Refresh.", "点击打开文件夹并发送文件。对方将其放入同一文件夹并点击刷新。"));
             }
             else
             {

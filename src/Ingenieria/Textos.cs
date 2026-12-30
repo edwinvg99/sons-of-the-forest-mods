@@ -63,7 +63,7 @@ internal static class Textos
         Tipo.FarolBajo => T("Luz suave que cabe en cualquier rincón.", "Soft light that fits in any corner."),
         Tipo.CurvaD => T("Dobla la línea de cintas hacia la derecha.", "Turns your belt line to the right."),
         Tipo.CurvaI => T("Dobla la línea de cintas hacia la izquierda.", "Turns your belt line to the left."),
-        Tipo.Clasificador => T("Lo que elijas sigue derecho; lo demás, al lado.", "Your pick goes straight, the rest to the sides."),
+        Tipo.Clasificador => T("Recibe por cualquier lado y reparte.", "Takes from any side and splits the load."),
         Tipo.Estante or Tipo.Repisa or Tipo.Bodega => (Comun.Idioma.Chino
             ? $"可存放 {Motor.Tope(t)} 件物品：原木、石头等。"
             : T($"Guarda {Motor.Tope(t)} cosas: troncos, rocas y más.", $"Holds {Motor.Tope(t)} items: logs, rocks and more.")),
@@ -79,8 +79,8 @@ internal static class Textos
             ? $"燃烧木棍、木板、原木或酒，产生 {Motor.Gen:F0} W。满箱约为 6 根原木，满负荷可用 {Motor.Lleno / 60:F0} 分钟，低负荷时接近三倍。"
             : T($"Da {Motor.Gen:F0} W quemando palos, tablas, troncos o licor. Lleno son unos 6 troncos y a toda marcha dura {Motor.Lleno / 60:F0} minutos; con poca carga, casi el triple.", $"Gives {Motor.Gen:F0} W by burning sticks, planks, logs or booze. A full tank is about 6 logs and lasts {Motor.Lleno / 60:F0} minutes at full load, almost three times that with little load.")),
         Tipo.Eolico => (Comun.Idioma.Chino
-            ? $"根据风力最高产生 {Motor.Eol:F0} W。大风和飓风时达到最大。"
-            : T($"Da hasta {Motor.Eol:F0} W según el viento. Con vendaval o huracán rinde al máximo.", $"Gives up to {Motor.Eol:F0} W depending on the wind. Gales and hurricanes max it out.")),
+            ? $"微风时约 {Motor.DelViento(.2f):F0} W，最高 {Motor.Eol:F0} W。大风和飓风时达到最大。"
+            : T($"Con brisa da unos {Motor.DelViento(.2f):F0} W y sube con el viento hasta {Motor.Eol:F0}. Con vendaval o huracán rinde al máximo.", $"About {Motor.DelViento(.2f):F0} W in a breeze, rising with the wind up to {Motor.Eol:F0}. Gales and hurricanes max it out.")),
         Tipo.Bateria => (Comun.Idioma.Chino
             ? $"储存剩余电力并在需要时释放，最高 {Motor.BatDa:F0} W。充电时损失五分之一。"
             : T($"Guarda lo que sobra y lo devuelve cuando falta, hasta {Motor.BatDa:F0} W a la vez. Al cargar se pierde una quinta parte.", $"Stores what is left over and gives it back when needed, up to {Motor.BatDa:F0} W at once. A fifth is lost while charging.")),
@@ -109,7 +109,7 @@ internal static class Textos
             : T($"Se une solo a otros postes hasta {Motor.Alcance(t):F0} metros y a los aparatos hasta {Motor.AlPoste:F0}. Entre dos distintos vale el que menos llega. No gasta corriente.", $"Links by itself to other poles up to {Motor.Alcance(t):F0} metres away and to devices within {Motor.AlPoste:F0}. Between two different ones, the shorter reach counts. Uses no power.")),
         Tipo.Farol or Tipo.FarolBajo => T("Luz para el patio y los caminos, con el tono que elijas. De día no gasta. Solo alumbran de verdad las más cercanas, para cuidar los FPS.", "Light for yards and paths, in the tone you pick. It uses nothing by day. Only the closest ones cast real light, to protect your FPS."),
         Tipo.CurvaD or Tipo.CurvaI => T("Une dos cintas en esquina. Al ponerla cerca del final de otra, encaja sola.", "Joins two belts at a corner. Place it near the end of another belt and it snaps on."),
-        Tipo.Clasificador => T("Elige una cosa: esa sigue derecho y lo demás sale por los lados. Sin elegir nada, reparte por turnos entre las tres salidas.", "Pick one item: it goes straight and the rest leaves by the sides. With nothing picked, it splits evenly between the three exits."),
+        Tipo.Clasificador => T("Recibe por cualquier lado al que llegue una cinta y saca por los demás: sirve para juntar líneas o separarlas. Si eliges una cosa, esa sigue derecho y lo demás sale por los otros lados.", "It takes items from any side a belt reaches and sends them out the others, so it can join lines or split them. Pick one item and that one goes straight while the rest leaves by the other sides."),
         Tipo.Estante or Tipo.Repisa or Tipo.Bodega => (Comun.Idioma.Chino
             ? $"最多存放 {Motor.Tope(t)} 件物品，可以看到里面的东西。传送带可以取出和放入，也可以设为只接受一种物品。"
             : T($"Guarda hasta {Motor.Tope(t)} objetos y se ve lo que hay. Las cintas sacan y meten, y puedes hacer que reciba una sola cosa.", $"Holds up to {Motor.Tope(t)} items and shows what is inside. Belts take from it and fill it, and you can make it accept just one item.")),

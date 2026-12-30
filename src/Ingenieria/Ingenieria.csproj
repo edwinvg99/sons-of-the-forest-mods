@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Ingenieria</AssemblyName>
     <RootNamespace>Ingenieria</RootNamespace>
-    <Version>2.2.1</Version>
+    <Version>2.4.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 

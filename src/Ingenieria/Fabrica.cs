@@ -398,7 +398,7 @@ internal static partial class Ventana
         int antes = Tengo(id);
         _espera = 0;
         Meter(a, id, n);
-        if (LocalPlayer.Inventory.AmountOf(id) < antes)
+        if (Carga.Tengo(id) < antes)
         {
             Ruidos.Golpe("echa", .9f);
             Vuela(Icon(id), de, _rMaquina);
@@ -406,7 +406,7 @@ internal static partial class Ventana
     }
 
     private static int Entra_(Aparato a, int id, int n) =>
-        Math.Min(Math.Min(n, Tengo(id)), Inge.Mando ? Inge.M.Cabe(a, id) : 999);
+        Math.Min(Math.Min(n, Tengo(id)), Inge.Mando ? Inge.M.CabeAMano(a, id) : 999);
 
     private static void Materiales(Rect z, Aparato a, Receta x, List<Receta> l)
     {
@@ -416,7 +416,7 @@ internal static partial class Ventana
         for (int i = 0; i < x.Entra.Length; i++)
         {
             var (id, n) = x.Entra[i];
-            int hay = Hay(a, id), ll = Tengo(id), pon = Entra_(a, id, hay < n ? n - hay : n);
+            int hay = Hay(a, id), ll = Tengo(id), pon = Entra_(a, id, hay < n ? n - hay : 999);
             var f = new Rect(z.x, z.y + i * h, z.width, h - 6);
             int k = Material(f, Icon(id), Modelos.Nombre(id), hay, n, ll, ll > 0 ? (Comun.Idioma.Chino ? $"背包中：{ll}" : T($"en tu mochila: {ll}", $"in your backpack: {ll}"))
             : hay >= n ? T("completo", "complete")
@@ -498,7 +498,7 @@ internal static partial class Ventana
         int cabe = 0;
         try
         {
-            cabe = LocalPlayer.Inventory.GetMaxAmountOf(id) - LocalPlayer.Inventory.AmountOf(id);
+            cabe = Carga.Caben(id);
         }
         catch
         {
@@ -589,15 +589,18 @@ internal static partial class Ventana
             Event.current.Use();
             Alternar(a);
         }
+        var de = Grupos(new Rect(r.xMax - 304, r.y + 6, 296, 30), a, false);
         bool red = Inge.M.Redes.TryGetValue(a.Red, out var q) && a.Red != 0;
-        Di(new Rect(r.x + 200, r.y, 540, r.height), (Comun.Idioma.Chino
-        ? $"耗电 {Motor.Gasta(a):F0} W"
-        : T($"Gasta {Motor.Gasta(a):F0} W", $"Uses {Motor.Gasta(a):F0} W")) + (red ? (Comun.Idioma.Chino
-        ? $"   ·   电网供电 {q.Da:F0} W，用电 {q.Pide:F0} W"
-        : T($"   ·   la red da {q.Da:F0} W y se usan {q.Pide:F0} W", $"   ·   the network gives {q.Da:F0} W, {q.Pide:F0} W used"))
-        : a.Red == 0 ? T("   ·   no está conectada a ninguna red", "   ·   not connected to any network")
-        : ""), Texto, a.Red == 0 || red && q.Falta ? Falta : Tenue);
+        if (de != null)
+            Di(new Rect(r.x + 200, r.y, 480, r.height), T("Grupo", "Group", "分组") + " " + de, Texto, Claro);
+        else
+            Di(new Rect(r.x + 200, r.y, 540, r.height), (Comun.Idioma.Chino
+            ? $"耗电 {Motor.Gasta(a):F0} W"
+            : T($"Gasta {Motor.Gasta(a):F0} W", $"Uses {Motor.Gasta(a):F0} W")) + (red ? (Comun.Idioma.Chino
+            ? $"   ·   电网供电 {q.Da:F0} W，用电 {q.Pide:F0} W"
+            : T($"   ·   la red da {q.Da:F0} W y se usan {q.Pide:F0} W", $"   ·   the network gives {q.Da:F0} W, {q.Pide:F0} W used"))
+            : a.Red == 0 ? T("   ·   no está conectada a ninguna red", "   ·   not connected to any network")
+            : ""), Texto, a.Red == 0 || red && q.Falta ? Falta : Tenue);
         Di(new Rect(r.xMax - 400, r.y, 86, r.height), T("Grupo", "Group", "分组"), Derecha, Tenue);
-        Grupos(new Rect(r.xMax - 304, r.y + 6, 296, 30), a);
     }
 }

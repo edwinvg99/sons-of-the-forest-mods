@@ -146,6 +146,7 @@ internal static partial class Ventana
         _mira = null;
         _veta = null;
         bool libre = !Abierta
+        && !Ingenieria.Linea.Lleva
         && !Ingenieria.Ventana.Abierta
         && Ingenieria.Ventana.Mirando == null
         && c != null
@@ -202,7 +203,7 @@ internal static partial class Ventana
             }
             if (Event.current.type != EventType.Repaint || LocalPlayer.IsInInventory || !Comun.EnPantalla.Si)
                 return;
-            if (_mira != null)
+            if (_mira != null && !Ingenieria.Linea.Muestra)
             {
                 string s = _mira.Funde
                 ? Como(_mira.H)
@@ -286,15 +287,10 @@ internal static partial class Ventana
         if (Time.unscaledTime < _espera)
             return;
         _espera = Time.unscaledTime + .12f;
-        n = Math.Min(n, Cosas.Tengo(id));
-        if (id == 78)
-            n = Math.Min(n, 1);
+        n = Math.Min(n, Carga.Tengo(id));
         if (n <= 0)
             return;
-        int van = 0;
-        var inv = LocalPlayer.Inventory;
-        while (van < n && inv.RemoveItem(id, 1))
-            van++;
+        int van = Carga.Quitar(id, n);
         if (van <= 0)
         {
             Dice(T("No pude sacarlo de la mochila.", "Could not take it from your backpack."));
@@ -322,7 +318,7 @@ internal static partial class Ventana
         int cabe = n;
         try
         {
-            cabe = LocalPlayer.Inventory.GetMaxAmountOf(id) - LocalPlayer.Inventory.AmountOf(id);
+            cabe = Carga.Caben(id);
         }
         catch { }
         n = Math.Min(n, cabe);

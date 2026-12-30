@@ -30,11 +30,11 @@ internal static partial class Ventana
         if (a.Mejora)
             return (T("Mejorada: ", "Upgraded: ") + n.ToLower(), a.Tipo == Tipo.Taladro
             ? T("Saca más mineral de cada veta.", "It gets more ore from each vein.")
-            : T("Trabaja más rápido y gasta más corriente.", "It works faster and uses more power."), Tuyo);
+            : T("Trabaja más rápido y gasta solo un poco más de corriente.", "It works faster and uses only a little more power.", "工作更快，仅多耗少量电力。"), Tuyo);
         var fa = Motor.CuestaMejora(a.Tipo).Where(c => Tengo(c.Id) < c.N).Select(c => $"{c.N - Tengo(c.Id)} × {Modelos.Nombre(c.Id)}").ToList();
         return fa.Count == 0
         ? (T("Ya puedes mejorarla", "You can upgrade it"), T("Toca «Poner la mejora».", "Click “Install the upgrade”."), Hace)
-        : (T("Te falta conseguir ", "You still need ") + string.Join(", ", fa), T("El acero sale del horno eléctrico: 2 hierros y 2 carbones.", "Steel comes from the electric furnace: 2 iron and 2 coal."), Falta);
+        : (T("Te falta conseguir ", "You still need ") + string.Join(", ", fa), T("El acero sale del horno eléctrico: 2 hierros y 1 carbón.", "Steel comes from the electric furnace: 2 iron and 1 coal."), Falta);
     }
 
     private static void Mejoras(Rect z, Aparato a)

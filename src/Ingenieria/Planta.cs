@@ -51,7 +51,7 @@ internal static class Planta
     }
 
     /// <summary>Los aparatos pegados se unen solos con un cable corto que se ve; de un grupo a otro hace falta el cable del juego. Cada quien lo arma en su lado, igual que hace el juego con los cables.</summary>
-    internal const float Pegado = 3.2f;
+    internal const float Pegado = 3.2f, VeSensor = 22f, VeBobina = 7f;
     private static int _huella;
     private static float _proxPega;
     private static readonly HashSet<(ushort, ushort)> _hechos = new();
@@ -290,7 +290,7 @@ internal static class Planta
     }
 
     private static float Invitado(Motor m, Aparato a) =>
-        a.Tipo switch { Tipo.Eolico => a.Activo ? Motor.Eol * Viento : 0, Tipo.Generador => a.Activo && a.Nivel > 0 ? Motor.Gen : 0, Tipo.Bateria => a.Activo && a.Nivel > 0 ? Motor.BatDa : 0, _ => 0 };
+        a.Tipo switch { Tipo.Eolico => a.Activo ? Motor.DelViento(Viento) : 0, Tipo.Generador => a.Activo && a.Nivel > 0 ? Motor.Gen : 0, Tipo.Bateria => a.Activo && a.Nivel > 0 ? Motor.BatDa : 0, _ => 0 };
 
     // ---------- los aparatos del juego y los de otros mods ----------
     private static Dest Clase(ElectricDevice d)
@@ -375,7 +375,7 @@ internal static class Planta
             }
             en ??= Enemigos();
             var p = new Vector3(a.X, a.Y, a.Z);
-            float r = a.Tipo == Tipo.Sensor ? 22f : 7f;
+            float r = a.Tipo == Tipo.Sensor ? VeSensor : VeBobina;
             a.Enemigo = en.Any(e => (e - p).sqrMagnitude < r * r);
             a.Jugador = Inge.Gente.Any(g => (g - p).sqrMagnitude < 36f);
             if (a.Tipo == Tipo.Bobina && a.Enemigo)
