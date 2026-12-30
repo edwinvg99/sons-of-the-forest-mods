@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>Agricultura</AssemblyName>
     <RootNamespace>Agricultura</RootNamespace>
-    <Version>1.8.0</Version>
+    <Version>1.9.0</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
 
@@ -23,6 +23,7 @@
     <Compile Include="..\Common\ParaQue.cs" />
     <Compile Include="..\Common\Tarjetas.cs" />
     <Compile Include="..\Common\Toma.cs" />
+    <Compile Include="..\Common\Zona.cs" />
   </ItemGroup>
 
   <!-- Las ventanas de fabricar y sus sonidos -->

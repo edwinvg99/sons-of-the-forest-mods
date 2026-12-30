@@ -40,6 +40,19 @@ internal static class Toma
         v.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
     }
 
+    /// <summary>El cable del juego llega a «en» y se sigue conectando apuntando donde quedó la toma, a la altura de la mano.</summary>
+    internal static void Subir(Transform hecho, Vector3 en)
+    {
+        var h = hecho.Find("WireHookPoint");
+        if (h == null)
+            return;
+        var baja = h.localPosition - en;
+        h.localPosition = en;
+        var c = h.GetComponent<CapsuleCollider>();
+        if (c != null)
+            c.center = baja;
+    }
+
     /// <param name="hecho">El aparato ya construido.</param><param name="ver">Donde van sus dibujos.</param>
     /// <param name="en">Dónde queda la toma, en metros desde el centro del piso.</param><param name="poste">Si lleva su propio palito hasta el piso.</param>
     internal static void Poner(Transform hecho, Transform ver, Vector3 en, bool poste, bool caja = true)

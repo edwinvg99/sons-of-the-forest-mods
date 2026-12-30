@@ -120,7 +120,7 @@ public partial class Bolsa
                 P(T("Rociador", "Sprayer"), T("Hace falta para echar los dos remedios. Se preparan en «Abonos y remedios».", "Needed to apply both remedies. Make them in “Soil & remedies”."), Objetos.Rociador, null, -1, (414, 1), (418, 1), (419, 1));
                 break;
             case 4:
-                P(T("Arepa", "Arepa"), T("Fabrícala en la mochila y ásala en cualquier fuego.", "Craft it in your backpack and grill it on any fire."), Arepa.Id, null, -1, (Objetos.Maiz, 2));
+                P(T("Arepa", "Arepa"), T("Fabrícala en la mochila. Cruda llena 30%; asada en un fuego, 40% y da 40% de energía.", "Craft it in your backpack. Raw it fills 30%; grilled on a fire, 40% plus 40% energy."), Arepa.Id, null, -1, (Objetos.Maiz, 2));
                 P(T("Panela", "Panela"), T("Fabrícala en la mochila. Cruda da energía; hervida es aguapanela.", "Craft it in your backpack. Raw it gives energy; boiled it makes aguapanela."), Objetos.Panela, null, -1, (Objetos.Cana, 3));
                 foreach (var (es, en, icono, de, da) in Recetas.ParaGuia()) P(T(es, en), da, icono, null, -1, de);
                 _pie = T("Las sopas van en la olla, con agua limpia, sobre cualquier fuego.", "Soups go in the cooking pot, with clean water, over any fire.");
@@ -142,7 +142,7 @@ public partial class Bolsa
                 P(T("Panel solar", "Solar panel"), T("Con el panel en la mano, mira al suelo y haz clic. [Q] y [R] lo giran. Una batería de carrito de golf a su lado da corriente de noche.", "With the panel in hand, look at the ground and click. [Q] and [R] rotate it. A golf cart battery next to it gives power at night."), 634);
                 P(T("Cable", "Wire"), T("Con el cable en la mano, acércate: clic en la caja negra del panel y clic en la toma del aparato: la cajita gris con cobre. De ahí puede seguir a otro.", "With the wire in hand, stand close: click the panel's black box, then the device's socket: the small grey box with copper. From there you can go on to another."), 418);
                 P(T("Encender y apagar", "Switch on and off"), T("Cada aparato tiene interruptor: acércate y sostén [E]. Si no anda, su letrero dice por qué.", "Every device has a switch: get close and hold [E]. If it isn't running, its label says why."));
-                P(T("Cuánta corriente", "How much power"), T("A pleno sol un panel da 100; de noche, nada. Gastan: bomba 60, cosechadora 50, aspersor 40, control 10.", "In full sun a panel gives 100; at night, nothing. Use: pump 60, harvester 50, sprinkler 40, control 10."));
+                P(T("Cuánta corriente", "How much power"), T("A pleno sol un panel da 100; de noche, nada. Gastan: bomba 45, cosechadora 40, aspersor 25, control 10.", "In full sun a panel gives 100; at night, nothing. Use: pump 45, harvester 40, sprinkler 25, control 10."));
                 break;
             default:
                 P(T("Tu huerto en el celular", "Your farm on the phone", "手机上的农场"), T("Saca el GPS del juego y abre «Huerto». La rueda se mueve, el clic abre y el clic derecho vuelve; sostenido, lo abre en una ventana grande.", "Take out the game's GPS and open “Farm”. The wheel moves, click opens and right click goes back; hold it for a large window.", "拿出游戏的 GPS，打开“农场”。滚轮移动，左键打开，右键返回；按住右键可打开大窗口。"));

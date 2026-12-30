@@ -249,7 +249,7 @@ With the wire in hand, stand close: click the panel's black box, then the device
 Switch on and off	开启与关闭
 Every device has a switch: get close and hold [E]. If it isn't running, its label says why.	每台设备都有开关：靠近并按住 [E]。如果没有运转，标签会说明原因。
 How much power	耗电量
-In full sun a panel gives 100; at night, nothing. Use: pump 60, harvester 50, sprinkler 40, control 10.	阳光充足时一块太阳能板提供 100；夜间为零。耗电：水泵 60、收割机 50、洒水器 40、控制器 10。
+In full sun a panel gives 100; at night, nothing. Use: pump 45, harvester 40, sprinkler 25, control 10.	阳光充足时一块太阳能板提供 100；夜间为零。耗电：水泵 45、收割机 40、洒水器 25、控制器 10。
 The garden is shared	菜园是共享的
 Anyone can plant, water and harvest. It is saved in the host's world.	任何人都能播种、浇水和收获。数据保存在房主的世界中。
 The bag is yours	种子袋是你自己的
@@ -471,3 +471,23 @@ Harvests alone, fills the silo and replants.	自动收割、送入粮仓并重�
 Arepas	玉米饼
 Stone hoes	石锄
 For tilling the soil.	用来翻土。
+Two make an arepa, or boil them in the pot.	两根可做一个玉米饼，也可放进锅里煮。
+Not eaten raw. Two in the pot with water make a meal.	不能生吃。两个加水放进锅里就是一餐。
+Not eaten raw. Goes in the pot: alone, with onion or with meat.	不能生吃。放进锅里：单煮、加洋葱或加肉。
+Boiled potatoes	水煮土豆
+Boiled corn	水煮玉米
+Plain beans	清煮豆子
+Onion soup	洋葱汤
+Hot cane juice	热甘蔗汁
+Chili broth	辣椒汤
+Vegetable soup	蔬菜汤
+Sweet corn porridge	红糖玉米粥
+Chew it, boil it in the pot, or make panela with three.	可直接嚼、放进锅里煮，三根可做一块红糖。
+Eat it as is. Two in the pot with water fill much more.	可以直接吃。两个加水放进锅里煮更顶饱。
+Eat it as is, or boil one into a very filling cream soup.	可以直接吃，一个也能煮成很顶饱的浓汤。
+Eat them as is. The pot makes them more filling: alone, with onion or with meat.	可以直接吃。放进锅里更顶饱：单煮、加洋葱或加肉。
+Eat it raw or in the pot. Also used to make a remedy against fungus.	可生吃或放入锅中煮。也可制作防治真菌的药剂。
+Eat it as is. Grilled on a fire, it fills more and gives twice the energy.	可以直接吃。在火上烤熟后更顶饱，体力两倍。
+Craft it in your backpack. Raw it fills 30%; grilled on a fire, 40% plus 40% energy.	在背包中制作。生吃饱食 30%；烤熟后 40%，并恢复 40% 体力。
+Eat it as is, but grilled on any fire it feeds you more.	可以直接吃，但在火上烤熟后更有营养。
+Point or scroll to choose. Click: add everything and cook	用光标或滚轮选择。点击：放入全部食材并烹饪

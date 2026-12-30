@@ -216,6 +216,8 @@ internal static class Huerto
         if (Anf == null || Anf.Invitados > 0)
             Red.Paso(Time.unscaledTimeAsDouble);
         Cr("red");
+        if (Objetos.BolsaDelFuego is { } fuego)
+            Carta.Paso(fuego);
         if (Bolsa.Abierta)
             Bolsa.Paso();
         else if (_mira != null)
@@ -241,6 +243,7 @@ internal static class Huerto
         {
             _proxTurno = t + .25f;
             _clima = Tiempo();
+            Sazon.Mira();
             Cr("clima");
             Fogon.Paso(t, Anf != null);
             Cr("fogon");

@@ -14,7 +14,9 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 - **Living soil.** Every harvest uses it up. Rotate crops, plant beans, and use compost, ash or bone meal to bring it back.
 - **Pests and weeds.** Fungus and aphids spread to nearby plots. You cure them with remedies made from your own onions and chilies.
 - **Better seeds.** Look after your best plants and put two varieties side by side to cross them.
-- **New food.** Arepas, panela, soups and dried vegetables, cooked on the game's own fires or on a stone stove with two burners.
+- **New food.** Arepas, panela, dried vegetables and, since 1.9.0, 16 pot recipes, cooked on the game's own fires or on a stone stove with two burners. Since 1.9.0 wood lasts six times longer in the stove.
+- **Cook with one click** (since 1.9.0). Point at the cog on the pot, choose a dish and click: your character adds everything you carry and starts cooking. It works with the game's own pot recipes too.
+- **See what it reaches** (since 1.9.0). While you place a sprinkler, harvester, pump or tank, the ground shows its area and how many plots are inside.
 - **Things to build:** compost bin, rain barrel, water tank, greenhouse, silo, drying rack, seed cabinet and more, all in the blueprint book.
 - **Automatic irrigation and harvest.** Pumps, sprinklers, an irrigation control and a harvester, powered by the game's solar panels and wire.
 - **Works with [Water Wells](https://sotf-mods.com/mods/shokocc/water-wells) by ShokoCC** (since 1.6.0, optional). A pump within 4 meters of a well draws water from it, so you can farm far from any river. It always leaves 2 drinks in the well.

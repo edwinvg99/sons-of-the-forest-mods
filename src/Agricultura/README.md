@@ -14,7 +14,9 @@ Convierte cualquier pedazo de la isla en una finca. Labra la tierra, siembra nue
 - **Tierra viva.** Cada cosecha la gasta. Rota cultivos, siembra fríjol y usa compost, ceniza o harina de huesos para recuperarla.
 - **Plagas y maleza.** El hongo y el pulgón se pegan a las parcelas vecinas. Se curan con remedios hechos con tus propias cebollas y ajíes.
 - **Mejores semillas.** Cuida tus mejores matas y pon dos variedades juntas para cruzarlas.
-- **Comida nueva.** Arepas, panela, sopas y verdura seca, en los fuegos del juego o en un fogón de piedra con dos hornillas.
+- **Comida nueva.** Arepas, panela, verdura seca y, desde la 1.9.0, 16 recetas de olla, en los fuegos del juego o en un fogón de piedra con dos hornillas. Desde la 1.9.0 la leña dura seis veces más en el fogón.
+- **Cocina con un clic** (desde la 1.9.0). Señala la tuerca de la olla, elige un plato y haz clic: el personaje echa todo lo que lleva y la pone a cocinar. También sirve con las recetas de olla del juego.
+- **Mira hasta dónde llega** (desde la 1.9.0). Mientras pones un aspersor, cosechadora, bomba o depósito, el suelo muestra su zona y cuántas parcelas quedan dentro.
 - **Cosas para construir:** compostera, bidón, depósito de agua, invernadero, silo, secadero, armario de semillas y más, todo en el libro de planos.
 - **Riego y cosecha automáticos.** Bomba, aspersores, control de riego y cosechadora, con los paneles solares y el cable del juego.
 - **Funciona con [Water Wells](https://sotf-mods.com/mods/shokocc/water-wells), de ShokoCC** (desde la 1.6.0, opcional). Una bomba a menos de 4 metros de un pozo saca agua de él, así que puedes sembrar lejos de los ríos. Siempre deja 2 tragos en el pozo.

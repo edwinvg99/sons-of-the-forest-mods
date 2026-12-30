@@ -35,7 +35,7 @@ internal static class Arepa
         ? x
         : null;
 
-    private static StatEffect E(StatEffect.Types t, float n) => new() { _type = t, _amount = n };
+    private static StatEffect E(StatEffect.Types t, float n) => Sazon.E(t, n);
 
     private static PerishableItemData.StateData Est(Estado s, Estado sigue, float dias, params StatEffect[] ef)
     {
@@ -70,15 +70,15 @@ internal static class Arepa
             Datos._aliases = new();
             Datos._tags = new();
             Accesos.Permisos(Datos);
-            Datos._usedStatEffect = new[] { E(StatEffect.Types.Fullness, 35), E(StatEffect.Types.Health, 5) };
+            Datos._usedStatEffect = new[] { E(StatEffect.Types.Fullness, 40), E(StatEffect.Types.Stamina, 40), E(StatEffect.Types.Rest, 40), E(StatEffect.Types.Health, 10) };
             var p = UnityEngine.Object.Instantiate(c._perishableData);
             p.name = "ArepaPerishable";
             p.hideFlags = HideFlags.DontUnloadUnusedAsset;
             var l = new Il2CppSystem.Collections.Generic.List<PerishableItemData.StateData>();
-            l.Add(Est(Estado.Raw, Estado.Rotten, 2, E(StatEffect.Types.Fullness, 5)));
-            l.Add(Est(Estado.Cooked, Estado.Rotten, 3, E(StatEffect.Types.Fullness, 35), E(StatEffect.Types.Health, 5)));
-            l.Add(Est(Estado.Dried, Estado.None, 0, E(StatEffect.Types.Fullness, 35), E(StatEffect.Types.Hydration, -5)));
-            l.Add(Est(Estado.Burnt, Estado.None, 0, E(StatEffect.Types.Fullness, 8), E(StatEffect.Types.Hydration, -10)));
+            l.Add(Est(Estado.Raw, Estado.Rotten, 3, E(StatEffect.Types.Fullness, 30), E(StatEffect.Types.Stamina, 20), E(StatEffect.Types.Rest, 20)));
+            l.Add(Est(Estado.Cooked, Estado.Rotten, 3, E(StatEffect.Types.Fullness, 40), E(StatEffect.Types.Stamina, 40), E(StatEffect.Types.Rest, 40), E(StatEffect.Types.Health, 10)));
+            l.Add(Est(Estado.Dried, Estado.None, 0, E(StatEffect.Types.Fullness, 40), E(StatEffect.Types.Stamina, 30), E(StatEffect.Types.Rest, 30), E(StatEffect.Types.Hydration, -5)));
+            l.Add(Est(Estado.Burnt, Estado.None, 0, E(StatEffect.Types.Fullness, 15), E(StatEffect.Types.Hydration, -10)));
             l.Add(Est(Estado.Rotten, Estado.None, 0, E(StatEffect.Types.Fullness, 5), E(StatEffect.Types.Sickness, 15)));
             p.StatesData = l;
             p.ItemId = Id;
@@ -88,7 +88,7 @@ internal static class Arepa
             u._title = T("Arepa", "Arepa");
             u._titlePlural = T("Arepas", "Arepas");
             u._translationKey = "AREPA_AGRO";
-            u._description = T("Masa de maíz. Ásala en la fogata.", "Corn dough. Grill it on a fire.");
+            u._description = T("Se come así. Asada en la fogata llena más y da el doble de energía.", "Eat it as is. Grilled on a fire, it fills more and gives twice the energy.");
             Dibujo.Iconos(u, "icono_arepa");
             Datos._heldPrefab = Copia(c._heldPrefab.gameObject, _guardado.transform, 1.6f).transform;
             Datos._pickupPrefab = Copia(c._pickupPrefab.gameObject, _guardado.transform, 1.15f).transform;
@@ -183,6 +183,7 @@ internal static class Arepa
         masa.AddComponent<MeshRenderer>().sharedMaterial = Cruda;
         new ItemTools.ItemBuilder(masa, Datos).AddCraftingResultItem();
         UnityEngine.Object.Destroy(masa);
+        Objetos.AlCentro(Id);
         EnElFuego();
         RLog.Msg($"[Agro] arepa puesta; receta {(ya ? "ya estaba" : "nueva")}; manta {Azada.Casilla(Id, .25f, .13f)}");
     }
@@ -272,6 +273,10 @@ internal static class Arepa
 
     private static void EnLaBolsa(GrabBagController b)
     {
+        foreach (var x in b._categoryGroups)
+            foreach (var y in x._layoutItemGroups)
+                if (y != null && y._itemId == Id)
+                    return;
         foreach (var x in b._categoryGroups) if (x._categoryType == GrabBagCategory.Cooking)
         {
             GrabBagLayoutItemGroup carne = null;

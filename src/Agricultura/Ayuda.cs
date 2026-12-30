@@ -26,7 +26,7 @@ internal static class Ayuda
         if (o != null)
             l.Add((T("Para qué sirve", "What it is for"), T(o.DeEs, o.DeEn)));
         if (id == Arepa.Id)
-            l.Add((T("Qué hacer con ella", "What to do with it"), T("Ásala en cualquier fuego antes de comerla.", "Grill it on any fire before eating it.")));
+            l.Add((T("Qué hacer con ella", "What to do with it"), T("Se come así, pero asada en cualquier fuego alimenta más.", "Eat it as is, but grilled on any fire it feeds you more.")));
         if (id == Objetos.Maiz)
             l.Add((T("En la mochila", "In your backpack"), ParaQue.Suma(new[] { (id, 2) }) + "  →  " + ParaQue.Nombre(Arepa.Id)));
         if (id == Objetos.Cana)

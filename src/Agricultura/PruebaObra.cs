@@ -348,6 +348,23 @@ internal static partial class Prueba
                 foreach (var f in Resources.FindObjectsOfTypeAll<Construction.CookingFireNew>())
                     Dice($"agacha {f._leanToLight} {f.transform.root.name}/{f.name} escena {f.gameObject.scene.IsValid()} daño {f._fireDamage?.GetComponent<Collider>()?.bounds.size.ToString("F2")}");
                 return true;
+            case "rinde":
+                Fogon.Rinde = F(a[1]);
+                foreach (var f in Fogon.Todos)
+                    foreach (var x in f.Fuegos)
+                        if (x != null)
+                        {
+                            x._cookingSystem._fuel._drainRate = .0533333f;
+                            x._cookingSystem._fuel._drainRateRaining = .1777778f;
+                        }
+                return true;
+            case "lena":
+                foreach (var c in UnityEngine.Object.FindObjectsOfType<Construction.CookingFireNew>())
+                {
+                    bool f = Fogon.Todos.Any(z => z != null && z.Fuegos.Any(w => w != null && w._cookingSystem == c));
+                    Dice($"leña {(f ? "fogón" : "suelta")} {c.transform.position:F0} prendido {c.IsLit} queda {c._fuel.Amount:F2}/{c._fuel._fuelMax:F1} gasta {c._fuel._drainRate}/{c._fuel._drainRateRaining} próxima rama {c._fuel._nextFuelSourceCollapse:F1} fuentes {string.Join(" ", c._fuelSources.ToArray().Select(z => z._fuelAmount))} t {Time.time:F1}");
+                }
+                return true;
             case "gasta":
                 foreach (var f in Fogon.Todos)
                 {
@@ -608,6 +625,16 @@ internal static partial class Prueba
                     if (p.Tipo == Clase.Bancal)
                         Dice($"mata {p.Num} en ({p.X:F1}, {p.Z:F1}) bajo techo {p.Bajo} cultivo {p.Cultivo} avance {p.Avance:F3} agua {p.Agua:F2} salud {p.Salud:F2} muerta {p.Muerta}");
                 return true;
+            case "poner":
+                {
+                    var ac = LocalPlayer.GameObject.GetComponentInChildren<TheForest.Player.Actions.PlayerStructurePlaceAction>(true);
+                    if (ac.InPlacementMode)
+                        ac.ExitPlacementMode();
+                    if (a[1] != "nada")
+                        ac.EnterPlacementMode(ConstructionTools.GetRecipe(int.Parse(a[1])), false, false, -LocalPlayer.Transform.forward);
+                    return true;
+                }
+            case "zona": Dice(Comun.Zona.Estado()); return true;
             case "donde_estan":
                 foreach (var p in Huerto.M.Parcelas)
                     if (p.Tipo != Clase.Bancal)

@@ -111,6 +111,7 @@ public class Fogon : MonoBehaviour
                 var c = x._cookingSystem;
                 if (c == null)
                     continue;
+                Ahorrar(c);
                 if (c._leanToLight)
                     Acomodar(c, x);
                 if (c.IsLit)
@@ -215,6 +216,21 @@ public class Fogon : MonoBehaviour
         }
     }
 
+    // El fuego del fogón rinde varias veces más que una fogata suelta. Valores fijos, no una división: el juego guarda el ritmo con la partida y al cargar se dividiría otra vez.
+    internal static float Rinde = 6f;
+    private const float Seco = .0533333f, Lluvia = .1777778f;
+
+    private static void Ahorrar(CookingFireNew c)
+    {
+        var f = c._fuel;
+        if (f == null)
+            return;
+        if (f._drainRate > Seco / Rinde * 1.01f)
+            f._drainRate = Seco / Rinde;
+        if (f._drainRateRaining > Lluvia / Rinde * 1.01f)
+            f._drainRateRaining = Lluvia / Rinde;
+    }
+
     private int Cual(FireStructure x)
     {
         if (x == null)
@@ -274,7 +290,7 @@ internal static class Obras
     /// <summary>El número del plano es también el de la construcción en la red; el anterior es el de la obra a medio hacer.</summary>
     internal const int IdAspersor = 21761;
     internal const int IdDeposito = 21769, IdBomba = 21771, IdControl = 21773, IdInvernadero = 21775, IdSilo = 21777, IdSecadero = 21779, IdSemillero = 21781, IdCosechadora = 21783;
-    private const int Lampara = 85, AguaLluvia = 56, IdFogon = 21763, IdCompostera = 21765, IdBidon = 21767, Lona = 504, Mesa = 48, Piedra = 640, Tabla = 395, Palo = 392, Cable = 418, Circuito = 416, Cinta = 419, Tela = 415, Cuerda = 403;
+    internal const int Lampara = 85, AguaLluvia = 56, IdFogon = 21763, IdCompostera = 21765, IdBidon = 21767, Lona = 504, Mesa = 48, Piedra = 640, Tabla = 395, Palo = 392, Cable = 418, Circuito = 416, Cinta = 419, Tela = 415, Cuerda = 403;
     internal static int Plano(Clase c) =>
         c switch { Clase.Compostera => IdCompostera, Clase.Bidon => IdBidon, Clase.Deposito => IdDeposito, Clase.Aspersor => IdAspersor, Clase.Bomba => IdBomba, Clase.Control => IdControl, Clase.Invernadero => IdInvernadero, Clase.Silo => IdSilo, Clase.Secadero => IdSecadero, Clase.Semillero => IdSemillero, Clase.Cosechadora => IdCosechadora, _ => 0 };
     private static Transform _molde;
@@ -320,6 +336,7 @@ internal static class Obras
                 Comun.Mover.ConFuego = IdFogon;
                 foreach (var r in _planos)
                     Comun.Mover.Poner(r);
+                Zonas.Poner();
             }
             foreach (var r in _planos)
                 CustomBlueprintManager.AddRecipeToDatabase(r);
@@ -535,7 +552,7 @@ internal static class Obras
         _palo = pl.sharedMesh;
         _paloMat = pl.GetComponent<MeshRenderer>().sharedMaterial;
         _asp = Dibujo.Fruto("aspersor", .46f);
-        var r = Electrico(IdAspersor, "aspersor", T("Aspersor", "Sprinkler"), Clase.Aspersor, 40f, new Vector3(.8f, 1.25f, .8f), out var nodo, out var ing, out _, out var ver, out var gira, out var cable);
+        var r = Electrico(IdAspersor, "aspersor", T("Aspersor", "Sprinkler"), Clase.Aspersor, 25f, new Vector3(.8f, 1.25f, .8f), out var nodo, out var ing, out _, out var ver, out var gira, out var cable);
         var (palos, tubo, cabeza) = Armar(ing, ing);
         Pide(r, nodo, (Palo, palos), (Cinta, new[] { tubo }), (Circuito, new[] { cabeza }), (Cable, new[] { cable }));
         Armar(ver, gira);
@@ -551,7 +568,7 @@ internal static class Obras
     {
         var mat = Dibujo.Fruto("bomba", .42f);
         const float A = .08f;
-        var r = Electrico(IdBomba, "bomba", T("Bomba de agua", "Water pump"), Clase.Bomba, 60f, new Vector3(.85f, .85f, .7f), out var nodo, out var ing, out _, out var ver, out _, out var cable);
+        var r = Electrico(IdBomba, "bomba", T("Bomba de agua", "Water pump"), Clase.Bomba, 45f, new Vector3(.85f, .85f, .7f), out var nodo, out var ing, out _, out var ver, out _, out var cable);
         GameObject P(Transform a, string n) => Pieza(a, n, Dibujo.Malla(n), mat, new Vector3(0, A, 0), Quaternion.identity, Vector3.one);
         GameObject[] Base(Transform a) => new[] { PonPalo(a, new Vector3(-.25f, .015f, -.30f), new Vector3(-.25f, .02f, .30f), 1.1f), PonPalo(a, new Vector3(.25f, .015f, .30f), new Vector3(.25f, .02f, -.30f), 1.1f), PonPalo(a, new Vector3(-.42f, .055f, -.15f), new Vector3(.42f, .055f, -.15f), 1.1f), PonPalo(a, new Vector3(.42f, .055f, .15f), new Vector3(-.42f, .055f, .15f), 1.1f) };
         Pide(r, nodo, (Palo, Base(ing)), (Cinta, new[] { P(ing, "bom_tanque"), P(ing, "bom_tubos") }), (Circuito, new[] { P(ing, "bom_motor") }), (Cable, new[] { cable }));
@@ -617,7 +634,7 @@ internal static class Obras
         col.localScale = Vector3.one;
         b0.center = new Vector3(0, .525f, -.01f);
         b0.size = new Vector3(2.18f, 1.05f, 1.58f);
-        foreach (var (c, z) in new[] { (new Vector3(0, 1.42f, -.52f), new Vector3(2.06f, .76f, .50f)), (new Vector3(0, 2.38f, -.52f), new Vector3(1.24f, 1.18f, .50f)), (new Vector3(0, 2.05f, .08f), new Vector3(1.18f, .72f, .74f)) })
+        foreach (var (c, z) in new[] { (new Vector3(0, 1.42f, -.52f), new Vector3(2.06f, .76f, .50f)), (new Vector3(0, 2.38f, -.52f), new Vector3(1.24f, 1.18f, .50f)), (new Vector3(0, 2.28f, .08f), new Vector3(1.18f, .66f, .74f)) })
         {
             var b = col.gameObject.AddComponent<BoxCollider>();
             b.center = c;
@@ -929,7 +946,7 @@ internal static class Obras
         var mat = Dibujo.Fruto("brazo", .42f);
         var caja = Dibujo.Fruto("control", .38f);
         const float A = .085f;
-        var r = Electrico(IdCosechadora, "cosechadora", T("Cosechadora", "Harvester"), Clase.Cosechadora, 50f, new Vector3(1.15f, 1.7f, 1.15f), out var nodo, out var ing, out _, out var ver, out _, out var cable);
+        var r = Electrico(IdCosechadora, "cosechadora", T("Cosechadora", "Harvester"), Clase.Cosechadora, 40f, new Vector3(1.15f, 1.7f, 1.15f), out var nodo, out var ing, out _, out var ver, out _, out var cable);
         GameObject P(Transform a, string n) => Pieza(a, n, Dibujo.Malla(n), mat, new Vector3(0, A, 0), Quaternion.identity, Vector3.one);
         GameObject K(Transform a) => Pieza(a, "Caja", Dibujo.Malla("control_caja"), caja, new Vector3(.36f, A + .02f, -.36f), Quaternion.Euler(0, 135, 0), Vector3.one * .42f);
         GameObject[] Base(Transform a) => new[] { PonPalo(a, new Vector3(-.40f, .005f, -.60f), new Vector3(-.40f, .01f, .60f), 1.3f), PonPalo(a, new Vector3(.40f, .005f, .60f), new Vector3(.40f, .01f, -.60f), 1.3f), PonPalo(a, new Vector3(-.64f, .052f, -.32f), new Vector3(.64f, .052f, -.32f), 1.3f), PonPalo(a, new Vector3(.64f, .052f, .32f), new Vector3(-.64f, .052f, .32f), 1.3f) };

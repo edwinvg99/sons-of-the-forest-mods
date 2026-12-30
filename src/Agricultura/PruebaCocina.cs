@@ -847,9 +847,254 @@ internal static partial class Prueba
             case "vitales":
                 {
                     var v = LocalPlayer.Vitals;
-                    Dice($"vitales: salud {v._health._currentValue:F1} llenura {v._fullness._currentValue:F1} agua {v._hydration._currentValue:F1} energía {v._stamina._currentValue:F1}");
+                    Dice($"vitales: salud {v._health._currentValue:F1} llenura {v._fullness._currentValue:F1} agua {v._hydration._currentValue:F1} energía {v._stamina._currentValue:F1} descanso {v._rested._currentValue:F1}");
                     return true;
                 }
+            case "vacia":
+                {
+                    var v = LocalPlayer.Vitals;
+                    v.SetFullness(0);
+                    v.SetHydration(0);
+                    v.SetRest(5);
+                    v.SetStamina(5);
+                    v.SetHealth(40);
+                    return true;
+                }
+            case "dificil":
+                Sons.Gameplay.GameSetup.GameSetupManager.SetSetting("GameSetting.Survival.ConsumableEffects", a[1] == "si" ? "Hard" : "Normal");
+                Dice($"consumibles {(string)Sons.Gameplay.GameSetup.GameSetupManager.GetConsumableEffectsSetting()} x{LocalPlayer.Stats.HardSurvivalConsumablePositiveMultiplier} x{LocalPlayer.Stats.HardSurvivalConsumableNegativeMultiplier}");
+                return true;
+            case "modo":
+                Sons.Gameplay.GameSetup.GameSetupManager.SetMode(a[1]);
+                Dice($"modo {TheForest.Utils.GameSetup.IsHardSurvivalMode}");
+                return true;
+            case "factores":
+                foreach (var t in new[] { StatEffect.Types.Fullness, StatEffect.Types.Hydration, StatEffect.Types.Stamina, StatEffect.Types.Rest, StatEffect.Types.Health })
+                    Dice($"{t} x{TheForest.Items.Utils.ItemUtils.GetSurvivalSettingConsumablePositiveInfluenceModifier(t)}");
+                Dice($"malo x{TheForest.Items.Utils.ItemUtils.SurvivalSettingConsumableNegativeInfluenceModifier()}");
+                return true;
+            case "asar":
+                {
+                    int id = int.Parse(a[1]);
+                    CookingRecipe q = null;
+                    var db = LocalPlayer.Vitals._cookingRecipeDatabase;
+                    for (int i = 0; i < db._recipes.Count; i++)
+                        if (!db._recipes[i]._requiresCookingPot
+                        && db._recipes[i]._ingredients.Count == 1
+                        && db._recipes[i]._ingredients[0].ItemId == id)
+                            q = db._recipes[i];
+                    foreach (var h in Fuego().CookingSurface._cookingSurfaceHookPoints)
+                        if (h.IsAvailable())
+                        {
+                            h.Initialize(new ItemInstance(id), q, true);
+                            Dice($"al fuego con {q?.name}, faltan {h._cookTimeRemaining}");
+                            break;
+                        }
+                    return true;
+                }
+            case "fuegomira":
+                foreach (var h in Fuego().CookingSurface._cookingSurfaceHookPoints)
+                    if (!h.IsAvailable())
+                    {
+                        if (a.Length > 1)
+                            h._cookTimeRemaining = Mathf.Min(h._cookTimeRemaining, F(a[1]));
+                        Dice($"asada {h.IsCooked} quemada {h.IsBurnt} faltan {h._cookTimeRemaining:F1} estado {h._perishableModule?._currentState}");
+                    }
+                return true;
+            case "fuegoquita":
+                foreach (var h in Fuego().CookingSurface._cookingSurfaceHookPoints)
+                    if (!h.IsAvailable())
+                    {
+                        h._attachedPickup.Collect();
+                        Dice("recogida");
+                    }
+                return true;
+            case "letrero":
+                {
+                    var h = Resources.FindObjectsOfTypeAll<HudGui>().FirstOrDefault(x => x.gameObject.scene.IsValid());
+                    var v = h._inventoryItemInfoView;
+                    void D(Transform t, string s)
+                    {
+                        var r = t.TryCast<RectTransform>();
+                        string z = "";
+                        foreach (var c in t.GetComponents<Component>())
+                            z += c.GetIl2CppType().Name + " ";
+                        var ri = t.GetComponent<UnityEngine.UI.RawImage>();
+                        Dice($"{s}{t.name} {(t.gameObject.activeSelf ? "" : "(apagado) ")}pos {r?.anchoredPosition} tam {r?.sizeDelta} rect {r?.rect.size} ancla {r?.anchorMin}{r?.anchorMax} [{z}] {ri?.texture?.name} {ri?.color}");
+                        for (int i = 0; i < t.childCount; i++)
+                            D(t.GetChild(i), s + "  ");
+                    }
+                    D(v._root.transform, "");
+                    return true;
+                }
+            case "texturas":
+                foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>())
+                {
+                    var n = t.name.ToLowerInvariant();
+                    if (a.Skip(1).Any(n.Contains))
+                        Dice($"textura {t.name} {t.width}x{t.height}");
+                }
+                return true;
+            case "iconosbuff":
+                {
+                    var g = Resources.FindObjectsOfTypeAll<Sons.VitalsGui>().First();
+                    foreach (StatEffect.Types t in Enum.GetValues(typeof(StatEffect.Types)))
+                    {
+                        g.GetIconsFromStatEffectType(t, out var i, out var j);
+                        Dice($"{t}: {i?.name} / {j?.name}");
+                    }
+                    foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+                        if (r.sharedMaterial != null && r.sharedMaterial.HasProperty("_MainTex"))
+                            Dice($"dibujo {r.name} de {r.transform.parent?.name}: {r.sharedMaterial.name} {r.sharedMaterial.mainTexture?.name}");
+                    return true;
+                }
+            case "carta":
+                {
+                    var h = Resources.FindObjectsOfTypeAll<HudGui>().First(x => x.gameObject.scene.IsValid());
+                    var bo = Objetos.BolsaDelFuego;
+                    Dice($"bolsa {bo != null} hoja {bo?._activeCategory} ratón {bo?._mouseScreenPosition} pantalla {Screen.width}x{Screen.height} {Carta.Estado}");
+                    foreach (var v in h._cookingRecipeViews)
+                        if (v != null && v.gameObject.activeInHierarchy)
+                            Dice($"  fila {v._recipe?.name} se puede {v.IsCraftable} caja {Carta.De(v)}");
+                    return true;
+                }
+            case "lona":
+                {
+                    var bo = Objetos.BolsaDelFuego;
+                    for (int i = 0; i < bo._categoryGroups.Count; i++)
+                    {
+                        var g = bo._categoryGroups[i];
+                        string s = "";
+                        foreach (var z in g._layoutItemGroups)
+                            if (z != null)
+                                s += z._itemId + " ";
+                        Dice($"{g._categoryType} {g._layoutGroupRoot?.name} {g._layoutGroupRoot?.activeInHierarchy}: {s}");
+                    }
+                    if (a.Length > 1)
+                        bo.SetActiveCategory((GrabBagCategory)int.Parse(a[1]));
+                    return true;
+                }
+            // sin teclado ni ratón, para cuando la persona está usando el PC
+            case "abrelona":
+                Fogon.Todos[0].Fuegos[0]._cookingSystem.OnInteractWithFire(new UnityEngine.InputSystem.InputAction.CallbackContext());
+                return true;
+            case "hojasig":
+                {
+                    var z = Objetos.BolsaDelFuego;
+                    var v = z._cookingSurface.GetValidGrabBagCategories();
+                    int n = z._categoryGroups.Count, i = z._activeCategoryIndex, p = int.Parse(a[1]);
+                    string de = z._activeCategory.ToString();
+                    for (int k = 0; k < n; k++)
+                    {
+                        i = (i + p + n) % n;
+                        var g = z._categoryGroups[i];
+                        if (!v.Contains(g._categoryType))
+                            continue;
+                        bool hay = false;
+                        foreach (var x in g._layoutItemGroups)
+                            if (x != null && inv.AmountOf(x._itemId) > 0)
+                                hay = true;
+                        if (hay)
+                            break;
+                    }
+                    string pide = z._categoryGroups[i]._categoryType.ToString();
+                    z.SetActiveCategory(z._categoryGroups[i]._categoryType);
+                    Dice($"{(p > 0 ? "R" : "Q")}: {de} → pide {pide} → {z._activeCategory}");
+                    return true;
+                }
+            case "cartaarbol":
+                {
+                    var h = Resources.FindObjectsOfTypeAll<HudGui>().First(x => x.gameObject.scene.IsValid());
+                    var c = h._cookingRecipeInfoView.GetComponentInParent<Canvas>();
+                    Dice($"lienzo {c.name} {c.renderMode} cámara {c.worldCamera?.name} raíz {c.rootCanvas.name} {c.rootCanvas.renderMode} cámara {c.rootCanvas.worldCamera?.name}");
+                    var v = h._cookingRecipeViews[0];
+                    Dice($"fondos {v._backgroundPanels?.Count}");
+                    foreach (var r in v.GetComponentsInChildren<RectTransform>(false))
+                    {
+                        var w = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<Vector3>(4);
+                        r.GetWorldCorners(w);
+                        Dice($"  {r.name} {r.rect.size} mundo {w[0]} {w[2]} {r.GetComponent<UnityEngine.UI.Graphic>()?.GetIl2CppType().Name}");
+                    }
+                    return true;
+                }
+            case "ollaing":
+                {
+                    var z = Objetos.BolsaDelFuego;
+                    var p = z._cookingSurface.GetCookingPot;
+                    string s = "";
+                    foreach (var x in p._ingredients)
+                        s += $"{x.ItemId}x{x.Count} ";
+                    Dice($"adentro {p._ingredients.Count}: {s}; mejor {p.BestCompleteRecipe?.name}; posibles {p._availableRecipes?.Count}; por lanzar {z._itemInstanceToToss?._itemID} actual {z._currentItemInstance?._itemID} quieta {z.IsItemIdle()} olla quieta {p.IsItemIdle} volando {z._tossedItemObject != null} cuenta {z._itemCount}; {Carta.Estado}");
+                    return true;
+                }
+            case "tuerca":
+                {
+                    var o = Objetos.BolsaDelFuego._cookingSurface.GetCookingPot;
+                    if (a.Length > 1)
+                        o._cookingCog.OnMouseExit();
+                    else
+                        o._cookingCog.OnMouseEnter();
+                    return true;
+                }
+            case "cartaclic":
+                {
+                    var o = Objetos.BolsaDelFuego._cookingSurface.GetCookingPot;
+                    o._cookingCog.OnInteract(new UnityEngine.InputSystem.InputAction.CallbackContext());
+                    return true;
+                }
+            case "cartapon": Carta.Elegir(a[1]); return true;
+            case "ollamide":
+                {
+                    var f = Fogon.Todos[0];
+                    foreach (var x in f.Fuegos)
+                        foreach (var r in x._cookingSystem.CookingSurface.GetCookingPot._cookingCog.transform.parent.GetComponentsInChildren<Renderer>(false))
+                            if (r.enabled)
+                            {
+                                var bb = r.bounds;
+                                Dice($"{r.name}: de {bb.min.y - f.transform.position.y:F2} a {bb.max.y - f.transform.position.y:F2}, ancho {bb.size.x:F2}");
+                            }
+                    return true;
+                }
+            case "lonacats":
+                {
+                    var l = Objetos.BolsaDelFuego._cookingSurface.GetValidGrabBagCategories();
+                    string s = "";
+                    foreach (var z in l)
+                        s += z + " ";
+                    Dice($"hojas: {s}; índice {Objetos.BolsaDelFuego._activeCategoryIndex}");
+                    return true;
+                }
+            case "lonasitio":
+                foreach (var g in Objetos.BolsaDelFuego._activeCategoryGroup._layoutItemGroups)
+                    if (g._itemId == int.Parse(a[1]))
+                        g.transform.localPosition = new Vector3(F(a[2]), 0, F(a[3]));
+                return true;
+            case "asada":
+                {
+                    foreach (var it in inv.GetItemInstancesOfType(int.Parse(a[1])))
+                        if (it.TryGetModule(out PerishableItemInstanceModule m))
+                            m.SetState(Enum.Parse<PerishableItemData.State>(a.Length > 2 ? a[2] : "Cooked"), 9999, true);
+                    return true;
+                }
+            case "piezas":
+                {
+                    int k = 0;
+                    foreach (var it in inv.GetItemInstancesOfType(int.Parse(a[1])))
+                    {
+                        string z = "sin módulo";
+                        if (it.TryGetModule(out PerishableItemInstanceModule m))
+                            z = $"{m._currentState} datos {m.CurrentStateData?.State} {Efectos(m.CurrentStateData?.StatEffects)} quedan {m._remainingSecondsUntilDecay:F0}";
+                        Dice($"[{k++}] {z}");
+                    }
+                    var ap = inv.GetItemInstanceOfType(int.Parse(a[1]));
+                    if (ap != null)
+                    {
+                        var l = ap.GetStatEffects().TryCast<Il2CppSystem.Collections.Generic.List<StatEffect>>();
+                        Dice("daría " + (l == null ? "otra lista" : Efectos(l)));
+                    }
+                    return true;
+                }
+            case "sinajuste": Sazon.Cruda(a[1] == "si"); return true;
             case "come":
                 {
                     var g = ItemTools.GetInventoryLayoutItemGroup(int.Parse(a[1]));

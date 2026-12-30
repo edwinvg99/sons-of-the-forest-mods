@@ -75,6 +75,13 @@ internal static partial class Prueba
     public static void UpAntes(Sons.Inventory.InventoryCameraController __instance)
     {
         _ups++;
+        if (PruebaCocina_Ficha != 0 && LocalPlayer.Inventory.GetItemInstanceOfType(PruebaCocina_Ficha) is { } fi)
+        {
+            _hud = _hud != null
+            ? _hud
+            : Resources.FindObjectsOfTypeAll<HudGui>().First(x => x.gameObject.scene.IsValid());
+            _hud.ShowInventoryItemInfo(fi, false, -1);
+        }
         if (_ir is not Vector2 m)
             return;
         var ra = LocalPlayer.Inventory._inventoryCutscene._inventoryLayoutItemGroups[0].transform.parent;
@@ -98,6 +105,8 @@ internal static partial class Prueba
     }
 
     // cursor x z velocidad: lleva el cursor de la mochila a ese punto, sin poder salirse de la pantalla, como con el ratón
+    internal static int PruebaCocina_Ficha;
+    private static HudGui _hud;
     private static Vector2? _ir;
     private static float _irVel;
     // mueve dx dy segundos: el cursor de la mochila recibe el mismo desplazamiento que le daría el ratón
@@ -524,6 +533,20 @@ internal static partial class Prueba
                     Dice($"cursor a {pp.ToString("F2")}");
                     break;
                 }
+            case "sobre":
+                {
+                    if (!_vistaPuesta)
+                        Una("vista");
+                    var rz = inv._inventoryCutscene._inventoryLayoutItemGroups[0].transform.parent;
+                    var gr = ItemTools.GetInventoryLayoutItemGroup(int.Parse(a[1]));
+                    var ce = gr.GetComponentsInChildren<Renderer>().First(x => x.enabled).bounds.center;
+                    var po = rz.InverseTransformPoint(ce);
+                    _ir = new Vector2(po.x, po.z);
+                    _irVel = 3f;
+                    Dice($"cursor a {po:F2}");
+                    break;
+                }
+            case "ficha": PruebaCocina_Ficha = int.Parse(a[1]); break;
             case "cursor":
                 {
                     var cc = inv._inventoryCutscene._inventoryCameraController;
@@ -842,6 +865,40 @@ internal static partial class Prueba
                         var w = ItemTools.GetInventoryLayoutItemGroup(449).transform.parent.InverseTransformPoint(g.transform.position);
                         Dice($"sitio {g._itemId} {g.name} padre {g.transform.parent.name} {w.ToString("F2")}");
                     }
+                    break;
+                }
+            case "centros":    // dónde queda, en la mochila, lo recién fabricado (r) y los materiales puestos (i): el centro de lo que se ve. Necesita la mochila abierta
+                {
+                    var ra = inv._inventoryCutscene._inventoryLayoutItemGroups[0].transform.parent;
+                    void Uno(string q, int id, Transform g, System.Collections.Generic.IEnumerable<Transform> l)
+                    {
+                        int k = 0;
+                        foreach (var x in l)
+                        {
+                            if (x == null || k++ > 2)
+                                continue;
+                            Bounds b = default;
+                            bool hay = false;
+                            foreach (var m in x.GetComponentsInChildren<MeshFilter>(true))
+                            {
+                                if (m.sharedMesh == null)
+                                    continue;
+                                var c = ra.InverseTransformPoint(m.transform.TransformPoint(m.sharedMesh.bounds.center));
+                                if (!hay)
+                                {
+                                    b = new Bounds(c, Vector3.zero);
+                                    hay = true;
+                                }
+                                else
+                                    b.Encapsulate(c);
+                            }
+                            Dice($"{q} {id} {g.name} puesto {ra.InverseTransformPoint(x.position).ToString("F3")} dibujo {(hay ? b.center.ToString("F3") : "sin cargar")}");
+                        }
+                    }
+                    foreach (var g in LocalPlayer.Transform.root.GetComponentsInChildren<Sons.Crafting.CraftingResultLayoutItemGroup>(true).Concat(ra.root.GetComponentsInChildren<Sons.Crafting.CraftingResultLayoutItemGroup>(true)).GroupBy(x => x.Pointer).Select(x => x.First()))
+                        Uno("r", g._itemId, g.transform, g._layoutItems.ToArray().Select(x => x?.transform));
+                    foreach (var g in ra.root.GetComponentsInChildren<Sons.Inventory.IngredientLayoutItemGroup>(true))
+                        Uno("i", g._itemId, g.transform, g._layoutItems.ToArray().Select(x => x?.transform));
                     break;
                 }
             case "mesa":
