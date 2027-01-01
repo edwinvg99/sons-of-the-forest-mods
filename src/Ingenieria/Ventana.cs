@@ -380,8 +380,10 @@ internal static partial class Ventana
     internal static void Dibujar()
     {
         if (AppDomain.CurrentDomain.GetData("edwingg.foto") is true) return;
-        if (LocalPlayer.Transform == null) return;
+        if (LocalPlayer.Transform == null)
+            return;
         Estilos();
+        Comun.Flujo.Estilos_();
         Escala(out float an, out float al);
         try
         {

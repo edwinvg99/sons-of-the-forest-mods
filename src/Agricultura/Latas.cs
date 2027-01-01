@@ -187,6 +187,15 @@ internal static class Latas
         m.SetTexture("_BaseColorMap", Dibujo.Etiqueta("lata_" + l.Clave.ToLowerInvariant(), l.Bebida ? null : "lata_tapas"));
         m.SetColor("_BaseColor", Color.white);
         m.SetFloat("_MetallicRemapMax", Mathf.Min(.45f, m.GetFloat("_MetallicRemapMax")));
+        if (l.Bebida && _metal != null)
+        {
+            m.SetTexture("_NormalMap", null);
+            m.SetTexture("_MaskMap", null);
+            m.DisableKeyword("_NORMALMAP");
+            m.DisableKeyword("_MASKMAP");
+            m.SetFloat("_Metallic", .35f);
+            m.SetFloat("_Smoothness", .62f);
+        }     // el relieve es de la lata de conservas; y el material de la gaseosa trae el destello de los objetos, que la quemaba de luz
         return l.Mat = m;
     }
 
@@ -214,13 +223,12 @@ internal static class Latas
             foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
                 if (r.sharedMaterial is { } m
                 && m != null
-                && (m.name.StartsWith("EnergyDrink") || m.name.StartsWith("Agro_lata")))
-                {
+                && (m.name.StartsWith("EnergyDrink")
+                || m.name.StartsWith("Agro_lata")
+                || r.GetComponent<MeshFilter>()?.sharedMesh?.name.Contains("SodaCan") == true))
+                {     // el juego saca la gaseosa en varios sabores (CanCherry...): se reconoce por la forma
                     if (l.Mat == null)
-                    {
-                        var b = m;
-                        Mat(l, b);
-                    }
+                        Mat(l, _metal != null ? _metal : m);
                     r.sharedMaterial = l.Mat;
                     cuerpo ??= r;
                 }

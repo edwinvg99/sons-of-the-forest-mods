@@ -52,7 +52,7 @@ internal static class Objetos
         new() { Id = Medidor, Clave = "medidor", Malla = "medidor", Es = "Medidor de tierra", EsP = "Medidores de tierra", En = "Soil meter", EnP = "Soil meters", DeEs = "Con él en la mochila, el letrero de cada parcela dice cuántos nutrientes tiene y qué tan ácida es.", DeEn = "While you carry it, each plot's label shows its nutrients and acidity.", Liso = .40f, Tope = 1, Ancho = .12f, Fondo = .22f },
         new() { Id = Rociador, Clave = "rociador", Malla = "rociador", Es = "Rociador", EsP = "Rociadores", En = "Sprayer", EnP = "Sprayers", DeEs = "Para echarles remedio a las matas enfermas. El remedio se prepara en la bolsa de cultivo.", DeEn = "Used to treat sick plants. Prepare the remedy in the seed bag.", Liso = .35f, Tope = 1, Ancho = .14f, Fondo = .28f },
         new() { Id = Seca, Clave = "verdura_seca", Malla = "verdura_seca", Es = "Verdura seca", EsP = "Verduras secas", En = "Dried vegetables", EnP = "Dried vegetables", DeEs = "Del secadero. Llena bastante y pesa poco: buena para salir de viaje. Da algo de sed.", DeEn = "From the drying rack. Filling and light: good for a trip. Makes you a bit thirsty.", Liso = .28f, Tope = 30, Ancho = .17f, Fondo = .18f, Da = new[] { (Tipo.Fullness, 40f), (Tipo.Stamina, 15f), (Tipo.Rest, 15f), (Tipo.Hydration, -5f) } },
-        new() { Id = Panela, Clave = "panela", Malla = "panela", Es = "Panela", EsP = "Panelas", En = "Panela", EnP = "Panelas", DeEs = "Azúcar de caña en bloque. Con agua en la olla da aguapanela.", DeEn = "Unrefined cane sugar. With water in the pot it makes aguapanela.", Liso = .34f, Tope = 20, Ancho = .13f, Fondo = .13f, Da = new[] { (Tipo.Fullness, 15f), (Tipo.Stamina, 45f), (Tipo.Rest, 45f), (Tipo.Hydration, -5f) }, EnElFuego = true },
+        new() { Id = Panela, Clave = "panela", Malla = "panela", Es = "Panela", EsP = "Panelas", En = "Panela", EnP = "Panelas", DeEs = "Azúcar de caña en bloque. Con agua en la olla da aguapanela.", DeEn = "Unrefined cane sugar. With water in the pot it makes aguapanela.", Liso = .34f, Tope = 20, Ancho = .13f, Fondo = .13f, Da = new[] { (Tipo.Fullness, 15f), (Tipo.Rest, 20f), (Tipo.Stamina, 45f), (Tipo.Hydration, -5f) }, EnElFuego = true },     // el descanso va antes: el juego topa la estamina según el sueño
         new() { Id = Bolsa, Base = 426, Clave = "bolsa", Malla = "bolsa", Es = "Bolsa de cultivo", EsP = "Bolsas de cultivo", En = "Seed bag", EnP = "Seed bags", DeEs = "Aquí van las semillas. Con ella en la mano siembras, y escoges qué sembrar.", DeEn = "Holds your seeds. Take it in hand to plant, and to choose what to plant.", Liso = .12f, Tope = 1, Ancho = .16f, Fondo = .16f, Mano = .5f, ManoP = new(-.02f, -.06f, .02f), ManoR = new(0, 0, 0) },
         new() { Id = Regadera, Base = 426, Clave = "regadera", Malla = "regadera", Es = "Regadera", EsP = "Regaderas", En = "Watering can", EnP = "Watering cans", DeEs = "Llénala en un río y riega con ella en la mano.", DeEn = "Fill it at a stream and water plots with it in hand.", Liso = .35f, Tope = 1, Ancho = .42f, Fondo = .20f, Mano = .8f, ManoP = new(-.02f, -.13f, .02f), ManoR = new(0, 235, 0) } };
 
@@ -123,7 +123,13 @@ internal static class Objetos
             {
                 d._type = Sons.Items.Core.Types.Droppable | (o.Da != null ? Sons.Items.Core.Types.Edible : 0) | (o.SeCombina ? Sons.Items.Core.Types.CraftingMaterial : 0) | (o.Id is Panela or Medidor or Rociador ? Sons.Items.Core.Types.Craftable : 0);
                 d._consumeAnimationType = o.Anima;
-                d._usedStatEffect = (o.Da ?? Array.Empty<(Tipo, float)>()).Select(x => Sazon.E(x.Item1, x.Item2)).ToArray();
+                d._usedStatEffect = (o.Da ?? Array.Empty<(Tipo, float)>()).Select(x =>
+                {
+                    var e = Sazon.E(x.Item1, x.Item2);
+                    if (o.Id == Panela && x.Item1 == Tipo.Stamina)
+                        Sazon.Entera(e, x.Item2);
+                    return e;
+                }).ToArray();
                 u._leftClick = o.Da != null ? ItemUiData.LeftClickCommands.eat : ItemUiData.LeftClickCommands.none;
                 u._rightClick = o.SeCombina ? ItemUiData.RightClickCommands.Combine : ItemUiData.RightClickCommands.None;
             }

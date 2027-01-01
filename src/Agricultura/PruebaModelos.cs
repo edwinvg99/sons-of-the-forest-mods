@@ -102,6 +102,9 @@ internal static partial class Prueba
                         foreach (var b in g.GetComponentsInChildren<Rigidbody>(true))
                             b.isKinematic = true;
                         g.SetActive(true);
+                        foreach (var b in g.GetComponentsInChildren<MonoBehaviour>(true))
+                            if (b.GetIl2CppType().Name.Contains("LinkUi"))
+                                b.enabled = false;
                         _vitrina.Add(g);
                     }
                     return true;
@@ -128,6 +131,7 @@ internal static partial class Prueba
                     Dice($"{g.name} {r.bounds.size.ToString("F2")}");
                 }
                 return true;
+            case "idioma": Comun.Idioma.Forzar(a[1]); return true;
             case "limpia1":
                 {
                     var c = LocalPlayer.MainCam;

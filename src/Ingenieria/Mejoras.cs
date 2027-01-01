@@ -48,12 +48,14 @@ internal static partial class Ventana
         y += 34;
         foreach (var (que, hoy, con) in Cambia(a.Tipo))
         {
-            Di(new Rect(x, y, 250, 30), que, Texto, Claro);
-            Di(new Rect(x + 250, y, 74, 30), hoy, Centro, Tenue);
-            Di(new Rect(x + 324, y, 30, 30), "→", Centro, Tenue);
-            Di(new Rect(x + 354, y, 80, 30), con, Centro, a.Mejora ? Tuyo : Color.white);
+            bool an = mitad < 456;
+            float q = an ? mitad - 130 : 250, h = an ? 50 : 74, f = an ? 24 : 30;
+            Di(new Rect(x, y, q, 30), que, an ? Chico : Texto, Claro);
+            Di(new Rect(x + q, y, h, 30), hoy, Centro, Tenue);
+            Di(new Rect(x + q + h, y, f, 30), "→", Centro, Tenue);
+            Di(new Rect(x + q + h + f, y, an ? 56 : 80, 30), con, Centro, a.Mejora ? Tuyo : Color.white);
             y += 32;
-        }
+        }     // en la ventana angosta (batería) el valor nuevo quedaba debajo del material
         Di(new Rect(x, z.y + 136, mitad - 30, 30), a.Mejora
             ? T("Ya la tiene. Si desarmas el aparato, recuperas el material.", "Installed. If you take the device apart, you get the material back.")
             : T("Se paga una vez. Si lo desarmas, recuperas el material.", "You pay once. If you take it apart, you get the material back."), Menor, Tenue);

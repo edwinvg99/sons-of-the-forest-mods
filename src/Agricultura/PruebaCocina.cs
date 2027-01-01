@@ -34,7 +34,8 @@ internal static partial class Prueba
         UnityEngine.Object.FindObjectsOfType<Construction.CookingFireNew>().OrderBy(f => (f.transform.position - LocalPlayer.Transform.position).sqrMagnitude).FirstOrDefault();
     [System.Runtime.InteropServices.DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr h);
     private static bool _oye;
-    public static void OyeVital(StatEffect effect) => RLog.Msg($"[Agro] suma {effect._type} {effect._amount:F1}");
+    public static void OyeVital(StatEffect effect) =>
+        RLog.Msg($"[Agro] suma {effect._type} {effect._amount:F1}; antes: estamina {LocalPlayer.Vitals._stamina._currentValue:F1} descanso {LocalPlayer.Vitals._rested._currentValue:F1}");
     private static bool _foco;
     private static Construction.CookingFireNew _fuegoFoco;
     private static string _bolsaAntes = "";
@@ -850,6 +851,18 @@ internal static partial class Prueba
                     Dice($"vitales: salud {v._health._currentValue:F1} llenura {v._fullness._currentValue:F1} agua {v._hydration._currentValue:F1} energía {v._stamina._currentValue:F1} descanso {v._rested._currentValue:F1}");
                     return true;
                 }
+            case "pondes":
+                {
+                    var v = LocalPlayer.Vitals;
+                    v.SetRest(F(a[1]));
+                    v.SetStamina(F(a[2]));
+                    return true;
+                }     // descanso y estamina
+            case "texbusca":
+                foreach (var x in Resources.FindObjectsOfTypeAll<Texture2D>())
+                    if (x.name.Contains(a[1], StringComparison.OrdinalIgnoreCase))
+                        Dice($"textura {x.name} {x.width}x{x.height}");
+                return true;
             case "vacia":
                 {
                     var v = LocalPlayer.Vitals;

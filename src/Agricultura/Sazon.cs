@@ -34,6 +34,42 @@ internal static class Sazon
         t is Tipo.Fullness or Tipo.Hydration or Tipo.Stamina or Tipo.Rest or Tipo.Health;
     private static void Pon(StatEffect e, float n) =>
         e._amount = n > 0 ? n / _mas[Array.IndexOf(_t, e._type)] : n / _menos;
+    // El juego recorta la estamina de toda comida según el sueño y la sed que tengas. La panela es para eso: da completo lo que dice su tarjeta.
+    private static IntPtr _entera;
+    private static float _pone;
+
+    internal static void Entera(StatEffect e, float n)
+    {
+        bool ya = _entera != IntPtr.Zero;
+        _entera = e.Pointer;
+        _pone = n;
+        if (ya) return;
+        new HarmonyLib.Harmony("agricultura.estamina").Patch(HarmonyLib.AccessTools.Method(typeof(ItemUtils), nameof(ItemUtils.ApplyEffectsToPlayerStats), new[] { typeof(StatEffect), typeof(bool) }), prefix: new HarmonyLib.HarmonyMethod(typeof(Sazon), nameof(Antes)), postfix: new HarmonyLib.HarmonyMethod(typeof(Sazon), nameof(Despues)));
+    }
+
+    public static void Antes(StatEffect __0, out float __state)
+    {
+        __state = -1;
+        try
+        {
+            if (__0 != null && __0.Pointer == _entera && LocalPlayer.Vitals != null)
+                __state = LocalPlayer.Vitals.GetStamina();
+        }
+        catch { }
+    }
+
+    public static void Despues(float __state)
+    {
+        if (__state < 0)
+            return;
+        try
+        {
+            float va = Mathf.Min(100, __state + _pone);
+            if (LocalPlayer.Vitals.GetStamina() < va)
+                LocalPlayer.Vitals.SetStamina(va);
+        }
+        catch { }
+    }
 
     /// <summary>La dificultad puede cambiar en la partida, y al invitado le llega después de entrar: se mira cada tanto.</summary>
     internal static void Mira()

@@ -16,7 +16,7 @@ namespace Agricultura;
 internal static class Barras
 {
     private static readonly (Tipo T, string Icono, Color C)[] _que = {
-        (Tipo.Fullness, "FullnessIcon", new(.93f, .55f, .16f)), (Tipo.Hydration, "HydrationIcon", new(.20f, .58f, .95f)), (Tipo.Rest, "RestedIcon", new(.60f, .44f, .98f)), (Tipo.Health, "HealthIcon", new(.24f, .74f, .30f)), (Tipo.Sickness, "SicknesslIcon", Malo),
+        (Tipo.Fullness, "FullnessIcon", new(.93f, .55f, .16f)), (Tipo.Hydration, "HydrationIcon", new(.20f, .58f, .95f)), (Tipo.Stamina, "StaminaIcon", new(.30f, .84f, .80f)), (Tipo.Rest, "RestedIcon", new(.60f, .44f, .98f)), (Tipo.Health, "HealthIcon", new(.24f, .74f, .30f)), (Tipo.Sickness, "SicknesslIcon", Malo),
         (Tipo.ThermalRating, "WarmthIcon", Extra), (Tipo.ComfortRating, "ComfortIcon", Extra), (Tipo.StrengthBoostModifier, "StrengthBoostIcon", Extra), (Tipo.TreeChopBoostModifier, "AxebuffIcon", Extra) };
     private static Color Malo => new(.80f, .12f, .10f);
     private static Color Extra => new(.44f, .74f, .86f);
@@ -136,21 +136,12 @@ internal static class Barras
                     n += e._amount;
                     nivel = Math.Max(nivel, e._cookingBuffTier);
                 }
-                else if (t == Tipo.Rest && e._type == Tipo.Stamina)
-                {
-                    bool hay = false;
-                    foreach (var o in ef)
-                        if (o._type == Tipo.Rest)
-                            hay = true;
-                    if (!hay)
-                        n += e._amount;
-                }
             }
             bool extra = t is Tipo.ThermalRating or Tipo.ComfortRating or Tipo.StrengthBoostModifier or Tipo.TreeChopBoostModifier;
             if (Mathf.Abs(n) < .5f || extra && nivel == 0 || _van >= _f.Count)
                 continue;
             if (!extra)
-                n = Mathf.Clamp(Real(t == Tipo.Rest ? Tipo.Rest : t, n), -100, 100);
+                n = Mathf.Clamp(Real(t, n), -100, 100);
             var f = _f[_van++];
             bool malo = n < 0 || t == Tipo.Sickness;
             var k = malo ? Malo : c;
