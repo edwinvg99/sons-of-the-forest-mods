@@ -22,8 +22,28 @@ internal static class Accesos
 
     internal static bool Va(int id)
     {
-        foreach (var v in Van) if (v.Id == id) return true;
+        if (Latas.Es(id))
+            return true;
+        foreach (var v in Van)
+            if (v.Id == id)
+                return true;
         return false;
+    }
+
+    private static (int Id, int De, Vector3 Giro, Vector3 Corre, float Escala)[] _todas;
+
+    private static (int Id, int De, Vector3 Giro, Vector3 Corre, float Escala)[] Todas
+    {
+        get
+        {
+            if (_todas != null)
+                return _todas;
+            var l = new List<(int, int, Vector3, Vector3, float)>(Van);
+            foreach (var x in Latas.Todas)
+                if (x.Id != 0)
+                    l.Add((x.Id, x.Bebida ? 439 : 421, Vector3.zero, Vector3.zero, 1f));
+            return _todas = l.ToArray();
+        }
     }
 
     /// <summary>La copia hereda del objeto del juego el permiso de colgarse. Lo que no se come crudo no lo lleva; la bolsa sí va en una tecla, para sacarla.</summary>
@@ -53,7 +73,7 @@ internal static class Accesos
             foreach (var x in l)
                 if (x != null)
                     molde[x._itemId] = x;
-            foreach (var v in Van)
+            foreach (var v in Todas)
             {
                 if (molde.ContainsKey(v.Id) || !molde.TryGetValue(v.De, out var de))
                     continue;
@@ -85,7 +105,7 @@ internal static class Accesos
                 var hay = new Dictionary<int, Ancla>();
                 foreach (var a in t._anchorOffsets)
                     hay[a._itemId] = a;
-                foreach (var v in Van)
+                foreach (var v in Todas)
                 {
                     if (!hay.TryGetValue(v.De, out var a))
                         continue;

@@ -104,9 +104,24 @@ internal static class Recetas
                     nuevas++;
                 }
             }
+            Guardables();
             RLog.Msg($"[Agro] recetas de olla: {nuevas} nuevas de {_ollas.Length}");
         }
         catch (Exception ex) { RLog.Error("[Agro] recetas de olla: " + ex); }
+    }
+
+    /// <summary>La olla que se lleva encima busca su receta en otra lista del juego, al cargar la partida y al recibirla por la red. Si no está ahí, la sopa vuelve convertida en agua.</summary>
+    private static void Guardables()
+    {
+        var l = ItemDatabaseManager.StatRecipes;
+        if (l == null)
+        {
+            RLog.Warning("[Agro] el juego no dio su lista de bebidas: la sopa de una olla en la mochila no se guardaría");
+            return;
+        }
+        foreach (var o in _ollas)
+            if (o.R != null && !l.Contains(o.R))
+                l.Add(o.R);
     }
 
     /// <summary>Al salir se quitan: el juego comparte la lista entre mundos.</summary>
@@ -118,6 +133,11 @@ internal static class Recetas
                 foreach (var o in _ollas)
                     if (o.R != null)
                         db._recipes.Remove(o.R);
+            var l = ItemDatabaseManager.StatRecipes;
+            if (l != null)
+                foreach (var o in _ollas)
+                    if (o.R != null)
+                        l.Remove(o.R);
         }
         catch (Exception ex)
         {

@@ -40,6 +40,19 @@ public class ComidaVista : MonoBehaviour
             var ir = GetComponent<ItemRenderable>();
             var o = ir == null ? null : Objetos.De(ir._itemId);
             var puesto = GetComponentInParent<InventoryLayoutItem>();
+            if (o?.Lata != null)
+            {
+                var c = Latas.Vestir(t, o.Lata);
+                if (c == null)
+                {
+                    RLog.Warning("[Agro] no pude vestir " + o.Clave);
+                    return;
+                }
+                if (puesto != null)
+                    puesto.ForceNewVisuals(t);
+                Prueba(t, c);
+                return;
+            }
             var malla = Dibujo.Malla(o == null ? "arepa" : o.Monton != null && puesto != null ? o.Monton : o.Malla);
             MeshRenderer primero = null;
             MeshRenderer cuerpo = null;

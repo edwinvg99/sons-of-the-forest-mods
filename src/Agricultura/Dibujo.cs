@@ -392,6 +392,51 @@ internal static class Dibujo
         return t;
     }
 
+    /// <summary>La etiqueta de una lata. El archivo trae solo la mitad de abajo de cada tamaño; la de arriba, las tapas, es la misma para todas.</summary>
+    internal static Texture2D Etiqueta(string n, string tapas)
+    {
+        if (tapas == null)
+            return Tex(n, false);
+        var b = File.ReadAllBytes(Path.Combine(Carpeta, n + ".tex"));
+        var a = File.ReadAllBytes(Path.Combine(Carpeta, tapas + ".tex"));
+        int w = BitConverter.ToInt32(b, 0), h = BitConverter.ToInt32(b, 4), mips = BitConverter.ToInt32(b, 12);
+        var d = new byte[b.Length - 16 + a.Length - 16];
+        int i = 0, ib = 16, ia = 16;
+        for (int k = 0; k < mips; k++)
+        {
+            int t = Math.Max(1, (w >> k) / 4) * Math.Max(1, (h >> k) / 4) * 8;
+            bool parte = (h >> k) >= 8;
+            int x = parte ? t / 2 : t;
+            Array.Copy(b, ib, d, i, x);
+            i += x;
+            ib += x;
+            if (parte)
+            {
+                Array.Copy(a, ia, d, i, x);
+                i += x;
+                ia += x;
+            }
+        }
+        var o = new Texture2D(w, h, (TextureFormat)BitConverter.ToInt32(b, 8), mips, false) { name = "Agro_" + n, hideFlags = HideFlags.DontUnloadUnusedAsset, anisoLevel = 4 };
+        o.LoadRawTextureData((Il2CppStructArray<byte>)d);
+        o.Apply(false, true);
+        return o;
+    }
+
+    /// <summary>Un material de un solo color.</summary>
+    internal static Material Liso_(string n, Color c, float liso)
+    {
+        var m = new Material(Shader.Find("HDRP/Lit")) { name = "Agro_" + n, hideFlags = HideFlags.DontUnloadUnusedAsset };
+        m.SetColor("_BaseColor", c);
+        Liso(m, liso);
+        try
+        {
+            HDMaterial.ValidateMaterial(m);
+        }
+        catch { }
+        return m;
+    }
+
     private static readonly Dictionary<int, Texture2D> _liso = new();
 
     /// <summary>Qué tan liso es, dicho con una textura mínima. El brillo con que la mochila resalta lo que se puede combinar solo mira esa textura: sin ella la pieza se ve como un espejo oscuro.</summary>

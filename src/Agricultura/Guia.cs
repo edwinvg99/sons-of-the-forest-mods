@@ -120,6 +120,9 @@ public partial class Bolsa
                 P(T("Rociador", "Sprayer"), T("Hace falta para echar los dos remedios. Se preparan en «Abonos y remedios».", "Needed to apply both remedies. Make them in “Soil & remedies”."), Objetos.Rociador, null, -1, (414, 1), (418, 1), (419, 1));
                 break;
             case 4:
+                P(T("Sopas en lata", "Canned soups"), Chino
+                    ? $"看着煮好的锅，或把锅拿在手里，按 [{s}]：满满一锅可装 2 个罐头。罐头不会变质，锅里的任何食谱都可以。"
+                    : T($"Mira una olla lista, o tenla en la mano, y pulsa [{s}]: una olla llena da 2 latas. No se dañan, y sirve con todas las recetas de olla.", $"Look at a finished pot, or hold it, and press [{s}]: a full pot makes 2 cans. They never spoil, and it works with every pot recipe."), Latas.Primera + 12);
                 P(T("Arepa", "Arepa"), T("Fabrícala en la mochila. Cruda llena 30%; asada en un fuego, 40% y da 40% de energía.", "Craft it in your backpack. Raw it fills 30%; grilled on a fire, 40% plus 40% energy."), Arepa.Id, null, -1, (Objetos.Maiz, 2));
                 P(T("Panela", "Panela"), T("Fabrícala en la mochila. Cruda da energía; hervida es aguapanela.", "Craft it in your backpack. Raw it gives energy; boiled it makes aguapanela."), Objetos.Panela, null, -1, (Objetos.Cana, 3));
                 foreach (var (es, en, icono, de, da) in Recetas.ParaGuia()) P(T(es, en), da, icono, null, -1, de);

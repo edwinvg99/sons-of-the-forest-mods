@@ -16,6 +16,7 @@ Convierte cualquier pedazo de la isla en una finca. Labra la tierra, siembra nue
 - **Mejores semillas.** Cuida tus mejores matas y pon dos variedades juntas para cruzarlas.
 - **Comida nueva.** Arepas, panela, verdura seca y, desde la 1.9.0, 16 recetas de olla, en los fuegos del juego o en un fogón de piedra con dos hornillas. Desde la 1.9.0 la leña dura seis veces más en el fogón.
 - **Cocina con un clic** (desde la 1.9.0). Señala la tuerca de la olla, elige un plato y haz clic: el personaje echa todo lo que lleva y la pone a cocinar. También sirve con las recetas de olla del juego.
+- **Sopas en lata** (desde la 1.10.0). Con la olla del juego en el fuego o en las manos, pulsa **R**: una olla llena se vuelve 2 latas con su etiqueta. Son 28 sopas y bebidas, con las 12 del juego incluidas. Las latas se apilan, no se dañan y cada una llena igual que una porción recién hecha; la sopa se come con cuchara.
 - **Mira hasta dónde llega** (desde la 1.9.0). Mientras pones un aspersor, cosechadora, bomba o depósito, el suelo muestra su zona y cuántas parcelas quedan dentro.
 - **Cosas para construir:** compostera, bidón, depósito de agua, invernadero, silo, secadero, armario de semillas y más, todo en el libro de planos.
 - **Riego y cosecha automáticos.** Bomba, aspersores, control de riego y cosechadora, con los paneles solares y el cable del juego.
@@ -111,3 +112,5 @@ Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sa
 Copyright (c) 2026 edwingg. Todos los derechos reservados, menos los modelos de otras personas, que conservan su propia licencia. Puedes usarlo y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por un fan, sin relación con Endnight Games.
+
+Mis mods son gratis y lo seguirán siendo. Si quieres apoyarme: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

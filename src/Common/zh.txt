@@ -151,3 +151,5 @@ Click to remove every mod's notices, labels and markers from the screen. Each mo
 Click to show every mod's notices, labels and markers again.	点击重新显示所有模组的提示、标签和标记。
 Light	轻微
 Severe	严重
+Canned soups	罐装汤
+Pot food to take with you. One can fills you like a fresh serving, and it never spoils.	方便携带的锅煮食物。一个罐头相当于一份现做的食物，而且不会变质。

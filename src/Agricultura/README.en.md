@@ -16,6 +16,7 @@ Turn any patch of the island into a working farm. Till the soil, plant nine crop
 - **Better seeds.** Look after your best plants and put two varieties side by side to cross them.
 - **New food.** Arepas, panela, dried vegetables and, since 1.9.0, 16 pot recipes, cooked on the game's own fires or on a stone stove with two burners. Since 1.9.0 wood lasts six times longer in the stove.
 - **Cook with one click** (since 1.9.0). Point at the cog on the pot, choose a dish and click: your character adds everything you carry and starts cooking. It works with the game's own pot recipes too.
+- **Canned soups** (since 1.10.0). With the game's pot on a fire or in your hands, press **R**: a full pot becomes 2 labelled cans. 28 soups and drinks, the game's own 12 included. Cans stack, never spoil, and each one fills you like a fresh serving, eaten with a spoon.
 - **See what it reaches** (since 1.9.0). While you place a sprinkler, harvester, pump or tank, the ground shows its area and how many plots are inside.
 - **Things to build:** compost bin, rain barrel, water tank, greenhouse, silo, drying rack, seed cabinet and more, all in the blueprint book.
 - **Automatic irrigation and harvest.** Pumps, sprinklers, an irrigation control and a harvester, powered by the game's solar panels and wire.
@@ -111,3 +112,5 @@ Since version 1.1.0, all my mods share one panel. Press `F4` to see them grouped
 Copyright (c) 2026 edwingg. All rights reserved, except the third-party models, which keep their own licenses. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
 
 This is an unofficial fan-made mod, not affiliated with Endnight Games.
+
+My mods are free and will stay free. If you'd like to support me: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

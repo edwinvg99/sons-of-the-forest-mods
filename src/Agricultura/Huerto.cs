@@ -92,6 +92,7 @@ internal static class Huerto
         Cartel.Quitar();
         Bolsa.Cerrar();
         Regadera.Olvidar();
+        Latas.Olvidar();
         Tuberia.Olvidar();
         Pozos.Olvidar();
         foreach (var v in _v)
@@ -221,8 +222,11 @@ internal static class Huerto
         if (Bolsa.Abierta)
             Bolsa.Paso();
         else if (_mira != null)
+        {
+            LataVista.Ver(false);
             Teclas(t);
-        else
+        }
+        else if (!Latas.Paso(t, !Ocupado()))
             TeclaGuia(t);
         if (_golpe != null && Time.time >= _golpeEn)
         {

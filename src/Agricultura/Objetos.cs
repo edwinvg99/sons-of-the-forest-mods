@@ -31,6 +31,10 @@ internal sealed class Objeto
     internal bool SeCombina, EnElFuego;
     internal Material Mat;
     internal ItemData Datos;
+    /// <summary>Solo en las latas: cuál es, lo que da su receta, y de qué objeto del juego se copia la pieza que se lleva en la mano.</summary>
+    internal Lata Lata;
+    internal StatEffect[] Efectos;
+    internal int DeMano;
 }
 internal static class Objetos
 {
@@ -55,7 +59,7 @@ internal static class Objetos
     internal static Objeto De(int id)
     {
         foreach (var o in Lista) if (o.Id == id) return o;
-        return null;
+        return Latas.De(id)?.O;
     }
 
     /// <summary>Qué fruto da cada cultivo.</summary>
@@ -87,6 +91,7 @@ internal static class Objetos
         if (o.Datos == null)
         {
             var c = ItemDatabaseManager.ItemById(o.Base);
+            var cm = o.DeMano == 0 ? c : ItemDatabaseManager.ItemById(o.DeMano);
             var d = UnityEngine.Object.Instantiate(c);
             d.name = d._name = d._editorName = "Agro_" + o.Clave;
             d.hideFlags = HideFlags.DontUnloadUnusedAsset;
@@ -97,7 +102,8 @@ internal static class Objetos
             d._aliases = new();
             d._tags = new();
             Accesos.Permisos(d);
-            o.Mat = Dibujo.Fruto(o.Malla, o.Liso);
+            if (o.Lata == null)
+                o.Mat = Dibujo.Fruto(o.Malla, o.Liso);
             var u = d._uiData;
             u._itemId = o.Id;
             u._title = T(o.Es, o.En);
@@ -105,7 +111,15 @@ internal static class Objetos
             u._translationKey = "AGRO_" + o.Clave.ToUpperInvariant();
             u._description = T(o.DeEs, o.DeEn);
             Dibujo.Iconos(u, "icono_" + o.Clave);
-            if (o.Base == 454)
+            if (o.Lata != null)
+            {
+                d._type = Sons.Items.Core.Types.Droppable | Sons.Items.Core.Types.Edible;
+                d._consumeAnimationType = o.Anima;
+                d._usedStatEffect = o.Efectos;
+                u._leftClick = ItemUiData.LeftClickCommands.eat;
+                u._rightClick = ItemUiData.RightClickCommands.None;
+            }
+            else if (o.Base == 454)
             {
                 d._type = Sons.Items.Core.Types.Droppable | (o.Da != null ? Sons.Items.Core.Types.Edible : 0) | (o.SeCombina ? Sons.Items.Core.Types.CraftingMaterial : 0) | (o.Id is Panela or Medidor or Rociador ? Sons.Items.Core.Types.Craftable : 0);
                 d._consumeAnimationType = o.Anima;
@@ -118,7 +132,7 @@ internal static class Objetos
                 d._type |= Sons.Items.Core.Types.Craftable;
                 global::Agricultura.Regadera.Preparar(d);
             }
-            d._heldPrefab = Copia(c._heldPrefab.gameObject, o, o.Mano).transform;
+            d._heldPrefab = Copia(cm._heldPrefab.gameObject, o, o.Mano).transform;
             d._pickupPrefab = Copia(c._pickupPrefab.gameObject, o, o.Suelo).transform;
             d._propPrefab = null;
             foreach (var r in d._heldPrefab.GetComponentsInChildren<ItemRenderable>(true))
@@ -210,31 +224,10 @@ internal static class Objetos
             UnityEngine.Object.DontDestroyOnLoad(Guardado);
             Guardado.hideFlags = HideFlags.HideAndDontSave;
         }
-        var inv = LocalPlayer.Inventory;
-        var ip = inv.InventoryProps;
         string sin = "";
         foreach (var o in Lista)
         {
-            try
-            {
-                Registrar(o);
-                var g = ItemTools.GetInventoryLayoutItemGroup(o.Base);
-                var m = Copia(g.gameObject, o, 0).GetComponent<InventoryLayoutItemGroup>();
-                m._itemId = o.Id;
-                m._itemData = o.Datos;
-                m._startDisabled = false;
-                m.gameObject.SetActive(true);
-                m.transform.SetParent(g.transform.parent, false);
-                Enderezar(m.transform, m._layoutItems.ToArray().Select(x => x.transform));
-                for (int i = 0, n = ip._propDefinitions.Count; i < n; i++)
-                    if (ip._propDefinitions[i]._itemId == o.Base)
-                    {
-                        ip._propDefinitions.Add(new Sons.Player.InventoryProps.PropDefinition { _heldLocator = ip._propDefinitions[i]._heldLocator, _itemId = o.Id });
-                        break;
-                    }
-                if (!Azada.Casilla(o.Id, o.Ancho, o.Fondo)) sin += " " + o.Clave;
-            }
-            catch (Exception ex) { RLog.Error($"[Agro] {o.Clave}: {ex}"); }
+            Meter(o, ref sin);
         }
         // la mesa: bolsa, regadera, panela, medidor y rociador
         Receta(Bolsa, ItemTools.CraftAnimations.HerbMix, (415, 2), (403, 1));
@@ -248,6 +241,34 @@ internal static class Objetos
             Resultado(De(r));
         Patear();
         RLog.Msg($"[Agro] objetos puestos: {Lista.Length}{(sin == "" ? "" : "; sin casilla en la manta:" + sin)}");
+    }
+
+    /// <summary>Un objeto en la mochila de esta partida, con su casilla.</summary>
+    internal static void Meter(Objeto o, ref string sin)
+    {
+        var inv = LocalPlayer.Inventory;
+        var ip = inv.InventoryProps;
+        int mano = o.DeMano == 0 ? o.Base : o.DeMano;
+        try
+        {
+            Registrar(o);
+            var g = ItemTools.GetInventoryLayoutItemGroup(o.Base);
+            var m = Copia(g.gameObject, o, 0).GetComponent<InventoryLayoutItemGroup>();
+            m._itemId = o.Id;
+            m._itemData = o.Datos;
+            m._startDisabled = false;
+            m.gameObject.SetActive(true);
+            m.transform.SetParent(g.transform.parent, false);
+            Enderezar(m.transform, m._layoutItems.ToArray().Select(x => x.transform));
+            for (int i = 0, n = ip._propDefinitions.Count; i < n; i++)
+                if (ip._propDefinitions[i]._itemId == mano)
+                {
+                    ip._propDefinitions.Add(new Sons.Player.InventoryProps.PropDefinition { _heldLocator = ip._propDefinitions[i]._heldLocator, _itemId = o.Id });
+                    break;
+                }
+            if (!Azada.Casilla(o.Id, o.Ancho, o.Fondo)) sin += " " + o.Clave;
+        }
+        catch (Exception ex) { RLog.Error($"[Agro] {o.Clave}: {ex}"); }
     }
 
     internal const int Cinta = 419, Botella = 414;

@@ -171,6 +171,7 @@ internal static class Azada
             Objetos.EnElMundo();
             Arepa.EnElMundo();
             Recetas.EnElMundo();
+            Latas.EnElMundo();
             Barras.Poner();
             Accesos.EnElMundo();
             Objetos.AlInstante(Id, Objetos.Bolsa, Objetos.Regadera, Objetos.Panela, Objetos.Medidor, Objetos.Rociador, Arepa.Id);
