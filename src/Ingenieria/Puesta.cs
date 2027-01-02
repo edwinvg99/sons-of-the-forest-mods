@@ -456,6 +456,17 @@ public class Puesta : MonoBehaviour
                         Bocas();
                 }
             }
+            if (Tipo == Tipo.Clasificador)
+            {
+                int q = A.Elige;
+                for (int k = 0; k < 4; k++)
+                    q = q * 31 + A.Para[k].Count;
+                if (q != _elegido)
+                {
+                    _elegido = q;
+                    Bocas();
+                }
+            }
             Bultos();
         }
         else if (A.EsRepisa)
@@ -472,6 +483,8 @@ public class Puesta : MonoBehaviour
     }
 
     /// <summary>Las cuatro flechas del clasificador dicen por dónde recibe y por dónde entrega hoy. La boca que no lleva a nada no tiene flecha.</summary>
+    private int _elegido = -1;
+
     private void Bocas()
     {
         bool sola = A.Llegan.Count == 0 && A.EstDe == null;
@@ -496,6 +509,9 @@ public class Puesta : MonoBehaviour
             }
             f.localPosition = new Vector3(x, .703f, z);
             f.localRotation = Quaternion.Euler(0, w, 0);
+            bool tono = !en && Motor.De_(A, k).Count > 0;
+            foreach (var mr in f.GetComponentsInChildren<MeshRenderer>(true))
+                mr.sharedMaterial = tono ? Modelos.Brillo(Ventana.Tonos_[k]) : Obra.Ambar;     // del mismo color que su tarjeta en la ventana
         }
     }
 

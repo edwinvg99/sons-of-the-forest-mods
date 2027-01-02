@@ -24,10 +24,10 @@ public class GuardadoInge : ICustomSaveable<DatosInge>
     public void Load(DatosInge d) =>
     Inge.Recibir(d);
 }
-internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora, Reves, Linea, Plano }
+internal enum Pide : byte { Prende = 1, Grupo, Dest, Elige, Reglas, Contenido, Meter, Sacar, Cargar, Todas, Pedido, Mejora, Reves, Linea, Plano, Salida }
 internal static class Inge
 {
-    internal const byte Protocolo = 7;
+    internal const byte Protocolo = 8;
     internal static Motor M = new(new System.Random());
     internal static bool Activo;
     private static readonly GuardadoInge _g = new();
@@ -242,6 +242,11 @@ internal static class Inge
                         return N(M.Encargar(a, op, i, new Pedido { Da = r.ReadUInt16(), De = r.ReadUInt16(), N = r.ReadUInt16() })
                         ? 1
                         : 0);
+                    }
+                case Pide.Salida:
+                    {
+                        int k = r.ReadByte();
+                        return N(M.Salida_(a, k, r.ReadUInt16()) ? 1 : 0);
                     }
                 case Pide.Mejora:
                     return N(M.Mejorar(a) ? 1 : 0);

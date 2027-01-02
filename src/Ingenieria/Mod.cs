@@ -901,6 +901,9 @@ internal static class Prueba
             case "mete":
                 Ordenes.Dice($"entraron {Inge.M.Meter(A(a[1]), int.Parse(a[2]), int.Parse(a[3]))}");
                 return true;
+            case "salida":
+                Inge.M.Salida_(A(a[1]), int.Parse(a[2]), int.Parse(a[3]));
+                return true;
             case "elige":
                 Inge.M.Elegir(A(a[1]), ushort.Parse(a[2]));
                 return true;

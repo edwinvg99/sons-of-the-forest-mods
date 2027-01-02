@@ -141,10 +141,14 @@ internal static partial class Ventana
                 va |= a.Hacia[j] != null || a.EstA[j] != null;
             if (!va)
                 _datos.Add((T("Al final", "At the end", "末端"), -1, T("no hay nada", "nothing there", "没有连接"), Lienzo.Rojo));
-            if (a.Elige != 0)
-                _datos.Add((a.Tipo == Tipo.Clasificador
-                ? T("Sigue derecho", "Goes straight", "直行")
-                : T("Solo lleva", "Only carries", "仅运送"), -1, Modelos.Nombre(a.Elige), Lila));
+            if (a.Tipo == Tipo.Clasificador)
+            {
+                for (int j = 0; j < 4; j++)
+                    if (!a.Mete(j) && Motor.De_(a, j) is { Count: > 0 } pa)
+                        _datos.Add((Lado(a, j), -1, Modelos.Nombre(pa[0]) + (pa.Count > 1 ? " +" + (pa.Count - 1) : ""), Tonos_[j]));
+            }
+            else if (a.Elige != 0)
+                _datos.Add((T("Solo lleva", "Only carries", "仅运送"), -1, Modelos.Nombre(a.Elige), Lila));
             foreach (var g in a.Lleva.GroupBy(b => b.Item).Take(3))
                 _cosas.Add((g.Key, Modelos.Nombre(g.Key), g.Count().ToString(), false));
         }

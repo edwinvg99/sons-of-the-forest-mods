@@ -215,7 +215,6 @@ No grid: place it next to another device or bring wire.	没有电网：放在其
 Turn off	关闭
 Turn on	开启
 The fuse box cut it: there is not enough power. It comes back on its own.	被保险丝盒切断：电力不足。会自动恢复。
-Group, to control it separately	分组，以便单独控制
 Nothing.	无。
 It cannot hold more of that.	装不下更多了。
 Could not take it from your backpack.	无法从你的背包中取出。
@@ -283,7 +282,6 @@ Aim near the end of a belt, a machine or a storage: the plan snaps in line and t
 The game's own holders	游戏自带的储物架
 A belt that starts next to a log, stone or stick holder takes from it; one that ends next to a holder fills it.	起点靠着原木架、石头架或木棍架的传送带会从中取物；终点靠着储物架的会往里放。
 Sorting items	分拣物品
-Put a sorter in the line and pick what goes straight. You can also make a storage accept a single item.	在线路中放一个分拣机，选择哪种物品直行。也可以让储物设备只接受一种物品。
 Lamps lit at once	同时照明的路灯数量
 Tidy wires	整齐布线
 They run along the floor in straight lines. To take them overhead, use poles. When off, they hang from one device to the other.	沿地面直线铺设。想从高处走线，请使用电线杆。关闭后，电线直接悬挂在设备之间。
@@ -313,7 +311,6 @@ Takes from any side and splits the load.	可从任意一侧接收并分流。
 Carries things from what is behind it to what is ahead. It also takes from and fills the game's own log, stone and stick holders.	把后方的物品运到前方，也能从游戏自带的原木架、石头架和木棍架中取放。
 Warm light for yards and paths. It uses nothing by day. Only the closest ones cast real light, to protect your FPS.	适合庭院和小路的暖光，白天不耗电。为保证帧数，只有最近的几盏会真正照明。
 Joins two belts at a corner. Place it near the end of another belt and it snaps on.	在转角处连接两条传送带。放在另一条的末端附近会自动吸附。
-It takes items from any side a belt reaches and sends them out the others, so it can join lines or split them. Pick one item and that one goes straight while the rest leaves by the other sides.	任何一侧有传送带送来的物品都能接收，再从其余几侧送出，可用于合并或分开线路。选择一种物品后，它会直行，其余从其他侧离开。
 Turns on at night	夜晚亮起
 Only accepts:	只接受：
 anything	任何物品
@@ -324,10 +321,7 @@ What it should accept. What is already inside stays.	选择要接受的物品。
 When it is lit	照明时间
 Only at night	仅夜晚
 Always	始终
-What goes straight	直行的物品
 Split everything evenly	全部平均分配
-Or one item straight and the rest to the sides	或让一种物品直行，其余走两侧
-It has four sides. Attach a belt, a machine or a storage to each: the arrows show where items come in and where they leave. If an exit is full or empty, it uses the others when it can.	它有四个侧面，每侧都可以连接传送带、机器或仓库：箭头显示物品从哪里进、从哪里出。如果某个出口已满或没有连接，会尽量使用其他出口。
 It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve.	它从后端相邻的储物设备、机器、传送带或游戏储物架取物，并放入前方。黄色箭头表示方向。转弯请使用弯道传送带。
 Storages	储物
 Nothing is stored nearby.	附近没有存放任何物品。
@@ -546,3 +540,6 @@ Cheap. A first boost to everything.	便宜。全面的初步提升。
 Strong. The pickaxe mines gold and diamond.	坚固。镐可以开采金和钻石。
 The fastest and the lightest.	最快也最轻。
 Far more damage. Axes fell three times faster.	伤害大增。斧头砍树速度约为三倍。
+Group, to switch several on or off together	分组，可同时开关多个设备
+It takes items from any side a belt reaches and sends them out the others, so it can join lines or split them. You choose which items leave by each side.	任何一侧有传送带送来的物品都能接收，再从其余几侧送出，可用于合并或分开线路。你可以选择每一侧送出哪些物品。
+Put a sorter in the line and open it: there is a card for each side. Click a side, then the items that should leave by it. The rest is shared among the sides with nothing picked. If something cannot leave, the card tells you why. You can also make a storage accept a single item.	在线路中放一个分拣机并打开：每一侧都有一张卡片。先点选一侧，再点选应从那里送出的物品，其余物品由未选择物品的各侧分担。如果某物品无法送出，卡片会说明原因。也可以让存储只接受一种物品。

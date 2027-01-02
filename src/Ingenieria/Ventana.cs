@@ -483,7 +483,7 @@ internal static partial class Ventana
         }
         if (a.SeManda)
         {
-            Di(new Rect(x, y, w, 18), T("Grupo, para mandarlo aparte", "Group, to control it separately"), Menor, Tenue);
+            Di(new Rect(x, y, w, 18), T("Grupo, para prender o apagar varios juntos", "Group, to switch several on or off together"), Menor, Tenue);
             y += 22;
             Grupos(new Rect(x, y, w, 30), a);
             y += 58;
@@ -523,9 +523,11 @@ internal static partial class Ventana
             case Tipo.Cinta:
             case Tipo.CurvaD:
             case Tipo.CurvaI:
-            case Tipo.Clasificador:
             case Tipo.Compuerta:
                 Filtro(z, a);
+                break;
+            case Tipo.Clasificador:
+                Salidas(z, a);
                 break;
             case Tipo.Interruptor:
                 Destino(z, a);
@@ -567,7 +569,7 @@ internal static partial class Ventana
 
     private static int Cuanto(bool todo) => todo ? 999 : Input.GetKey(KeyCode.LeftShift) ? 10 : 1;
 
-    private static void Lista(Rect z, string titulo, List<(int Id, int N)> l, ref int pag, int col, Action<int, int> toca, Func<int, bool> puede = null, string vacio = null)
+    private static void Lista(Rect z, string titulo, List<(int Id, int N)> l, ref int pag, int col, Action<int, int> toca, Func<int, bool> puede = null, string vacio = null, Func<int, List<Color>> marca = null)
     {
         Di(new Rect(z.x, z.y, z.width - 90, 22), titulo, Texto, Oro);
         const float h = 46;
@@ -597,7 +599,18 @@ internal static partial class Ventana
         {
             int k = i - pag * por;
             var (id, n) = l[i];
-            if (Casilla(new Rect(z.x + k % col * (w + 6), z.y + 28 + k / col * (h + 6), w, h), id, "× " + n, puede == null || puede(id), Tenue, out bool todo))
+            var ca = new Rect(z.x + k % col * (w + 6), z.y + 28 + k / col * (h + 6), w, h);
+            bool ya = Casilla(ca, id, "× " + n, puede == null || puede(id), Tenue, out bool todo);
+            if (marca != null)
+            {
+                var s = marca(id);
+                for (int j = 0; j < s.Count; j++)
+                {
+                    Caja(new Rect(ca.x, ca.y + j * h / s.Count, 5, h / s.Count), s[j]);
+                    Caja(new Rect(ca.x, ca.yMax - 2, w, 2), s[0]);
+                }
+            }
+            if (ya)
             {
                 toca(id, Cuanto(todo));
                 return;
@@ -782,12 +795,8 @@ internal static partial class Ventana
 
     private static void Filtro(Rect z, Aparato a)
     {
-        Di(new Rect(z.x, z.y, z.width, 22), a.Tipo == Tipo.Clasificador
-            ? T("Qué sigue derecho", "What goes straight")
-            : T("Qué lleva", "What it carries"), Texto, Oro);
-        if (Boton(new Rect(z.x, z.y + 30, 300, 34), a.Tipo == Tipo.Clasificador
-        ? T("Repartir todo por turnos", "Split everything evenly")
-        : T("Lo que sirva donde llega", "Whatever fits where it ends"), true, a.Elige == 0))
+        Di(new Rect(z.x, z.y, z.width, 22), T("Qué lleva", "What it carries"), Texto, Oro);
+        if (Boton(new Rect(z.x, z.y + 30, 300, 34), T("Lo que sirva donde llega", "Whatever fits where it ends"), true, a.Elige == 0))
             Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)0), null);
         if (a.Elige != 0)
         {
@@ -798,30 +807,14 @@ internal static partial class Ventana
         }
         var l = Conocidos();
         Buscador.Larga(new Rect(z.x, z.y + 76, z.width, 27), ref _pag);
-        Lista(new Rect(z.x, z.y + 114, z.width, z.height - 226), a.Tipo == Tipo.Clasificador
-        ? T("O una cosa derecho y el resto a los lados", "Or one item straight and the rest to the sides")
-        : T("O solo una clase de cosa", "Or just one kind of item"), Filtra(l.Select(i => (i, Tengo(i)))), ref _pag, 4, (id, _) => Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)id), null), null, Buscador.Nada);
-        void Voltea(bool li)
-        {
-            Inge.Pedir(Pide.Reves, a, w => w.Write(li), b =>
-            {
-                int n = Inge.Numero(b);
-                if (n > 0)
-                    Dice(li
-        ? T($"Cambiaron {n} piezas.", $"{n} pieces turned around.", $"已反转 {n} 段。")
-        : T("Ahora va al contrario.", "It now runs the other way.", "现在反向运行。"));
-            });
-            Ruidos.Golpe("desvia", .9f);
-        }
+        Lista(new Rect(z.x, z.y + 114, z.width, z.height - 226), T("O solo una clase de cosa", "Or just one kind of item"), Filtra(l.Select(i => (i, Tengo(i)))), ref _pag, 4, (id, _) => Inge.Pedir(Pide.Elige, a, w => w.Write((ushort)id), null), null, Buscador.Nada);
         float ab = z.yMax - 100;
         Di(new Rect(z.x, ab, 110, 34), T("Dirección", "Direction", "方向"), Texto, Oro);
         if (Boton(new Rect(z.x + 112, ab, 270, 34), T("Invertir toda la línea", "Reverse the whole line", "反转整条线"), true))
-            Voltea(true);
+            Voltear(a, true);
         if (Boton(new Rect(z.x + 394, ab, 220, 34), T("Solo esta pieza", "Only this piece", "仅此一段"), true))
-            Voltea(false);
-        Di(new Rect(z.x, z.yMax - 52, z.width, 52), a.Tipo == Tipo.Clasificador
-        ? T("Tiene cuatro lados. Pega una cinta, una máquina o un almacén en cada uno: las flechas dicen por dónde entra y por dónde sale. Si una salida está llena o vacía, usa las otras cuando puede.", "It has four sides. Attach a belt, a machine or a storage to each: the arrows show where items come in and where they leave. If an exit is full or empty, it uses the others when it can.")
-        : T("Toma de lo que tenga pegado atrás (almacén, máquina, cinta o un soporte del juego) y deja en lo que tenga adelante. Las flechas amarillas dicen hacia dónde va. Para doblar, usa una curva.", "It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve."), Parrafo, Tenue);
+            Voltear(a, false);
+        Di(new Rect(z.x, z.yMax - 52, z.width, 52), T("Toma de lo que tenga pegado atrás (almacén, máquina, cinta o un soporte del juego) y deja en lo que tenga adelante. Las flechas amarillas dicen hacia dónde va. Para doblar, usa una curva.", "It takes from whatever touches its back end (storage, machine, belt or one of the game's holders) and drops into whatever is ahead. The yellow arrows show the way. To turn, use a curve."), Parrafo, Tenue);
     }
 
     private static List<(int Id, int N)> Filtra(IEnumerable<(int Id, int N)> l) =>

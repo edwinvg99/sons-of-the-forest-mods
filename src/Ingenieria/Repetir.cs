@@ -28,6 +28,9 @@ internal sealed class Parte
     internal Dest A;
     internal ushort Elige, De;
     internal List<Regla> Reglas = new();
+    internal readonly List<ushort>[] Para = { new(), new(), new(), new() };
+    internal bool Aparta =>
+    Para.Any(x => x.Count > 0);
     internal Vector3 P =>
     new(X, Y, Z);
 }
@@ -42,7 +45,8 @@ internal static class Repetir
         var s = new MemoryStream();
         using (var g = new GZipStream(s, System.IO.Compression.CompressionLevel.Optimal)) using (var w = new BinaryWriter(g))
         {
-            w.Write((byte)1);
+            bool ap = l.Any(x => x.Aparta);
+            w.Write((byte)(ap ? 2 : 1));
             w.Write((byte)l.Count);
             foreach (var p in l)
             {
@@ -60,6 +64,8 @@ internal static class Repetir
                 w.Write((byte)p.Reglas.Count);
                 foreach (var r in p.Reglas)
                     r.Escribir(w);
+                if (ap && p.T == Tipo.Clasificador)
+                    Motor.Aparte_(w, p.Para);
             }
         }
         return s.ToArray();
@@ -79,7 +85,8 @@ internal static class Repetir
         }
         s.Position = 0;
         var r = new BinaryReader(s);
-        if (r.ReadByte() != 1)
+        byte ve = r.ReadByte();
+        if (ve is not (1 or 2))
             throw new InvalidDataException("versión");
         var l = new List<Parte>();
         int k = r.ReadByte();
@@ -110,6 +117,8 @@ internal static class Repetir
                 throw new InvalidDataException("reglas");
             while (n-- > 0)
                 p.Reglas.Add(Regla.Leer(r));
+            if (ve > 1 && p.T == Tipo.Clasificador)
+                Motor.Aparte_(r, p.Para);
             l.Add(p);
         }
         return l;
@@ -137,6 +146,8 @@ internal static class Repetir
         {
             var p = new Parte { T = a.Tipo, X = a.X - cx, Y = a.Y - y, Z = a.Z - cz, G = Mathf.Repeat(a.Giro, 360), Prende = a.Prende && a.Tipo != Tipo.Boton, Reves = a.Reves, Grupo = a.Grupo, Corte = a.Corte, A = a.A, Elige = a.Elige, Reglas = a.Reglas.Select(r => r.Copia()).ToList() };
             p.Libre = Linea.Suelo(new Vector3(a.X, a.Y + 1, a.Z), 5, out float s) ? a.Y - s : 0;
+            for (int i = 0; i < 4; i++)
+                p.Para[i].AddRange(a.Para[i]);
             if (a.Tipo == Tipo.Ensambladora)
             {
                 p.Elige = 0;
@@ -457,6 +468,11 @@ internal static class Repetir
         a.Corte = p.Corte;
         a.A = p.A;
         a.Elige = p.Elige;
+        for (int i = 0; i < 4; i++)
+        {
+            a.Para[i].Clear();
+            a.Para[i].AddRange(p.Para[i]);
+        }
         a.Reglas.Clear();
         a.Reglas.AddRange(p.Reglas.Select(r => r.Copia()));
         if (a.Tipo == Tipo.Ensambladora && p.Elige != 0)
@@ -683,6 +699,58 @@ internal static class Repetir
                 }
             case "pon":
                 return "empieza " + Empezar(_prueba);
+            case "calca":
+            case "calca2":
+                {     // pone la línea de un estado guardado en un archivo: archivo, pieza de referencia, dónde, y radio; con «calca2» le pasa lo que tenía dentro y los pedidos, y une la corriente
+                    var q = new Motor(new System.Random(1)) { Recetas = Inge.M.Recetas };
+                    q.Leer(Convert.FromBase64String(File.ReadAllText(a[2])));
+                    q.Repasa();
+                    var o = q.Por(ushort.Parse(a[3]));
+                    float N_(int i) => float.Parse(a[i], System.Globalization.CultureInfo.InvariantCulture);
+                    var l = q.L.Where(x => !x.Fuera
+                    && !Obra.EnPared(x.Tipo)
+                    && Mathf.Abs(x.Y - o.Y) < 3
+                    && (x.X - o.X) * (x.X - o.X) + (x.Z - o.Z) * (x.Z - o.Z) < N_(7) * N_(7)).ToList();
+                    var en = new Vector3(N_(4), N_(5), N_(6)) - new Vector3(o.X, o.Y, o.Z);
+                    int n = 0;
+                    var v = new List<(Parte, Vector3, float, bool)>();
+                    Sons.Electricity.Wire an = null;
+                    foreach (var x in l)
+                    {
+                        var w = en + new Vector3(x.X, x.Y, x.Z);
+                        if (a[1] == "calca")
+                        {
+                            var p = new Parte { T = x.Tipo, G = Mathf.Repeat(x.Giro, 360), Prende = x.Prende, Reves = x.Reves, Grupo = x.Grupo, Elige = x.Elige };
+                            for (int i = 0; i < 4; i++)
+                                p.Para[i].AddRange(x.Para[i]);
+                            _faltan.Add(new Falta { P = p, En = w });
+                            v.Add((p, w, p.G, true));
+                            n++;
+                            continue;
+                        }
+                        var z = Inge.M.L.FirstOrDefault(y => y.Tipo == x.Tipo && (new Vector3(y.X, y.Y, y.Z) - w).sqrMagnitude < .3f);
+                        if (z == null)
+                            continue;
+                        n++;
+                        z.Cola.Clear();
+                        z.Cola.AddRange(x.Cola);
+                        foreach (var (id, c) in x.Entra) z.Entra[id] = c;
+                        Ordenes.Dice($"{x.Num} es {z.Num} {z.Tipo}");
+                        var wi = Puesta.Todas.FirstOrDefault(u => u.A == z)?.GetComponent<Sons.Electricity.Wire>();
+                        if (wi == null)
+                            continue;
+                        if (an != null && !wi.IsConnectedWithWire(an))
+                        {
+                            an.ConnectWith(wi);
+                            wi.ConnectWith(an);
+                            Sons.Electricity.PowerGrid.MergePowerGrids(an.PowerGrid, wi.PowerGrid);
+                        }
+                        an = wi;
+                    }
+                    if (v.Count > 0)
+                        Pon(v, en).RunCoro();
+                    return n + " de " + l.Count;
+                }
             case "dibuja":
                 {
                     Pintar(_prueba, 148, 760, 560);
