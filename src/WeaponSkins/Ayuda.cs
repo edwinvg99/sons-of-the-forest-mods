@@ -20,10 +20,11 @@ internal static class Ayuda
                     p.P(T("Inspeccionar", "Inspect"), T("Mira de cerca el arma que llevas en la mano.", "Take a close look at the weapon in your hand."), 0, l);
                     break;
                 default:
-                    p.P(T("65 y no cuestan nada", "65, all free"), T("Los cambias cuando quieras. Es solo apariencia: el daño no cambia.", "Change them any time. Looks only: damage stays the same."));
+                    p.P(T("69 camuflajes", "69 skins"), T("Cada arma sube de nivel con sus bajas y va abriendo camuflajes. Con «Por niveles: no» quedan todos abiertos menos los de maestría. Es solo apariencia: el daño no cambia.", "Each weapon levels up with its kills and unlocks skins. Turn \"By levels\" off to open all of them except mastery. Looks only: damage stays the same."));
+                    int v = Maestria.Veces;
                     p.P(T("De maestría", "Mastery"), Comun.Idioma.Chino
-    ? $"其中五款通过击杀获得：单把武器 {5 * Maestria.Veces}、{15 * Maestria.Veces} 和 {30 * Maestria.Veces} 次，或所有武器合计 {50 * Maestria.Veces} 和 {120 * Maestria.Veces} 次。可在设置中提高要求。"
-    : T($"Cinco se ganan con bajas: {5 * Maestria.Veces}, {15 * Maestria.Veces} y {30 * Maestria.Veces} con una misma arma, o {50 * Maestria.Veces} y {120 * Maestria.Veces} entre todas. En los ajustes puedes pedir más.", $"Five are earned with kills: {5 * Maestria.Veces}, {15 * Maestria.Veces} and {30 * Maestria.Veces} with one weapon, or {50 * Maestria.Veces} and {120 * Maestria.Veces} across all of them. You can ask for more in the settings."));
+            ? $"九款通过击杀获得：单把武器 {25 * v}、{60 * v}、{100 * v} 和 {200 * v} 次，所有武器合计 {150 * v}、{300 * v}、{500 * v} 和 {1000 * v} 次；最后一款需要在 5 把武器上解锁暗物质。"
+            : T($"Nueve se ganan con bajas: {25 * v}, {60 * v}, {100 * v} y {200 * v} con una misma arma; {150 * v}, {300 * v}, {500 * v} y {1000 * v} entre todas; y la última, con Materia oscura en 5 armas.", $"Nine are earned with kills: {25 * v}, {60 * v}, {100 * v} and {200 * v} with one weapon; {150 * v}, {300 * v}, {500 * v} and {1000 * v} across all of them; and the last one with Dark matter on 5 weapons."));
                     p.P(T("Con luz", "Glowing ones"), T("Brillan más con las bajas seguidas y, en los arcos, al tensar la cuerda.", "They glow brighter with kill streaks and, on bows, as you draw."));
                     break;
             }

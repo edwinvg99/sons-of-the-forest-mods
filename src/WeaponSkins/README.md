@@ -4,7 +4,7 @@
 
 ![Weapon Skins](../../docs/img/WeaponSkins/1_cover.jpg)
 
-Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camuflados, dibujos y otros que alumbran en la oscuridad y se mueven mientras los llevas en la mano. Pulsa `F4` y haz clic en su tarjeta, elige un arma y elige un camuflaje. No cuesta nada y lo cambias cuando quieras.
+Pinta tus armas con 69 camuflajes hechos para este mod: metales pulidos, camuflados, dibujos y otros que alumbran en la oscuridad y se mueven mientras los llevas en la mano. Pulsa `F4` y haz clic en su tarjeta, elige un arma y elige un camuflaje. Lo cambias cuando quieras.
 
 ## Los camuflajes
 
@@ -12,7 +12,14 @@ Pinta tus armas con 65 camuflajes hechos para este mod: metales pulidos, camufla
 - **Camuflados (9)** y **dibujos (12):** acero de Damasco, mármol negro, flor de cerezo, olas japonesas, calaveras, mariposas...
 - **Con luz (10):** runas antiguas, constelaciones, corazones neón, brasas...
 - **Con luz y movimiento (18):** magma, galaxia, aurora boreal, fuego azul, tormenta eléctrica, holograma, peces koi...
-- **De maestría (5):** se ganan con bajas, con una misma arma (5, 15 y 30) o entre todas (50 y 120). ¿Muy fácil? Desde la 1.6.0 puedes hacer que pidan hasta 20 veces más bajas.
+- **De maestría (9), nuevos y rehechos en la 2.0:** Metal vivo, Acero celeste, Materia oscura, Niebla espectral, Plasma oscuro, Tempestad, Fénix, Abismo y Cristal vivo. Tienen relieve, movimiento, sonido propio y efectos alrededor del arma: rayos, llamas, humo y chispas.
+
+## Cómo se abren (desde la 2.0.0)
+
+- **Niveles por arma.** Cada arma sube hasta el nivel 10 con sus propias bajas y va abriendo camuflajes. ¿Los prefieres todos abiertos? Apaga **Por niveles** en el panel.
+- **Maestría.** 25, 60, 100 y 200 bajas con una misma arma; 150, 300, 500 y 1000 entre todas; y el último, ganando Materia oscura en 5 armas.
+- **Tus reglas.** Clic derecho en cualquier camuflaje para ponerle o quitarle el candado, y dificultad de x1 a x20.
+- **No se pierde nada.** Conservas tus bajas, los camuflajes que llevabas puestos y los de maestría que ya habías ganado.
 
 ## Qué más hace
 
@@ -47,10 +54,12 @@ Todos mis mods comparten un solo panel. Pulsa `F4` y salen agrupados según para
 
 ## Créditos
 
-Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego. Los dibujos de los camuflajes se generaron para este mod con programas propios. El caballo de una de las capturas es mi otro mod.
+Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego. Los dibujos de los camuflajes se generaron para este mod con programas propios. La flecha eléctrica de las imágenes y del video viene de mi mod Blood Moon; no hace falta.
 
 ## Licencia
 
 Copyright (c) 2026 edwingg. Todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos. No lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por fans, sin relación con Endnight Games.
+
+Mis mods son gratis y lo seguirán siendo. Si quieres apoyarme: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

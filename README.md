@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/mods-19-2ea44f?style=flat-square" alt="19 mods">
 </p>
 
-Diecinueve mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un huerto completo, lunas rojas con jefes, encargos por la isla, máquinas que obedecen reglas, clima extremo, un caballo que se monta de a dos, una perra que trae las flechas, 65 camuflajes para las armas, una curva de tiro con error de centímetros, avisos de rescate y varios paneles de información.
+Diecinueve mods para **Sons Of The Forest**, un juego cooperativo de supervivencia hecho en Unity. Agregan al juego un huerto completo, lunas rojas con jefes, encargos por la isla, máquinas que obedecen reglas, clima extremo, un caballo que se monta de a dos, una perra que trae las flechas, 69 camuflajes para las armas, una curva de tiro con error de centímetros, avisos de rescate y varios paneles de información.
 
 El juego no trae herramientas oficiales para esto ni publica su código. Cada mod se conecta al juego mientras corre, trae sus propios modelos y texturas, y se sincroniza entre jugadores.
 
@@ -31,7 +31,7 @@ El juego no trae herramientas oficiales para esto ni publica su código. Cada mo
   </tr>
   <tr>
     <td valign="top"><a href="src/DogCompanion/README.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.md">Dog Companion</a></b><br>Una perra que te sigue, avisa de los enemigos, rastrea la presa y trae cosas.</td>
-    <td valign="top"><a href="src/WeaponSkins/README.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.md">Weapon Skins</a></b><br>65 camuflajes, varios con luz y movimiento, más un panel de armas y accesorios.</td>
+    <td valign="top"><a href="src/WeaponSkins/README.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.md">Weapon Skins</a></b><br>69 camuflajes, varios con luz y movimiento, más un panel de armas y accesorios.</td>
     <td valign="top"><a href="src/PreciseBowAim/README.md"><img src="docs/img/PreciseBowAim/1_cover.jpg" alt="Precise Bow Aim"></a><br><b><a href="src/PreciseBowAim/README.md">Precise Bow Aim</a></b><br>Muestra el camino de la flecha antes de soltarla, y la flecha cae ahí.</td>
   </tr>
   <tr>

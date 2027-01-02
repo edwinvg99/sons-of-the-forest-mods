@@ -41,6 +41,8 @@ internal static class Inspeccion
         return null;
     }
 
+    /// <summary>Mientras se mira el arma, con la animación del juego o con el giro.</summary>
+    internal static bool Mirando_ => _actual != 0 || Giro != null && Giro.enabled;
     private static int _reposo;
 
     private static bool Mirando(Animator an) =>
@@ -62,7 +64,7 @@ internal static class Inspeccion
         if (_actual != 0)
         {
             var an = LocalPlayer.Animator;
-            if (Time.time > _hasta || an == null || !Mirando(an))
+            if (Time.time > _hasta || an == null || Time.time > _hasta - 11.6f && !Mirando(an))
                 _actual = 0;
             else if (!panel && (Input.GetMouseButtonDown(0) || Input.GetMouseButtonDown(1))) Cortar(an);
         }

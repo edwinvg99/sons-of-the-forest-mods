@@ -31,7 +31,7 @@ The game has no official modding tools and its source code is not public. Each m
   </tr>
   <tr>
     <td valign="top"><a href="src/DogCompanion/README.en.md"><img src="docs/img/DogCompanion/1_cover.jpg" alt="Dog Companion"></a><br><b><a href="src/DogCompanion/README.en.md">Dog Companion</a></b><br>A dog that follows you, warns you of enemies, tracks your prey and fetches things.</td>
-    <td valign="top"><a href="src/WeaponSkins/README.en.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.en.md">Weapon Skins</a></b><br>65 skins, several of them glowing and moving, plus a weapon and attachment panel.</td>
+    <td valign="top"><a href="src/WeaponSkins/README.en.md"><img src="docs/img/WeaponSkins/1_cover.jpg" alt="Weapon Skins"></a><br><b><a href="src/WeaponSkins/README.en.md">Weapon Skins</a></b><br>69 skins, several of them glowing and moving, plus a weapon and attachment panel.</td>
     <td valign="top"><a href="src/PreciseBowAim/README.en.md"><img src="docs/img/PreciseBowAim/1_cover.jpg" alt="Precise Bow Aim"></a><br><b><a href="src/PreciseBowAim/README.en.md">Precise Bow Aim</a></b><br>Shows the arrow's path before you release it, and the arrow lands there.</td>
   </tr>
   <tr>

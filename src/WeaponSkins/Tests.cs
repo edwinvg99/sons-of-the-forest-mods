@@ -147,6 +147,24 @@ internal static class Prueba
                 case "cuadro":
                     RLog.Msg(FormattableString.Invariant($"[A] cuadro {Time.frameCount} {Time.realtimeSinceStartup:0.000}"));
                     break;
+#if CONTADOR
+                case "marca": RLog.Msg("[A] " + Contador.Estado()); break;
+#endif
+#if CONTADOR
+                case "geo": RLog.Msg("[A] " + Contador.Vuelca(a[1])); break;
+#endif
+#if CONTADOR
+                case "marcar": Contador.Relee(); break;
+#endif
+                case "aura": RLog.Msg("[A] " + Aura.Estado()); break;
+                case "todo":
+                    Maestria.Todo = a[1] == "si";
+                    Skins.Repintar();
+                    break;
+                case "baja": Maestria.Baja(int.Parse(a[1])); break;
+                case "celebra": Aura.Baja(); break;
+                case "calidad": Config.Calidad.Value = int.Parse(a[1]); break;
+                case "inspec": Inspeccion.Empezar(); break;
                 case "guarda": inv.StashHeldItems(false); break;
                 case "hora": Sons.Environment.TimeOfDayHolder.SetDirect(-1, int.Parse(a[1]), 0, 0, 0, true); break;
                 case "mirar":
@@ -180,6 +198,44 @@ internal static class Prueba
                     foreach (var b in Resources.FindObjectsOfTypeAll<TheForest.Items.Inventory.HeldItemIdentifier>())
                         RLog.Msg($"[A] ident {b._itemId} escena '{b.gameObject.scene.name}' {Ruta(b.transform)}");
                     break;
+                case "relieve":
+                    {
+                        float tam = float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture), fu = float.Parse(a[2], System.Globalization.CultureInfo.InvariantCulture);
+                        const int N = 256;
+                        var t = new Texture2D(N, N, TextureFormat.RGBA32, false, true) { wrapMode = TextureWrapMode.Repeat };
+                        var d = new byte[N * N * 4];
+                        float H(int x, int y)
+                        {
+                            float u = Mathf.Repeat(x / 32f, 1) - .5f, v = Mathf.Repeat(y / 32f, 1) - .5f;
+                            return Mathf.Clamp01(1 - (u * u + v * v) * 6);
+                        }
+                        for (int y = 0; y < N; y++)
+                            for (int x = 0; x < N; x++)
+                            {
+                                int i = (y * N + x) * 4;
+                                float hx = H(x + 1, y) - H(x - 1, y), hy = H(x, y + 1) - H(x, y - 1);
+                                d[i] = 128;
+                                d[i + 1] = (byte)(Mathf.Clamp01(.5f - hy * 2) * 255);
+                                d[i + 2] = 128;
+                                d[i + 3] = (byte)(Mathf.Clamp01(.5f - hx * 2) * 255);
+                            }
+                        t.LoadRawTextureData(new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<byte>(d));
+                        t.Apply(false, false);
+                        foreach (var r in LocalPlayer.Transform.root.GetComponentsInChildren<Renderer>(false))
+                            foreach (var m in r.sharedMaterials)
+                            {
+                                if (m == null || !m.HasProperty("_DetailMap"))
+                                    continue;
+                                m.SetTexture("_DetailMap", t);
+                                m.SetFloat("_EnableDetailMap", 1);
+                                m.EnableKeyword("_ENABLEDETAILMAP");
+                                m.EnableKeyword("_ENABLEDETAILMAP_ON");
+                                m.SetVector("_DetailTilingOffset", new Vector4(tam, tam, 0, 0));
+                                m.SetFloat("_DetailNormalScale", fu);
+                                RLog.Msg("[A] relieve " + m.name);
+                            }
+                        break;
+                    }
                 case "skin":
                     Skins.Elegir(int.Parse(a[1]), byte.Parse(a[2]));
                     RLog.Msg("[A] " + Skins.Info());
@@ -330,6 +386,14 @@ internal static class Prueba
                         break;
                     }
                 case "costo": RLog.Msg("[A] " + Movimiento.Costo()); break;
+                case "bolsa":
+                    foreach (var e in Bolsa.Armas)
+                        RLog.Msg($"[A] {e.Arma} {e.Go?.name} activa {e.Go?.activeInHierarchy} skin {e.Puesta} partes {e.Partes}: " + (e.Go == null
+                        ? ""
+                        : string.Join(", ", e.Go.GetComponentsInChildren<Renderer>(true).Select(r => r.name + "[" + string.Join("+", r.sharedMaterials.Select(m => m == null
+                        ? "nulo"
+                        : m.name + "/" + m.shader.name + (m.HasProperty(Skins.PSolafita) ? " oro" : "") + (m.HasProperty(Skins.PMapa) ? " mapa" : ""))) + "]"))));
+                    break;
                 case "ataca":
                     {
                         var c = Inspeccion.EnLaMano();

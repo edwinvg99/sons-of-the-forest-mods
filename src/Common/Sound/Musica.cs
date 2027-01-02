@@ -29,9 +29,9 @@ internal static class Musica
     private static FMODCustom.System Sistema() { if (_sis != null) return _sis; var s = Corto("golpe1"); if (s == null) { _mala = true; return null; } s.getSystemObject(out _sis); return _sis; }
     private static Sound Corto(string n) { if (_g.TryGetValue(n, out var s)) return s; var f = Path.Combine(_dir, n + ".ogg"); s = File.Exists(f) ? SoundTools.RegisterSound(_mod + "_" + n, f, true) : null; if (s == null) RLog.Warning($"[{_mod}] falta {n}.ogg"); return _g[n] = s; }
     /// <summary>Un sonido suelto. Sin sitio suena por igual en los dos oídos; con sitio, viene de allá.</summary>
-    internal static void Golpe(string n, float v, Vector3? donde = null, float tono = 1f)
+    internal static void Golpe(string n, float v, Vector3? donde = null, float tono = 1f, float? vol = null)
     {
-        if (_mala || Volumen <= 0 || Time.timeScale <= 0) return; try { var s = Corto(n); if (s == null) return; v *= Volumen * Bus(); var y = LocalPlayer.MainCamTr.position; var p = donde ?? y; var c = SoundTools.PlaySound(s, p, 120f, v, tono); if (donde == null) c.set3DLevel(0f); else c.set3DMinMaxDistance(6f, 120f); Golpes++; } catch (Exception ex) { _mala = true; RLog.Warning($"[{_mod}] {n}: {ex.Message}"); }
+        float de = vol ?? Volumen; if (_mala || de <= 0 || Time.timeScale <= 0) return; try { var s = Corto(n); if (s == null) return; v *= de * Bus(); var y = LocalPlayer.MainCamTr.position; var p = donde ?? y; var c = SoundTools.PlaySound(s, p, 120f, v, tono); if (donde == null) c.set3DLevel(0f); else c.set3DMinMaxDistance(6f, 120f); Golpes++; } catch (Exception ex) { _mala = true; RLog.Warning($"[{_mod}] {n}: {ex.Message}"); }
     }
     private static void Suelta(Capa c) { try { c.C?.stop(); c.S?.release(); } catch { } c.C = null; c.S = null; c.V = 0; c.Sobra = 0; }
     internal static void Calla() { foreach (var c in _c.Values) Suelta(c); _c.Clear(); _pausa = false; }

@@ -1,9 +1,14 @@
 # Genera los dibujos de las skins (repetibles, 512x512) y sus miniaturas. Uso: python genera_skins.py
 import numpy as np, struct
 from PIL import Image, ImageDraw, ImageFilter
-N=512; rng=np.random.default_rng(7)
+import sys, os
+N=int(sys.argv[1]) if len(sys.argv)>1 else 1024; B0=512; K=N//B0; SAL=sys.argv[2] if len(sys.argv)>2 else 'skins'; os.makedirs(SAL,exist_ok=True); rng=np.random.default_rng(7); rng2=np.random.default_rng(99)     # K: cuántas veces más fino que el original; los dibujos quedan iguales, con más detalle
+def blanco():     # el mismo ruido de siempre en lo grueso, y detalle nuevo en lo fino
+    w0=np.fft.fft2(rng.standard_normal((B0,B0)))
+    if K==1: return w0
+    w=np.fft.fft2(rng2.standard_normal((N,N))); h=B0//2; i=np.r_[0:h,N-h+1:N]; j=np.r_[0:h,B0-h+1:B0]; w[np.ix_(i,i)]=w0[np.ix_(j,j)]*K; return w
 def ruido(f,ancho=.5,ex=1.,ey=1.):   # ruido que repite sin costuras (filtro en frecuencia)
-    w=np.fft.fft2(rng.standard_normal((N,N))); k=np.fft.fftfreq(N)*N; kx,ky=np.meshgrid(k*ex,k*ey); r=np.hypot(kx,ky)+1e-6
+    w=blanco(); k=np.fft.fftfreq(N)*N; kx,ky=np.meshgrid(k*ex,k*ey); r=np.hypot(kx,ky)+1e-6
     n=np.fft.ifft2(w*np.exp(-(np.log(r/f))**2/(2*ancho**2))).real; return (n-n.mean())/n.std()
 def u(n): return (np.argsort(np.argsort(n.ravel())).reshape(n.shape)/(N*N-1)).astype(float)     # a 0..1 parejo
 def mez(a,b,t): t=np.clip(t,0,1)[...,None]; return a*(1-t)+b*t
@@ -45,11 +50,11 @@ S['invierno']=camo(['dfe4e6','aab6bd','f6f8f8','6f7d86'])
 S['desierto']=camo(['b79b6c','93754a','d2bd92','5f4a30'])
 r=u(ruido(2.2,.35,.35,1.6)+.18*ruido(9,.4,.25,1.6)); anillos=.5+.5*np.sin(2*np.pi*r*11); fibra=u(ruido(90,.5,.05,1.2)); S['madera']=rampa(np.clip(.12+.62*anillos**1.6+.26*(fibra-.5),0,1),['1d0e06','4a2410','7a4218','b0713a'])
 o=u(ruido(6,.6)+.6*ruido(24,.6)+.35*ruido(90,.6)); S['oxido']=rampa(o,['2a2422','4a3027','7a3d1c','a8541f','c9772f'])*(1+.09*ruido(160,.6))[...,None]
-g=16; ix=(X*N//(g)).astype(int); iy=(Y*N//(g)).astype(int); fx=(X*N%g)/g; fy=(Y*N%g)/g; h=((ix+iy)%4)<2; S['carbono']=(.035+.085*np.where(h,np.sin(np.pi*fx),np.sin(np.pi*fy)*.55))[...,None]*np.array([1,1.03,1.1])
+g=16*K; ix=(X*N//(g)).astype(int); iy=(Y*N//(g)).astype(int); fx=(X*N%g)/g; fy=(Y*N%g)/g; h=((ix+iy)%4)<2; S['carbono']=(.035+.085*np.where(h,np.sin(np.pi*fx),np.sin(np.pi*fy)*.55))[...,None]*np.array([1,1.03,1.1])
 warp=.05*ruido(2.5,.35)+.012*ruido(10,.4); st=np.sin(2*np.pi*(6*(Y+warp)))+.35*ruido(5,.4,1.4,.5); S['tigre']=mez(rampa(u(ruido(4)),['c85f10','e8841f','f3a545']),lleno('0d0806'),paso(st,.42,.6))*(1+.05*ruido(140,.5,.2,1))[...,None]
 d1,b,_=voronoi(46); b=b+.004*ruido(20,.5); gri=np.exp(-(np.clip(b,0,1)/.010)**2); bordeM=b.copy(); S['magma']=mez(rampa(u(ruido(12)),['0d0b0b','1c1716','2b2220']),lleno('ff7a1a'),gri); E['magma']=rampa(np.clip(gri*1.1,0,1),['000000','8c1500','ff5a0a','ffc040'])*np.clip(gri*1.5,0,1)[...,None]
 n1=u(ruido(3,.45)+.4*ruido(9,.5)); n2=u(ruido(3,.45)+.4*ruido(11,.5)); neb=(n1,n2); gal=rampa(n1,['05040f','120b33','3a1670','8a2d9c','e06aa8'])*.8+rampa(n2,['000000','000008','0a2a6a','1c8ab8'])*.6
-es=np.zeros((N,N)); q=rng.integers(0,N,(420,2)); es[q[:,0],q[:,1]]=rng.random(420)**3; F=np.fft.fft2(es); k=np.fft.fftfreq(N); G=np.exp(-2*(np.pi**2)*(k[:,None]**2+k[None]**2)*1.1**2); es=np.clip(np.fft.ifft2(F*G).real*9,0,1); S['galaxia']=np.clip(gal+es[...,None],0,1); E['galaxia']=np.clip(gal**1.6*.55+es[...,None],0,1)
+es=np.zeros((N,N)); q=rng.integers(0,B0,(420,2))*K; es[q[:,0],q[:,1]]=rng.random(420)**3; F=np.fft.fft2(es); k=np.fft.fftfreq(N); G=np.exp(-2*(np.pi**2)*(k[:,None]**2+k[None]**2)*(1.1*K)**2); es=np.clip(np.fft.ifft2(F*G).real*K*K*9,0,1); S['galaxia']=np.clip(gal+es[...,None],0,1); E['galaxia']=np.clip(gal**1.6*.55+es[...,None],0,1)
 d1,b,_=voronoi(26); gr=np.exp(-(np.clip(b+.003*ruido(30),0,1)/.004)**2); S['hielo']=mez(rampa(u(ruido(5)+.4*ruido(20)),['5fa8d0','93cfe8','c9ecf7','eefbff']),lleno('ffffff'),gr*.85)
 fil=16; yy=Y*fil; f0=np.floor(yy).astype(int); mejor=np.zeros((N,N)); alto=np.full((N,N),-1.)
 for k in (1,0,-1):
@@ -64,6 +69,7 @@ A={}; B={}
 def capa(rgb,luz): return np.concatenate([np.clip(rgb,0,1),1-np.clip(luz,0,1)[...,None]],-1)
 def corre(a,dx,dy): return np.roll(np.roll(a,int(dx*N),1),int(dy*N),0)
 def remol(a,f,q):    # retuerce un dibujo sin perder la repetición
+    q=q*K
     wx=(X*N+q*ruido(f,.35)).astype(int)%N; wy=(Y*N+q*ruido(f,.35)).astype(int)%N; return a[wy,wx]
 # magma: placas de roca flotando en lava
 lav=u(remol(ruido(4,.4)+.55*ruido(11,.4),3,34)); A['magma']=rampa(lav**1.5,['3a0300','8c1200','d82c00','ff4a04','ff7a10','ffc050'])
@@ -74,7 +80,7 @@ roca=rampa(u(ruido(14)+.6*ruido(45)),['070505','141010','2a211e','40322c']); B['
 A['galaxia']=np.clip(rampa(u(remol(ruido(3,.4),2.5,40)),['1a0a50','3a1ad0','8a2cff','ff4fd8','ff9ae8','40b0ff','1a0a50']),0,1)
 nub=u(remol(ruido(3,.4)+.5*ruido(8,.45)+.25*ruido(20,.5),3,30)); 
 def estrellas(c0,s0,g0,ex):
-    e=np.zeros((N,N)); q=rng.integers(0,N,(c0,2)); e[q[:,0],q[:,1]]=rng.random(c0)**ex; G=np.exp(-2*(np.pi**2)*(k[:,None]**2+k[None]**2)*s0**2); return np.clip(np.fft.ifft2(np.fft.fft2(e)*G).real*g0,0,1)
+    e=np.zeros((N,N)); q=rng.integers(0,B0,(c0,2))*K; s0=s0*K; e[q[:,0],q[:,1]]=rng.random(c0)**ex; G=np.exp(-2*(np.pi**2)*(k[:,None]**2+k[None]**2)*s0**2); return np.clip(np.fft.ifft2(np.fft.fft2(e)*G).real*g0*K*K,0,1)
 k=np.fft.fftfreq(N); est=np.maximum(estrellas(520,1.0,8,2),estrellas(38,2.1,42,.6)); B['galaxia']=capa(rampa(nub,['030208','0a0620','1c0d4a','3a1670'])+est[...,None]*.6,np.maximum(paso(nub,.50,1.)**1.3*.85,est))
 # hielo: grietas por las que pasa un destello
 _,b1,_=voronoi(24); _,b2,_=voronoi(70); b1=remol(np.clip(b1,0,1),6,9); b2=remol(np.clip(b2,0,1),9,5); vet=np.maximum(np.exp(-(b1/.016)**2),np.exp(-(b2/.006)**2)*.55); hon=np.exp(-b1/.05)*.42
@@ -85,7 +91,7 @@ v=u(ruido(3,.35)); ond=.5+.5*np.sin(2*np.pi*(2*Y+.9*v)); A['dragon']=rampa(np.cl
 al=np.clip(alto,0,1); B['dragon']=capa(rampa((1-al)**.8*.8+.2*u(ruido(9)),['010806','06241c','0f5a42','2f9a74']),np.maximum(paso(al,.80,.98),paso(al,.45,.9)*.28))
 # circuito
 from PIL import ImageDraw as ID
-k=4; G=N*k; im0=Image.new('L',(G*2,G*2)); d=ID.Draw(im0); cel=32*k; ocup=set()
+k=4*K; G=B0*k; im0=Image.new('L',(G*2,G*2)); d=ID.Draw(im0); cel=32*k; ocup=set()
 def linea(ps,w):
     for i in range(-1,2):
         for j in range(-1,2):
@@ -98,10 +104,10 @@ for _ in range(400):
         if rng.random()<.45: a=(a+rng.choice([-1,1]))%8
     if len(set(ce))<len(ce) or any(q in ocup for q in ce): continue
     ocup|=set(ce); linea(ps,4*k)
-ci=np.asarray(im0.crop((G//2,G//2,G//2+G,G//2+G)).filter(ImageFilter.MaxFilter(9)).resize((N,N),Image.LANCZOS))/255.
+ci=np.asarray(im0.crop((G//2,G//2,G//2+G,G//2+G)).filter(ImageFilter.MaxFilter(8*K+1)).resize((N,N),Image.LANCZOS))/255.
 pu=(2*Y+.10*np.sin(2*np.pi*X)+.35*u(ruido(2,.3)))%1; pul=np.exp(-((pu-.5)/.10)**2)
 A['neon']=mez(rampa((Y+.12*np.sin(2*np.pi*X))%1,['00c8ff','2a5cff','c020ff','ff2f9a','c020ff','2a5cff','00c8ff'])*.42,lleno('e8fbff'),pul*.95)
-cig=np.asarray(Image.fromarray((ci*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)))/255.
+cig=np.asarray(Image.fromarray((ci*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(5*K)))/255.
 B['neon']=capa(rampa(u(ruido(6)),['060a16','0c1428','142040']),np.maximum(ci,np.clip(cig*.55,0,1)))
 # lluvia digital: columnas que caen
 cols=32; fase=rng.random(cols); it=(X*cols).astype(int); lar=rng.uniform(.55,1.,cols)
@@ -109,8 +115,8 @@ cae=(Y+fase[it])%1; br=np.clip((cae-(1-lar[it]))/lar[it],0,1)**2.2; A['digital']
 gl=np.zeros((N,N)); c0=N//cols
 for i in range(cols):
     for j in range(cols):
-        m=rng.random((6,3))<.55; m=np.concatenate([m,m[:,1::-1]],1) if rng.random()<.6 else rng.random((6,5))<.5; q=np.kron(m,np.ones((2,2)))[:12,:10]; y0,x0=j*c0+2,i*c0+3; gl[y0:y0+q.shape[0],x0:x0+q.shape[1]]=q
-glg=np.asarray(Image.fromarray((gl*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4)))/255.; B['digital']=capa(lleno('030a06'),np.maximum(gl,glg*.35))
+        m=rng.random((6,3))<.55; m=np.concatenate([m,m[:,1::-1]],1) if rng.random()<.6 else rng.random((6,5))<.5; q=np.kron(m,np.ones((2*K,2*K)))[:12*K,:10*K]; y0,x0=j*c0+2*K,i*c0+3*K; gl[y0:y0+q.shape[0],x0:x0+q.shape[1]]=q
+glg=np.asarray(Image.fromarray((gl*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(4*K)))/255.; B['digital']=capa(lleno('030a06'),np.maximum(gl,glg*.35))
 # rayos: dos redes que se cruzan
 def humo(f): n=np.abs(ruido(f,.35)+.5*ruido(f*2.1,.35)+.25*ruido(f*4.3,.35)); return 1-u(n)
 def filo(f,an):       # descargas: por donde el ruido cruza cero
@@ -124,7 +130,7 @@ for k in A: S[k]=junta(k)
 S['arcoiris']=np.stack([.55+.45*np.cos(2*np.pi*(X*1.33+Y*.3-q)) for q in (0,1/3,2/3)],-1)
 # ======== tanda 2: más skins ========
 k=np.fft.fftfreq(N)
-def sombra(m,s): return np.asarray(Image.fromarray((np.clip(np.tile(m,(3,3)),0,1)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s)))[N:2*N,N:2*N]/255.
+def sombra(m,s): return np.asarray(Image.fromarray((np.clip(np.tile(m,(3,3)),0,1)*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(s*K)))[N:2*N,N:2*N]/255.
 def sellos2(dibs,cant,tmin,tmax,sep,giro=(0,360)):   # como sellos, con varias tintas por figura
     Q=2; Ls=[Image.new('L',(N*Q*3,N*Q*3)) for _ in dibs]; ps=[]; t=0
     while len(ps)<cant and t<4000:
@@ -146,9 +152,9 @@ _,_,ii=voronoi(150); d1,b,_=voronoi(120); an=d1*(1+.18*ruido(16,.4)); rin=np.exp
 zz=np.sin(2*np.pi*(5*(X+.09*ruido(2.2,.35)+.015*ruido(8,.4))))+.25*ruido(4,.4); S['cebra']=mez(rampa(u(ruido(6)),['e6e2da','f6f4ef']),lleno('0d0c0d'),paso(zz,-.06,.06))
 a1=(X+Y)*14; b1=(X-Y)*14; esc=np.minimum(np.abs(a1-np.round(a1)),np.abs(b1-np.round(b1))); ca=np.floor(a1).astype(int)%7; cb=np.floor(b1).astype(int)%7; di=np.maximum(np.abs(ca-3),np.abs(cb-3)); ve_=rng.random((14,14))[np.floor(a1).astype(int)%14,np.floor(b1).astype(int)%14]
 S['serpiente']=np.where((di<=1)[...,None],c('3a2a16'),np.where((di==2)[...,None],c('d8c27a'),c('7d7440')))*(.8+.25*ve_)[...,None]*(.30+.70*paso(esc,.02,.24))[...,None]
-def pixel(cs,g=16):
+def pixel(cs,g=16*K):
     im0=lleno(cs[0]); n=N//g; f=ruido(4.5,.4)+.7*ruido(11,.45)
-    for h_,q in zip(cs[1:],(.42,.64,.84)): m=f[g//2::g,g//2::g]; m=(u(np.kron(m,np.ones((g,g))))>q); im0=np.where(m[...,None],c(h_),im0); f=np.roll(f,(61,97),(0,1))
+    for h_,q in zip(cs[1:],(.42,.64,.84)): m=f[g//2::g,g//2::g]; m=(u(np.kron(m,np.ones((g,g))))>q); im0=np.where(m[...,None],c(h_),im0); f=np.roll(f,(61*K,97*K),(0,1))
     return im0*(1+.025*ruido(130))[...,None]
 S['urbano']=pixel(['8b9096','5b6067','c4c8cc','24272b']); S['selva']=pixel(['5f6b3c','36441f','93945c','191d10'])
 cu=remol(ruido(34,.35),20,4); S['cuero']=rampa(np.clip(.5+.13*cu+.16*ruido(3),0,1),['241006','4a2411','71391b','965428'])*(1-.30*paso(cu,.9,2.))[...,None]
@@ -177,7 +183,7 @@ def runa(d):
 Lr=Image.new('L',(N*2,N*2))
 for i in range(6):
     for j in range(6):
-        f=Image.new('L',(400,400)); runa(ImageDraw.Draw(f)); t=int(N*2/6); f=f.resize((t-44,t-44),Image.LANCZOS); Lr.paste(f,(i*t+22,j*t+22))
+        f=Image.new('L',(400,400)); runa(ImageDraw.Draw(f)); t=int(N*2/6); f=f.resize((t-44*K,t-44*K),Image.LANCZOS); Lr.paste(f,(i*t+22*K,j*t+22*K))
 ru=np.asarray(Lr.resize((N,N),Image.LANCZOS))/255.
 A['runas']=rampa(u(ruido(3)),['0890ff','20e0ff','b0fff4']); B['runas']=capa(piedra,halo(ru,6,.75))
 def hexa(nx,ny):
@@ -194,7 +200,7 @@ for i,(x_,y_) in enumerate(pun):
     for j in cer:
         dx=(pun[j][0]-x_+.5)%1-.5; dy=(pun[j][1]-y_+.5)%1-.5
         for ox in (0,1,2):
-            for oy in (0,1,2): dc.line([((x_+ox)*N*2,(y_+oy)*N*2),((x_+dx+ox)*N*2,(y_+dy+oy)*N*2)],fill=150,width=3); dc.ellipse(((x_+ox)*N*2-9,(y_+oy)*N*2-9,(x_+ox)*N*2+9,(y_+oy)*N*2+9),fill=255)
+            for oy in (0,1,2): dc.line([((x_+ox)*N*2,(y_+oy)*N*2),((x_+dx+ox)*N*2,(y_+dy+oy)*N*2)],fill=150,width=3*K); dc.ellipse(((x_+ox)*N*2-9*K,(y_+oy)*N*2-9*K,(x_+ox)*N*2+9*K,(y_+oy)*N*2+9*K),fill=255)
 co_=np.asarray(Lc.crop((N*2,N*2,N*4,N*4)).resize((N,N),Image.LANCZOS))/255.
 A['estrellas']=rampa(u(ruido(3)),['7ab4ff','dfeaff','fff2c8']); B['estrellas']=capa(rampa(u(ruido(3)+.3*ruido(9)),['02040f','071233','102358']),np.maximum(st1,halo(co_,4,.5)))
 def rad(d): [d.pieslice((40,40,360,360),a_,a_+60,fill=255) for a_ in (-30+0,90,210)]; d.ellipse((135,135,265,265),0); d.ellipse((165,165,235,235),255)
@@ -205,7 +211,7 @@ d1,b,idv=voronoi(34); fac=(np.sin(idv*7.13)*999)%1; A['cristal']=rampa(u(ruido(3
 gx=np.minimum((X*8)%1,1-(X*8)%1); gy=np.minimum((Y*8)%1,1-(Y*8)%1); lin=np.maximum(np.exp(-(gx/.045)**2),np.exp(-(gy/.045)**2)); nudo=np.exp(-((np.hypot(gx,gy))/.13)**2)
 A['rejilla']=rampa(.5+.5*np.sin(2*np.pi*(X+Y)),['ff1fb4','9a3cff','18e0ff']); B['rejilla']=capa(lleno('07030f'),np.clip(np.maximum(halo(lin,5,.6),nudo),0,1))
 def hoja_(d): d.polygon([(200,30),(262,130),(270,230),(200,370),(130,230),(138,130)],255); d.line((200,60,200,360),fill=0,width=8)
-ho=sellos(hoja_,42,.06,.11,.62); luc=estrellas(46,3.2,95,.5); luh=estrellas(46,1.6,0,1); A['luciernagas']=mez(rampa(u(ruido(3)),['c8ff3c','fff07a','ffd040']),lleno('1c9a44'),ho*(1-np.clip(sombra(np.maximum(np.maximum(luc,np.roll(luc,(170,230),(0,1))),np.roll(luc[::-1],(90,60),(0,1))),7)*3,0,1))); B['luciernagas']=capa(mez(rampa(u(ruido(4)),['020805','06160c']),rampa(u(ruido(7)),['0c2a16','17482a','23663c']),ho),np.clip(np.maximum(halo(np.maximum(np.maximum(luc,np.roll(luc,(170,230),(0,1))),np.roll(luc[::-1],(90,60),(0,1))),7,2.2),ho*.16),0,1))
+ho=sellos(hoja_,42,.06,.11,.62); luc=estrellas(46,3.2,95,.5); luh=estrellas(46,1.6,0,1); A['luciernagas']=mez(rampa(u(ruido(3)),['c8ff3c','fff07a','ffd040']),lleno('1c9a44'),ho*(1-np.clip(sombra(np.maximum(np.maximum(luc,np.roll(luc,(170*K,230*K),(0,1))),np.roll(luc[::-1],(90*K,60*K),(0,1))),7)*3,0,1))); B['luciernagas']=capa(mez(rampa(u(ruido(4)),['020805','06160c']),rampa(u(ruido(7)),['0c2a16','17482a','23663c']),ho),np.clip(np.maximum(halo(np.maximum(np.maximum(luc,np.roll(luc,(170*K,230*K),(0,1))),np.roll(luc[::-1],(90*K,60*K),(0,1))),7,2.2),ho*.16),0,1))
 hh=sellos(huella,17,.05,.085,1.02); A['huellasluz']=rampa(u(ruido(2.5)),['14ffd0','40c0ff','b0fff0']); B['huellasluz']=capa(rampa(u(ruido(5)),['04121a','08202c','0d3040']),halo(hh,6,.6))
 _,bc,_=voronoi(60); bc=remol(np.clip(bc,0,1),7,10); A['brasas']=rampa(u(ruido(4)+.4*ruido(14)),['8c0a00','ff2a00','ff8a1a','ffd070']); B['brasas']=capa(rampa(u(ruido(10)+.7*ruido(50)),['050505','121111','24211f','3a3532']),np.maximum(np.exp(-(bc/.010)**2),np.exp(-bc/.03)*.40*paso(ruido(3),-.4,.8)))
 # ---- con brillo y movimiento
@@ -233,7 +239,7 @@ def garra(d):   # cuatro zarpazos
     for i,(x_,l_) in enumerate(((95,120),(165,165),(235,165),(305,115))):
         p=[(x_+38*np.sin(t*1.4-.7)+10*i-15,200-l_+2*l_*t) for t in np.linspace(0,1,150)]
         for (a_,b_),t in zip(p,np.linspace(0,1,150)): r_=1+17*np.sin(np.pi*t**.75)**1.1; d.ellipse((a_-r_,b_-r_,a_+r_,b_+r_),255)
-za=sellos2([garra],9,.13,.19,.80,(-40,40))[0]; za=np.clip(za*(1+.25*ruido(40)),0,1); A['garras']=rampa(u(ruido(4)+.5*ruido(16)),['ff1a00','ff5a10','ffb040','ffe8a0']); B['garras']=capa(rampa(np.clip(.5+.16*remol(ruido(18,.4,.4,1.4),8,6)+.10*ruido(3),0,1),['0a0a0c','17181c','2a2c33','3c4048']),halo(za,5,.75))
+# garras: en maestras.py
 def meda(d):    # medallón labrado
     for r_,w_ in ((188,10),(150,5),(96,8)): d.ellipse((200-r_,200-r_,200+r_,200+r_),outline=255,width=w_)
     for i in range(12):
@@ -241,29 +247,40 @@ def meda(d):    # medallón labrado
     for i in range(8):
         a_=np.pi*i/4; f=lambda r_,g_:(200+r_*np.cos(a_+g_),200+r_*np.sin(a_+g_)); d.polygon([f(88,0),f(34,.36),f(20,0),f(34,-.36)],255)
     d.ellipse((184,184,216,216),255)
-me=sellos(meda,16,.07,.19,.97); A['guardian']=rampa(u(remol(ruido(3,.4)+.3*ruido(9),3,24)),['5a2c00','c87808','ffc030','fff0a0','ffffff','ffc030','a05804']); B['guardian']=capa(rampa(u(ruido(5)+.5*ruido(26)),['06090f','0d141f','182334']),halo(me,5,.55))
+# guardian y eclipse: en maestras.py
 gir=remol(ruido(2.2,.35),5,40); g1=u(gir+.25*ruido(7)); g2=u(remol(ruido(3.6,.4),5,34)); A['leyenda']=np.clip(rampa(g2,['1a0040','5a10e0','c030ff','ff50d0','40d0ff','2030c0','1a0040'])*1.05,0,1); ve3=np.exp(-(np.abs(gir)/.16)**1.1); B['leyenda']=capa(rampa(u(ruido(4)),['010103','05030c','0c0718']),np.clip(np.maximum(np.maximum(ve3,paso(g1,.62,1.)**1.6*.85),estrellas(520,.9,9,1.5)),0,1))
 hum=u(remol(ruido(4.5,.4,1.8,.5),5,40)); hi=np.exp(-(np.abs(remol(ruido(5,.35,1.8,.45),5,30))/.13)**1.1)
 def alma(d): d.ellipse((130,60,270,205),255); d.polygon([(131,140),(269,140),(245,265),(222,330),(205,275),(190,372),(172,285),(150,310)],255); d.ellipse((152,112,186,156),0); d.ellipse((214,112,248,156),0); d.ellipse((186,166,214,192),0)
-al_=sellos2([alma],10,.085,.14,.95,(-22,22))[0]; A['espectro']=rampa(u(remol(ruido(3.4,.4),3,26)),['002a24','00a878','50ffc0','e0fff4','50ffc0','0088a0']); B['espectro']=capa(rampa(u(ruido(5)),['020606','06100f','0b1c1a']),np.clip(np.maximum(halo(al_,8,.55),np.maximum(paso(hum,.55,1.)**1.5*.6,hi*.45)),0,1))
+# espectro: en maestras.py
 Lh=np.full((N,N),0.); Ln=np.full((N,N),0.); pe=[]; t=0
 while len(pe)<8 and t<9000:
     t+=1; x_,y_=rng.random(2); r_=rng.uniform(.06,.125)
     if all(np.hypot(min(abs(x_-a),1-abs(x_-a)),min(abs(y_-b),1-abs(y_-b)))>(r_+q)*1.35 for a,b,q in pe): pe.append((x_,y_,r_))
 for x_,y_,r_ in pe:
     dx=(X-x_+.5)%1-.5; dy=(Y-y_+.5)%1-.5; rr=np.hypot(dx,dy)/r_; an_=np.arctan2(dy,dx); ray_=.5+.28*np.sin(an_*7+x_*40)+.22*np.sin(an_*13+y_*50); cor=np.where(rr>=1,np.exp(-(rr-1)/(.10+.26*ray_)),0); an2=np.exp(-((rr-1.0)/.045)**2); dia=np.exp(-(np.hypot(dx-r_*.72,dy+r_*.70)/(r_*.17))**2); Lh=np.maximum(Lh,np.maximum(cor*.85,np.maximum(an2,dia))); Ln=np.maximum(Ln,(rr<.965)*1.)
-A['eclipse']=rampa(u(remol(ruido(3,.4)+.3*ruido(10),3,26)),['ff5a00','ffb020','fff4c0','ffffff','ffd060','ff7a10']); B['eclipse']=capa(rampa(u(ruido(3)+.3*ruido(9)),['010106','05061a','0c0a2a'])*(1-Ln)[...,None],np.clip(np.maximum(Lh,estrellas(260,.9,8,2)*(1-Ln)*.8),0,1))
+exec(compile(open('maestras.py',encoding='utf-8').read().replace("__name__=='__main__'",'False'),'maestras','exec'))
 maestria=['garras','guardian','leyenda','espectro','eclipse']
 for k_ in maestria: S[k_]=np.clip(junta(k_),0,1)
+# ======== tanda 4: las maestrías más altas ========
+A['tempestad']=rampa(u(remol(ruido(3,.4),3,28)),['0a2cff','60b0ff','ffffff','a8e0ff','2a50ff']); B['tempestad']=capa(rampa(u(remol(ruido(3.5,.5),3,24)+.5*ruido(14)),['05070d','0e1524','1e2b44','4a6288']),np.clip(np.maximum(np.maximum(filo(2.4,.06),filo(5,.04)*.85),filo(2.4,.40)*.40),0,1))
+mj=np.full((N,N),-1.); dxx=np.zeros((N,N)); dyy=np.zeros((N,N)); fl_=10; y_=Y*fl_; f0=np.floor(y_).astype(int)
+for q in (1,0,-1,-2):
+    f=f0+q; cx=X*7+.5*(f%2); dx=cx-np.floor(cx)-.5; dy=y_-f; rr=np.hypot(dx/.55,dy/2.1); m=(rr<1)&(dy>=0)&(mj<0); mj=np.where(m,rr,mj); dxx=np.where(m,dx,dxx); dyy=np.where(m,dy,dyy)
+mj=np.clip(mj,0,1); barb=.5+.5*np.sin((dyy*1.0-np.abs(dxx)*2.2)*34); raq=np.exp(-(dxx/.028)**2)*(dyy<1.8)
+A['fenix']=rampa(u(remol(ruido(3.2,.4),3,26)+.3*ruido(12)),['c01000','ff4a00','ffa010','fff0a0','ffb020','f03000']); B['fenix']=capa(rampa(np.clip((1-mj)*.75+.25*barb*(1-mj),0,1),['1c0200','5a0a02','b03006','f08a1c'])*(.72+.28*barb)[...,None],np.clip(np.maximum(np.maximum(paso(mj,.84,.98),raq*.8),paso(mj,.5,.95)*.3*barb),0,1))
+ga=remol(ruido(1.8,.3),4,60); lin=np.abs((ga*4.)%1-.5); dens=paso(u(ruido(2.2,.35)),.15,.95)
+A['abismo']=rampa(u(remol(ruido(2.6,.4),4,40)),['2a08a0','8a1cf0','ff3a8c','ff8a3c','ffe0a0','ff4a6a','5a10d0']); B['abismo']=capa(rampa(u(ruido(5)),['000001','020106','07030f']),np.clip(np.maximum(np.exp(-(lin/.10)**2)*dens,np.maximum(np.exp(-lin/.22)*.35*dens,estrellas(420,.9,9,1.6))),0,1))
+nuevas4=['tempestad','fenix','abismo','ascension']
+for k_ in nuevas4: S[k_]=np.clip(junta(k_),0,1)
 k=np.fft.fftfreq(N)
-for v in A:
-    Image.fromarray((np.clip(A[v],0,1)*255).astype(np.uint8)).save(f'skins/{v}.jpg',quality=92,subsampling=0)
-    c_=(B[v]*255).astype(int); q_=np.clip(np.round(c_/6)*6,0,255); q_[...,3]=np.where(c_[...,3]>=253,255,q_[...,3])      # niveles de 6 en 6: no se nota y pesa la mitad
-    Image.fromarray(q_.astype(np.uint8),'RGBA').save(f'skins/{v}_capa.png',optimize=True)
-orden+=['neon','digital','rayos','arcoiris']+quietas+quietasluz+moviles+maestria
+def u8(a): return Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8))
+def guarda(i,n,q=86,s=2): i.save(f'{SAL}/{n}.jpg',quality=q,subsampling=s,optimize=True,progressive=False)
+for v in A:       # el fondo es suave: con la mitad le sobra. La capa va en dos: el color y, aparte, por dónde brilla
+    guarda(u8(A[v]).resize((B0,B0),Image.LANCZOS),v,90); guarda(u8(B[v][...,:3]),v+'_capa'); guarda(u8(B[v][...,3]),v+'_luz',88)
+orden+=['neon','digital','rayos','arcoiris']+quietas+quietasluz+moviles+maestria+nuevas4
 mini=b''
 for k in orden:
     a=im(S[k])
-    if k not in A and k!='arcoiris': a.save(f'skins/{k}.jpg',quality=92,subsampling=0)
-    mini+=np.asarray(a.crop((0,0,384,384)).resize((96,96),Image.LANCZOS)).tobytes()
-open('skins/miniaturas.bin','wb').write(struct.pack('<ii',len(orden),96)+mini)
+    if k not in A and k!='arcoiris': guarda(a,k)
+    mini+=np.asarray(a.crop((0,0,N*3//4,N*3//4)).resize((96,96),Image.LANCZOS)).tobytes()
+open(f'{SAL}/miniaturas.bin','wb').write(struct.pack('<ii',len(orden),96)+mini)

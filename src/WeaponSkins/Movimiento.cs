@@ -66,7 +66,7 @@ internal static class Movimiento
     private static readonly int PLuz = Shader.PropertyToID("_EmissiveColor"), PFondo = Shader.PropertyToID("_EmissiveColorMap"), PCapa = Shader.PropertyToID("_UnlitColorMap");
 
     /// <summary>Material sin sombras del juego, sumado sobre el arma: por donde la capa tiene huecos se ve el fondo encendido.</summary>
-    private static Material HacerLuz(Skin s, Texture2D fondo, Texture2D capa)
+    internal static Material HacerLuz(Skin s, Texture2D fondo, Texture2D capa)
     {
         var sh = Shader.Find("HDRP/Unlit");
         if (sh == null) return null;
@@ -89,10 +89,17 @@ internal static class Movimiento
 
     private static readonly Dictionary<byte, Marcha> _marchas = new();
 
+    internal static Material Sumado(string nombre)
+    {
+        var m = HacerLuz(new Skin { Clave = nombre, Repite = 1, RepFondo = 1 }, Texture2D.blackTexture, Texture2D.blackTexture);
+        m.name = nombre;
+        return m;
+    }
+
     internal static Marcha De(Skin s)
     {
         if (_marchas.TryGetValue(s.Codigo, out var m) && m.Fondo != null && m.Capa != null) return m;
-        m = new Marcha { S = s, Fondo = Skins.Leer(s.Clave + ".jpg"), Capa = Skins.Leer(s.Clave + "_capa.png") };
+        m = new Marcha { S = s, Fondo = Skins.Leer(s.Clave + ".jpg"), Capa = Skins.LeerCapa(s.Clave) };
 #if PRUEBA
         RLog.Msg("[A] · dibujos leídos " + s.Clave);
 #endif
@@ -127,6 +134,9 @@ internal static class Movimiento
     internal static void SoltarSobrantes()
     {
         var uso = new HashSet<byte>(Skins._vivas.Where(v => v.Go != null).Select(v => v.Puesta));
+        if (Bolsa.Abierta)
+            foreach (var v in Bolsa.Armas)
+                uso.Add(v.Puesta);
         foreach (byte c in _marchas.Keys.Where(k => !uso.Contains(k)).ToList())
             Soltar(c);
     }
@@ -251,6 +261,22 @@ internal static class Movimiento
                                 && l.Luz.gameObject.activeInHierarchy
                                 && l.Luz.TryCast<MeshRenderer>() != null)
                                     _cercanas.Add((l.De.transform, l.Luz.transform));
+                    }
+                    if (Config.SkinsMovil.Value)
+                        foreach (var m in v.Metales)
+                            if (m != null && !_metales.Contains(m))
+                                _metales.Add(m);
+                }
+            if (Bolsa.Abierta)
+                foreach (var v in Bolsa.Armas)
+                {
+                    if (v.Puesta == 0 || v.Go == null || Skins.De(v.Puesta) is not Skin s)
+                        continue;
+                    if (s.Alumbra && v.Luces.Count > 0)
+                    {
+                        var h = De(s);
+                        if (!_luces.Contains(h))
+                            _luces.Add(h);
                     }
                     if (Config.SkinsMovil.Value)
                         foreach (var m in v.Metales)

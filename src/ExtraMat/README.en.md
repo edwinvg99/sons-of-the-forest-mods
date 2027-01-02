@@ -57,3 +57,5 @@ Mod by edwingg, made with the help of AI (Claude) and tested in game.
 Copyright (c) 2026 edwingg. All rights reserved. Free to use, to show in videos and to call from your own mods; the example mod is free to copy. Please do not re-upload it, reuse or sell its code, or use it to train AI models. See `LICENSE.txt`.
 
 This is an unofficial fan-made mod, not affiliated with Endnight Games.
+
+My mods are free and will stay free. If you'd like to support me: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

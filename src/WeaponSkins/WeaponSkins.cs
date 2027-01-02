@@ -44,7 +44,15 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<bool> SkinsAjenas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> SkinsMovil { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<float> BrilloSkins { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<int> Calidad { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> SkinsReaccion { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Auras { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Sonido { get; private set; }
+#if CONTADOR
+    [SettingsUiInclude] public static ConfigEntry<bool> Contador { get; private set; }
+#endif
+    [SettingsUiInclude] public static ConfigEntry<bool> Avance { get; private set; }
+    public static ConfigEntry<string> Candados { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<int> Reto { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> AvisoBajas { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Inspeccionar { get; private set; }
@@ -61,10 +69,21 @@ public static class Config
         Skins = Category.CreateEntry("skins", true, T("Skins de armas", "Weapon skins"), T("Pinta tus armas con la skin que elijas en el panel (pestaña Skins).", "Paints your weapons with the skin you pick in the panel (Skins tab)."));
         SkinsAjenas = Category.CreateEntry("skins_ajenas", true, T("Ver las skins de los demás", "See other players' skins"), T("Muestra las armas de los otros jugadores con la skin que ellos eligieron.", "Shows other players' weapons with the skin they picked."));
         SkinsMovil = Category.CreateEntry("skins_movil", true, T("Skins con movimiento", "Animated skins"), T("Magma, galaxia, neón y otras se mueven mientras tienes el arma en la mano. Apagado, brillan pero quedan quietas.", "Magma, galaxy, neon and others move while you hold the weapon. Off: they glow but stay still."));
+        Calidad = Category.CreateEntry("skins_calidad", 1, T("Calidad de las skins", "Skin quality"), T("1 = alta: dibujos al doble de nitidez y con relieve. 0 = baja: más livianas, para equipos modestos.", "1 = high: twice as sharp and with relief. 0 = low: lighter, for modest PCs."));
         BrilloSkins = Category.CreateEntry("skins_brillo", 1f, T("Brillo de las skins", "Skin glow"), T("Cuánta luz dan magma, galaxia, neón y las demás que brillan. 1 = normal, 0 = sin luz.", "How much magma, galaxy, neon and the other glowing skins shine. 1 = normal, 0 = no light."));
         BrilloSkins.SetRange(0f, 2f);
+        Calidad.SetRange(0, 1);
         SkinsReaccion = Category.CreateEntry("skins_reaccion", true, T("Camuflajes que reaccionan", "Reactive skins"), T("Los que tienen luz brillan más con las bajas seguidas, y en el arco según qué tan tensa esté la cuerda.", "Glowing skins shine brighter with kill streaks and, on bows, as you draw the string."));
-        Reto = Category.CreateEntry("maestria_reto", 1, T("Reto de maestría", "Mastery challenge"), T("Por cuánto se multiplican las bajas que piden. 1 = 5, 15 y 30; 10 = 50, 150 y 300. Tus bajas no se borran.", "Multiplies the kills they need. 1 = 5, 15 and 30; 10 = 50, 150 and 300. Your kills are kept."));
+        Auras = Category.CreateEntry("auras", 1f, T("Efectos de maestría", "Mastery effects"), T("Cuánto humo, rayos y chispas sueltan las skins de maestría. 1 = normal, 0 = nada.", "How much smoke, lightning and sparks mastery skins give off. 1 = normal, 0 = none."));
+        Auras.SetRange(0f, 1.5f);
+        Sonido = Category.CreateEntry("sonido", 1f, T("Sonido de las skins", "Skin sounds"), T("Lo que suena al empuñar un arma con una skin de maestría y al conseguir una baja con ella.", "What you hear when you draw a weapon with a mastery skin and when you get a kill with it."));
+        Sonido.SetRange(0f, 1f);
+#if CONTADOR
+        Contador = Category.CreateEntry("contador", true, T("Bajas grabadas en el arma", "Kills engraved on the weapon"), T("Al inspeccionar un arma aparecen en ella las bajas que llevas con esa arma.", "Inspecting a weapon shows the kills you have with it, engraved on it."));
+#endif
+        Avance = Category.CreateEntry("avance", true, T("Camuflajes por niveles", "Skins by weapon level"), T("Cada arma sube de nivel con sus bajas y va abriendo camuflajes. Apagado, todos quedan abiertos menos los de maestría.", "Each weapon levels up with its kills and unlocks skins. Off: all are open except the mastery ones."));
+        Candados = Category.CreateEntry("candados", "", "Locks", "Skins you locked (+) or unlocked (-) by hand.");
+        Reto = Category.CreateEntry("maestria_reto", 1, T("Dificultad del avance", "Progress difficulty"), T("Por cuánto se multiplican las bajas que pide todo. 1 = normal. Tus bajas no se borran.", "Multiplies the kills everything needs. 1 = normal. Your kills are kept."));
         Reto.SetRange(1, Maestria.Tope);
         AvisoBajas = Category.CreateEntry("aviso_bajas", true, T("Aviso de bajas", "Kill notice"), T("Muestra un momento cuántas bajas llevas con esa arma y avisa cuando ganas un camuflaje de maestría.", "Briefly shows your kills with that weapon and tells you when you earn a mastery skin."));
         Inspeccionar = Category.CreateEntry("inspeccionar", true, T("Inspeccionar el arma", "Inspect weapon"), T("Con una tecla miras de cerca el arma que tienes en la mano.", "One key to take a close look at the weapon in your hand."));
@@ -85,13 +104,19 @@ public class ArmasMod : SonsMod
         SdkEvents.OnWorldExited.Subscribe(Panel.OlvidarMundo);
         SdkEvents.OnWorldExited.Subscribe(Skins.OlvidarMundo);
         Skins.Iniciar();
+        Comun.Musica.Inicia("WeaponSkins");
         ClassInjector.RegisterTypeInIl2Cpp<Panel>();
         ClassInjector.RegisterTypeInIl2Cpp<Giro>();
         var go = new GameObject("ArmasAccesorios");
         UnityEngine.Object.DontDestroyOnLoad(go);
         go.hideFlags = HideFlags.HideAndDontSave;
         go.AddComponent<Panel>();
-        RLog.Msg("Weapon Skins 1.0.1 loaded.");
+        RLog.Msg("Weapon Skins 2.0.0 loaded.");
+    }
+
+    protected override void OnSonsSceneInitialized(ESonsScene s)
+    {
+        if (s == ESonsScene.Game) Maestria.EntrarMundo();
     }
 }
 
@@ -234,6 +259,24 @@ public class Panel : MonoBehaviour
     }
 
     private readonly List<Arma> _armas = new();
+
+    internal static bool EsArma(int id)
+    {
+        var p = Instancia;
+        if (p == null || SinSkin.Contains(id))
+            return false;
+        if (!p._catalogo)
+        {
+            if (LocalPlayer.Inventory == null)
+                return false;
+            p.ArmarCatalogo();
+        }
+        foreach (var a in p._armas)
+            if (a.Id == id)
+                return true;
+        return false;
+    }
+
     private readonly List<Accesorio> _accesorios = new();
     private readonly Dictionary<int, (string nombre, Texture icono)> _municionInfo = new();
     private bool _catalogo;
@@ -566,7 +609,7 @@ public class Panel : MonoBehaviour
 
     // ---------------------------------------------------------------- abrir / cerrar
     private bool _abierto;
-    private int _ajustes = -1;
+    private int _ajustes = -1, _calidad = -1;
     private Arma _elegida;
     private float _proxRefresco;
     private Vector2 _scroll;
@@ -603,9 +646,19 @@ public class Panel : MonoBehaviour
 #endif
         Red.Evento?.Paso();
         Maestria.Paso();
+        Bolsa.Paso();
         Movimiento.Paso();
+        Aura.Paso();
         Inspeccion.Paso(_abierto);
-        int aj = (Config.Skins.Value ? 1 : 0) | (Config.SkinsAjenas.Value ? 2 : 0) | (Config.SkinsMovil.Value ? 4 : 0) | Maestria.Veces << 3;
+        Comun.Relieve.Paso();
+        if (_calidad != Config.Calidad.Value)
+        {
+            bool ya = _calidad >= 0;
+            _calidad = Config.Calidad.Value;
+            if (ya)
+                Skins.OtraCalidad();
+        }
+        int aj = (Config.Skins.Value ? 1 : 0) | (Config.SkinsAjenas.Value ? 2 : 0) | (Config.SkinsMovil.Value ? 4 : 0) | (Config.Avance.Value ? 8 : 0) | Maestria.Veces << 4;
         if (aj != _ajustes)
         {
             if ((aj ^ _ajustes) >> 3 != 0)
@@ -1019,16 +1072,20 @@ public class Panel : MonoBehaviour
         }
 
         // pestañas: metales, dibujos, con luz, luz y movimiento
-        float px = r.x;
+        float px = r.x, pide = 0;
+        string Txt(int g) => g == (int)Skins.Grupo.Maestria || Config.Avance.Value
+        ? $"{Skins.Grupos[g].Nombre}  {Skins.Grupos[g].Skins.Count(z => Maestria.Abierta(z, a.Id))}/{Skins.Grupos[g].Skins.Length}"
+        : $"{Skins.Grupos[g].Nombre}  {Skins.Grupos[g].Skins.Length}";
+        for (int g = 0; g < Skins.Grupos.Length; g++)
+            pide += 30 + Txt(g).Length * 6.6f;
+        float cabe = Mathf.Min(1f, (r.width - 6 * (Skins.Grupos.Length - 1)) / pide);
         int suya = mia == 0 ? -1 : (int)Skins.GrupoDe(Skins.De(mia));
         for (int g = 0; g < Skins.Grupos.Length; g++)
         {
             bool gana = g == (int)Skins.Grupo.Maestria;
-            string txt = gana
-            ? $"{Skins.Grupos[g].Nombre}  {Skins.Grupos[g].Skins.Count(z => Maestria.Abierta(z, a.Id))}/{Skins.Grupos[g].Skins.Length}"
-            : $"{Skins.Grupos[g].Nombre}  {Skins.Grupos[g].Skins.Length}";
+            string txt = Txt(g);
             bool activa = g == _grupo;
-            var p = new Rect(px, r.y, 30 + txt.Length * 6.6f, 24);
+            var p = new Rect(px, r.y, (30 + txt.Length * 6.6f) * cabe, 24);
             px = p.xMax + 6;
             Chip(p, txt, activa ? new Color(0.08f, 0.32f, 0.38f, 1f) : new Color(0.11f, 0.12f, 0.145f, 1f), activa ? Cian : gana ? Ambar : new Color(0.7f, 0.72f, 0.76f, 1f), _chip);
             if (activa)
@@ -1041,7 +1098,7 @@ public class Panel : MonoBehaviour
 
         int n = lista.Length + 1, cols = Mathf.Max(1, Mathf.Min(7, (int)((r.width + 8) / 92f))), filas = (n + cols - 1) / cols;
         float gap = 8f;
-        float cw = (r.width - gap * (cols - 1)) / cols, ch = Mathf.Min(86f, (r.height - gap * (filas - 1)) / filas);
+        float cw = (r.width - gap * (cols - 1)) / cols, ch = Mathf.Clamp((r.height - 114 - gap * (filas - 1)) / filas, 43f, 86f);
         byte encima = 255;
         var raton = Event.current.mousePosition;
         for (int i = 0; i < n; i++)
@@ -1066,10 +1123,18 @@ public class Panel : MonoBehaviour
                 Chip(new Rect(c.x + 4, c.y + 4, 18, 16), s.SeMueve ? "▶" : "☀", new Color(0f, 0f, 0f, 0.65f), s.SeMueve ? Cian : Ambar, _chipMini);
             if (on) Chip(new Rect(c.xMax - 22, c.y + 4, 18, 18), "✓", Verde, Color.black, _chip);
             GUI.Label(new Rect(c.x + 1, c.yMax - 19, c.width - 2, 18), s == null ? T("Original", "Original") : s.Nombre, _chipMini);
-            if (GUI.Button(c, GUIContent.none, Invisible) && !on && !cerrada) Skins.Elegir(a.Id, cod);
+            if (GUI.Button(c, GUIContent.none, Invisible))
+            {
+                if (Event.current.button == 1)
+                {
+                    if (s != null)
+                        Maestria.Candado(s);
+                }
+                else if (!on && !cerrada)
+                    Skins.Elegir(a.Id, cod);
+            }
         }
-        if (_grupo == (int)Skins.Grupo.Maestria)
-            DibujarBajas(new Rect(r.x, r.y + filas * (ch + gap) + 8, r.width, 70), a);
+        DibujarBajas(new Rect(r.x, r.y + filas * (ch + gap) + 4, r.width, 66), a);
 #if PRUEBA
         Instancia = this;
         if (_encimaPrueba >= 0) encima = (byte)_encimaPrueba;
@@ -1081,39 +1146,52 @@ public class Panel : MonoBehaviour
     private void DibujarBajas(Rect r, Arma a)
     {
         float an = (r.width - 12) / 2f;
-        int de = Maestria.De(a.Id);
-        void Barra(float x, string titulo, int van, Skin[] metas, Func<Skin, int> meta)
+        int de = Maestria.De(a.Id), v = Maestria.Veces, niv = Maestria.Nivel(a.Id);
+        bool tope = niv >= Maestria.Niveles.Length;
+        int desde = Maestria.Niveles[niv - 1] * v, hasta = tope ? desde : Maestria.Niveles[niv] * v;
+        void Barra(float x, string titulo, int van, float lleno, string pie)
         {
             var c = new Rect(x, r.y, an, r.height);
             Caja(c, Tarjeta);
-            int tope = metas.Max(meta);
-            var s = metas.FirstOrDefault(z => van < meta(z));
-            GUI.Label(new Rect(c.x + 12, c.y + 8, an - 24, 20), $"<b>{titulo}</b>  <color=#{Hex(Ambar)}>{van} {(van == 1 ? T("baja", "kill") : T("bajas", "kills"))}</color>", _peq);
-            var b = new Rect(c.x + 12, c.y + 32, an - 24, 6);
+            GUI.Label(new Rect(c.x + 12, c.y + 6, an - 24, 20), $"<b>{titulo}</b>  <color=#8fa3ff>{van} {(van == 1 ? T("baja", "kill") : T("bajas", "kills"))}</color>", _peq);
+            var b = new Rect(c.x + 12, c.y + 29, an - 24, 6);
             Caja(b, Linea);
-            Caja(new Rect(b.x, b.y, b.width * Mathf.Clamp01(van / (float)tope), b.height), Verde);
-            foreach (var z in metas)
-                Caja(new Rect(b.x + b.width * meta(z) / tope - 2, b.y - 3, 3, 12), van >= meta(z) ? Verde : Ambar);
-            GUI.Label(new Rect(c.x + 12, c.y + 44, an - 24, 20), s == null
-                ? $"<color=#{Hex(Verde)}>{T("Completo", "Complete")}</color>"
-                : $"<color=#9aa0aa>{(meta(s) - van == 1
-                ? T("Falta 1 para", "1 more for")
-                : (Comun.Idioma.Chino
-                ? $"还差 {meta(s) - van} 次："
-                : T($"Faltan {meta(s) - van} para", $"{meta(s) - van} more for")))}</color> {s.Nombre}", _peq);
+            Caja(new Rect(b.x, b.y, b.width * Mathf.Clamp01(lleno), b.height), Verde);
+            GUI.Label(new Rect(c.x + 12, c.y + 40, an - 24, 20), pie, _peq);
         }
-        var g = Skins.Grupos[(int)Skins.Grupo.Maestria].Skins;
-        Barra(r.x, a.Nombre, de, g.Where(z => z.BajasArma > 0).ToArray(), z => z.BajasArma);
-        DibujarReto(new Rect(r.x, r.yMax + 8, r.width, 34));
-        Barra(r.x + an + 12, T("Entre todas tus armas", "All weapons together"), Maestria.Total, g.Where(z => z.BajasTotal > 0).ToArray(), z => z.BajasTotal);
+        int abre = tope ? 0 : Skins.Todas.Count(z => z.BajasArma == hasta && !Maestria.Abierta(z, a.Id));
+        string gris = "<color=#9aa0aa>", listo = $"<color=#{Hex(Verde)}>{T("Completo", "Complete")}</color>";
+        Barra(r.x, $"{a.Nombre} · {T("Nivel", "Level")} {niv}/{Maestria.Niveles.Length}", de, tope ? 1 : (de - desde) / (float)(hasta - desde), tope
+            ? listo
+            : $"{gris}{T("Nivel", "Level")} {niv + 1}: {de}/{hasta}{(abre > 0
+            ? $" · {abre} {(abre == 1 ? T("camuflaje", "skin") : T("camuflajes", "skins"))}"
+            : "")}</color>");
+        var s = Maestria.ProximaTotal();
+        var ult = Skins.Todas.First(z => z.PideMaestras > 0);
+        Barra(r.x + an + 12, T("Entre todas tus armas", "All weapons together"), Maestria.Total, s != null ? Maestria.Total / (float)s.BajasTotal
+        : ult.Maestras == 0 ? 1
+        : Maestria.ConOscura / (float)ult.Maestras,
+                    s != null ? $"{s.Nombre} {gris}{Maestria.Total}/{s.BajasTotal}</color>"
+        : Maestria.Abierta(ult, a.Id) ? listo
+        : $"{ult.Nombre} {gris}{T("Materia oscura en", "Dark matter on")} {Maestria.ConOscura}/{ult.Maestras} {T("armas", "weapons")}</color>");
+        DibujarReto(new Rect(r.x, r.yMax + 6, r.width, 34));
     }
 
-    /// <summary>Cuántas bajas piden: lo mismo que el ajuste del panel F4.</summary>
+    /// <summary>Si los camuflajes se ganan y cuántas bajas piden: lo mismo que en el panel F4.</summary>
     private void DibujarReto(Rect r)
     {
         int v = Maestria.Veces;
+        bool si = Config.Avance.Value;
         Caja(r, Tarjeta);
-        GUI.Label(new Rect(r.x + 12, r.y + 7, r.width - 190, 20), $"<b>{T("Reto de maestría", "Mastery challenge")}</b>  <color=#9aa0aa>{T("cuántas bajas piden", "how many kills they need")}</color>", _peq);
+        var b = new Rect(r.x + 8, r.y + 5, 170, 24);
+        Chip(b, si ? T("Por niveles: sí", "By levels: on") : T("Por niveles: no", "By levels: off"), si ? new Color(.20f, .26f, .58f, 1f) : new Color(.16f, .18f, .28f, 1f), new Color(.86f, .89f, 1f), _chip);
+        if (GUI.Button(b, GUIContent.none, Invisible))
+        {
+            Config.Avance.Value = !si;
+            Config.Category.SaveToFile(false);
+        }
+        GUI.Label(new Rect(b.xMax + 12, r.y + 7, r.width - 480, 20), $"<color=#9aa0aa>{T("Clic derecho en uno: ponerle o quitarle el candado", "Right-click one to lock or unlock it")}</color>", _peq);
+        GUI.Label(new Rect(r.xMax - 250, r.y + 7, 96, 20), T("Dificultad", "Difficulty"), _peq);
         Boton(new Rect(r.xMax - 152, r.y + 5, 30, 24), "-", v - 1);
         GUI.Label(new Rect(r.xMax - 118, r.y + 5, 74, 24), "x" + v, _chip);
         Boton(new Rect(r.xMax - 40, r.y + 5, 30, 24), "+", v + 1);

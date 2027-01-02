@@ -57,3 +57,5 @@ Mod de edwingg, hecho con ayuda de IA (Claude) y probado en el juego. La curva y
 Copyright (c) 2026 edwingg. Todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos. No lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por fans, sin relación con Endnight Games.
+
+Mis mods son gratis y lo seguirán siendo. Si quieres apoyarme: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

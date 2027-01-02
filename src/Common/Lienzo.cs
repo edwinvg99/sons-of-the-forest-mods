@@ -48,9 +48,26 @@ internal static class Lienzo
         Di(new Rect(r.x + 1, r.y + 1, r.width, r.height), s, e, new Color(0, 0, 0, .85f * c.a));
         Di(r, s, e, c);
     }
-
+#if PRUEBA
+    /// <summary>Solo en pruebas: pulsa el botón con ese texto (el número k si hay varios) como si fuera un clic.</summary>
+    internal static string Pulsa;
+    internal static int PulsaK;
+#endif
     internal static bool Boton(Rect r, string s, bool puede, bool puesto = false)
     {
+#if PRUEBA
+        if (Pulsa != null
+            && puede
+            && Event.current.type == EventType.Repaint
+            && s.StartsWith(Pulsa)
+            && PulsaK-- == 0)
+        {
+            Pulsa = null;
+            RedLoader.RLog.Msg("[NocheRoja] pulsado " + s);
+            return true;
+        }
+#endif
+
         var e = Event.current;
         bool enc = puede && r.Contains(e.mousePosition);
         if (puesto)

@@ -53,8 +53,8 @@ Weapon panel	武器面板
 Pick a weapon and a skin. It also shows ammo, attachments and where to find what you are missing.	选择武器和皮肤。还会显示弹药、配件以及缺少的物品在哪里。
 Inspect	检视
 Take a close look at the weapon in your hand.	近看手中的武器。
-65, all free	65 款，全部免费
-Change them any time. Looks only: damage stays the same.	随时可以更换。只改变外观：伤害不变。
+69 skins	69 款迷彩
+Each weapon levels up with its kills and unlocks skins. Turn "By levels" off to open all of them except mastery. Looks only: damage stays the same.	每把武器随击杀升级并解锁迷彩。关闭“按等级”可开放除精通外的全部迷彩。仅改变外观，伤害不变。
 Mastery	精通
 Glowing ones	发光皮肤
 They glow brighter with kill streaks and, on bows, as you draw.	连续击杀时会更亮；弓则随拉弦变亮。
@@ -155,3 +155,33 @@ Original	原版
 Mastery challenge	精通挑战
 Multiplies the kills they need. 1 = 5, 15 and 30; 10 = 50, 150 and 300. Your kills are kept.	所需击杀数的倍数。1 = 5、15 和 30；10 = 50、150 和 300。你的击杀数会保留。
 how many kills they need	所需击杀数
+Skin quality	迷彩画质
+1 = high: twice as sharp and with relief. 0 = low: lighter, for modest PCs.	1 = 高：清晰度加倍并带浮雕。0 = 低：更轻量，适合配置较低的电脑。
+Mastery effects	精通特效
+How much smoke, lightning and sparks mastery skins give off. 1 = normal, 0 = none.	精通迷彩散发的烟雾、闪电和火花数量。1 = 正常，0 = 无。
+Skin sounds	迷彩音效
+What you hear when you draw a weapon with a mastery skin and when you get a kill with it.	拿出带精通迷彩的武器以及用它击杀时的声音。
+Skins by weapon level	按武器等级解锁迷彩
+Each weapon levels up with its kills and unlocks skins. Off: all are open except the mastery ones.	每把武器随击杀升级并解锁迷彩。关闭：除精通迷彩外全部开放。
+Progress difficulty	进度难度
+Multiplies the kills everything needs. 1 = normal. Your kills are kept.	所有条件所需击杀数的倍数。1 = 正常。击杀数会保留。
+Level	等级
+skin	款迷彩
+skins	款迷彩
+Dark matter on	拥有暗物质的武器：
+By levels: on	按等级：开
+By levels: off	按等级：关
+Right-click one to lock or unlock it	右键点击可上锁或解锁
+Difficulty	难度
+Keep going	继续加油
+1 new skin	1 款新迷彩
+<color=#8fa3ff>MASTERY SKIN UNLOCKED</color>	<color=#8fa3ff>精通迷彩已解锁</color>
+For all your weapons	适用于所有武器
+Living metal	活金属
+Celestial steel	天界钢
+Spectral mist	幽灵迷雾
+Dark plasma	暗等离子
+Living crystal	活水晶
+Tempest	暴风雨
+Phoenix	凤凰
+Abyss	深渊

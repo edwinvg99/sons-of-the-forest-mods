@@ -44,9 +44,16 @@ internal class Skin
     public bool Chispa;              // relampaguea
     public bool Arco;                // metal que cambia de color
     public int PideArma, PideTotal;      // las de maestría: bajas con esa arma, o entre todas, para ganarla (sin el ajuste)
-    public int BajasArma => PideArma * Maestria.Veces;
-    public int BajasTotal => PideTotal * Maestria.Veces;
-    public bool Ganada => PideArma > 0 || PideTotal > 0;
+    public int Nivel = 1, PideMaestras;      // el nivel del arma que pide; en cuántas armas hay que tener ya la Materia oscura
+    public int BajasArma =>
+        Maestria.Pide(this) * Maestria.Veces;
+    public int BajasTotal =>
+    Maestria.Libre(this) ? 0 : PideTotal * Maestria.Veces;
+    public int Maestras =>
+    Maestria.Libre(this) ? 0 : PideMaestras;
+    public bool Ganada => PideArma > 0 || PideTotal > 0 || PideMaestras > 0;
+    public Comun.Veta Veta;
+    public float FVeta, FAlto;      // el relieve: qué textura lleva, cuánto, y cuánto se levanta (o se hunde) el dibujo
     public bool SeMueve => Arco || Capas && VelFondo != Vector2.zero;
     public bool Alumbra => Brillo > 0f;
 }
@@ -120,11 +127,15 @@ internal static class Skins
         C(66, "petalos", "Pétalos al viento", "Drifting petals", .1f, .95f, .06f, 2f, 1.1f, 1.3f, new(.09f, .15f), default, 0f),
         C(67, "koi", "Peces koi", "Koi fish", .2f, 1.3f, .05f, 2f, 1f, 2.2f, new(-.10f, .06f), default, 0f),
         // de maestría: se ganan con bajas (ver Maestria.cs)
-        G(C(68, "garras", "Garras", "Claws", .15f, .8f, .07f, 2f, 1.15f, 1.5f, new(.05f, .09f), default, .18f), 5, 0),
-        G(C(69, "guardian", "Guardián", "Guardian", .55f, 1.15f, .05f, 2f, 1.1f, 1.5f, new(.12f, .18f), default, .10f), 15, 0),
-        G(C(70, "leyenda", "Materia oscura", "Dark matter", .3f, 1.3f, .04f, 2f, 1.15f, 1.5f, new(.13f, .20f), new(.012f, .02f), .18f), 30, 0),
-        G(C(71, "espectro", "Espectro", "Specter", .1f, 1f, .05f, 2f, 1.1f, 1.5f, new(.06f, .24f), new(0f, .02f), .25f), 0, 50),
-        G(C(72, "eclipse", "Eclipse", "Eclipse", .3f, 1.25f, .04f, 2f, 1.3f, 1.5f, new(.16f, .12f), default, .22f), 0, 120),
+        G(C(68, "garras", "Metal vivo", "Living metal", .9f, 1.35f, .03f, 1.5f, 1.35f, 1.5f, new(.05f, .09f), default, .18f), 25, 0),
+        G(C(69, "guardian", "Acero celeste", "Celestial steel", .8f, 1.2f, .03f, 2f, 1.25f, 1.5f, new(.10f, .30f), default, .14f), 60, 0),
+        G(C(70, "leyenda", "Materia oscura", "Dark matter", .3f, 1.3f, .04f, 2f, 1.15f, 1.5f, new(.13f, .20f), new(.012f, .02f), .18f), 100, 0),
+        G(C(71, "espectro", "Niebla espectral", "Spectral mist", .3f, 1.4f, .03f, 1.5f, 1.25f, 1.5f, new(.06f, .24f), new(0f, .02f), .25f), 0, 150),
+        G(C(72, "eclipse", "Plasma oscuro", "Dark plasma", .35f, 1.45f, .03f, 1.5f, 1.35f, 1.5f, new(.14f, .22f), default, .24f), 0, 300),
+        G(C(73, "tempestad", "Tempestad", "Tempest", .5f, 1.25f, .04f, 2f, 1.25f, 1.5f, new(.10f, .42f), default, .15f, true), 200, 0),
+        G(C(74, "fenix", "Fénix", "Phoenix", .35f, 1.15f, .05f, 2f, 1.25f, 1.5f, new(.06f, .34f), default, .22f), 0, 500),
+        G(C(75, "abismo", "Abismo", "Abyss", .2f, 1.4f, .04f, 1.5f, 1.35f, 1.5f, new(.16f, .16f), new(.02f, .03f), .2f), 0, 1000),
+        G(C(76, "ascension", "Cristal vivo", "Living crystal", .55f, 1.5f, .02f, 2f, 1.35f, 1f, new(.09f, .24f), default, .16f), 0, 0, 5),
     };
     /// <summary>Las pestañas del panel. "Original" sale en todas.</summary>
     internal enum Grupo { Metales, Camuflados, Dibujos, Luz, Viva, Maestria }
@@ -141,6 +152,58 @@ internal static class Skins
     private static readonly byte[] DeCamuflado = { 20, 21, 22, 41, 42, 26, 38, 39, 40 };      // militares y de animales
     internal class Pagina { public string Es, En; public Skin[] Skins; public string Nombre => T(Es, En); }
     internal static readonly Pagina[] Grupos = new[] { ("Metales", "Metals"), ("Camuflados", "Camo"), ("Dibujos", "Patterns"), ("Con luz", "Glowing"), ("Luz y movimiento", "Glowing & moving"), ("★ Maestría", "★ Mastery") }.Select((n, i) => new Pagina { Es = n.Item1, En = n.Item2, Skins = Todas.Where(s => (int)GrupoDe(s) == i).ToArray() }).ToArray();
+
+    static Skins()
+    {
+        for (int g = 0; g < 5; g++)
+        {
+            var (lo, hi) = new[] { (1, 4), (1, 4), (2, 6), (4, 7), (5, 9) }[g];
+            var l = Grupos[g].Skins;
+            for (int i = 0; i < l.Length; i++)
+                l[i].Nivel = lo + (int)((hi - lo) * i / Mathf.Max(1f, l.Length - 1f) + .35f);
+        }
+        void R(Comun.Veta v, float fv, float fd, params string[] cs)
+        {
+            foreach (var c in cs)
+            {
+                var s = Todas.First(x => x.Clave == c);
+                s.Veta = v;
+                s.FVeta = fv;
+                s.FAlto = fd;
+            }
+        }
+        R(Comun.Veta.Tela, .55f, 0, "bosque", "invierno", "desierto", "urbano", "selva");
+        R(Comun.Veta.Pelo, .55f, .12f, "tigre", "leopardo", "cebra");
+        R(Comun.Veta.Cuero, .8f, .25f, "cuero");
+        R(Comun.Veta.Madera, .6f, .35f, "madera");
+        R(Comun.Veta.Piedra, .8f, .45f, "oxido");
+        R(Comun.Veta.Cepillo, .35f, .30f, "damasco");
+        R(Comun.Veta.Nada, 0, .7f, "carbono");
+        R(Comun.Veta.Pintura, .2f, .9f, "serpiente");
+        R(Comun.Veta.Pintura, .25f, .12f, "marmol");
+        R(Comun.Veta.Pintura, .5f, .28f, "huellitas", "cerezo", "grafiti", "mariposas");
+        R(Comun.Veta.Pintura, .3f, .45f, "olas", "calaveras");
+        R(Comun.Veta.Piedra, .9f, .9f, "magma", "brasas", "runas");
+        R(Comun.Veta.Pintura, .2f, .9f, "dragon");
+        R(Comun.Veta.Facetas, .55f, .5f, "hielo", "cristal");
+        R(Comun.Veta.Pintura, .3f, -.5f, "neon", "corazones", "huellasluz", "petalos", "koi");
+        R(Comun.Veta.Cuero, .5f, -.9f, "venas");
+        R(Comun.Veta.Nada, 0, .8f, "garras");
+        R(Comun.Veta.Martillo, .25f, .8f, "guardian");
+        R(Comun.Veta.Piedra, .4f, .6f, "oroliquido", "veneno", "radiactivo", "espectro", "rayos");
+        R(Comun.Veta.Cepillo, .4f, .4f, "digital", "holograma", "meteoros", "fuegoazul", "rejilla", "panal");
+        R(Comun.Veta.Pintura, .35f, .25f, "galaxia", "estrellas", "aurora", "oceano", "eclipse", "luciernagas");
+        R(Comun.Veta.Facetas, .35f, .5f, "leyenda");
+        R(Comun.Veta.Cepillo, .4f, .7f, "tempestad");
+        R(Comun.Veta.Pintura, .25f, .9f, "fenix");
+        R(Comun.Veta.Piedra, .5f, .7f, "abismo");
+        R(Comun.Veta.Nada, 0, .5f, "ascension");
+        R(Comun.Veta.Martillo, .22f, 0, "oro", "cobre");
+        R(Comun.Veta.Cepillo, .35f, 0, "cromo", "rosa", "arcoiris");
+        R(Comun.Veta.Pintura, .22f, 0, "negro", "rojo", "azul", "morado", "perla");
+        R(Comun.Veta.Facetas, .4f, 0, "esmeralda", "turquesa");
+    }
+
     private static Skin S(byte c, string k, string n, string en, Color col, float liso) =>
         new() { Codigo = c, Clave = k, Es = n, En = en, Color = col, Metal = 1f, Liso = liso };
     private static Skin D(byte c, string k, string n, string en, float metal, float liso, float det, float rep) =>
@@ -159,8 +222,9 @@ internal static class Skins
         return s;
     }
 
-    private static Skin G(Skin s, int arma, int total)
+    private static Skin G(Skin s, int arma, int total, int maestras = 0)
     {
+        s.PideMaestras = maestras;
         s.PideArma = arma;
         s.PideTotal = total;
         return s;
@@ -186,20 +250,27 @@ internal static class Skins
     // ---------------------------------------------------------------- qué skin lleva cada arma
     internal static Dictionary<int, byte> Mias = new();                                  // arma -> skin
     internal static readonly Dictionary<ulong, Dictionary<int, byte>> Ajenas = new();     // jugador -> lo suyo
-    private static string Archivo => Path.Combine(Application.dataPath, "..", "UserData", "ArmasAccesorios_Skins.json");
+    private static string Archivo =>
+        Path.Combine(Application.dataPath, "..", "UserData", Maestria.Todo ? "ArmasAccesorios_SkinsPrueba.json" : "ArmasAccesorios_Skins.json");
 
-    internal static void Iniciar()
+    internal static void Leer()
     {
         try
         {
-            if (File.Exists(Archivo))
-                foreach (var kv in JsonSerializer.Deserialize<Dictionary<int, string>>(File.ReadAllText(Archivo)) ?? new())
-                {
-                    var s = Todas.FirstOrDefault(x => x.Clave == kv.Value);
-                    if (s != null) Mias[kv.Key] = s.Codigo;
-                }
+            if (!File.Exists(Archivo)) return;
+            Mias.Clear();
+            foreach (var kv in JsonSerializer.Deserialize<Dictionary<int, string>>(File.ReadAllText(Archivo)) ?? new())
+            {
+                var s = Todas.FirstOrDefault(x => x.Clave == kv.Value);
+                if (s != null) Mias[kv.Key] = s.Codigo;
+            }
         }
         catch (Exception ex) { RLog.Warning("[Skins] reading: " + ex.Message); }
+    }
+
+    internal static void Iniciar()
+    {
+        Leer();
         try
         {
             Red.Evento = new Red();
@@ -227,6 +298,7 @@ internal static class Skins
             RLog.Warning("[Skins] hook: " + ex);
         }
         Maestria.Iniciar();
+        Comun.Relieve.Listo += LlegoRelieve;
     }
 
     /// <summary>La que se ve. Si pide más bajas de las que hay, queda guardada y vuelve al ganarla.</summary>
@@ -281,6 +353,7 @@ internal static class Skins
         public bool CtrlVisto;
         public int Partes;
         public float Solafita;
+        public bool Bolsa;
     }
 
     internal static readonly List<EnMano> _vivas = new();
@@ -302,11 +375,13 @@ internal static class Skins
     {
         _vivas.RemoveAll(v => v.Go == null);
         foreach (var e in _vivas) if (dueno == null || e.Dueno == dueno) Pintar(e);
+        Bolsa.Pide();
     }
 
     /// <summary>Con los mods apagados las armas vuelven a su color; al prenderlos se pintan otra vez.</summary>
     internal static void Interruptor()
     {
+        Aura.Olvidar();
         Inspeccion.Olvidar();
         Maestria.Olvidar();
         Repintar();
@@ -315,19 +390,42 @@ internal static class Skins
     internal static void OlvidarMundo()
     {
         _vivas.Clear();
+        Bolsa.Olvidar();
         Ajenas.Clear();
         _bases.Clear();
         Red.Evento?.Olvidar();
         Movimiento.Olvidar();
+        Aura.Olvidar();
         Inspeccion.Olvidar();
         Maestria.Olvidar();
+        Maestria.SalirMundo();
         foreach (byte c in _hechas.Select(h => h.Skin).Concat(_copias.Select(k => k.Skin)).Distinct().ToList())
-            Soltar(c);
+            Soltar(c, true);
+    }
+
+    private static bool _quita;
+    internal static bool Alta => Config.Calidad.Value > 0;
+
+    /// <summary>Cambió la calidad: se despinta todo, se suelta lo hecho y se vuelve a pintar.</summary>
+    internal static void OtraCalidad()
+    {
+        _quita = true;
+        try
+        {
+            Repintar();
+        }
+        finally
+        {
+            _quita = false;
+        }
+        foreach (var s in Todas)
+            Soltar(s.Codigo);
+        Repintar();
     }
 
     internal static byte Cual(EnMano e)
     {
-        if (!Config.Skins.Value || Comun.Interruptor.Apagados) return 0;
+        if (_quita || !Config.Skins.Value || Comun.Interruptor.Apagados) return 0;
         if (e.Dueno == 0) return Mia(e.Arma);
         return Config.SkinsAjenas.Value && Ajenas.TryGetValue(e.Dueno, out var d) && d.TryGetValue(e.Arma, out var c)
             ? c
@@ -339,7 +437,7 @@ internal static class Skins
         PBano = Shader.PropertyToID("_GoldAlbedo"), PBanoLiso = Shader.PropertyToID("_GoldSmoothness");
     private static readonly string[] Balas = { "Bullet", "Casing", "Shell0", "RifleShell", "Ejected", "Ammo", "Arrow", "Projectile" };
 
-    private static bool EsMira(Transform t, Transform tope)
+    internal static bool EsMira(Transform t, Transform tope)
     {
         for (; t != null && t != tope; t = t.parent)
         {
@@ -354,11 +452,12 @@ internal static class Skins
     private static readonly MaterialPropertyBlock _bloque = new();
 
     // copias de los materiales que el juego comparte entre varias armas (una por material y skin)
-    private class Copia { public int Original; public byte Skin; public Material De, Mat; }
+    private static bool _chica;      // lo de la mochila va aparte y en pequeño
+    private class Copia { public int Original; public byte Skin; public bool Chica; public Material De, Mat; }
     private static readonly List<Copia> _copias = new();
 
     /// <summary>Se pinta el material y no un bloque de propiedades: ScopeWorks vuelve a dibujar el arma por su cuenta y los bloques no los ve.</summary>
-    private static void Pintar(EnMano e)
+    internal static void Pintar(EnMano e)
     {
         byte c = Cual(e);
         var s = De(c);
@@ -375,6 +474,7 @@ internal static class Skins
             if (!luz)
                 Apagar(e);
             _pintando = e;
+            _chica = e.Bolsa;
             Movimiento.Revisar();
             foreach (var r in e.Go.GetComponentsInChildren<Renderer>(true))
             {
@@ -444,6 +544,7 @@ internal static class Skins
         finally
         {
             _pintando = null;
+            _chica = false;
             SoltarDibujo();
         }
     }
@@ -470,7 +571,7 @@ internal static class Skins
     // ---------------------------------------------------------------- la capa de luz
     private const string NombreLuz = "SkinBrillo";
 
-    private static void Apagar(EnMano e)
+    internal static void Apagar(EnMano e)
     {
         foreach (var l in e.Luces)
             if (l.Luz != null && l.Luz.gameObject.activeSelf)
@@ -560,12 +661,69 @@ internal static class Skins
         m.SetFloat(PSolafita, dib ? 0f : metal ? 1f : o.Solafita);
         m.SetColor(PBano, metal ? s.Color : o.Bano);
         m.SetFloat(PBanoLiso, metal ? s.Liso : o.BanoLiso);
+        if (s != null && Alta && !_chica && (s.Veta != 0 || s.FAlto != 0))
+            Comun.Relieve.Poner(m, Comun.Relieve.De(s.Codigo, s.Veta, s.FVeta, s.FAlto == 0 ? null : Alturas(s), s.FAlto), s.Repite);
+        else if (m.HasProperty("_DetailMap") && m.GetTexture("_DetailMap") is Texture td && td.name == "Relieve")
+            Comun.Relieve.Poner(m, null, 1);
+    }
+
+    /// <summary>Ya está armado el relieve de una skin: se lo pone a las armas que la llevan.</summary>
+    internal static void LlegoRelieve(int c)
+    {
+        foreach (var k in _copias)
+            if (k.Skin == c && !k.Chica && k.Mat != null)
+                Poner1(k.Mat, De((byte)c));
+        foreach (var e in _vivas)
+            if (e.Go != null && e.Puesta == c)
+                Pintar(e);
+        VistaScopeWorks.Cambio();
+    }
+
+    /// <summary>Lo alto de cada punto del dibujo. En las que brillan, por donde sale la luz es lo hondo.</summary>
+    private static Func<float[]> Alturas(Skin s)
+    {
+        if (Comun.Relieve.Pedida(s.Codigo))
+            return null;
+        if (_leidoDe != s.Clave || _leido == null)
+        {
+            if (s.Capas)
+                UnityEngine.Object.Destroy(LeerCapa(s.Clave));
+            else
+            {
+                _leido = Datos(s.Clave + ".jpg", out _leidoN, out _leidoB);
+                _leidoDe = s.Clave;
+            }
+        }
+        var d = _leido;
+        int w = _leidoN, b = _leidoB;
+        bool capa = s.Capas;
+        _leido = null;
+        _leidoDe = null;
+        return () => Altos(d, w, b, capa);
+    }
+
+    private static byte[] _leido;
+    private static string _leidoDe;
+    private static int _leidoN, _leidoB;      // lo último que se leyó, para no abrir el mismo dibujo dos veces
+
+    private static float[] Altos(byte[] d, int w, int b, bool capa)
+    {
+        const int n = Comun.Relieve.N;
+        var h = new float[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                int i = (y * w / n * w + x * w / n) * b;
+                float l = (d[i] * .3f + d[i + 1] * .59f + d[i + 2] * .11f) / 255f;
+                h[y * n + x] = !capa ? l : .75f * d[i + 3] / 255f + .25f * Math.Min(1f, l * 2f);
+            }
+        return h;
     }
 
     private static Material Copiar(Material original, Skin s)
     {
         int id = original.GetInstanceID();
-        var k = _copias.Find(x => x.Original == id && x.Skin == s.Codigo);
+        var k = _copias.Find(x => x.Original == id && x.Skin == s.Codigo && x.Chica == _chica);
         if (k != null && k.Mat != null)
         {
             Anotar(k.Mat, s);
@@ -574,14 +732,15 @@ internal static class Skins
         if (k != null) _copias.Remove(k);
         var m = new Material(original) { name = original.name + " skin " + s.Clave, hideFlags = HideFlags.DontUnloadUnusedAsset };
         Poner(m, s);
-        _copias.Add(new Copia { Original = id, Skin = s.Codigo, De = original, Mat = m });
+        _copias.Add(new Copia { Original = id, Skin = s.Codigo, Chica = _chica, De = original, Mat = m });
         return m;
     }
 
     /// <summary>El juego le acaba de cambiar algo a un arma ya puesta (rehízo sus materiales o le montó un accesorio): se vuelve a pintar.</summary>
     internal static void Cambio(Transform t, float solafita = -1f)
     {
-        if (_vivas.Count == 0 || t == null) return;
+        if (t == null) return;
+        Bolsa.Cambio(t);
         foreach (var e in _vivas)
             if (e.Go != null && t.IsChildOf(e.Go.transform))
             {
@@ -610,6 +769,7 @@ internal static class Skins
     {
         public int Original;
         public byte Skin;
+        public bool Chica;
         public Base De;
         public RenderTexture Color;
         public float Uso;
@@ -622,7 +782,7 @@ internal static class Skins
     {
         var original = de.Mapa;
         int id = original != null ? original.GetInstanceID() : 0;
-        var h = _hechas.Find(x => x.Original == id && x.Skin == s.Codigo);
+        var h = _hechas.Find(x => x.Original == id && x.Skin == s.Codigo && x.Chica == _chica);
         if (h != null && h.Color != null && h.Color.IsCreated())
         {
             h.Uso = Time.unscaledTime;
@@ -633,19 +793,24 @@ internal static class Skins
             Borrar(h);
             _hechas.Remove(h);
         }
-        int lado = QualitySettings.masterTextureLimit > 0 ? 512 : 1024;
+        int lado = QualitySettings.masterTextureLimit > 0 ? 512 : Alta ? 2048 : 1024;
         if (original != null)
-            lado = Math.Min(lado, Math.Max(256, original.width));
+            lado = Math.Min(lado, Math.Max(256, original.width * (Alta ? 2 : 1)));
+        if (_chica)
+            lado = Math.Min(lado, 512);
         var rt = new RenderTexture(lado, lado, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { name = "Skin " + s.Clave, useMipMap = true, autoGenerateMips = false, anisoLevel = 4, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.DontUnloadUnusedAsset };
         rt.Create();
         Componer(rt, original, s);
-        h = new Hecha { De = de, Original = id, Skin = s.Codigo, Color = rt, Uso = Time.unscaledTime };
+        h = new Hecha { De = de, Original = id, Skin = s.Codigo, Chica = _chica, Color = rt, Uso = Time.unscaledTime };
         _hechas.Add(h);
-        if (_hechas.Count > MaxGuardadas)
+        if (!_chica && _hechas.Count(x => !x.Chica) > (Alta ? MaxGuardadas / 2 : MaxGuardadas))
         {
             // se suelta la skin que hace más que nadie tiene en la mano
             var enUso = new HashSet<byte>(_vivas.Where(v => v.Go != null).SelectMany(v => new[] { Cual(v), v.Puesta })) { s.Codigo };
-            var vieja = _hechas.Where(x => !enUso.Contains(x.Skin)).OrderBy(x => x.Uso).FirstOrDefault();
+            if (Bolsa.Abierta)
+                foreach (var v in Bolsa.Armas)
+                    enUso.Add(v.Puesta);
+            var vieja = _hechas.Where(x => !x.Chica && !enUso.Contains(x.Skin)).OrderBy(x => x.Uso).FirstOrDefault();
             if (vieja != null)
                 Soltar(vieja.Skin);
         }
@@ -706,15 +871,18 @@ internal static class Skins
         rt.GenerateMips();
     }
 
-    private static void Soltar(byte skin)
+    private static void Soltar(byte skin, bool bolsa = false)
     {
         Movimiento.Soltar(skin);
+        Comun.Relieve.Soltar(skin);
         foreach (var k in _copias)
-            if (k.Skin == skin && k.Mat != null)
+            if (k.Skin == skin && (bolsa || !k.Chica) && k.Mat != null)
                 UnityEngine.Object.Destroy(k.Mat);
-        _copias.RemoveAll(k => k.Skin == skin);
-        foreach (var x in _hechas) if (x.Skin == skin) Borrar(x);
-        _hechas.RemoveAll(x => x.Skin == skin);
+        _copias.RemoveAll(k => k.Skin == skin && (bolsa || !k.Chica));
+        foreach (var x in _hechas)
+            if (x.Skin == skin && (bolsa || !x.Chica))
+                Borrar(x);
+        _hechas.RemoveAll(x => x.Skin == skin && (bolsa || !x.Chica));
     }
 
     private static void Borrar(Hecha h)
@@ -726,12 +894,65 @@ internal static class Skins
     }
 
     /// <summary>El dibujo de la skin; se suelta apenas se mezcla.</summary>
-    private static Texture2D Dibujo(Skin s) => Leer(s.Clave + ".jpg");
+    private static Texture2D Dibujo(Skin s)
+    {
+        var t = Leer(s.Clave + ".jpg");
+        if (Alta && s.FAlto != 0 && !Comun.Relieve.Pedida(s.Codigo))
+        {
+            var a = t.GetRawTextureData();
+            int m = t.width;
+            _leidoB = t.format == TextureFormat.RGB24 ? 3 : 4;
+            _leido = Comun.Relieve.Trae(a, m * m * _leidoB);
+            _leidoN = m;
+            _leidoDe = s.Clave;
+        }
+        return t;
+    }
 
     internal static Texture2D Leer(string archivo)
     {
         var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, false) { hideFlags = HideFlags.DontUnloadUnusedAsset, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear };
-        ImageConversion.LoadImage(t, new Il2CppStructArray<byte>(Recurso(archivo)), false);
+        ImageConversion.LoadImage(t, Comun.Relieve.Pasa(Recurso(archivo)), false);
+        return t;
+    }
+
+    /// <summary>Los puntos de un dibujo, sin dejar nada en la tarjeta. b: cuántos bytes por punto.</summary>
+    private static byte[] Datos(string archivo, out int n, out int b)
+    {
+        var t = new Texture2D(2, 2, TextureFormat.RGBA32, false, false);
+        ImageConversion.LoadImage(t, Comun.Relieve.Pasa(Recurso(archivo)), false);
+        byte[] d = Comun.Relieve.Trae(t.GetRawTextureData());
+        n = t.width;
+        b = d.Length / (n * t.height);
+        UnityEngine.Object.Destroy(t);
+        return d;
+    }
+
+    /// <summary>La capa de las que brillan: su color y, en la transparencia, por dónde sale la luz. Van en dos archivos porque así pesan la cuarta parte.</summary>
+    internal static Texture2D LeerCapa(string clave)
+    {
+        var c = Datos(clave + "_capa.jpg", out int n, out int b);
+        var l = Datos(clave + "_luz.jpg", out int n2, out int b2);
+        var r = new byte[Comun.Relieve.Largo(n)];
+        for (int i = 0, m = n * n; i < m; i++)
+        {
+            int p = i * b, q = i * 4;
+            r[q] = c[p];
+            r[q + 1] = c[p + 1];
+            r[q + 2] = c[p + 2];
+            byte a = l[i * b2];
+            r[q + 3] = a >= 250 ? (byte)255 : a;
+        }
+        Comun.Relieve.Mips(r, n);
+        _leido = r;
+        _leidoDe = clave;
+        _leidoN = n;
+        _leidoB = 4;
+        var t = new Texture2D(n, n, TextureFormat.RGBA32, true, false) { hideFlags = HideFlags.DontUnloadUnusedAsset, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+        var x = Comun.Relieve.Pasa(r);
+        t.LoadRawTextureData(x);
+        t.Apply(false, true);
+        GC.KeepAlive(x);
         return t;
     }
 
@@ -754,7 +975,7 @@ internal static class Skins
     private static readonly Dictionary<byte, Texture2D> _muestras = new();
     private static byte[] _mini;
     private static readonly string[] OrdenMini = { "bosque", "invierno", "desierto", "madera", "oxido", "carbono", "tigre", "magma", "galaxia", "hielo", "dragon", "huellitas", "cerezo", "neon", "digital", "rayos", "arcoiris",
-        "damasco", "marmol", "leopardo", "cebra", "serpiente", "urbano", "selva", "cuero", "grafiti", "olas", "calaveras", "mariposas", "runas", "panal", "estrellas", "radiactivo", "corazones", "cristal", "rejilla", "luciernagas", "huellasluz", "brasas", "aurora", "oceano", "veneno", "fuegoazul", "oroliquido", "venas", "meteoros", "holograma", "petalos", "koi", "garras", "guardian", "leyenda", "espectro", "eclipse" };
+        "damasco", "marmol", "leopardo", "cebra", "serpiente", "urbano", "selva", "cuero", "grafiti", "olas", "calaveras", "mariposas", "runas", "panal", "estrellas", "radiactivo", "corazones", "cristal", "rejilla", "luciernagas", "huellasluz", "brasas", "aurora", "oceano", "veneno", "fuegoazul", "oroliquido", "venas", "meteoros", "holograma", "petalos", "koi", "garras", "guardian", "leyenda", "espectro", "eclipse", "tempestad", "fenix", "abismo", "ascension" };
     private const int M = 96;
 
     /// <summary>Color de la muestra en (x,y), 0 a 95. En las lisas, un degradado que parece metal.</summary>
@@ -805,6 +1026,33 @@ internal static class Skins
     private static int _iconoDe, _iw, _ih;
 
     /// <summary>Lee el icono del arma una vez (al elegirla en el panel) y busca dónde está el dibujo, para mostrarlo grande.</summary>
+    /// <summary>Muchos iconos son casi negros y se comían el dibujo: se estira su luz y queda solo la forma.</summary>
+    private static void Aclara()
+    {
+        var h = new int[256];
+        int n = 0;
+        for (int i = 0; i < _icono.Length; i += 4)
+            if (_icono[i + 3] > 128)
+            {
+                h[(int)(_icono[i] * .3f + _icono[i + 1] * .59f + _icono[i + 2] * .11f)]++;
+                n++;
+            }
+        if (n == 0)
+            return;
+        int t = 0, a = 0, b = 255;
+        while (a < 255 && (t += h[a]) < n * .04f)
+            a++;
+        t = 0;
+        while (b > a + 12 && (t += h[b]) < n * .06f)
+            b--;
+        _bajo = a;
+        _sube = 255f / Math.Max(24, b - a);
+    }
+
+    private static float _bajo, _sube = 1;
+    private static float Forma_(int i) =>
+    .42f + .62f * Mathf.Clamp01((_icono[i] * .3f + _icono[i + 1] * .59f + _icono[i + 2] * .11f - _bajo) * _sube / 255f);
+
     private static bool LeerIcono(int arma, Texture icono)
     {
         if (icono == null) return false;
@@ -822,6 +1070,7 @@ internal static class Skins
         _icono = l.GetRawTextureData();
         UnityEngine.Object.Destroy(l);
         _iconoDe = arma;
+        Aclara();
         int x0 = _iw, x1 = 0, y0 = _ih, y1 = 0;
         for (int y = 0; y < _ih; y++)
             for (int x = 0; x < _iw; x++)
@@ -871,7 +1120,7 @@ internal static class Skins
                         d[i + 3] = a;
                         if (a == 0) continue;
                         int p = i / 4;
-                        float k = .30f + .85f * (_icono[i] * .3f + _icono[i + 1] * .59f + _icono[i + 2] * .11f) / 255f;
+                        float k = Forma_(i);
                         var c = Punto(s, p % _iw * M / 190, p / _iw * M / 190);
                         d[i] = (byte)Math.Min(255f, c.r * k);
                         d[i + 1] = (byte)Math.Min(255f, c.g * k);
@@ -919,7 +1168,7 @@ internal static class Skins
             float fr = .075f * 255f, fg = .082f * 255f, fb = .1f * 255f;
             for (int i = 0; i < d.Length; i += 4)
             {
-                float a = _icono[i + 3] / 255f, k = Math.Min(1f, .30f + .85f * (_icono[i] * .3f + _icono[i + 1] * .59f + _icono[i + 2] * .11f) / 255f), op = 1f - a * k, c = op > .001f ? (1f - a) / op : 0f;
+                float a = _icono[i + 3] / 255f, k = Math.Min(1f, Forma_(i)), op = 1f - a * k, c = op > .001f ? (1f - a) / op : 0f;
                 d[i] = (byte)(fr * c);
                 d[i + 1] = (byte)(fg * c);
                 d[i + 2] = (byte)(fb * c);

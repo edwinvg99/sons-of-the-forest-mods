@@ -4,7 +4,7 @@
 
 ![Weapon Skins](../../docs/img/WeaponSkins/1_cover.jpg)
 
-Paint your weapons with 65 skins made for this mod: polished metals, camo, patterns, and skins that glow in the dark and move while you hold them. Press `F4` and click its card, pick a weapon, pick a skin. It costs nothing and you can change it any time.
+Paint your weapons with 69 skins made for this mod: polished metals, camo, patterns, and skins that glow in the dark and move while you hold them. Press `F4` and click its card, pick a weapon, pick a skin. You can change it any time.
 
 ## The skins
 
@@ -12,7 +12,14 @@ Paint your weapons with 65 skins made for this mod: polished metals, camo, patte
 - **Camo (9)** and **patterns (12):** Damascus steel, black marble, cherry blossom, Japanese waves, skulls, butterflies...
 - **Glowing (10):** ancient runes, constellations, neon hearts, embers...
 - **Glowing and moving (18):** magma, galaxy, northern lights, blue fire, thunderstorm, hologram, koi fish...
-- **Mastery (5):** you earn these with kills, with one weapon (5, 15 and 30) or with all of them together (50 and 120). Too easy? Since 1.6.0 you can make them need up to 20 times more kills.
+- **Mastery (9), new and remade in 2.0:** Living metal, Celestial steel, Dark matter, Spectral mist, Dark plasma, Tempest, Phoenix, Abyss and Living crystal. They have relief, movement, their own sounds, and effects around the weapon: lightning, flames, smoke, sparks.
+
+## How you unlock them (since 2.0.0)
+
+- **Weapon levels.** Each weapon goes up to level 10 with its own kills and opens skins on the way. Prefer them all open? Turn off **By levels** in the panel.
+- **Mastery.** 25, 60, 100 and 200 kills with one weapon; 150, 300, 500 and 1000 with all of them together; and the last one by earning Dark matter on 5 weapons.
+- **Your rules.** Right-click any skin to lock or unlock it, and set the difficulty from x1 to x20.
+- **Nothing is lost.** Your kills, the skins you were wearing and the mastery skins you had already earned stay yours.
 
 ## What else it does
 
@@ -47,10 +54,12 @@ All my mods share one panel. Press `F4` to see them grouped by what they do, eac
 
 ## Credits
 
-Mod by edwingg, made with the help of AI (Claude) and tested in game. The skin artwork was generated for this mod with my own scripts. The horse in one screenshot is my other mod.
+Mod by edwingg, made with the help of AI (Claude) and tested in game. The skin artwork was generated for this mod with my own scripts. The glowing electric arrow in the screenshots and video comes from my Blood Moon mod; it is not needed.
 
 ## License
 
 Copyright (c) 2026 edwingg. All rights reserved. Free to use and to show in videos. Please do not re-upload it, reuse or sell its code or artwork, or use it to train AI models. See `LICENSE.txt`.
 
 This is an unofficial fan-made mod, not affiliated with Endnight Games.
+
+My mods are free and will stay free. If you'd like to support me: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

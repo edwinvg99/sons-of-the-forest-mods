@@ -16,6 +16,8 @@ internal static class Modelos
     private static readonly Dictionary<string, Material> _mat = new();
     private static readonly Dictionary<string, Texture2D> _tex = new();
     private static string _carpeta;
+    internal static string Carpeta =>
+    _carpeta;
     private static readonly Dictionary<string, (float, float)> _datos = new();
     internal const HideFlags Queda = HideFlags.DontUnloadUnusedAsset | HideFlags.HideAndDontSave;
     private static T[] Leer<T>(BinaryReader r, int n) where T : struct =>

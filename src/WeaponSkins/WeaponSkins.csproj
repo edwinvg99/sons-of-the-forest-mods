@@ -3,26 +3,29 @@
   <PropertyGroup>
     <AssemblyName>WeaponSkins</AssemblyName>
     <RootNamespace>WeaponSkins</RootNamespace>
-    <Version>1.6.0</Version>
+    <Version>2.0.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="..\Common\Accesos.cs" />
     <Compile Include="..\Common\Ajustes.cs" />
     <Compile Include="..\Common\AjustesPropios.cs" />
+    <Compile Include="..\Common\Cuentas.cs" />
     <Compile Include="..\Common\EnPantalla.cs" />
+    <Compile Include="..\Common\Forma.cs" />
     <Compile Include="..\Common\Iconos.cs" />
     <Compile Include="..\Common\Idioma.cs" />
     <Compile Include="..\Common\Interruptor.cs" />
     <Compile Include="..\Common\Lienzo.cs" />
     <Compile Include="..\Common\Manual.cs" />
+    <Compile Include="..\Common\Sound\Musica.cs" />
+    <Compile Include="..\Common\Relieve.cs" />
     <Compile Include="..\Common\Tarjetas.cs" />
   </ItemGroup>
 
   <!-- Los dibujos los crea tools/skins/genera_skins.py: no vienen en el repositorio -->
   <ItemGroup>
     <EmbeddedResource Include="skins\*.jpg" LogicalName="skins.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="skins\*.png" LogicalName="skins.%(Filename)%(Extension)" />
     <EmbeddedResource Include="skins\miniaturas.bin" LogicalName="skins.miniaturas.bin" Condition="Exists('skins\miniaturas.bin')" />
     <EmbeddedResource Include="zh.txt" LogicalName="zh.mod" />
     <EmbeddedResource Include="..\Common\zh.txt" LogicalName="zh.comun" />

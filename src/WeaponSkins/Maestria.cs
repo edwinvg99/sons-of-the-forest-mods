@@ -29,16 +29,8 @@ internal static class Maestria
 
     internal static void Iniciar()
     {
-        try
-        {
-            if (File.Exists(Archivo))
-                Bajas = JsonSerializer.Deserialize<Dictionary<int, int>>(File.ReadAllText(Archivo)) ?? new();
-        }
-        catch (Exception ex)
-        {
-            RLog.Warning("[Kills] reading: " + ex.Message);
-        }
-        Total = Bajas.Values.Sum();
+        LeerBajas();
+        LeerGanadas();
         var h = new HarmonyLib.Harmony("edwingg.weaponskins.kills");
         foreach (var t in new[] { typeof(AlHerir) })
             try
@@ -51,8 +43,23 @@ internal static class Maestria
             }
     }
 
+    private static void LeerBajas()
+    {
+        try
+        {
+            if (File.Exists(Archivo))
+                Bajas = JsonSerializer.Deserialize<Dictionary<int, int>>(File.ReadAllText(Archivo)) ?? new();
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning("[Kills] reading: " + ex.Message);
+        }
+        Total = Bajas.Values.Sum();
+    }
+
     private static void Guardar()
     {
+        if (Todo) return;
         try
         {
             string t = Archivo + ".nuevo";
@@ -70,18 +77,157 @@ internal static class Maestria
     internal static int Veces => Mathf.Clamp(Config.Reto?.Value ?? 1, 1, Tope);
     internal const int Tope = 20;
     internal static int De(int arma) => Bajas.TryGetValue(arma, out int n) ? n : 0;
+    /// <summary>Bajas con un arma para llegar a cada nivel (sin el ajuste).</summary>
+    internal static readonly int[] Niveles = { 0, 3, 8, 15, 25, 40, 60, 100, 150, 200 };
+
+    internal static int Nivel(int arma)
+    {
+        if (Todo)
+            return Niveles.Length;
+        int n = De(arma), v = Veces, k = 1;
+        while (k < Niveles.Length && n >= Niveles[k] * v)
+            k++;
+        return k;
+    }
+
+    // Candados: cada quien decide qué camuflajes se ganan. «12+» le pone candado a uno que no lo tiene; «12-» se lo quita.
+    private static Dictionary<byte, bool> _candados;
+    private static string _candadosDe;
+
+    private static Dictionary<byte, bool> Candados
+    {
+        get
+        {
+            string t = Config.Candados?.Value ?? "";
+            if (_candados != null && t == _candadosDe)
+                return _candados;
+            _candadosDe = t;
+            _candados = new();
+            foreach (var p in t.Split(','))
+                if (p.Length > 1 && byte.TryParse(p[..^1], out byte c))
+                    _candados[c] = p[^1] == '+';
+            return _candados;
+        }
+    }
+
+    internal static bool Libre(Skin s) =>
+        Candados.TryGetValue(s.Codigo, out bool si)
+        ? !si
+        : !s.Ganada && Config.Avance?.Value != true;
+
+    internal static int Pide(Skin s) =>
+        Libre(s) ? 0
+        : s.Ganada ? s.PideArma
+        : Niveles[Math.Max(s.Nivel, Candados.ContainsKey(s.Codigo) ? 4 : 1) - 1];
+
+    internal static void Candado(Skin s)
+    {
+        var d = Candados;
+        bool pon = Libre(s);
+        d.Remove(s.Codigo);
+        if (Libre(s) == pon)
+            d[s.Codigo] = pon;
+        Config.Candados.Value = string.Join(",", d.Select(k => k.Key + (k.Value ? "+" : "-")));
+        Config.Category.SaveToFile(false);
+        Skins.Cambiaron();
+    }
+
+    private static Skin _oscura;
+
+    internal static int ConOscura
+    {
+        get
+        {
+            _oscura ??= Skins.Todas.First(s => s.Clave == "leyenda");
+            return Bajas.Keys.Count(a => Abierta(_oscura, a));
+        }
+    }
+
+    // Lo que ya se tenía antes de que existieran los niveles no se pierde. arma -> claves (0: para todas)
+    private static Dictionary<int, List<string>> _ganadas = new();
+    private static string ArchivoGanadas =>
+    Path.Combine(Application.dataPath, "..", "UserData", "ArmasAccesorios_Ganadas.json");
+
+    private static bool Ya(Skin s, int arma) =>
+        _ganadas.TryGetValue(arma, out var l) && l.Contains(s.Clave)
+        || _ganadas.TryGetValue(0, out l) && l.Contains(s.Clave);
+
+    private static void LeerGanadas()
+    {
+        try
+        {
+            if (File.Exists(ArchivoGanadas))
+            {
+                _ganadas = JsonSerializer.Deserialize<Dictionary<int, List<string>>>(File.ReadAllText(ArchivoGanadas)) ?? new();
+                return;
+            }
+            void Da(int arma, string c)
+            {
+                if (!_ganadas.TryGetValue(arma, out var l))
+                    _ganadas[arma] = l = new();
+                if (!l.Contains(c))
+                    l.Add(c);
+            }
+            int v = Veces;
+            foreach (var (a, n) in Bajas) foreach (var (c, p) in new[] { ("garras", 5), ("guardian", 15), ("leyenda", 30) }) if (n >= p * v)
+                Da(a, c);
+            if (Total >= 50 * v)
+                Da(0, "espectro");
+            if (Total >= 120 * v)
+                Da(0, "eclipse");
+            foreach (var (a, c) in Skins.Mias) if (Skins.De(c) is Skin s && !s.Ganada)
+                Da(a, s.Clave);
+            File.WriteAllText(ArchivoGanadas, JsonSerializer.Serialize(_ganadas));
+        }
+        catch (Exception ex) { RLog.Warning("[Kills] earned: " + ex.Message); }
+    }
+
+    /// <summary>Partidas para probar: con su número anotado en UserData/ArmasAccesorios_TodoAbierto.txt sale todo abierto, y ni las bajas ni los camuflajes de ahí tocan el avance de verdad.</summary>
+    internal static bool Todo;
+
+    internal static void EntrarMundo()
+    {
+        try
+        {
+            var f = Path.Combine(Application.dataPath, "..", "UserData", "ArmasAccesorios_TodoAbierto.txt");
+            if (BoltNetwork.isClient || !File.Exists(f))
+                return;
+            uint yo = Sons.Gameplay.GameSetup.GameSetupManager.GetSelectedSaveId();
+            Todo = File.ReadAllLines(f).Any(x => uint.TryParse(x.Trim(), out uint n) && n == yo);
+            if (!Todo)
+                return;
+            Skins.Leer();
+            RLog.Msg($"[Skins] game {yo}: everything unlocked");
+        }
+        catch (Exception ex) { RLog.Warning("[Skins] test game: " + ex.Message); }
+    }
+
+    internal static void SalirMundo()
+    {
+        if (!Todo) return;
+        Todo = false;
+        Bajas.Clear();
+        LeerBajas();
+        Skins.Leer();
+    }
 
     internal static bool Abierta(Skin s, int arma) =>
         s == null
-        || (s.BajasArma == 0 || De(arma) >= s.BajasArma) && (s.BajasTotal == 0 || Total >= s.BajasTotal);
+        || Todo
+        || Ya(s, arma)
+        || (s.BajasArma == 0 || De(arma) >= s.BajasArma)
+        && (s.BajasTotal == 0 || Total >= s.BajasTotal)
+        && (s.Maestras == 0 || ConOscura >= s.Maestras);
 
     internal static string Falta(Skin s, int arma) =>
-        s.BajasArma > 0
-        ? $"{Math.Min(De(arma), s.BajasArma)}/{s.BajasArma} {T("bajas", "kills")}"
+        s.Maestras > 0 ? $"{ConOscura}/{s.Maestras} {T("armas", "weapons")}"
+        : s.BajasArma > 0 ? $"{Math.Min(De(arma), s.BajasArma)}/{s.BajasArma} {T("bajas", "kills")}"
         : $"{Math.Min(Total, s.BajasTotal)}/{s.BajasTotal} {T("en total", "in total")}";
 
-    internal static Skin Proxima(int arma) => Skins.Todas.FirstOrDefault(s => s.BajasArma > 0 && !Abierta(s, arma));
-    internal static Skin ProximaTotal() => Skins.Todas.FirstOrDefault(s => s.BajasTotal > 0 && Total < s.BajasTotal);
+    internal static Skin Proxima(int arma) =>
+        Skins.Todas.Where(s => s.BajasArma > De(arma) && !Abierta(s, arma)).OrderBy(s => s.BajasArma).ThenByDescending(s => s.Ganada).FirstOrDefault();
+    internal static Skin ProximaTotal() =>
+        Skins.Todas.FirstOrDefault(s => s.BajasTotal > 0 && Total < s.BajasTotal && !Abierta(s, 0));
 
     // ---------------------------------------------------------------- a quién acabo de herir
     private class Herido { public VailActor Quien; public int Id, Arma; public float Cuando; }
@@ -204,27 +350,39 @@ internal static class Maestria
 
     internal static void Baja(int arma)
     {
-        int antes = De(arma), total0 = Total;
+        int antes = De(arma), total0 = Total, nivel0 = Nivel(arma), osc0 = ConOscura;
         Bajas[arma] = antes + 1;
         Total++;
         _racha++;
         _rachaHasta = Time.time + 20f;
         Movimiento.Golpe(1f);
+        Aura.Baja();
         Guardar();
 #if PRUEBA
         RLog.Msg($"[A] baja con {arma}: {antes + 1}, total {Total}, racha {_racha}");
 #endif
-        if (Skins.Todas.Any(s => Gano(s, antes, total0))) Skins.Cambiaron();      // vuelve la que estaba guardada
+        var nuevas = Skins.Todas.Where(s => Gano(s, antes, total0) || s.Maestras > 0 && osc0 < s.Maestras && ConOscura >= s.Maestras).ToList();
+        int nivel = Nivel(arma);
+        if (nuevas.Count > 0)
+            Skins.Cambiaron();      // vuelve la que estaba guardada
         if (!Config.AvisoBajas.Value) return;
         bool gano = false;
-        foreach (var s in Skins.Todas)
-            if (Gano(s, antes, total0))
+        int comunes = nuevas.Count(s => !s.Ganada);
+        if (nivel > nivel0)
+        {
+            _avisos.RemoveAll(v => v.S == null);
+            _avisos.Add(new Aviso { S = nuevas.Where(s => !s.Ganada).LastOrDefault(), Arma = arma, Dura = 5f, Nivel = nivel, Nuevas = comunes });
+            gano = true;
+            Comun.Musica.Golpe("nivel", .5f, null, 1, Config.Sonido.Value);
+        }
+        foreach (var s in nuevas)
+            if (s.Ganada)
             {
                 _avisos.RemoveAll(v => v.S == null);
                 _avisos.Add(new Aviso { S = s, Arma = arma, Dura = 7f });
                 gano = true;
             }
-        if (!gano && !_avisos.Any(v => v.S != null))
+        if (!gano && !_avisos.Any(v => v.S != null || v.Nivel > 0))
         {
             _avisos.Clear();
             _avisos.Add(new Aviso { Arma = arma, Dura = 2.6f });
@@ -232,7 +390,7 @@ internal static class Maestria
     }
 
     // ---------------------------------------------------------------- aviso
-    private class Aviso { public Skin S; public int Arma; public float Dura, Desde = -1f; }
+    private class Aviso { public Skin S; public int Arma, Nivel, Nuevas; public float Dura, Desde = -1f; }
     private static readonly List<Aviso> _avisos = new();
     internal static bool HayAviso => _avisos.Count > 0;
     private static GUIStyle _peq, _grande;
@@ -279,7 +437,7 @@ internal static class Maestria
         float alfa = Mathf.Clamp01(Mathf.Min(t / .25f, (v.Dura - t) / .6f)), corre = (1f - Mathf.Clamp01(t / .25f)) * 30f;
         var gc = GUI.color;
         GUI.color = new Color(1f, 1f, 1f, alfa);
-        if (v.S == null)
+        if (v.S == null && v.Nivel == 0)
         {   // baja sencilla: cuánto falta para el siguiente
             int n = De(v.Arma);
             var s = Proxima(v.Arma) ?? ProximaTotal();
@@ -303,14 +461,25 @@ internal static class Maestria
             var r = new Rect((Screen.width - w) / 2f, Screen.height * .16f - corre, w, h);
             Caja(r, new Color(.05f, .055f, .07f, .92f * alfa));
             Caja(new Rect(r.x, r.y, w, 3f), new Color(.56f, .64f, 1f, alfa));
-            var m = Skins.Muestra(v.S);
+            var m = v.S == null ? null : Skins.Muestra(v.S);
             var q = new Rect(r.x + 12, r.y + 14, 116, 68);
             if (m != null)
                 GUI.DrawTexture(q, m, ScaleMode.StretchToFill, false);
+            if (v.Nivel > 0)
+            {
+                GUI.Label(new Rect(r.x + 142, r.y + 12, 270, 20), $"<color=#8fa3ff>{Nombre(v.Arma)}</color>", _peq);
+                GUI.Label(new Rect(r.x + 142, r.y + 29, 270, 28), $"{T("Nivel", "Level")} {v.Nivel}", _grande);
+                GUI.Label(new Rect(r.x + 142, r.y + 60, 270, 20), $"<color=#b4b8bf>{(v.Nuevas == 0 ? T("Sigue así", "Keep going")
+                    : v.Nuevas == 1 ? T("1 camuflaje nuevo", "1 new skin")
+                    : Comun.Idioma.Chino ? $"{v.Nuevas} 款新迷彩"
+                    : T($"{v.Nuevas} camuflajes nuevos", $"{v.Nuevas} new skins"))}</color>", _peq);
+                GUI.color = gc;
+                return;
+            }
             GUI.Label(new Rect(r.x + 142, r.y + 12, 270, 20), T("<color=#8fa3ff>CAMUFLAJE DE MAESTRÍA</color>", "<color=#8fa3ff>MASTERY SKIN UNLOCKED</color>"), _peq);
             GUI.Label(new Rect(r.x + 142, r.y + 29, 270, 28), v.S.Nombre, _grande);
-            GUI.Label(new Rect(r.x + 142, r.y + 60, 270, 20), $"<color=#b4b8bf>{(v.S.BajasArma > 0
-                ? (Comun.Idioma.Chino
+            GUI.Label(new Rect(r.x + 142, r.y + 60, 270, 20), $"<color=#b4b8bf>{(v.S.Maestras > 0 ? T("Para todas tus armas", "For all your weapons")
+                : v.S.BajasArma > 0 ? (Comun.Idioma.Chino
                 ? $"用于 {Nombre(v.Arma)} · {v.S.BajasArma} 次击杀"
                 : T($"Para {Nombre(v.Arma)} · {v.S.BajasArma} bajas", $"For {Nombre(v.Arma)} · {v.S.BajasArma} kills"))
                 : (Comun.Idioma.Chino

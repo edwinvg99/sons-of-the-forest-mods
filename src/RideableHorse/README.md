@@ -59,3 +59,5 @@ Desde la versión 1.2.0, todos mis mods comparten un solo panel. Pulsa `F4` y sa
 Copyright (c) 2026 edwingg. Todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos. No lo resubas, no reutilices ni vendas su código o su arte, ni lo uses para entrenar modelos de IA. El modelo del caballo y los sonidos conservan sus propias licencias. Mira `LICENSE.txt`.
 
 Es un mod no oficial hecho por fans, sin relación con Endnight Games.
+
+Mis mods son gratis y lo seguirán siendo. Si quieres apoyarme: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)

@@ -324,12 +324,16 @@ public class Camarografo : MonoBehaviour
     private static bool _callados;
 
     private static bool Dejar(MethodBase __originalMethod) =>
-    !Activo
-    || Paneles != null
+        #if PRUEBA
+            !_calla &&
+#endif
+            !Activo || Paneles != null
     && Array.IndexOf(Paneles, __originalMethod.DeclaringType.Assembly.GetName().Name) >= 0;
 
     internal static string[] Paneles;
-
+#if PRUEBA
+    private static bool _calla;      // pantalla limpia sin entrar al modo foto: para grabar el arma en la mano
+#endif
     private static void CallarPaneles()
     {
         if (_callados)
@@ -644,6 +648,56 @@ public class Camarografo : MonoBehaviour
             {
                 case "entra": Entrar(); break;
                 case "sale": Salir(); break;
+                case "calla":
+                    CallarPaneles();
+                    (AppDomain.CurrentDomain.GetData("edwingg.rotulo") as System.Collections.IDictionary)?.Clear();
+                    {
+                        var yo = LocalPlayer.Transform.root;
+                        var puntos = new System.Collections.Generic.List<Vector3>();
+                        foreach (var s in FindObjectsOfType<SkinnedMeshRenderer>())
+                        {
+                            if (s.transform.root == yo)
+                                continue;
+                            s.forceRenderingOff = true;
+                            var c0 = s.bounds.center;
+                            if ((c0 - yo.position).sqrMagnitude < 40000f && !puntos.Exists(z => (z - c0).sqrMagnitude < .6f))
+                                puntos.Add(c0);
+                        }
+                        if (puntos.Count > 0)
+                        {
+                            foreach (var uu in FindObjectsOfType<Light>())
+                            {
+                                var z0 = uu.transform.position;
+                                if (uu.transform.root != yo && puntos.Exists(z => (z - z0).sqrMagnitude < 6f))
+                                {
+                                    uu.enabled = false;
+                                    uu.intensity = 0;
+                                }
+                            }
+                            var todos = FindObjectsOfType<Renderer>();
+                            foreach (var rr in todos)
+                            {
+                                var z0 = rr.transform.position;
+                                if ((z0 - yo.position).sqrMagnitude < 40000f
+                                && puntos.Exists(z => (z - z0).sqrMagnitude < 2f)
+                                && rr.transform.root != yo
+                                && rr.bounds.size.sqrMagnitude < 9f)
+                                    rr.forceRenderingOff = true;
+                            }
+                        }
+                    }
+                    _calla = a[1] == "si";
+                    if (_calla)
+                        Esconder();
+                    else
+                    {
+                        foreach (var c in _escondidos)
+                            if (c != null)
+                                c.enabled = true;
+                        _escondidos.Clear();
+                    }
+                    break;
+                case "grande": ScreenCapture.CaptureScreenshot(a[1], int.Parse(a[2])); break;
                 case "mesa":
                     Mesa.Abrir(a[1] == "si");
                     if (a.Length > 2)

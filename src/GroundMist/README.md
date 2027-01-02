@@ -75,3 +75,5 @@ Desde la versión 1.1.0, todos mis mods comparten un solo panel. Pulsa `F4` y sa
 Copyright (c) 2026 edwingg. Todos los derechos reservados. Puedes usarlo gratis y mostrarlo en videos. Por favor no lo resubas, no reutilices ni vendas su código ni lo uses para entrenar IA. Mira `LICENSE.txt`.
 
 Es un mod de fans no oficial, sin relación con Endnight Games.
+
+Mis mods son gratis y lo seguirán siendo. Si quieres apoyarme: [patreon.com/c/edwin_gg](https://www.patreon.com/c/edwin_gg)
