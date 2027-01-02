@@ -13,7 +13,7 @@ Build a base that works while you explore. Mine ore, smelt it, and let belts and
 - **Belts that snap together** (since 2.0.0). Place one near another and it lines up by itself, with no gaps on uneven ground. There are left and right curves, and a sorter that sends one item straight and the rest to the sides. Since 2.4.0 the sorter takes items from any side, so it can join lines too. Since 2.2.0 you can reverse a belt, or the whole line, without rebuilding it.
 - **Move a whole line** (since 2.4.0). Click a belt or machine with the new blowtorch and everything joined to it is glued together, smelter and anvil included. Then hold C and move the entire line at once, with everything inside. You make the blowtorch on the crafting mat.
 - **Repeat and share a line** (since 2.4.0). With my Build Schematics mod (1.3.0 or later), save a line as a plan, place it again with its settings, or send it to a friend as a file.
-- **Ores and metals** (since 2.0.0). Coal, copper, iron, gold and diamond veins on slopes all over the island. Smelt the ore, forge tools and coins at the anvil, or coat your melee weapons with metal.
+- **Ores and metals** (since 2.0.0). Coal, copper, iron, gold and diamond veins on slopes all over the island. Smelt the ore, forge tools and coins at the anvil, or coat your melee weapons with metal. Since 2.5.0 each metal improves what the tool is for: axes fell faster and block better, pickaxes mine more, blades cut faster and heavy weapons feel lighter. Only a pickaxe gets ore.
 - **Steel and upgrades** (since 2.0.0). Make steel in the electric furnace and use it to run machines 50% faster for 10% more power. The drill takes a diamond tip, the battery bank copper terminals. Take the device apart and you get the material back.
 - **Works with the game's own holders** (since 2.0.0). Belts take logs, stones, sticks, rocks and firewood from the holders you build in the game, and fill them too.
 - **Storage racks** (since 2.0.0). Three sizes, for 150, 450 or 900 items, and you see what is inside. Each can accept just one item.
@@ -57,7 +57,7 @@ In the `F4` panel or in **Mods > Engineering > Settings**:
 | Vein draw distance (since 2.0.0) | 110 m (40 to 200) |
 | Label when looking at a vein (since 2.0.0) | On |
 | Show the metal on weapons (since 2.0.0) | On |
-| Metal covers camouflage (since 2.0.0) | On |
+| Metal covers camouflage (since 2.0.0) | Off (since 2.5.0) |
 | Notices | On |
 | Siren volume | 0.6 |
 | Machine volume (since 1.5.0) | 0.7 |
@@ -73,7 +73,7 @@ In co-op the host's values decide how the game works; keys, sounds and on-screen
 - It is not limited to a number of players.
 - Dedicated servers are not supported yet.
 
-I tested earlier versions in co-op with two real players. The new parts of 2.0.0 were tested with two copies of the game on one PC, not yet with real players. The new parts of 2.2.0 and 2.4.0 have only been tested solo, and nothing has been tested with three or more. If something looks off, tell me.
+I tested earlier versions in co-op with two real players. The new parts of 2.0.0 were tested with two copies of the game on one PC, not yet with real players. The new parts of 2.2.0, 2.4.0 and 2.5.0 have only been tested solo, and nothing has been tested with three or more. If something looks off, tell me.
 
 ## Good to know
 

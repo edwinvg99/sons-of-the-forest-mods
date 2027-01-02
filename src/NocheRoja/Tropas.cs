@@ -844,6 +844,41 @@ internal static class Tropas
     }
 
     private static readonly List<Mal> _mal = new();
+    private static readonly List<(VailActor A, Animator An, float Hasta)> _frio = new();
+
+    /// <summary>Congelado: se mueve despacio un rato.</summary>
+    internal static void Congela(VailActor a, float dura, float ritmo)
+    {
+        if (EsJefe(a))
+            ritmo = Mathf.Lerp(ritmo, 1f, .6f);
+        int i = _frio.FindIndex(x => x.A == a);
+        if (i >= 0)
+        {
+            _frio[i] = (a, _frio[i].An, Time.unscaledTime + dura);
+            return;
+        }
+        var an = a.GetComponentInChildren<Animator>();
+        if (an == null)
+            return;
+        an.speed *= ritmo;
+        _ritmo[an.GetInstanceID()] = ritmo;
+        _frio.Add((a, an, Time.unscaledTime + dura));
+    }
+
+    private static readonly Dictionary<int, float> _ritmo = new();
+
+    private static void Deshiela(float t)
+    {
+        for (int i = _frio.Count - 1; i >= 0; i--)
+        {
+            var (a, an, h) = _frio[i];
+            if (a != null && an != null && t < h && !a._isDead)
+                continue;
+            _frio.RemoveAt(i);
+            if (an != null && _ritmo.Remove(an.GetInstanceID(), out float r))
+                an.speed /= r;
+        }
+    }
 
     internal static void Enferma(VailActor a, Encanto e, float total, float dura)
     {
@@ -857,6 +892,7 @@ internal static class Tropas
 
     private static void Venenos(float t)
     {
+        Deshiela(t);
         for (int i = _mal.Count - 1; i >= 0; i--)
         {
             var m = _mal[i];

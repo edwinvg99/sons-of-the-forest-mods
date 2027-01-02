@@ -12,7 +12,9 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 - **A giant red moon** (since 1.8.1) rises over the trees and hangs over the whole fight.
 - **Cursed graves** all over the island, in three levels. Defile one, survive what comes out and keep the loot: ammo, attachments, medicine and explosives, never the weapons themselves (since 1.8.0).
 - **Five bosses with powers:** Venom leaves poison clouds, Lightning marks where it will strike, The Caller brings reinforcements, Ember sets the ground on fire and The Devourer heals with every bite.
-- **Five enchantments** for your melee weapons: poison, chain lightning, reaper, fire and blood. You pay with souls and boss relics.
+- **Enchantments you can see.** Spend souls and boss relics to cover a weapon in poison, chain lightning, shadow (reaper), fire or blood. Since 1.11.0 it works on any weapon, guns and bows included, and looks like a skin of its own: lightning, lava flames, venom, blood and shadow run along it.
+- **Enchanted arrows** (since 1.11.0). Seven powers for any bow and the crossbow: the five above plus explosive and frost. Prepare them ten at a time at the altar, for souls only. The power is spent, not the arrow.
+- **Made to go with my [Weapon Skins](https://sotf-mods.com/mods/edwingg/weapon-skins)** mod: the enchantment goes on top of the skin you chose. It is optional.
 - **Reinforced weapons** (since 1.3.0): spend only souls for up to +30% damage, on top of the enchantment.
 - **A soul shop** (since 1.3.0): trade spare souls for the boss relic you choose, ammo, medicine, explosives and materials.
 - **A blood altar** to build at your base, from the blueprint book.
@@ -28,7 +30,7 @@ Every few days the moon turns red and the dead rise around you. Hold out until t
 
 1. Press **F4** and open Blood Moon to see when the next blood moon is, or track a grave.
 2. **Hold E** to defile a grave, and later to open the chest.
-3. Build the **blood altar** (blueprint book, Blood moon page) and open the journal next to it to enchant, reinforce and buy.
+3. Build the **blood altar** (blueprint book, Blood moon page) and open the journal next to it to enchant, reinforce, prepare arrows and buy.
 
 If dawn comes before you finish, the dead burn away but leave no chest.
 
@@ -56,6 +58,7 @@ In the `F4` panel or in **Mods > Blood Moon > Settings**:
 | Horror music and ambience | 0.8 (0 turns it off) |
 | Journal key | none (F4 panel) |
 | Use key | E |
+| Switch enchanted arrow (since 1.11.0) | Caps Lock |
 
 In co-op the host's values decide how the game works; keys, sounds and on-screen options are yours.
 
@@ -66,7 +69,7 @@ In co-op the host's values decide how the game works; keys, sounds and on-screen
 - It is not limited to a number of players.
 - Dedicated servers are not supported yet.
 
-I tested it in co-op with two real players. I also tested it with larger simulated groups, but not yet with three or more real players. If something looks off, tell me.
+I tested it in co-op with two real players. I also tested it with larger simulated groups, but not yet with three or more real players. The new enchantments and arrows of 1.11.0 have only been tested solo so far. If something looks off, tell me.
 
 ## Good to know
 

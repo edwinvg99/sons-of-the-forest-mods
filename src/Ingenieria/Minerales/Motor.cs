@@ -54,6 +54,10 @@ public readonly struct Mejora
         Nivel = n;
     }
 }
+/// <summary>Para qué sirve cada cosa: el metal le mejora eso y no lo demás.</summary>
+public enum Uso : byte { Nada, Pico, Hacha, Filo, Golpe, Lanza, Pala }
+/// <summary>Cuánto cambia cada número del arma. Bloqueo: la parte del golpe que hoy se le cuela y deja de colarse. Derriba se suma; lo demás multiplica.</summary>
+public struct Ventaja { public float Dano, Vel, Tala, Pico, Bloqueo, Esfuerzo, Derriba, Corte, Peso; }
 public sealed class Motor
 {
     // ---------- objetos ----------
@@ -72,17 +76,84 @@ public sealed class Motor
     public static int Unidades(Mineral m) =>
         m switch { Mineral.Carbon => 8, Mineral.Cobre => 7, Mineral.Hierro => 6, Mineral.Oro => 4, Mineral.Diamante => 3, _ => 0 };
 
-    /// <summary>Con qué se pica: nivel (qué tan duro puede) y fuerza de cada golpe. Las hachas solo pueden con lo blando hasta que se mejoran.</summary>
+    /// <summary>Con qué se pica: nivel (qué tan duro puede) y fuerza de cada golpe. Solo el pico saca mineral; las hachas son para los árboles y para pelear.</summary>
     public static (int Nivel, float Fuerza) Pica(int item, Metal g)
     {
-        var (n, f) = item switch { Pico => (2, 2.4f), 431 or 356 or 379 => (1, 1.2f), _ => (0, 0f) };
+        var (n, f) = item switch { Pico => (2, 2.4f), _ => (0, 0f) };
         if (n == 0)
             return (0, 0);
         var m = De(g);
         return (Math.Max(n, m.Nivel), f * m.Pico);
     }
 
-    public static bool EsHerramienta(int item) => item is Pico or 431 or 356 or 379;
+    public static bool EsHerramienta(int item) =>
+        item == Pico;
+    public static bool EsHacha(int item) =>
+    Para(item) == Uso.Hacha;
+    public static Uso Para(int item) =>
+        item switch { Pico => Uso.Pico, 431 or 356 or 379 => Uso.Hacha, 380 or 359 or 367 => Uso.Filo, 477 or 525 or 340 => Uso.Golpe, 474 => Uso.Lanza, 485 => Uso.Pala, _ => Uso.Nada };
+    /// <summary>Lo que pesa cada una en el juego; 1 es lo normal. Las pesadas ganan además agilidad.</summary>
+    private static float Kilos(int item) => item switch { 431 => 2f, 477 => 1.4f, _ => 1f };
+    private static float Parte(Metal g) =>
+        g switch { Metal.Cobre => .25f, Metal.Hierro => .5f, Metal.Oro => .6f, Metal.Diamante => .85f, Metal.Solafita => 1f, _ => 0f };
+
+    public static Ventaja Da(int item, Metal g)
+    {
+        var m = De(g);
+        var u = Para(item);
+        float p = Parte(g), k = Math.Max(0, Kilos(item) - 1);
+        float X(float v, float q) => 1 + (v - 1) * q;
+        var r = new Ventaja { Dano = 1, Vel = 1, Tala = 1, Pico = 1, Esfuerzo = 1, Corte = 1, Peso = 1 };
+        if (g == Metal.Nada || u == Uso.Nada)
+            return r;
+        switch (u)
+        {
+            case Uso.Pico:
+                r.Pico = m.Pico;
+                r.Vel = m.Vel;
+                r.Dano = X(m.Dano, .5f);
+                r.Esfuerzo = 1 - .35f * p;
+                break;
+            case Uso.Hacha:
+                r.Tala = m.Tala;
+                r.Dano = m.Dano;
+                r.Vel = m.Vel;
+                r.Bloqueo = .5f * p;
+                r.Esfuerzo = 1 - .25f * p;
+                break;
+            case Uso.Filo:
+                r.Dano = m.Dano;
+                r.Vel = X(m.Vel, 1.15f);
+                r.Corte = 1 + .6f * p;
+                r.Bloqueo = .3f * p;
+                r.Esfuerzo = 1 - .25f * p;
+                break;
+            case Uso.Golpe:
+                r.Dano = m.Dano;
+                r.Vel = m.Vel;
+                r.Derriba = .22f * p;
+                r.Bloqueo = .45f * p;
+                r.Esfuerzo = 1 - .2f * p;
+                break;
+            case Uso.Lanza:
+                r.Dano = m.Dano;
+                r.Vel = X(m.Vel, .8f);
+                r.Esfuerzo = 1 - .45f * p;
+                r.Bloqueo = .3f * p;
+                break;
+            default:
+                r.Vel = X(m.Vel, 1.4f);
+                r.Dano = m.Dano;
+                break;
+        }
+        if (k > 0)
+        {
+            r.Vel *= 1 + .16f * k * p;
+            r.Peso = 1 - .4f * p;
+            r.Esfuerzo *= 1 - .2f * p;
+        }
+        return r;
+    }
 
     public int Semilla;
     public float Densidad = 1f;

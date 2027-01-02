@@ -386,6 +386,8 @@ internal static class Juego
                 RLog.Error($"[Noche] {t.Name}.{m}: {ex.Message}");
             }
         }
+        P(typeof(HudGui), "ShowInventoryItemInfo", typeof(Mochila), nameof(Mochila.AlSenalar), false);
+        P(typeof(Sons.Weapon.MeleeWeaponController), "OnSwingWeapon", typeof(Encantos), nameof(Encantos.AlAtacar), false);
         P(typeof(Sons.Weapon.DamageNode), "OnImpact", typeof(Encantos), nameof(Encantos.AlHerir), true);
         P(typeof(Construction.AllowStructureDamageValidator), "Validate", typeof(Tropas), nameof(Tropas.PuedeRomper), false);
         P(typeof(Sons.Crafting.Structures.ScrewStructureDestruction), "IImpactReceiver_OnImpact", typeof(Tropas), nameof(Tropas.AntesDeRomper), true);
@@ -393,6 +395,14 @@ internal static class Juego
         if (!Enganche.Poner())
             P(typeof(Sons.Ai.Vail.Group), "Run", typeof(Tropas), nameof(Tropas.AntesDeElegir), true);
         P(typeof(Sons.Player.InventoryProps), "InitializeCallback", typeof(Encantos), nameof(Encantos.AlEmpunar), false);
+        try
+        {
+            h.Patch(AccessTools.Method(typeof(Sons.Weapon.RangedWeapon), "Shoot", new Type[0]), postfix: new HarmonyMethod(typeof(Encantos), nameof(Encantos.AlDisparar)));
+        }
+        catch (Exception ex)
+        {
+            RLog.Error("[Noche] Shoot: " + ex.Message);
+        }
     }
 
     // ---------- lo que se comparte ----------
@@ -485,7 +495,21 @@ internal static class Juego
                         Zonas.Cadena(l);
                         break;
                     }
-                case 5: Zonas.Siega(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle())); break;
+                case 5:
+                    Zonas.Siega(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()));
+                    break;
+                case 6:
+                    Encantos.Ajena(r.ReadUInt64(), r.ReadInt32(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+                    break;
+                case 7:
+                    {
+                        ulong de = r.ReadUInt64();
+                        var p = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                        byte e = r.ReadByte();
+                        if (de != Jugadores.MiId())
+                            Fulgor.Estalla(p, e, 2, 1f);
+                        break;
+                    }
             }
         }
         catch (Exception ex) { RLog.Warning("[Noche] suceso: " + ex.Message); }
@@ -501,6 +525,25 @@ internal static class Juego
             var e = (Encanto)r.ReadByte();
             int n = Math.Clamp((int)r.ReadByte(), 1, 3);
             Encantos.Aplica(Tropas.PorRed(id), e, n);
+            return null;
+        }
+        if (q == Pide.Viste)
+        {
+            Contar(w =>
+            {
+                w.Write((byte)6);
+                w.Write(r.ReadUInt64());
+                w.Write(r.ReadInt32());
+                w.Write(r.ReadByte());
+                w.Write(r.ReadByte());
+                w.Write(r.ReadByte());
+            });
+            return null;
+        }
+        if (q == Pide.Explota)
+        {
+            ulong de = r.ReadUInt64();
+            Encantos.Explota(new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()), de);
             return null;
         }
         int a = r.ReadInt32();
@@ -561,6 +604,19 @@ internal static class Juego
         w.Write((byte)q);
         w.Write(a);
         Red.Eco.Pedir(m.ToArray(), Time.unscaledTimeAsDouble, r => fin?.Invoke(r == null || r.Length < 4 ? null : BitConverter.ToInt32(r, 0)));
+    }
+
+    /// <summary>Un aviso corto a quien aloja, sin esperar respuesta.</summary>
+    internal static void Manda_(Pide q, Action<BinaryWriter> f)
+    {
+        var m = new MemoryStream();
+        var w = new BinaryWriter(m);
+        w.Write((byte)q);
+        f(w);
+        if (Mando)
+            Atender(0, m.ToArray());
+        else if (Red.Eco != null && Red.Eco.Conectado)
+            Red.Eco.Pedir(m.ToArray(), Time.unscaledTimeAsDouble, null);
     }
 
     internal static void PedirGolpe(ulong id, Encanto e, int n)
@@ -652,13 +708,16 @@ internal static class Juego
         float t = Time.unscaledTime;
         try
         {
+            Rotulo.Paso();
+            Mide("mochila", () => Mochila.Paso(t));
             Mide("red", Red.Paso);
             Mide("ventana", () => Ventana.Paso(t));
             Mide("vista", () => Vista.Paso(t));
             Mide("zonas", () => Zonas.Paso(t));
             Mide("cielo", Cielo.Paso);
             Mide("terror", () => Terror.Paso(t));
-            Mide("arma", Encantos.Cuadro_);
+            Encantos.Tecla();
+            Mide("arma", Fulgor.Paso);
             if (t < _proxTurno)
                 return;
             _proxTurno = t + .2f;

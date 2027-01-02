@@ -13,7 +13,7 @@ Arma una base que trabaje mientras exploras. Saca mineral, fúndelo y deja que l
 - **Cintas que encajan solas** (desde la 2.0.0). Pon una cerca de otra y se alinea sola, sin huecos en terreno desnivelado. Hay curvas a izquierda y derecha, y un clasificador que manda una cosa derecho y lo demás a los lados. Desde la 2.4.0 el clasificador recibe por cualquier lado, así que también sirve para juntar líneas. Desde la 2.2.0 puedes invertir una cinta, o toda la línea, sin reconstruirla.
 - **Mueve una línea entera** (desde la 2.4.0). Haz clic en una cinta o máquina con el soplete nuevo y todo lo que está unido queda pegado, con la fundidora y el yunque. Después sostén la C y mueve la línea completa de una vez, con lo que tenga adentro. El soplete se fabrica en la manta.
 - **Repite y comparte una línea** (desde la 2.4.0). Con mi mod Build Schematics (1.3.0 o más nuevo) guardas una línea como plano, la pones otra vez con sus ajustes o se la mandas a un amigo como archivo.
-- **Minerales y metales** (desde la 2.0.0). Vetas de carbón, cobre, hierro, oro y diamante en las laderas de toda la isla. Funde el mineral, haz herramientas y monedas en el yunque, o recubre con metal tus armas cuerpo a cuerpo.
+- **Minerales y metales** (desde la 2.0.0). Vetas de carbón, cobre, hierro, oro y diamante en las laderas de toda la isla. Funde el mineral, haz herramientas y monedas en el yunque, o recubre con metal tus armas cuerpo a cuerpo. Desde la 2.5.0 cada metal mejora aquello para lo que sirve la herramienta: el hacha tala más rápido y bloquea mejor, el pico saca más, los filos cortan más rápido y las armas pesadas se sienten livianas. Solo el pico saca mineral.
 - **Acero y mejoras** (desde la 2.0.0). Haz acero en el horno eléctrico y úsalo para que las máquinas trabajen 50 % más rápido gastando 10 % más de corriente. El taladro lleva punta de diamante y el banco de baterías, bornes de cobre. Si desarmas el aparato, recuperas el material.
 - **Trabaja con los soportes del juego** (desde la 2.0.0). Las cintas sacan troncos, piedras, palos, rocas y leña de los soportes que construyes en el juego, y también los llenan.
 - **Estanterías** (desde la 2.0.0). Tres tamaños, para 150, 450 o 900 objetos, y se ve lo que hay adentro. Cada una puede recibir una sola cosa.
@@ -57,7 +57,7 @@ En el panel de `F4` o en **Mods > Engineering > Settings**:
 | Hasta dónde se ven las vetas (desde la 2.0.0) | 110 m (40 a 200) |
 | Letrero al mirar una veta (desde la 2.0.0) | Sí |
 | Ver el metal en las armas (desde la 2.0.0) | Sí |
-| El metal tapa el camuflaje (desde la 2.0.0) | Sí |
+| El metal tapa el camuflaje (desde la 2.0.0) | No (desde la 2.5.0) |
 | Avisos | Sí |
 | Volumen de la sirena | 0.6 |
 | Volumen de las máquinas (desde 1.5.0) | 0.7 |
@@ -73,7 +73,7 @@ En cooperativo los valores de quien aloja deciden cómo funciona el juego; las t
 - No está limitado a una cantidad de jugadores.
 - Los servidores dedicados todavía no son compatibles.
 
-Probé las versiones anteriores en cooperativo con dos jugadores reales. Lo nuevo de la 2.0.0 lo probé con dos copias del juego en un mismo PC, todavía no con jugadores reales. Lo nuevo de la 2.2.0 y la 2.4.0 solo lo he probado jugando solo, y nada se ha probado con tres o más. Si algo se ve raro, cuéntame.
+Probé las versiones anteriores en cooperativo con dos jugadores reales. Lo nuevo de la 2.0.0 lo probé con dos copias del juego en un mismo PC, todavía no con jugadores reales. Lo nuevo de la 2.2.0, la 2.4.0 y la 2.5.0 solo lo he probado jugando solo, y nada se ha probado con tres o más. Si algo se ve raro, cuéntame.
 
 ## Bueno saberlo
 

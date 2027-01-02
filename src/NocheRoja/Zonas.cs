@@ -151,6 +151,8 @@ internal static class Zonas
         return _m[k] = m;
     }
 
+    internal static float Tono_ =>
+        _tono;
     private static float _tono = 1;
     private static readonly Dictionary<string, Color> _base = new();
 

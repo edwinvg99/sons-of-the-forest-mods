@@ -34,6 +34,7 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
         ClassInjector.RegisterTypeInIl2Cpp<Minerales.Pantalla>();
         ClassInjector.RegisterTypeInIl2Cpp<Minerales.Puesta>();
         ClassInjector.RegisterTypeInIl2Cpp<Minerales.VistaCosa>();
+        Rotulo.Crear(1, Minerales.Forja.Letrero);
         Config.Init();
         AjustesPropios.Crear(this, typeof(Config));
         Ayuda.Crear();
@@ -99,6 +100,7 @@ public class IngenieriaMod : SonsMod, IOnBeforeLoadSaveReceiver
 
     private static void Paso()
     {
+        Rotulo.Paso();
         Inge.Paso();
         Minerales.Minas.Paso();
     }

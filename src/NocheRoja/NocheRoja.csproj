@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>NocheRoja</AssemblyName>
     <RootNamespace>NocheRoja</RootNamespace>
-    <Version>1.10.0</Version>
+    <Version>1.11.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <DefaultItemExcludes>$(DefaultItemExcludes);pruebas\**</DefaultItemExcludes>
   </PropertyGroup>
@@ -38,6 +38,7 @@
     <Reference Include="$(RL)\Game\bolt.dll" Private="false" />
     <Reference Include="$(RL)\Game\Bolt.Unity.dll" Private="false" />
     <Reference Include="$(RL)\Game\bolt.user.dll" Private="false" />
+    <Reference Include="$(RL)\Game\BulletBallistics.dll" Private="false" />
     <Reference Include="$(RL)\Game\Crest.dll" Private="false" />
     <Reference Include="$(RL)\Game\DigitalRuby.ProceduralLightning.dll" Private="false" />
     <Reference Include="$(RL)\Game\Endnight.dll" Private="false" />

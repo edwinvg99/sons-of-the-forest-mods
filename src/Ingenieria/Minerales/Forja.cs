@@ -80,7 +80,7 @@ internal static class Forja
     // ---------- lo que cambia ----------
     private struct Era
     {
-        internal float Dano, Suelo, Carga, Vel, Cansado;
+        internal float Dano, Suelo, Carga, Vel, Cansado, Bloqueo, Esf, EsfSuelo, EsfCarga, Derriba, Corte, Peso;
     }
 
     private static readonly Dictionary<int, Era> _era = new();
@@ -92,8 +92,15 @@ internal static class Forja
         if (d == null)
             return;
         if (!_era.TryGetValue(id, out var e))
-            _era[id] = e = new Era { Dano = d.Damage, Suelo = d.GroundSmashDamage, Carga = d.ChargeAttackDamage, Vel = d.SwingSpeed, Cansado = d.SwingSpeedTired };
-        var m = Motor.De(Lleva(id));
+            _era[id] = e = new Era { Dano = d.Damage, Suelo = d.GroundSmashDamage, Carga = d.ChargeAttackDamage, Vel = d.SwingSpeed, Cansado = d.SwingSpeedTired, Bloqueo = d.BlockDamagePercent, Esf = d.StaminaCost, EsfSuelo = d.GroundSmashStamina, EsfCarga = d.ChargeAttackStamina, Derriba = d.KnockdownCriticalPercent, Corte = d.Dismember, Peso = d.Weight };
+        var m = Motor.Da(id, Lleva(id));
+        d.BlockDamagePercent = e.Bloqueo <= 0 ? e.Bloqueo : 1 - (1 - e.Bloqueo) * (1 - m.Bloqueo);
+        d.StaminaCost = e.Esf * m.Esfuerzo;
+        d.GroundSmashStamina = e.EsfSuelo * m.Esfuerzo;
+        d.ChargeAttackStamina = e.EsfCarga * m.Esfuerzo;
+        d.KnockdownCriticalPercent = e.Derriba + m.Derriba;
+        d.Dismember = e.Corte * m.Corte;
+        d.Weight = e.Peso * m.Peso;
         d.Damage = e.Dano * m.Dano;
         d.GroundSmashDamage = e.Suelo * m.Dano;
         d.ChargeAttackDamage = e.Carga * m.Dano;
@@ -108,20 +115,8 @@ internal static class Forja
         catch { }
     }
 
-    private static readonly Dictionary<int, int> _trozos = new();
-
-    /// <summary>Lo que va en el arma empuñada: cuánta madera quita cada hachazo y la rapidez del brazo.</summary>
-    private static void Afilar(Sons.Weapon.GenericMeleeWeaponController c, int id)
-    {
-        if (!_trozos.TryGetValue(id, out int n))
-            _trozos[id] = n = c._treeMaxSwingHits;
-        float t = Motor.De(Lleva(id)).Tala;
-        _mano = c;
-        _manoTala = n > 0 ? t : 1f;
-        if (n > 0)
-            c._treeMaxSwingHits = Mathf.RoundToInt(n * Mathf.Sqrt(t));
-        c.ApplySwingSpeed();
-    }
+    /// <summary>La rapidez del brazo en el arma empuñada. El tamaño del corte (_treeMaxSwingHits) no se toca: más grande, los golpes caen en el mismo hueco y no quitan nada.</summary>
+    private static void Afilar(Sons.Weapon.GenericMeleeWeaponController c, int id) => c.ApplySwingSpeed();
 
     internal static void Todo()
     {
@@ -148,11 +143,18 @@ internal static class Forja
             d.ChargeAttackDamage = e.Carga;
             d.SwingSpeed = e.Vel;
             d.SwingSpeedTired = e.Cansado;
+            d.BlockDamagePercent = e.Bloqueo;
+            d.StaminaCost = e.Esf;
+            d.GroundSmashStamina = e.EsfSuelo;
+            d.ChargeAttackStamina = e.EsfCarga;
+            d.KnockdownCriticalPercent = e.Derriba;
+            d.Dismember = e.Corte;
+            d.Weight = e.Peso;
         }
         _era.Clear();
         _vivas.Clear();
         _todas = null;
-        _mano = null;
+        _umbral.Clear();
         foreach (var c in _copias.Values)
             if (c != null)
                 UnityEngine.Object.Destroy(c);
@@ -164,35 +166,28 @@ internal static class Forja
         _limpias.Clear();
     }
 
-    /// <summary>El juego tumba el árbol cuando le falta cierta parte de la madera. Con un hacha recubierta hace falta quitarle menos; solo cuenta mientras el golpe es de este jugador.</summary>
-    public static void AntesDeCaer(Sons.Gameplay.TreeCutting.TreeCutManager __instance, ref float __state)
+    /// <summary>El juego tumba el árbol cuando le falta cierta parte de la madera (40 %). Con un hacha recubierta hace falta quitarle menos. Se pone en cada hachazo sobre
+    /// los troncos ya empezados que estén al lado, y con un hacha sin recubrir vuelve al número del juego. «CheckPercentage» no sirve para esto: el juego no pasa por ahí.</summary>
+    internal static void Talar(int id)
     {
-        __state = -1;
-        try
+        float t = Motor.Da(id, Lleva(id)).Tala;
+        if (t <= 1f && _umbral.Count == 0)
+            return;
+        var yo = LocalPlayer.Transform.position;
+        foreach (var tc in UnityEngine.Object.FindObjectsOfType<Sons.Gameplay.TreeCutting.TreeCutManager>())
         {
-            if (!Minas.Activo
-                || _mano == null
-                || _manoTala <= 1f
-                || __instance._lastHitSourceMaxSwingHits != _mano._treeMaxSwingHits
-                || (__instance.transform.position - LocalPlayer.Transform.position).sqrMagnitude > 36f)
-                return;
-            __state = __instance._breakThreshold;
-            __instance._breakThreshold = __state / Mathf.Sqrt(_manoTala);
+            if (tc._broken || (tc.transform.position - yo).sqrMagnitude > 36f)
+                continue;
+            if (!_umbral.TryGetValue(tc.Pointer, out float era))
+                _umbral[tc.Pointer] = era = tc._breakThreshold;
+            tc._breakThreshold = era / Mathf.Max(1f, t);
 #if PRUEBA
-            RLog.Msg($"[Minas] tala: quitado {__instance.GetGrid()?._removedPercent:F1} de {__instance._breakThreshold:F1} (era {__state})");
+            RLog.Msg($"[Minas] tala: quitado {tc.GetGrid()?._removedPercent:F1} de {tc._breakThreshold:F1} (era {era})");
 #endif
         }
-        catch { }
     }
 
-    public static void DespuesDeCaer(Sons.Gameplay.TreeCutting.TreeCutManager __instance, float __state)
-    {
-        if (__state > 0 && __instance != null)
-            __instance._breakThreshold = __state;
-    }
-
-    private static Sons.Weapon.GenericMeleeWeaponController _mano;
-    private static float _manoTala;
+    private static readonly Dictionary<IntPtr, float> _umbral = new();
 
     internal static void Forjar(int id, Metal m)
     {
@@ -200,6 +195,35 @@ internal static class Forja
         Aplicar(id);
         Repintar(0);
         Minas.Contar_();
+        Comun.Rotulo.Otra();
+    }
+
+    internal static string Letrero(int id)
+    {
+        var m = Lleva(id);
+        return m == Metal.Nada || !Minas.Activo || !Comun.EnPantalla.Si
+        ? null
+        : $"<color=#{Comun.Rotulo.Hex(Color.Lerp(De(m), Color.white, .25f))}>{Nombre(m)}</color>";
+    }
+
+    /// <summary>Un pico para empezar, armado en la manta con piedras, palos y cuerda: sin él no se podría sacar el primer mineral.</summary>
+    internal static void Basico()
+    {
+        try
+        {
+            var b = GameState.CraftingSystem._recipeDatabase._recipes;
+            for (int i = 0; i < b.Count; i++)
+            {
+                var q = b[i]._resultingItems;
+                if (q != null && q.Count > 0 && q[0].Id == Motor.Pico)
+                    return;
+            }
+            new SonsSdk.ItemTools.RecipeBuilder().AddIngredient(393, 4).AddIngredient(392, 2).AddIngredient(403, 1).AddResult(Motor.Pico).Animation(SonsSdk.ItemTools.CraftAnimations.CraftedSpear).BuildAndAdd();
+        }
+        catch (Exception ex)
+        {
+            RLog.Warning("[Minas] pico: " + ex.Message);
+        }
     }
 
     // ---------- cómo se ven ----------

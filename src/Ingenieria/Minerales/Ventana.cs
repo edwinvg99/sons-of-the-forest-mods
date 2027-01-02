@@ -122,7 +122,7 @@ internal static partial class Ventana
 
     /// <summary>Qué hace falta para picar un mineral.</summary>
     internal static string Pide_(Mineral m) =>
-        Motor.Dureza(m) switch { 1 => T("un pico o un hacha", "a pickaxe or an axe"), 2 => T("un pico, o un hacha recubierta de cobre", "a pickaxe, or a copper-coated axe"), _ => T("un pico o hacha recubierta de hierro u oro", "a pickaxe or axe coated in iron or gold") };
+        Motor.Dureza(m) switch { 1 or 2 => T("un pico", "a pickaxe"), _ => T("un pico recubierto de hierro u oro", "a pickaxe coated in iron or gold") };
     internal static string De(Mineral m) =>
     m switch { Mineral.Carbon => T("Veta de carbón", "Coal vein"), Mineral.Cobre => T("Veta de cobre", "Copper vein"), Mineral.Hierro => T("Veta de hierro", "Iron vein"), Mineral.Oro => T("Veta de oro", "Gold vein"), _ => T("Veta de diamante", "Diamond vein") };
 
@@ -435,11 +435,11 @@ internal static partial class Ventana
         }
         float x = z.x + 306, w = z.width - 306;
         var hoy = Forja.Lleva(Elegida);
-        bool tala = Motor.EsHerramienta(Elegida);
+        var uso = Motor.Para(Elegida);
         for (int i = 1; i <= 5; i++)
         {
             var m = (Metal)i;
-            var d = Motor.De(m);
+            var d = Motor.Da(Elegida, m);
             var c = new Rect(x, z.y + (i - 1) * 92, w, 86);
             bool es = hoy == m;
             var tinte = Color.Lerp(Color.white, Forja.De(m), .75f);
@@ -455,12 +455,52 @@ internal static partial class Ventana
                 Barra(new Rect(g, c.y + 46, 68, 4), (v - 1) / tope, tinte);
                 g += 86;
             }
-            Dato(T("Daño", "Damage"), d.Dano, 1f);
-            Dato(T("Rapidez", "Speed"), d.Vel, .4f);
-            if (tala)
+            void Dan() => Dato(T("Daño", "Damage"), d.Dano, 1f);
+            void Rap() => Dato(T("Rapidez", "Speed"), d.Vel, .6f);
+            void Blo() => Dato(T("Bloqueo", "Blocking"), 1 + d.Bloqueo, .5f);
+            void Can()
             {
-                Dato(T("Tala", "Felling"), d.Tala, 3.5f);
-                Dato(T("Picar", "Mining"), d.Pico, 2.6f);
+                Di(new Rect(g, c.y + 8, 82, 16), T("Cansancio", "Effort"), Menor, Tenue);
+                Di(new Rect(g, c.y + 22, 82, 22), $"−{(1 - d.Esfuerzo) * 100:F0} %", Texto, Color.white);
+                Barra(new Rect(g, c.y + 46, 68, 4), (1 - d.Esfuerzo) / .5f, tinte);
+                g += 86;
+            }
+            switch (uso)
+            {
+                case Uso.Pico:
+                    Dato(T("Picar", "Mining"), d.Pico, 2.6f);
+                    Rap();
+                    Can();
+                    Dan();
+                    break;
+                case Uso.Hacha:
+                    Dato(T("Tala", "Felling"), d.Tala, 3.5f);
+                    Dan();
+                    Rap();
+                    Blo();
+                    break;
+                case Uso.Filo:
+                    Dan();
+                    Rap();
+                    Dato(T("Corte", "Cutting"), d.Corte, .6f);
+                    Blo();
+                    break;
+                case Uso.Golpe:
+                    Dan();
+                    Dato(T("Derribo", "Knockdown"), 1 + d.Derriba, .22f);
+                    Rap();
+                    Blo();
+                    break;
+                case Uso.Lanza:
+                    Dan();
+                    Can();
+                    Rap();
+                    Blo();
+                    break;
+                default:
+                    Rap();
+                    Dan();
+                    break;
             }
             var co = Motor.Cuesta(m);
             Costo(c.x + 188, c.y + 53, co);
@@ -489,7 +529,7 @@ internal static partial class Ventana
     private static GUIStyle Menor_ =>
     _m2 ??= new GUIStyle(Menor) { wordWrap = true, alignment = TextAnchor.UpperLeft };
     private static string Para(Metal m) =>
-        m switch { Metal.Cobre => T("Barato. Un hacha ya puede con el hierro.", "Cheap. Lets an axe mine iron."), Metal.Hierro => T("Fuerte. Ya puede con oro y diamante.", "Strong. Mines gold and diamond."), Metal.Oro => T("El más rápido para golpear y picar.", "The fastest to swing and mine."), Metal.Diamante => T("Mucho más daño, y tala el triple.", "Far more damage, fells three times faster."), _ => T("Lo mejor de lo mejor.", "The very best.") };
+        m switch { Metal.Cobre => T("Barato. Un primer empujón para todo.", "Cheap. A first boost to everything."), Metal.Hierro => T("Fuerte. El pico ya saca oro y diamante.", "Strong. The pickaxe mines gold and diamond."), Metal.Oro => T("El más rápido y el más liviano.", "The fastest and the lightest."), Metal.Diamante => T("Mucho más daño. El hacha tala el triple.", "Far more damage. Axes fell three times faster."), _ => T("Lo mejor de lo mejor.", "The very best.") };
 #if PRUEBA
     internal static void PMeter(Horno h, int id, int n)
     {

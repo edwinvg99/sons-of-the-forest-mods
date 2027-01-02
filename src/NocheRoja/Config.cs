@@ -26,6 +26,8 @@ public static class Config
     [SettingsUiInclude] public static ConfigEntry<float> Ambiente { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> Tecla { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaUsar { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<KeyCode> TeclaFlecha { get; private set; }
+    [SettingsUiInclude] public static ConfigEntry<float> Efectos { get; private set; }
     [SettingsUiInclude] public static ConfigEntry<bool> Textos { get; private set; }
 
     public static void Init()
@@ -57,7 +59,10 @@ public static class Config
         Volumen.SetRange(0f, 1f);
         Ambiente = Category.CreateEntry("ambiente", .8f, T("Música y ambiente de terror", "Horror music and ambience"), T("Tambores, música de los jefes, latidos y susurros. En 0 se apaga.", "Drums, boss music, heartbeats and whispers. 0 turns it off."));
         Ambiente.SetRange(0f, 1f);
+        Efectos = Category.CreateEntry("efectos", 1f, T("Energía de las armas encantadas", "Enchanted weapon energy"), T("Cuántos rayos, llamas y chispas salen del arma. En 0 quedan las vetas y los cristales.", "How much lightning, fire and sparks come off the weapon. At 0 only the veins and crystals stay."));
+        Efectos.SetRange(0f, 1.5f);
         Tecla = Category.CreateEntry("tecla", KeyCode.None, T("Tecla del diario", "Journal key"), T("Abre el diario en cualquier parte: la próxima noche roja, las tumbas y tus armas. Para encantar hay que estar junto al altar.", "Opens the journal anywhere: next blood moon, graves and your weapons. You need to be at the altar to enchant."));
+        TeclaFlecha = Category.CreateEntry("tecla_flecha", KeyCode.CapsLock, T("Cambiar de flecha hechizada", "Switch enchanted arrow"), T("Con un arco o la ballesta en la mano.", "With a bow or the crossbow in hand."));
         TeclaUsar = Category.CreateEntry("tecla_usar", KeyCode.E, T("Tecla para usar", "Use key"), T("Se sostiene para profanar una tumba y para abrir el cofre.", "Hold it to defile a grave and to open the chest."));
     }
 }

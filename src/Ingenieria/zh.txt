@@ -533,3 +533,16 @@ It works faster and uses more power.	运行更快，耗电更多。
 You can upgrade it	可以升级
 Click “Install the upgrade”.	点击“安装升级”。
 Steel comes from the electric furnace: 2 iron and 1 coal.	钢由电炉炼成：2 个铁和 1 个煤。
+When off, a coated weapon shows the camouflage you put on it and keeps everything the metal gives.	关闭时，镀层武器会显示你装上的迷彩，并保留金属带来的全部加成。
+Veins show up on slopes all over the island. The best ones are high up and near caves. Hit it with a pickaxe: nothing else gets ore. If you have none, craft one on the mat with 4 small rocks, 2 sticks and a rope.	矿脉出现在全岛的山坡上。最好的在高处和洞穴附近。用镐敲击：其他工具都采不到矿。没有镐的话，在垫子上用 4 块小石头、2 根木棍和 1 根绳子制作。
+Coat a tool	给工具镀层
+Each one gets better at its job: axes fell faster and block better, the pickaxe mines more, and heavy ones feel light. An iron pickaxe mines gold and diamond.	每种工具都在自己的用途上变强：斧头砍树更快、格挡更好，镐采得更多，沉重的武器变得轻快。铁镐可以开采金和钻石。
+a pickaxe	镐
+a pickaxe coated in iron or gold	镀铁或镀金的镐
+Blocking	格挡
+Effort	体力消耗
+Knockdown	击倒
+Cheap. A first boost to everything.	便宜。全面的初步提升。
+Strong. The pickaxe mines gold and diamond.	坚固。镐可以开采金和钻石。
+The fastest and the lightest.	最快也最轻。
+Far more damage. Axes fell three times faster.	伤害大增。斧头砍树速度约为三倍。

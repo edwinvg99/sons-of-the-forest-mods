@@ -81,7 +81,7 @@ internal static class Ayuda
     private static string Mejora(Metal m)
     {
         var d = Motor.De(m);
-        return T($"Daño +{(d.Dano - 1) * 100:F0} %, rapidez +{(d.Vel - 1) * 100:F0} %. En hachas y picos: tala +{(d.Tala - 1) * 100:F0} %, picar +{(d.Pico - 1) * 100:F0} %.", $"Damage +{(d.Dano - 1) * 100:F0}%, speed +{(d.Vel - 1) * 100:F0}%. On axes and pickaxes: felling +{(d.Tala - 1) * 100:F0}%, mining +{(d.Pico - 1) * 100:F0}%.", $"伤害 +{(d.Dano - 1) * 100:F0}%，速度 +{(d.Vel - 1) * 100:F0}%。斧头和镐：伐木 +{(d.Tala - 1) * 100:F0}%，采矿 +{(d.Pico - 1) * 100:F0}%。");
+        return T($"Daño +{(d.Dano - 1) * 100:F0} %, rapidez +{(d.Vel - 1) * 100:F0} %. Hachas: tala +{(d.Tala - 1) * 100:F0} %. Pico: picar +{(d.Pico - 1) * 100:F0} %.", $"Damage +{(d.Dano - 1) * 100:F0}%, speed +{(d.Vel - 1) * 100:F0}%. Axes: felling +{(d.Tala - 1) * 100:F0}%. Pickaxe: mining +{(d.Pico - 1) * 100:F0}%.", $"伤害 +{(d.Dano - 1) * 100:F0}%，速度 +{(d.Vel - 1) * 100:F0}%。斧头和镐：伐木 +{(d.Tala - 1) * 100:F0}%，采矿 +{(d.Pico - 1) * 100:F0}%。");
     }
 
     internal static void Arma(int i, Hojas p)
@@ -103,11 +103,11 @@ internal static class Ayuda
                     int Hay(int id) => Cosas.Tengo(id);
                     int H(bool b) => b ? 1 : 0;
                     bool funde = Puesta.Todas.Any(o => o != null && o.Funde), yunque = Puesta.Todas.Any(o => o != null && !o.Funde), cubre = Forja.Todas.Any(x => Forja.Lleva(x) != Metal.Nada), lingote = cubre || Hay(Motor.Cobre) + Hay(Motor.Hierro) + Hay(Motor.Oro) > 0, crudo = lingote || Hay(Motor.CobreCrudo) + Hay(Motor.HierroCrudo) + Hay(Motor.OroCrudo) > 0;
-                    p.P(T("Busca una veta de cobre", "Find a copper vein"), T("Las vetas salen en las laderas de toda la isla. Las mejores están arriba y cerca de las cuevas. Golpéala con un hacha o un pico.", "Veins show up on slopes all over the island. The best ones are high up and near caves. Hit it with an axe or a pickaxe."), 0, null, H(crudo));
+                    p.P(T("Busca una veta de cobre", "Find a copper vein"), T("Las vetas salen en las laderas de toda la isla. Las mejores están arriba y cerca de las cuevas. Golpéala con un pico: solo él saca mineral. Si no tienes, se arma en la manta con 4 piedras pequeñas, 2 palos y una cuerda.", "Veins show up on slopes all over the island. The best ones are high up and near caves. Hit it with a pickaxe: nothing else gets ore. If you have none, craft one on the mat with 4 small rocks, 2 sticks and a rope."), 0, null, H(crudo));
                     p.P(T("Construye la fundidora", "Build the smelter"), T("Está en el libro de planos, hoja «Minerales y metales».", "It is in the blueprint book, on the “Ores and Metals” page."), 0, null, H(funde), ManualPlanos.Cuesta(Obra.Fundidora));
                     p.P(T("Funde el mineral", "Smelt the ore"), T($"Mira la fundidora y pulsa [{e}]. Échale leña o carbón y el mineral, y vuelve por los lingotes.", $"Look at the smelter and press [{e}]. Add wood or coal and the ore, then come back for the ingots.", $"看向熔炉并按 [{e}]。加入木材或煤和矿石，稍后回来取锭。"), 0, null, H(lingote));
                     p.P(T("Construye el yunque", "Build the anvil"), T("Está en la misma hoja del libro.", "It is on the same page of the book."), 0, null, H(yunque), ManualPlanos.Cuesta(Obra.Yunque));
-                    p.P(T("Recubre tu hacha con cobre", "Coat your axe with copper"), T("Así ya puede picar hierro. Con hierro, después, podrá picar oro y diamante.", "Now it can mine iron. Coated with iron, later, it can mine gold and diamond."), 0, null, H(cubre), Motor.Cuesta(Metal.Cobre));
+                    p.P(T("Recubre una herramienta", "Coat a tool"), T("A cada una le mejora aquello para lo que sirve: el hacha tala más rápido y bloquea mejor, el pico saca más, y las pesadas se sienten livianas. El pico con hierro ya saca oro y diamante.", "Each one gets better at its job: axes fell faster and block better, the pickaxe mines more, and heavy ones feel light. An iron pickaxe mines gold and diamond."), 0, null, H(cubre), Motor.Cuesta(Metal.Cobre));
                     break;
                 }
             case 2:

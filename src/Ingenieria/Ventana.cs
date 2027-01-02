@@ -15,8 +15,12 @@ namespace Ingenieria;
 public class Pantalla : MonoBehaviour
 {
     public Pantalla(IntPtr p) : base(p) { }
-    private void OnGUI() =>
-    Ventana.Dibujar();
+
+    private void OnGUI()
+    {
+        Comun.Rotulo.Dibujar();
+        Ventana.Dibujar();
+    }
 }
 internal static partial class Ventana
 {
@@ -282,7 +286,7 @@ internal static partial class Ventana
             else
                 _baja = -1;
         }
-        bool hace = Abierta || _mira != null || global::Ingenieria.Linea.Muestra;
+        bool hace = Abierta || Comun.Rotulo.Visible || _mira != null || global::Ingenieria.Linea.Muestra;
         if (hace && _pan == null)
         {
             _pan = new GameObject("IngenieriaPantalla");

@@ -201,3 +201,29 @@ Defile: 	亵渎：
 Open the chest	打开宝箱
 Your share is yours alone	你的那份只属于你
 Enchant weapons	为武器附魔
+Switch enchanted arrow	切换附魔箭
+Enchanted arrows	附魔箭
+On the altar's Arrows page you prepare them ten at a time, for souls only. With a bow or the crossbow in hand, this key switches power. The power is spent, not the arrow: pick it up and use it again.	在祭坛的“箭”页面，只需灵魂即可一次准备十支。手持弓或弩时，此键切换能力。消耗的是能力而不是箭：捡起来可以再用。
+Enchanted weapon energy	附魔武器能量
+How much lightning, fire and sparks come off the weapon. At 0 only the veins and crystals stay.	武器散发的闪电、火焰和火花数量。为 0 时只保留纹路和水晶。
+With a bow or the crossbow in hand.	手持弓或弩时。
+Arrows: 	箭：
+Explosive	爆炸
+Frost	冰霜
+Arrows	箭
+They work with any bow and the crossbow. With it in hand, switch power with 	适用于任何弓和弩。手持时切换能力：
+. The power is spent, not the arrow.	。消耗的是能力，不是箭。
+ready	已备
+Selected	已选
+Use this	使用
+Active power	当前能力
+None: they fly as normal arrows.	无：作为普通箭射出。
+Prepared	已备
+Switch power	切换能力
+Caps Lock	大写锁定
+ or click the arrow of that color	 或点击该颜色的箭
+ · active	 · 使用中
+The one in your hand	手中的武器
+It is in your backpack	在背包里
+Search weapon or enchantment	搜索武器或附魔
+No weapon matches.	没有匹配的武器。

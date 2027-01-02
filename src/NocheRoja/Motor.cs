@@ -7,11 +7,11 @@ using System.Linq;
 namespace NocheRoja;
 
 public enum Jefe : byte { Nadie, Ponzona, Relampago, Llamadora, Brasa, Devorador }
-public enum Encanto : byte { Nada, Veneno, Rayo, Segador, Fuego, Sangre }
+public enum Encanto : byte { Nada, Veneno, Rayo, Segador, Fuego, Sangre, /* solo en flechas: */ Explosion, Hielo }
 /// <summary>Espera: la tregua antes de una oleada. Pelea: hay enemigos por salir o vivos.</summary>
 public enum Paso : byte { Espera = 1, Pelea }
 public enum Suceso : byte { Aviso = 1, Atardecer, Empieza, Oleada, SaleJefe, CaeJefe, Ganada, Amanecio, Aplazada, TumbaAbre, TumbaGanada, TumbaPierde }
-public enum Pide : byte { Profanar = 1, Llamar, Golpe }
+public enum Pide : byte { Profanar = 1, Llamar, Golpe, Viste, Explota }
 public enum Estado : byte { Dormida, Peleando, Vacia }
 
 public sealed class Tumba
@@ -676,7 +676,7 @@ public sealed class Motor
     public static (float Dano, float Dura, float Vida, int Saltos) Hace(Encanto e, int n)
     {
         n = Math.Clamp(n, 1, 3);
-        return e switch { Encanto.Veneno => (new[] { 14f, 26f, 42f }[n - 1], 5f, 0, 0), Encanto.Rayo => (new[] { 12f, 20f, 30f }[n - 1], .8f, 0, n), Encanto.Segador => (0, 0, new[] { .12f, .18f, .25f }[n - 1], 0), Encanto.Fuego => (new[] { 8f, 14f, 22f }[n - 1], new[] { 3f, 5f, 7f }[n - 1], 0, 0), Encanto.Sangre => (0, 0, new[] { 2f, 3.5f, 5f }[n - 1], 0), _ => (0, 0, 0, 0) };
+        return e switch { Encanto.Veneno => (new[] { 14f, 26f, 42f }[n - 1], 5f, 0, 0), Encanto.Rayo => (new[] { 12f, 20f, 30f }[n - 1], .8f, 0, n), Encanto.Segador => (0, 0, new[] { .12f, .18f, .25f }[n - 1], 0), Encanto.Fuego => (new[] { 8f, 14f, 22f }[n - 1], new[] { 3f, 5f, 7f }[n - 1], 0, 0), Encanto.Sangre => (0, 0, new[] { 2f, 3.5f, 5f }[n - 1], 0), Encanto.Explosion => (40f, 0, 3.5f, 0), Encanto.Hielo => (8f, 5f, .45f, 0), _ => (0, 0, 0, 0) };
     }
 
     // ---------- en qué se gastan las almas que sobran ----------
@@ -684,6 +684,10 @@ public sealed class Motor
     public static int CuestaRefuerzo(int nivel) =>
     nivel switch { 1 => 20, 2 => 40, 3 => 70, 4 => 110, _ => 160 }; /// <summary>Por cuánto se multiplica el daño del arma. Va aparte del encanto.</summary>
     public static float Refuerzo(int nivel) => 1f + .06f * Math.Clamp(nivel, 0, Refuerzos);
+    /// <summary>Flechas hechizadas: lo que cuestan diez. Pegan como un encanto de nivel II mientras duren.</summary>
+    public const int Lote = 10, TopeFlechas = 200;
+    public static int CuestaFlechas(Encanto e) =>
+    e switch { Encanto.Sangre => 5, Encanto.Veneno or Encanto.Fuego or Encanto.Hielo => 6, Encanto.Rayo => 8, Encanto.Segador => 10, Encanto.Explosion => 12, _ => 0 };
     /// <summary>La tienda del altar: munición, medicinas, explosivos y materiales.</summary>
     public static readonly (ushort Id, byte N, byte Precio)[] Tienda = { (362, 14, 12), (363, 6, 12), (364, 8, 12), (387, 9, 15), (369, 5, 12), (368, 6, 12), (373, 8, 12), (618, 8, 8), (476, 12, 12), (437, 3, 12), (439, 2, 8), (554, 1, 40), (381, 2, 25), (388, 2, 15), (417, 1, 25), (420, 1, 45), (419, 3, 10), (403, 2, 10), (416, 2, 15), (418, 3, 12) };
 

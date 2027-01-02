@@ -41,6 +41,8 @@ internal static class Ventana
     }
 
     private static GUIStyle _chica;
+    private static readonly int[] _orden = { 0, 5, 1, 2, 3, 4 };
+    private static int _enMano;      // la que lleva en la mano: queda elegida al abrir y sale de primera
 
     internal static void Abrir(int hoja = -1)
     {
@@ -48,6 +50,13 @@ internal static class Ventana
             return;
         Modelos.Cargar("NocheRoja", "NocheRoja.bin");
         Abierta = true;
+        _busca = "";
+        _escribe = false;
+        _enMano = Encantos.EnMano();
+        if (Array.IndexOf(Encantos.Todas.ToArray(), _enMano) >= 0)
+            _sel = _enMano;
+        else
+            _enMano = 0;
         if (hoja >= 0)
             Hoja = hoja;
         _abrio = Time.unscaledTime;
@@ -69,18 +78,23 @@ internal static class Ventana
     {
         if (Abierta)
         {
-            if (Input.GetKeyDown(KeyCode.Escape)
-                || t > _abrio + .3f
-                && (Input.GetKeyDown(Config.Tecla.Value) || Input.GetKeyDown(Config.TeclaUsar.Value)))
+            if (_escribe && Hoja == 0)
+                Escribir();
+            else if (Input.GetKeyDown(KeyCode.Escape)
+            || t > _abrio + .3f
+            && (Input.GetKeyDown(Config.Tecla.Value) || Input.GetKeyDown(Config.TeclaUsar.Value)))
             {
                 Cerrar();
                 return;
             }
-            if (Input.GetKeyDown(KeyCode.Tab))
-                Hoja = (Hoja + 1) % 5;
-            for (int i = 0; i < 5; i++)
-                if (Input.GetKeyDown(KeyCode.Alpha1 + i))
-                    Hoja = i;
+            else
+            {
+                if (Input.GetKeyDown(KeyCode.Tab))
+                    Hoja = _orden[(Array.IndexOf(_orden, Hoja) + 1) % 6];
+                for (int i = 0; i < 6; i++)
+                    if (Input.GetKeyDown(KeyCode.Alpha1 + i))
+                        Hoja = _orden[i];
+            }
             if (t > _proxCuenta)
             {
                 _proxCuenta = t + .7f;
@@ -94,6 +108,11 @@ internal static class Ventana
                             _armas.Add(id);
                     }
                     catch { }
+                }
+                if (_enMano != 0)
+                {
+                    _armas.Remove(_enMano);
+                    _armas.Insert(0, _enMano);
                 }
                 if (!_armas.Contains(_sel))
                     _sel = _armas.Count > 0 ? _armas[0] : 0;
@@ -205,20 +224,23 @@ internal static class Ventana
 
     internal static void Dibujar(float an, float al)
     {
-        bool falta = !_junto && Hoja is (0 or 4);
+        bool falta = !_junto && Hoja is (0 or 4 or 5);
         float mas = falta ? Falta_ : 0, H = Ventana.H + mas;
         var r = new Rect((an - W) / 2, (al - H) / 2, W, H);
         Caja(r, Papel);
         Caja(new Rect(r.x, r.y, W, 3), Rojo_);
         Icono(new Rect(r.x + 22, r.y + 14, 34, 34), Modelos.Tex("ic_luna", false), Rojo_);
         Di(new Rect(r.x + 66, r.y + 14, 260, 34), T("Noche roja", "Blood moon"), Titulo, Color.white);
-        string[] h = { T("Armas", "Weapons"), T("La luna", "The moon"), T("Tumbas", "Graves"), T("Jefes", "Bosses"), T("Tienda", "Shop") };
-        for (int i = 0; i < 5; i++)
-            if (Boton(new Rect(r.x + 262 + i * 118, r.y + 16, 112, 30), h[i], true, Hoja == i))
+        string[] h = { T("Armas", "Weapons"), T("La luna", "The moon"), T("Tumbas", "Graves"), T("Jefes", "Bosses"), T("Tienda", "Shop"), T("Flechas", "Arrows") };
+        for (int i = 0; i < 6; i++)
+        {
+            int o = _orden[i];
+            if (Boton(new Rect(r.x + 262 + i * 102, r.y + 16, 97, 30), h[o], true, Hoja == o))
             {
-                Hoja = i;
+                Hoja = o;
                 _proxCuenta = 0;
             }
+        }
         Di(new Rect(r.xMax - 164, r.y + 14, 140, 34), T("Esc para cerrar", "Esc to close"), Derecha, Tenue);
         float y = r.y + 60;
         Caja(new Rect(r.x + 20, y, W - 40, 44), Carta);
@@ -253,12 +275,114 @@ internal static class Ventana
             case 3:
                 Jefes(z);
                 break;
+            case 5:
+                Flechas(z);
+                break;
             default:
                 Tienda(z);
                 break;
         }
         string pie = _dice != null && Time.unscaledTime < _diceHasta ? _dice : "";
         Di(new Rect(r.x + 24, r.yMax - 36, W - 48, 24), pie, Centro, _diceColor);
+    }
+#if PRUEBA
+    internal static void Teclea(string s)
+    {
+        _escribe = true;
+        _busca = "";
+        foreach (char c in s.Replace('_', ' ').Replace('#', '\n'))
+            Letra(c);
+    }
+
+    internal static void Escoge(int id)
+    {
+        if (id > 0)
+            _sel = id;
+        Juego_Dice();
+    }
+
+    private static void Juego_Dice() =>
+    RedLoader.RLog.Msg("[NocheRoja] elegida " + _sel + " de " + string.Join(",", _armas) + " mia " + (Encantos.Mias.TryGetValue(_sel, out var m) ? m.ToString() : "-"));
+#endif
+    // ---------- el buscador de armas ----------
+    private static string _busca = "";
+    private static bool _escribe;
+
+    private static string Llano(string s)
+    {
+        var b = new System.Text.StringBuilder();
+        foreach (char c in (s ?? "").Normalize(System.Text.NormalizationForm.FormD))
+            if (System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark)
+                b.Append(char.ToLowerInvariant(c));
+        return b.ToString();
+    }
+
+    /// <summary>Por el nombre del arma o por el encanto que lleva, sin importar tildes ni mayúsculas.</summary>
+    private static List<int> Halladas()
+    {
+        var q = Llano(_busca).Trim();
+        if (q == "")
+            return _armas;
+        return _armas.Where(id => Llano(Modelos.Nombre(id)).Contains(q)
+        || Encantos.Mias.TryGetValue(id, out var m) && m.E != 0 && Llano(Textos.De(m.E)).Contains(q)).ToList();
+    }
+
+    /// <summary>Mientras se escribe, las letras no cierran la ventana ni cambian de hoja.</summary>
+    private static void Escribir()
+    {
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            _escribe = false;
+            _busca = "";
+            return;
+        }
+        foreach (char c in Input.inputString ?? "") Letra(c);
+    }
+
+    private static void Letra(char c)
+    {
+        if (c == '\b')
+        {
+            if (_busca.Length > 0)
+                _busca = _busca[..^1];
+        }
+        else if (c is '\n' or '\r')
+        {
+            var l = Halladas();
+            if (l.Count > 0)
+                _sel = l[0];
+            _escribe = false;
+        }
+        else if (!char.IsControl(c) && _busca.Length < 24)
+            _busca += c;
+    }
+
+    private static void Campo(Rect c)
+    {
+        var e = Event.current;
+        bool hay = _busca != "";
+        var x = new Rect(c.xMax - 30, c.y, 30, c.height);
+        Caja(c, _escribe ? Fila_ : Carta);
+        Caja(new Rect(c.x, c.yMax - 2, c.width, 2), _escribe ? Metal : new Color(1, 1, 1, .12f));
+        Di(new Rect(c.x + 12, c.y, c.width - 46, c.height), hay || _escribe
+            ? _busca + (_escribe && Time.unscaledTime % 1f < .5f ? "|" : "")
+            : T("Buscar arma o encanto", "Search weapon or enchantment"), Texto, hay || _escribe ? Color.white : Tenue);
+        if (hay)
+            Di(x, "×", Centro, x.Contains(e.mousePosition) ? Color.white : Claro);
+        if (e.type != EventType.MouseDown || e.button != 0)
+            return;
+        if (hay && x.Contains(e.mousePosition))
+        {
+            _busca = "";
+            e.Use();
+        }
+        else if (c.Contains(e.mousePosition))
+        {
+            _escribe = true;
+            e.Use();
+        }
+        else
+            _escribe = false;
     }
 
     private static void Armas(Rect z)
@@ -269,12 +393,17 @@ internal static class Ventana
             Di(new Rect(z.x + 8, z.y + 10, 700, 24), T("No llevas ninguna arma que se pueda encantar.", "You are not carrying any weapon that can be enchanted."), Texto, Tenue);
             return;
         }
-        int cols = _armas.Count > 12 ? 2 : 1;
-        float al = 37.5f, w = cols == 1 ? A : (A - 6) / 2;
-        for (int i = 0; i < _armas.Count; i++)
+        const float B = 38;
+        Campo(new Rect(z.x, z.y, A, 32));
+        var ve = Halladas();
+        if (ve.Count == 0)
+            Di(new Rect(z.x + 12, z.y + B + 6, A - 20, 24), T("Ninguna arma coincide.", "No weapon matches."), Texto, Tenue);
+        int cols = ve.Count > 12 ? 2 : 1, filas = cols == 1 ? 12 : Mathf.Max(12, (ve.Count + 1) / 2);
+        float al = Mathf.Min(37.5f, (494f - B) / filas), w = cols == 1 ? A : (A - 6) / 2;
+        for (int i = 0; i < ve.Count; i++)
         {
-            int id = _armas[i];
-            var c = new Rect(z.x + i / 12 * (w + 6), z.y + i % 12 * al, w, al - 4);
+            int id = ve[i];
+            var c = new Rect(z.x + i / filas * (w + 6), z.y + B + i % filas * al, w, al - 4);
             bool es = id == _sel, enc = c.Contains(Event.current.mousePosition);
             Caja(c, es ? Fila_ : enc ? new Color(.15f, .09f, .085f) : Carta);
             if (es)
@@ -298,6 +427,9 @@ internal static class Ventana
         Caja(new Rect(x, y, an, 98), Carta);
         Icono(new Rect(x + 14, y + 10, 52, 52), Icon(_sel), Color.white);
         Di(new Rect(x + 80, y + 10, an - 90, 24), Modelos.Nombre(_sel), Nombre, Color.white);
+        Di(new Rect(x + an - 236, y + 12, 220, 20), _sel == _enMano
+        ? T("La que llevas en la mano", "The one in your hand")
+        : T("Está en la mochila", "It is in your backpack"), Derecha, _sel == _enMano ? Metal : Tenue);
         Di(new Rect(x + 80, y + 38, an - 90, 20), ya.E == 0
         ? T("Sin encantar", "Not enchanted")
         : $"{Textos.De(ya.E)} {Textos.Romano(ya.N)}: {Textos.Hace(ya.E, ya.N)}", Texto, ya.E == 0 ? Tenue : Textos.Color_((byte)ya.E));
@@ -370,6 +502,44 @@ internal static class Ventana
         }
     }
 
+    /// <summary>Preparar flechas de a diez y escoger cuál sale del arco.</summary>
+    private static void Flechas(Rect z)
+    {
+        Di(new Rect(z.x + 4, z.y, z.width - 8, 22), T("Sirven en cualquier arco y en la ballesta. Con él en la mano, cambias de poder con ", "They work with any bow and the crossbow. With it in hand, switch power with ") + Manual.Tecla(Config.TeclaFlecha.Value) + T(". Se gasta el poder, no la flecha.", ". The power is spent, not the arrow."), Texto, Claro);
+        float y = z.y + 30;
+        for (byte i = 1; i <= 7; i++)
+        {
+            var e = (Encanto)i;
+            var col = Textos.Color_(i);
+            int n = Encantos.Flechas[i], cu = Motor.CuestaFlechas(e);
+            bool es = Encantos.Flecha == e;
+            var c = new Rect(z.x, y, z.width, 60);
+            Caja(c, es ? Fila_ : Carta);
+            Caja(new Rect(c.x, c.y, 3, c.height), col);
+            Icono(new Rect(c.x + 16, c.y + 11, 38, 38), Modelos.Tex("ic_e" + i, false), col);
+            Di(new Rect(c.x + 70, c.y + 8, 260, 22), Textos.De(e), Nombre, Color.white);
+            Di(new Rect(c.x + 70, c.y + 32, 400, 18), Textos.Hace(e, 2), Menor, Claro);
+            Di(new Rect(c.x + 466, c.y + 10, 70, 26), n.ToString(), Derecha, n > 0 ? col : Tenue);
+            Di(new Rect(c.x + 440, c.y + 35, 96, 18), T("preparadas", "ready"), _dr ??= new GUIStyle(Menor) { alignment = TextAnchor.MiddleRight }, Tenue);
+            if (Boton(new Rect(c.x + 552, c.y + 14, 120, 32), es ? T("Elegida", "Selected") : T("Usar esta", "Use this"), n > 0, es))
+                Encantos.Elegir(es ? 0 : e);
+            for (int k = 0; k < 2; k++)
+            {
+                int lo = k == 0 ? 1 : 5;
+                bool cabe = n + Motor.Lote * lo <= Motor.TopeFlechas;
+                if (Si(new Rect(c.x + 688 + k * 156, c.y + 14, 148, 32), $"+{Motor.Lote * lo}  ·  " + (Comun.Idioma.Chino ? $"{cu * lo} 灵魂" : T($"{cu * lo} almas", $"{cu * lo} souls")), cabe
+                ? Por(cu * lo)
+                : (Comun.Idioma.Chino
+                ? $"每种最多 {Motor.TopeFlechas} 支。"
+                : T($"Caben {Motor.TopeFlechas} de cada una.", $"You can hold {Motor.TopeFlechas} of each.")))
+                && Encantos.Hechizar(e, lo))
+                    Dice($"+{Motor.Lote * lo} {Textos.De(e)}", col);
+            }
+            y += 65;
+        }
+    }
+
+    private static GUIStyle _dr;
     private static readonly Color Metal = new(.62f, .72f, 1f);
     private static string Mas(int n) =>
     ((Motor.Refuerzo(n) - 1) * 100).ToString("0");

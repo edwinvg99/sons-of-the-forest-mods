@@ -22,7 +22,7 @@ internal static class Textos
     internal static string Reliquia(Jefe j) =>
         j switch { Jefe.Ponzona => T("Colmillo", "Fang"), Jefe.Relampago => T("Chispa", "Spark"), Jefe.Llamadora => T("Campanilla", "Bell"), Jefe.Brasa => T("Carbón vivo", "Live coal"), Jefe.Devorador => T("Corazón", "Heart"), _ => "" };
     internal static string De(Encanto e) =>
-        e switch { Encanto.Veneno => T("Veneno", "Poison"), Encanto.Rayo => T("Rayo en cadena", "Chain lightning"), Encanto.Segador => T("Segador", "Reaper"), Encanto.Fuego => T("Fuego", "Fire"), Encanto.Sangre => T("Sangre", "Blood"), _ => T("Sin encantar", "Not enchanted") };
+        e switch { Encanto.Veneno => T("Veneno", "Poison"), Encanto.Rayo => T("Rayo en cadena", "Chain lightning"), Encanto.Segador => T("Segador", "Reaper"), Encanto.Fuego => T("Fuego", "Fire"), Encanto.Sangre => T("Sangre", "Blood"), Encanto.Explosion => T("Explosiva", "Explosive"), Encanto.Hielo => T("Hielo", "Frost"), _ => T("Sin encantar", "Not enchanted") };
 
     internal static string Hace(Encanto e, int n)
     {
@@ -44,12 +44,18 @@ internal static class Textos
             Encanto.Sangre => (Comun.Idioma.Chino
                 ? $"每次命中恢复 {h.Vida:0.#} 生命"
                 : T($"Recuperas {h.Vida:0.#} de vida por golpe", $"Restores {h.Vida:0.#} health per hit")),
+            Encanto.Explosion => (Comun.Idioma.Chino
+                ? $"落点爆炸，{h.Vida:0.#} 米内最多 {h.Dano:F0} 伤害"
+                : T($"Estalla donde caiga: hasta {h.Dano:F0} de daño a {h.Vida:0.#} m", $"Bursts where it lands: up to {h.Dano:F0} damage within {h.Vida:0.#} m")),
+            Encanto.Hielo => (Comun.Idioma.Chino
+                ? $"{h.Dano:F0} 伤害，减速 {h.Dura:F0} 秒"
+                : T($"{h.Dano:F0} de daño y queda lento {h.Dura:F0} segundos", $"{h.Dano:F0} damage and slows for {h.Dura:F0} seconds")),
             _ => ""
         };
     }
 
     internal static Color Color_(byte k) =>
-        k switch { 1 => new(.50f, .86f, .30f), 2 => new(.45f, .72f, 1f), 3 => new(.80f, .62f, .95f), 4 => new(1f, .52f, .18f), 5 => new(.95f, .24f, .24f), _ => new(.7f, .68f, .62f) };
+        k switch { 1 => new(.50f, .86f, .30f), 2 => new(.45f, .72f, 1f), 3 => new(.80f, .62f, .95f), 4 => new(1f, .52f, .18f), 5 => new(.95f, .24f, .24f), 6 => new(1f, .78f, .35f), 7 => new(.55f, .95f, 1f), _ => new(.7f, .68f, .62f) };
     /// <summary>Las miras que agrega otro mod vienen sin traducir.</summary>
     internal static string Cosa(int id) =>
         id switch { 350 => T("Mira de punto rojo", "Red dot sight"), 384 => T("Mira holográfica", "Holographic sight"), 470 => T("Mira de precisión", "Precision scope"), _ => Comun.Modelos.Nombre(id) };

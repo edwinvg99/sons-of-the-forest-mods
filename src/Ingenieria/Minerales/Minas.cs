@@ -113,14 +113,6 @@ internal static class Minas
         }
         foreach (var n in new[] { "OnAttackStart", "OnGroundAttackStart", "OnTreeChopStart" })
             P(typeof(Sons.Weapon.GenericMeleeWeaponController), n, nameof(Vetas.AlGolpear), typeof(Vetas));
-        try
-        {
-            h.Patch(AccessTools.Method(typeof(Sons.Gameplay.TreeCutting.TreeCutManager), "CheckPercentage"), new HarmonyMethod(typeof(Forja), nameof(Forja.AntesDeCaer)), new HarmonyMethod(typeof(Forja), nameof(Forja.DespuesDeCaer)));
-        }
-        catch (Exception ex)
-        {
-            RLog.Error("[Minas] tala: " + ex.Message);
-        }
         P(typeof(Sons.Player.InventoryProps), "InitializeCallback", nameof(Forja.AlEmpunar), typeof(Forja));
         try
         {
@@ -201,6 +193,7 @@ internal static class Minas
         _dicho = false;
         _avisadas = false;
         Forja.Todo();
+        Forja.Basico();
         Enganchar();
         RLog.Msg($"[Minas] partida {como}: {M.Tocadas} vetas picadas, {M.Hornos.Count} fundidoras, {Forja.Mias.Count} armas recubiertas");
     }

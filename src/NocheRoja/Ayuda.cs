@@ -27,7 +27,12 @@ internal static class Ayuda
             b.Boton(T("Que amanezca ya", "Bring the dawn"), Juego.Amanecer, pelea && Juego.Mando, false, T("¿Seguro? Se pierde el cofre", "Sure? You lose the chest"));
         }, Estado);
         Accesos.Crear("NocheRoja", "usar", () => T("Usar tumbas, cofres y el altar", "Use graves, chests and the altar"), null, Config.TeclaUsar, UnityEngine.KeyCode.E, UnityEngine.KeyCode.E, aqui: true);
+        Flechas_();
+        ParaQue.Crear("NocheRoja", id => Juego.Activo && Mochila.Es(id) ? (0, Mochila.Renglones()) : (0, null));
     }
+
+    private static void Flechas_() =>
+        Accesos.Crear("NocheRoja", "flecha", () => T("Cambiar de flecha hechizada", "Switch enchanted arrow"), null, Config.TeclaFlecha, UnityEngine.KeyCode.CapsLock, UnityEngine.KeyCode.CapsLock, aqui: true);
 
     private static string Estado()
     {
@@ -101,6 +106,7 @@ internal static class Ayuda
                 p.P(T("Reforzar un arma", "Reinforcing a weapon"), string.Join("   ", Enumerable.Range(1, Motor.Refuerzos).Select(n => (Comun.Idioma.Chino
                     ? $"{n} 级：花费 {Motor.CuestaRefuerzo(n)} 灵魂，伤害 +{(Motor.Refuerzo(n) - 1) * 100:0}%。"
                     : T($"Nivel {n}: +{(Motor.Refuerzo(n) - 1) * 100:0} % de daño por {Motor.CuestaRefuerzo(n)} almas.", $"Level {n}: +{(Motor.Refuerzo(n) - 1) * 100:0}% damage for {Motor.CuestaRefuerzo(n)} souls.")))) + " " + T("Solo gasta almas y se suma al encanto. Se hace en la hoja «Armas», junto al altar.", "It only uses souls and stacks with the enchantment. Do it on the Weapons page, next to the altar."), 0, k);
+                p.P(T("Flechas hechizadas", "Enchanted arrows"), T("En la hoja «Flechas» del altar se preparan de a diez y solo gastan almas. Con el arco o la ballesta en la mano, esta tecla cambia de poder. Se gasta el poder, no la flecha: la recoges y la vuelves a usar.", "On the altar's Arrows page you prepare them ten at a time, for souls only. With a bow or the crossbow in hand, this key switches power. The power is spent, not the arrow: pick it up and use it again."), 0, p.E(Config.TeclaFlecha.Value));
                 p.P(T("Cambiar almas por reliquias", "Trading souls for relics"), (Comun.Idioma.Chino
                     ? $"在商店页，{Motor.PrecioReliquia} 灵魂可购买你选择的圣物。"
                     : T($"En la hoja «Tienda», {Motor.PrecioReliquia} almas dan la reliquia que elijas.", $"On the Shop page, {Motor.PrecioReliquia} souls buy the relic you choose.")), 0, k);

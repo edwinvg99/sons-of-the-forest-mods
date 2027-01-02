@@ -29,3 +29,5 @@ Recortados, nivelados y pasados a OGG / trimmed, levelled and converted to OGG.
   Ghost breath (qubodup): aliento
   Awestruck (isaiah658): amanece
   Horror Hit Soundpack 1 (psychhead_): golpe1-4, susto1-6
+
+fx_*.ogg: hechos para este mod (edwingg), sintetizados. / made for this mod, synthesized.

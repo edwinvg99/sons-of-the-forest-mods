@@ -25,6 +25,7 @@ public class Pantalla : MonoBehaviour
 #if PRUEBA
         if (Sin) return;
 #endif
+        Rotulo.Dibujar();
         if (Event.current.type == EventType.Repaint || Ventana.Abierta && Event.current.type == EventType.MouseDown)
 #if PRUEBA
             Comun.Reloj.Mide("panel", Vista.Dibujar);

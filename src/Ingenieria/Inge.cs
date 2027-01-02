@@ -49,6 +49,7 @@ internal static class Inge
 
     internal static void Olvidar()
     {
+        _fase = 0;
         Activo = false;
         Linea.Olvidar();
         Repetir.Olvidar();
@@ -674,6 +675,52 @@ internal static class Inge
     private static bool _dicho;
     private static string _roto;
     internal static float Tarda;
+    // el trabajo de cada medio segundo va repartido: una parte por cuadro, en orden, para que no se junte todo en uno
+    private static int _fase;
+    private static float _paso;
+
+    private static void Turno(float t)
+    {
+        int f = _fase;
+        _fase = f >= 5 ? 0 : f + 1;
+        switch (f)
+        {
+            case 1:
+                RedMod.Jugadores(Gente);
+                Mirar(t);
+                break;
+            case 2:
+                if (Mando)
+                {
+                    M.Pensar();
+                    foreach (var a in M.L) if (a.EsRepisa) M.Muestra(a);
+                }
+                break;
+            case 3: Estantes.Paso(M, t); break;
+            case 4: Planta.Paso(M, Mando, Time.timeScale == 0 ? 0 : _paso); break;
+            case 5:
+                Sirenas();
+                if (Mando)
+                {
+                    Avisos(t);
+                    if (_sucio && t > _proxPublica)
+                    {
+                        _sucio = false;
+                        _proxPublica = t + .5f;
+                        Canal.Mando.Publicar(M.Bytes(false));
+                    }
+                    if (Canal.Mando.Invitados > 0 && t > _proxVivo)
+                    {
+                        _proxVivo = t + 1f;
+                        foreach (var b in M.Vivo())
+                            Canal.Mando.Rapido(b);
+                    }
+                }
+                else
+                    Vigilar(t);
+                break;
+        }
+    }
 
     internal static void Paso()
     {
@@ -703,9 +750,14 @@ internal static class Inge
                 _antes = Time.time;
                 M.Mover(dt);
             }
+            if (_fase > 0)
+            {
+                Turno(t);
+                return;
+            }
             if (t < _prox)
                 return;
-            float paso = Mathf.Clamp(t - _prox + .5f, .1f, 1.5f);
+            _paso = Mathf.Clamp(t - _prox + .5f, .1f, 1.5f);
             _prox = t + .5f;
             if (Puesta.Todas.Count == 0 && M.L.Count == 0)
             {
@@ -723,36 +775,8 @@ internal static class Inge
                     Vigilar(t);
                 return;
             }
-            RedMod.Jugadores(Gente);
-            Mirar(t);
-            if (Mando)
-            {
-                M.Pensar();
-                foreach (var a in M.L)
-                    if (a.EsRepisa)
-                        M.Muestra(a);
-            }
-            Estantes.Paso(M, t);
-            Planta.Paso(M, Mando, Time.timeScale == 0 ? 0 : paso);
-            Sirenas();
-            if (Mando)
-            {
-                Avisos(t);
-                if (_sucio && t > _proxPublica)
-                {
-                    _sucio = false;
-                    _proxPublica = t + .5f;
-                    Canal.Mando.Publicar(M.Bytes(false));
-                }
-                if (Canal.Mando.Invitados > 0 && t > _proxVivo)
-                {
-                    _proxVivo = t + 1f;
-                    foreach (var b in M.Vivo())
-                        Canal.Mando.Rapido(b);
-                }
-            }
-            else
-                Vigilar(t);
+            _fase = 1;
+            Turno(t);
         }
         catch (Exception ex)
         {

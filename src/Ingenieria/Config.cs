@@ -59,6 +59,6 @@ public static class Config
         Distancia.SetRange(40, 200);
         Letrero = m.CreateEntry("letrero", true, T("Letrero al mirar una veta", "Label when looking at a vein"), T("Dice qué mineral es, cuánto queda y con qué se pica.", "Shows the ore, how much is left and what mines it."));
         Brillo = m.CreateEntry("brillo", true, T("Ver el metal en las armas", "Show the metal on weapons"), T("Las armas recubiertas se ven de su metal, las tuyas y las de los demás.", "Coated weapons look like their metal, yours and everyone else's."));
-        Tapa = m.CreateEntry("tapa", true, T("El metal tapa el camuflaje", "Metal covers camouflage"), T("Si el arma lleva un camuflaje, se ve el metal por encima. Apágalo para ver el camuflaje.", "If the weapon wears a camouflage, the metal shows over it. Turn it off to see the camouflage."));
+        Tapa = m.CreateEntry("metal_encima", false, T("El metal tapa el camuflaje", "Metal covers camouflage"), T("Apagado, un arma recubierta muestra el camuflaje que le pongas y conserva todo lo que da el metal.", "When off, a coated weapon shows the camouflage you put on it and keeps everything the metal gives."));
     }
 }

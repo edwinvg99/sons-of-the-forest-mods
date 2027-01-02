@@ -12,7 +12,9 @@ Cada tantos días la luna se pone roja y los muertos se levantan a tu alrededor.
 - **Una luna roja gigante** (desde 1.8.1) sale sobre los árboles y cuelga sobre toda la pelea.
 - **Tumbas malditas** por toda la isla, de tres niveles. Profana una, sobrevive a lo que sale y quédate con el botín: munición, accesorios, medicinas y explosivos, nunca las armas (desde 1.8.0).
 - **Cinco jefes con poderes:** uno deja nubes de veneno, otro marca dónde caerá el rayo, otro llama refuerzos, otro prende el suelo y otro se cura con cada mordida.
-- **Cinco encantos** para tus armas cuerpo a cuerpo: veneno, rayo en cadena, segador, fuego y sangre. Se pagan con almas y reliquias de los jefes.
+- **Encantos que se ven.** Gasta almas y reliquias de los jefes para cubrir un arma de veneno, rayo en cadena, sombra (segador), fuego o sangre. Desde la 1.11.0 sirve para cualquier arma, también las de fuego y los arcos, y se ve como un camuflaje propio: rayos, llamas de lava, veneno, sangre y sombra que la recorren.
+- **Flechas hechizadas** (desde la 1.11.0). Siete poderes para cualquier arco y la ballesta: los cinco de arriba más explosiva y de hielo. Se preparan de a diez en el altar, solo con almas. Se gasta el poder, no la flecha.
+- **Hecho para combinar con mi mod [Weapon Skins](https://sotf-mods.com/mods/edwingg/weapon-skins)**: el encanto va encima del camuflaje que elegiste. Es opcional.
 - **Armas reforzadas** (desde la 1.3.0): gastando solo almas, hasta +30 % de daño, además del encanto.
 - **Una tienda de almas** (desde la 1.3.0): cambia las que te sobran por la reliquia de jefe que escojas, munición, medicinas, explosivos y materiales.
 - **Un altar de sangre** para construir en tu base, desde el libro de planos.
@@ -56,6 +58,7 @@ En el panel de `F4` o en **Mods > Blood Moon > Settings**:
 | Música y ambiente de terror | 0.8 (en 0 se apaga) |
 | Tecla del diario | ninguna (panel F4) |
 | Tecla para usar | E |
+| Cambiar de flecha hechizada (desde la 1.11.0) | Bloq Mayús |
 
 En cooperativo los valores de quien aloja deciden cómo funciona el juego; las teclas, los sonidos y lo que se ve en pantalla son tuyos.
 
@@ -66,7 +69,7 @@ En cooperativo los valores de quien aloja deciden cómo funciona el juego; las t
 - No está limitado a una cantidad de jugadores.
 - Los servidores dedicados todavía no son compatibles.
 
-Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos simulados más grandes, pero todavía no con tres o más jugadores reales. Si algo se ve raro, cuéntame.
+Lo probé en cooperativo con dos jugadores reales. También lo probé con grupos simulados más grandes, pero todavía no con tres o más jugadores reales. Los encantos y las flechas nuevas de la 1.11.0 solo los he probado jugando solo. Si algo se ve raro, cuéntame.
 
 ## Bueno saberlo
 

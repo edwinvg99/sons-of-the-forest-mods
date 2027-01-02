@@ -21,6 +21,10 @@ Paint your weapons with 69 skins made for this mod: polished metals, camo, patte
 - **Your rules.** Right-click any skin to lock or unlock it, and set the difficulty from x1 to x20.
 - **Nothing is lost.** Your kills, the skins you were wearing and the mastery skins you had already earned stay yours.
 
+## Even better with Blood Moon
+
+My free mod [Blood Moon](https://sotf-mods.com/mods/edwingg/blood-moon) adds the looks you can't get here. Spend souls at its altar to **enchant a weapon**, and lightning, lava flames, venom, blood or shadow cover it, on top of your skin. It also has **enchanted arrows** in seven powers, like the electric one in the video. Both mods work on their own, and together they look their best.
+
 ## What else it does
 
 - **Weapon panel.** All your weapons in one place, with their ammo and attachments. It tells you where to find what you are missing, and lets you attach what you already have.

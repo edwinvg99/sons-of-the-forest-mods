@@ -272,6 +272,8 @@ internal static class Vetas
             if (!Minas.Activo || !__instance.IsLocalPlayer())
                 return;
             int id = __instance.GetItemId();
+            if (Motor.Para(id) == Uso.Hacha)
+                Forja.Talar(id);
             if (!Motor.EsHerramienta(id))
                 return;
             var v = Mirada(3.1f);

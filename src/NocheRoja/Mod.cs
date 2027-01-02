@@ -50,6 +50,7 @@ public class NocheRojaMod : SonsMod
             Encantos.Volver();
         }, "Encantos.AlEmpunar");
         Juego.Red.Registrar();
+        Rotulo.Crear(2, Encantos.Letrero);
         Musica.Inicia("NocheRoja");
         SdkEvents.OnWorldExited.Subscribe(Juego.Olvidar);
         RLog.Msg("[Noche] listo");
@@ -79,6 +80,8 @@ public class NocheRojaMod : SonsMod
 #if PRUEBA
 internal static class Prueba
 {
+    private static Sons.Ai.Vail.VailActor _blanco;
+    private static float _blancoHasta;
     private static bool _dios;
     private static float _prox, _mata;
     private static float _cadaMata, _clava;
@@ -379,6 +382,138 @@ internal static class Prueba
                 for (int i = 1; i < 6; i++)
                     Encantos.Reliquias[i] = int.Parse(a[2]);
                 return true;
+            case "blanco":
+                {
+                    Sons.Ai.Vail.VailActor m = null;
+                    float d = 1e9f;
+                    var l = Sons.Ai.Vail.VailActorManager.GetActiveActors();
+                    for (int i = 0; i < l.Count; i++)
+                    {
+                        var w = l[i];
+                        if (w == null || w._isDead || !Tropas.EsEnemigo((int)w.TypeId))
+                            continue;
+                        float q = (w.Position() - y.position).sqrMagnitude;
+                        if (q < d)
+                        {
+                            d = q;
+                            m = w;
+                        }
+                    }
+                    if (m == null)
+                    {
+                        Ordenes.Dice("sin enemigo");
+                        return true;
+                    }
+                    var p = m.Position();
+                    if (a.Length > 1)
+                    {
+                        var q = p + (y.position - p).normalized * Ordenes.F(a[1]);
+                        q.y = Juego.Alto(q.x, q.z) + 1f;
+                        LocalPlayer.SetPosition(q);
+                    }
+                    _blanco = m;
+                    _blancoHasta = Time.time + (a.Length > 2 ? Ordenes.F(a[2]) : 6f);
+                    Ordenes.Dice($"blanco {m.TypeId} vida {m.GetHealth():F1}");
+                    return true;
+                }
+            case "teclea":
+                Ventana.Teclea(a[1]);
+                return true;
+            case "manos":
+                Encantos.Manos();
+                return true;
+            case "pulsa":
+                Lienzo.PulsaK = int.Parse(a[1]);
+                Lienzo.Pulsa = a[2];
+                return true;
+            case "escoge":
+                Ventana.Escoge(a.Length > 1 ? int.Parse(a[1]) : 0);
+                return true;
+            case "mochila":
+                if (a.Length > 1 && a[1] == "abre")
+                    LocalPlayer.Inventory.Open();
+                else if (a.Length > 1 && a[1] == "cierra")
+                    LocalPlayer.Inventory.Close(false);
+                else if (a.Length > 1)
+                    Mochila.Simula(int.Parse(a[1]));
+                else
+                    Mochila.Dice_();
+                return true;
+            case "flecha":
+                Encantos.Flechas[int.Parse(a[1])] = int.Parse(a[2]);
+                Encantos.Elegir((Encanto)int.Parse(a[1]));
+                return true;
+            case "partes":
+                {
+                    var r0 = LocalPlayer.Transform.root;
+                    foreach (var r in r0.GetComponentsInChildren<Renderer>(false))
+                    {
+                        var q = r.transform;
+                        string s = q.name;
+                        for (int i = 0; i < 4 && q.parent != null; i++)
+                        {
+                            q = q.parent;
+                            s = q.name + "/" + s;
+                        }
+                        if (r.enabled && s.Contains(a.Length > 1 ? a[1] : "", StringComparison.OrdinalIgnoreCase))
+                            Ordenes.Dice("parte " + s);
+                    }
+                    return true;
+                }
+            case "mates":
+                foreach (var r in LocalPlayer.Transform.root.GetComponentsInChildren<Renderer>(false))
+                {
+                    var m = r.sharedMaterial;
+                    if (m == null || !m.HasProperty("_GoldAmount"))
+                        continue;
+                    var s = m.shader;
+                    string q = "";
+                    for (int i = 0; i < s.GetPropertyCount(); i++)
+                    {
+                        string n = s.GetPropertyName(i);
+                        var ty = s.GetPropertyType(i);
+                        q += n + (ty == UnityEngine.Rendering.ShaderPropertyType.Texture ? "=T:" + (m.GetTexture(n)?.name ?? "-") + (m.GetTexture(n) is Texture te ? te.width.ToString() : "")
+                        : ty is UnityEngine.Rendering.ShaderPropertyType.Float or UnityEngine.Rendering.ShaderPropertyType.Range ? "=" + m.GetFloat(n).ToString("0.##")
+                        : "") + " ";
+                    }
+                    Ordenes.Dice($"{r.name} {m.name} {s.name} claves {string.Join(",", m.shaderKeywords)}: {q}");
+                    return true;
+                }
+                return true;
+            case "rotulo":
+                Ordenes.Dice("rotulo " + Rotulo.Estado());
+                return true;
+            case "suena":
+                Ordenes.Dice(Comun.Musica.Estado());
+                return true;
+            case "fulgor":
+                if (a.Length > 1)
+                    Fulgor.Brillo = Ordenes.F(a[1]);
+                Ordenes.Dice(Fulgor.Estado());
+                return true;
+            case "vida":
+                Ordenes.Dice(_blanco == null
+                ? "sin blanco"
+                : $"vida {_blanco.GetHealth():F1} muerto {_blanco._isDead} extra {Encantos.Subio:F1} flechas {string.Join(",", Encantos.Flechas)}");
+                return true;
+            case "armas?":
+                {
+                    var l = Sons.Items.Core.ItemDatabaseManager.Items;
+                    for (int i = 0; i < l.Count; i++)
+                    {
+                        var d = l[i];
+                        if (d == null)
+                            continue;
+                        bool me = d.MeleeWeaponData != null, ra = d._type.ToString().Contains("eapon");
+                        if (!me && !ra)
+                            continue;
+                        var w = d.MeleeWeaponData;
+                        Ordenes.Dice($"arma {d._id} {d.Name} {(me
+                        ? $"corte daño {w.Damage} suelo {w.GroundSmashDamage} carga {w.ChargeAttackDamage} vel {w.SwingSpeed} cansado {w.SwingSpeedTired} bloquea {w.BlockDamagePercent} esfuerzo {w.StaminaCost}/{w.GroundSmashStamina}/{w.ChargeAttackStamina} peso {w.Weight} tumba {w.KnockdownCriticalPercent} corta {w.Dismember}/{w.DismemberCriticalPercent}"
+                        : "")} {d._type} en lista {Encantos.Todas.Contains(d._id)}");
+                    }
+                    return true;
+                }
             case "refuerza":
                 {
                     int id = int.Parse(a[1]);
@@ -439,6 +574,8 @@ internal static class Prueba
                 }
             case "encanta":
                 Encantos.Mias[int.Parse(a[1])] = ((Encanto)int.Parse(a[2]), byte.Parse(a[3]));
+                Encantos.Volver();
+                Rotulo.Otra();
                 return true;
             case "ventana":
                 Ventana.Cerrar();
@@ -665,6 +802,8 @@ internal static class Prueba
     internal static void Paso()
     {
         float t = Time.unscaledTime;
+        if (Time.time < _blancoHasta && _blanco != null)
+            LocalPlayer.SetLookRotation(Quaternion.LookRotation(_blanco.Position() + Vector3.up * 1.15f - LocalPlayer.MainCamTr.position));
         if (_clava > 0)
             Tropas.Clavar(_clava);
         if (Tropas.Planta_ > 0)

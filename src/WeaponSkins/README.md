@@ -21,6 +21,10 @@ Pinta tus armas con 69 camuflajes hechos para este mod: metales pulidos, camufla
 - **Tus reglas.** Clic derecho en cualquier camuflaje para ponerle o quitarle el candado, y dificultad de x1 a x20.
 - **No se pierde nada.** Conservas tus bajas, los camuflajes que llevabas puestos y los de maestría que ya habías ganado.
 
+## Mejor todavía con Blood Moon
+
+Mi mod gratis [Blood Moon](https://sotf-mods.com/mods/edwingg/blood-moon) trae los acabados que aquí no están. Gasta almas en su altar para **encantar un arma** y la cubren rayos, llamas de lava, veneno, sangre o sombra, encima de tu camuflaje. También tiene **flechas hechizadas** con siete poderes, como la eléctrica del video. Cada mod funciona solo, y juntos se ven mejor que nunca.
+
 ## Qué más hace
 
 - **Panel de armas.** Todas tus armas en un solo lugar, con su munición y sus accesorios. Te dice dónde encontrar lo que te falta y te deja poner lo que ya tienes.
