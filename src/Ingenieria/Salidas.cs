@@ -16,9 +16,19 @@ internal static partial class Ventana
     internal static readonly Color[] Tonos_ = { new(.42f, .68f, 1f), new(.78f, .52f, 1f), new(1f, .48f, .78f), new(.38f, .92f, .82f) };
     private static int _lado = -1;
     private static ushort _ladoDe;
-
     /// <summary>Hacia dónde queda esa salida para quien está mirando. Son cuatro cuartos de vuelta: dos salidas nunca se llaman igual.</summary>
-    internal static string Lado(Aparato a, int k)
+    internal static string Lado(Aparato a, int k) => Dicho(Cuarto(a, k));
+    private static string Dicho(int c) =>
+        c switch { 0 => "↑ " + T("Al fondo", "Away from you", "远处"), 1 => T("A tu derecha", "To your right", "你的右侧") + " →", -1 => "← " + T("A tu izquierda", "To your left", "你的左侧"), _ => "↓ " + T("Hacia ti", "Towards you", "靠近你") };
+    /// <summary>De izquierda a derecha, como se ven: izquierda, al fondo, hacia ti, derecha.</summary>
+    internal static int Orden_(Aparato a, int k) =>
+        Puesto(Cuarto(a, k));
+    private static int Puesto(int c) =>
+    c switch { -1 => 0, 0 => 1, 1 => 3, _ => 2 };
+    /// <summary>Quedan como al abrir: si al jugador lo corre el viento, las tarjetas no cambian de sitio debajo del cursor.</summary>
+    private static readonly int[] _cuarto = new int[4];
+
+    private static int Cuarto(Aparato a, int k)
     {
         var p = Motor.Salida(a, k);
         var t = LocalPlayer.MainCamTr;
@@ -28,8 +38,7 @@ internal static partial class Ventana
         if (d.sqrMagnitude > .3f)
             f = d;
         float g = Vector3.SignedAngle(f, new Vector3(p.Dx, 0, p.Dz), Vector3.up);
-        int c = Mathf.RoundToInt(g / 90);
-        return c switch { 0 => T("Al fondo", "Away from you", "远处"), 1 => T("A tu derecha", "To your right", "你的右侧"), -1 => T("A tu izquierda", "To your left", "你的左侧"), _ => T("Hacia ti", "Towards you", "靠近你") };
+        return Mathf.RoundToInt(g / 90);
     }
 
     internal static string Llega_(Aparato a, int k)
@@ -97,11 +106,16 @@ internal static partial class Ventana
             Pie_(z, a);
             return;
         }
-        if (_ladoDe != a.Num || !l.Contains(_lado))
+        if (_ladoDe != a.Num)
         {
             _ladoDe = a.Num;
-            _lado = l[0];
+            for (int k = 0; k < 4; k++)
+                _cuarto[k] = Cuarto(a, k);
+            _lado = -1;
         }
+        l.Sort((i, j) => Puesto(_cuarto[i]).CompareTo(Puesto(_cuarto[j])));
+        if (!l.Contains(_lado))
+            _lado = l[0];
         float w = (z.width - (l.Count - 1) * 10) / l.Count;
         const float h = 148;
         for (int i = 0; i < l.Count; i++)
@@ -119,7 +133,7 @@ internal static partial class Ventana
                 Caja(new Rect(r.xMax - 2, r.y, 2, r.height), c);
             }
             var va = Motor.De_(a, k);
-            Di(new Rect(r.x + 12, r.y + 9, r.width - 20, 22), Lado(a, k), Nombre, c);
+            Di(new Rect(r.x + 12, r.y + 9, r.width - 20, 22), Dicho(_cuarto[k]), Nombre, c);
             Di(new Rect(r.x + 12, r.y + 31, r.width - 20, 20), "→ " + Llega_(a, k), Texto, Color.white);
             string mal = null;
             foreach (int id in va)
@@ -160,7 +174,7 @@ internal static partial class Ventana
         float y = z.y + 34 + h + 12;
         Buscador.Larga(new Rect(z.x, y, z.width, 27), ref _pag);
         y += 38;
-        string do_ = Lado(a, _lado).ToLower();
+        string do_ = Dicho(_cuarto[_lado]).Trim('←', '→', '↑', '↓', ' ').ToLower();
         Lista(new Rect(z.x, y, z.width, z.yMax - 76 - y), T($"Toca una cosa para mandarla {do_}. Otro toque la quita.", $"Click an item to send it {do_}. Click again to remove it.", $"点击物品，将其送往{do_}。再次点击取消。"), Filtra(Conocidos().Select(i => (i, Tengo(i)))), ref _pag, 4, (id, _) => Pedir_(a, _lado, id), null, Buscador.Nada, id =>
         {
             var s = new List<Color>();

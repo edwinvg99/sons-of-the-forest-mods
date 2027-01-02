@@ -143,7 +143,7 @@ internal static partial class Ventana
                 _datos.Add((T("Al final", "At the end", "末端"), -1, T("no hay nada", "nothing there", "没有连接"), Lienzo.Rojo));
             if (a.Tipo == Tipo.Clasificador)
             {
-                for (int j = 0; j < 4; j++)
+                foreach (int j in new[] { 0, 1, 2, 3 }.OrderBy(j => Orden_(a, j)))
                     if (!a.Mete(j) && Motor.De_(a, j) is { Count: > 0 } pa)
                         _datos.Add((Lado(a, j), -1, Modelos.Nombre(pa[0]) + (pa.Count > 1 ? " +" + (pa.Count - 1) : ""), Tonos_[j]));
             }

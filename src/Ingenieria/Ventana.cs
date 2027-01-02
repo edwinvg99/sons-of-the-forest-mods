@@ -58,6 +58,7 @@ internal static partial class Ventana
         if (Abierta || a == null || LocalPlayer.IsInInventory)
             return;
         A = a;
+        _ladoDe = 0;
         Buscador.Nuevo();
         Hoja = _pag = _pag2 = _pagR = 0;
         _eligiendo = false;
